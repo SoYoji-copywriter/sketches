@@ -1,0 +1,412 @@
+const THREE_URL='./three.module.min.js';
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),sm=x=>x*x*(3-2*x),mix=(a,b,t)=>a+(b-a)*t,TAU=Math.PI*2;
+const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const cv=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return c};
+
+/* размеры в метрах */
+const K={mod:.6,depth:.56,door:.018,plinth:.1,lowH:.85,topT:.04,topD:.62,gap:.6,upH:.72,upC:.3,tallW:.6,isl:[1.8,.9],aisle:1.2};
+const Y_TOP=K.lowH+K.topT,Y_UP=Y_TOP+K.gap,Y_MAX=Y_UP+K.upH,UPD=K.upC+K.door;
+/* отделки: r шероховатость, c лак, cr шероховатость лака */
+const FIN={film:{r:.62,c:0,cr:.4},plastic:{r:.16,c:1,cr:.05},enamel:{r:.36,c:.55,cr:.28},wood:{r:.55,c:.12,cr:.5}};
+const TOPK={ldsp:{r:.72,c:0},oak:{r:.58,c:.06},compact:{r:.5,c:0},stone:{r:.32,c:.25},quartz:{r:.22,c:.5}};
+const COL={carcass:'#efe9de',plinth:'#35322f',metal:'#c2beb6',steel:'#d0d2d2',glass:'#0b0b0d',apron:'#f3efe7',wall:'#efeae1',floor:'#e3ddd2',seat:'#4c4036',shade:0x2a1d14};
+/* свет и кадр */
+const EXPOSURE=1,ENV=.6,KEY=1.9,FILL=.5,FOV=30,FIT=1.06,ZM=[.5,1.35],EL=[.1,1.42],SHADE=.34,HALO=.26;
+const VIEW_ORDER=['corner','front','top'];
+/* вечер: во сколько раз гаснет общий свет; вид «встать на кухне»: рост глаз и угол обзора */
+const NIGHT={env:.14,key:.08,fill:.1},EYE_H=1.58,EYE_FOV=64;
+
+export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null,room:roomOn=true}={}){
+  let T,renderer;
+  try{T=await import(THREE_URL);renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'})}
+  catch(e){onFail&&onFail(e);return null}
+  const R=rng(5);
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,maxDpr));renderer.setClearColor(0,0);
+  renderer.toneMapping=T.NeutralToneMapping;renderer.toneMappingExposure=EXPOSURE;
+  canvas.style.touchAction='pan-y';canvas.style.userSelect='none';canvas.style.webkitUserSelect='none';canvas.style.cursor='grab';
+  const scene=new T.Scene(),cam=new T.PerspectiveCamera(FOV,1,.2,80),tanH=Math.tan(FOV*Math.PI/360);
+
+  /* окружение: светлая комната, тёплый потолок, окно справа спереди */
+  const envS=new T.Scene(),bx=new T.BoxGeometry(1,1,1);
+  const panel=(r,g,b,sx,sy,sz,x,y,z)=>{const m=new T.Mesh(bx,new T.MeshBasicMaterial({color:new T.Color(r,g,b),side:T.DoubleSide}));m.scale.set(sx,sy,sz);m.position.set(x,y,z);envS.add(m)};
+  panel(.62,.58,.52,30,30,30,0,0,0);panel(3.2,3,2.6,12,.1,12,0,9,0);panel(9,8.6,7.6,.1,7,9,12,4,6);
+  panel(2.2,2.1,2,10,6,.1,0,3,13);panel(1.2,1.4,1.7,.1,5,6,-12,3,4);
+  const pm=new T.PMREMGenerator(renderer),env=pm.fromScene(envS,.03).texture;pm.dispose();
+  envS.traverse(o=>o.material&&o.material.dispose());bx.dispose();
+  scene.environment=env;scene.environmentIntensity=ENV;
+  const key=new T.DirectionalLight(0xfff1e0,KEY);key.position.set(3.5,6,5);scene.add(key);
+  const fill=new T.DirectionalLight(0xdfe8f5,FILL);fill.position.set(-4,3,3);scene.add(fill);
+
+  /* процедурные текстуры: светлая основа, цвет даёт материал */
+  const tex=c=>{const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
+  const tWhite=tex(cv(4,4,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h)}));
+  const tWood=tex(cv(256,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);
+    for(let i=0;i<10;i++){g.fillStyle='#7a5a3c';g.globalAlpha=.03+R()*.07;g.fillRect(R()*w,0,10+R()*50,h)}
+    for(let i=0;i<120;i++){const x=R()*w,a=1+R()*5,f=.004+R()*.01,ph=R()*7;g.strokeStyle='#5a3c22';g.globalAlpha=.05+R()*.2;g.lineWidth=.5+R()*1.8;g.beginPath();
+      for(let y=0;y<=h;y+=16){const xx=x+Math.sin(y*f+ph)*a;y?g.lineTo(xx,y):g.moveTo(xx,y)}g.stroke()}g.globalAlpha=1}));
+  const tVein=tex(cv(512,512,(g,w,h)=>{g.fillStyle='#ececec';g.fillRect(0,0,w,h);
+    for(let i=0;i<50;i++){const x=R()*w,y=R()*h,r=40+R()*110,gr=g.createRadialGradient(x,y,0,x,y,r),c=R()<.5?'255,255,255':'120,120,125';
+      gr.addColorStop(0,`rgba(${c},.1)`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
+    g.lineCap='round';
+    for(let i=0;i<16;i++){const p=[];let x=R()*w,y=R()*h,a=R()*TAU;for(let s=0;s<40;s++){p.push(x,y);a+=(R()-.5)*.7;x+=Math.cos(a)*14;y+=Math.sin(a)*14}
+      g.strokeStyle=R()<.3?'#fff':'#6f6f76';g.globalAlpha=.12+R()*.3;g.lineWidth=.6+R()*R()*3;
+      for(const ox of[-w,0,w])for(const oy of[-h,0,h]){g.beginPath();for(let s=0;s<p.length;s+=2)s?g.lineTo(p[s]+ox,p[s+1]+oy):g.moveTo(p[s]+ox,p[s+1]+oy);g.stroke()}}
+    g.globalAlpha=1}));
+  const tSpeck=tex(cv(256,256,(g,w,h)=>{g.fillStyle='#e9e9e9';g.fillRect(0,0,w,h);
+    for(let i=0;i<2600;i++){g.fillStyle=R()<.6?'#55555a':'#fff';g.globalAlpha=.25+R()*.45;g.beginPath();g.arc(R()*w,R()*h,.4+R()*R()*1.6,0,7);g.fill()}g.globalAlpha=1}));
+  tVein.repeat.set(1/1.5,1/1.5);tSpeck.repeat.set(1/.45,1/.45);
+  /* маски свечения: вертикальная (свет сверху вниз) и круглая */
+  const tGlow=new T.CanvasTexture(cv(8,128,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#fff');gr.addColorStop(.3,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)}));
+  const tRad=new T.CanvasTexture(cv(64,64,(g,w)=>{const gr=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);gr.addColorStop(0,'#fff');gr.addColorStop(.25,'rgba(255,255,255,.6)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,w)}));
+  const tBlob=new T.CanvasTexture(cv(128,128,(g,w)=>{const gr=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);gr.addColorStop(0,'#fff');gr.addColorStop(.55,'#555');gr.addColorStop(1,'#000');g.fillStyle=gr;g.fillRect(0,0,w,w)}));
+
+  /* общая геометрия: единичные заготовки, размеры через scale */
+  const cut=skip=>{const g=new T.BoxGeometry(1,1,1),ix=g.index.array,out=[];for(let f=0;f<6;f++)if(!skip.includes(f))for(let i=0;i<6;i++)out.push(ix[f*6+i]);g.setIndex(out);return g};
+  const gBox=new T.BoxGeometry(1,1,1),gOpen=cut([4]),gOpenLow=cut([4,2]),gBowl=cut([2]),gCyl=new T.CylinderGeometry(1,1,1,24);
+  const gRing=new T.RingGeometry(.72,1,32);gRing.rotateX(-Math.PI/2);
+  const gTor=new T.TorusGeometry(1,.07,8,28);gTor.rotateX(Math.PI/2);
+  const gBlob=new T.PlaneGeometry(1,1);gBlob.rotateX(-Math.PI/2);
+  const gPlane=new T.PlaneGeometry(1,1),gSph=new T.SphereGeometry(1,16,12),gCone=new T.CylinderGeometry(.35,1,1,24,1,true);
+  const shared=[gBox,gOpen,gOpenLow,gBowl,gCyl,gRing,gTor,gBlob,gPlane,gSph,gCone];
+
+  /* материалы. clearcoat и map всегда заданы, чтобы смена отделки не пересобирала шейдер */
+  const mFac=new T.MeshPhysicalMaterial({color:'#e9e4da',map:tWhite,roughness:.6,clearcoat:.001,clearcoatRoughness:.3});
+  const mUp=new T.MeshPhysicalMaterial({color:'#e9e4da',map:tWhite,roughness:.6,clearcoat:.001,clearcoatRoughness:.3});
+  const mTop=new T.MeshPhysicalMaterial({color:'#d9d4cb',map:tWhite,roughness:.5,clearcoat:.001,clearcoatRoughness:.2});
+  const mCarc=new T.MeshStandardMaterial({color:COL.carcass,roughness:.85,side:T.DoubleSide});
+  const mPlinth=new T.MeshStandardMaterial({color:COL.plinth,roughness:.8});
+  const mMetal=new T.MeshStandardMaterial({color:COL.metal,metalness:1,roughness:.32});
+  const mSteel=new T.MeshStandardMaterial({color:COL.steel,metalness:1,roughness:.3,side:T.DoubleSide});
+  const mGlass=new T.MeshStandardMaterial({color:COL.glass,roughness:.05});
+  const mRing=new T.MeshBasicMaterial({color:'#4a4a4c',polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+  const mApron=new T.MeshStandardMaterial({color:COL.apron,roughness:.3});
+  const mWall=new T.MeshStandardMaterial({color:COL.wall,roughness:.95,alphaMap:tBlob,transparent:true});
+  const mFloor=new T.MeshStandardMaterial({color:COL.floor,roughness:.8,alphaMap:tBlob,transparent:true});
+  const mSeat=new T.MeshStandardMaterial({color:COL.seat,roughness:.6});
+  const blobM=op=>new T.MeshBasicMaterial({color:COL.shade,alphaMap:tBlob,transparent:true,opacity:op,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+  const mShade=blobM(SHADE),mHalo=blobM(HALO);
+  /* вечер: подсветка под верхними шкафами, лампы над островом. Свечение аддитивное, днём прозрачное */
+  const add={transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false};
+  const mGlowA=new T.MeshBasicMaterial({color:'#ffb35e',map:tGlow,side:T.DoubleSide,...add}),mGlowT=new T.MeshBasicMaterial({color:'#ffb35e',map:tGlow,...add});
+  const mPool=new T.MeshBasicMaterial({color:'#ffa850',map:tRad,...add}),mSprite=new T.SpriteMaterial({color:'#ffc27a',map:tRad,...add});
+  const mStrip=new T.MeshBasicMaterial({color:'#cfcac0',toneMapped:false}),mBulb=new T.MeshBasicMaterial({color:'#e6dfd2',toneMapped:false});
+  const cStrip=[new T.Color('#cfcac0'),new T.Color('#fff2d8')],cBulb=[new T.Color('#e6dfd2'),new T.Color('#fff4dc')];
+  const mLamp=new T.MeshStandardMaterial({color:'#24211e',roughness:.45,metalness:.35,side:T.DoubleSide});
+  /* мелочи, чтобы кухня была жилой */
+  const mPot=new T.MeshStandardMaterial({color:'#eeeae3',roughness:.5}),mLeaf=new T.MeshStandardMaterial({color:'#4f6b3b',roughness:.7});
+  const mBoard=new T.MeshStandardMaterial({color:'#c69c6d',map:tWood,roughness:.6}),mKettle=new T.MeshStandardMaterial({color:'#2c2c2d',metalness:.5,roughness:.35});
+  const mFruit=new T.MeshStandardMaterial({color:'#e58a2c',roughness:.45});
+  const mats=[mFac,mUp,mTop,mCarc,mPlinth,mMetal,mSteel,mGlass,mRing,mApron,mWall,mFloor,mSeat,mShade,mHalo,mGlowA,mGlowT,mPool,mSprite,mStrip,mBulb,mLamp,mPot,mLeaf,mBoard,mKettle,mFruit];
+
+  let cfg=null,sKey='',kit=null,tmp=[],doors=[],slides=[],items=[],glows=[],eye={p:[1.5,EYE_H,1.8],yaw:0};
+  const put=(p,g,m,sx,sy,sz,x,y,z)=>{const o=new T.Mesh(g,m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);p.add(o);return o};
+
+  /* плоскость 9-slice под блоб: середина плотная, края тают на ширину полей */
+  const US=[0,.5,.5,1];
+  const slice9=(x0,x1,y0,y1,ml,mr,mb,mt)=>{
+    if(ml+mr>x1-x0){const k=(x1-x0)/(ml+mr);ml*=k;mr*=k}
+    if(mb+mt>y1-y0){const k=(y1-y0)/(mb+mt);mb*=k;mt*=k}
+    const g=new T.PlaneGeometry(1,1,3,3),p=g.attributes.position,uv=g.attributes.uv,xs=[x0,x0+ml,x1-mr,x1],ys=[y0,y0+mb,y1-mt,y1];
+    for(let iy=0;iy<4;iy++)for(let ix=0;ix<4;ix++){const i=iy*4+ix;p.setXYZ(i,xs[ix],ys[3-iy],0);uv.setXY(i,US[ix],US[3-iy])}
+    tmp.push(g);return g};
+  /* плита с UV в метрах, чтобы прожилки не тянулись */
+  const slab=(x0,x1,z0,z1,y0,y1)=>{const g=new T.BoxGeometry(x1-x0,y1-y0,z1-z0);g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);
+    const p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;
+    for(let i=0;i<p.count;i++){const ax=Math.abs(n.getX(i)),ay=Math.abs(n.getY(i));
+      ay>.5?uv.setXY(i,p.getX(i),p.getZ(i)):ax>.5?uv.setXY(i,p.getZ(i),p.getY(i)):uv.setXY(i,p.getX(i),p.getY(i))}
+    tmp.push(g);return g};
+
+  /* ручки: side показывает, где свободный край двери */
+  function handle(p,cx,cy,w,h,hp,side){const H=cfg.handles,zf=K.door;
+    if(H==='bar'){
+      if(hp==='h')put(p,gBox,mMetal,Math.min(.18,w*.45),.012,.026,cx,cy+Math.min(.04,h*.2),zf+.013);
+      else put(p,gBox,mMetal,.012,.16,.026,cx+side*(w/2-.045),hp==='top'?cy+h/2-.13:hp==='bottom'?cy-h/2+.13:cy+.3,zf+.013)}
+    else if(H==='profile')put(p,gBox,mMetal,w-.002,.014,zf+.012,cx,cy+(hp==='bottom'?-1:1)*(h/2-.006),(zf+.012)/2)}
+
+  /* дверь на петле. x,y левый нижний угол проёма */
+  function door(p,x,y,w,h,z,hinge,hp,ang=1.4,mat=mFac){const piv=new T.Group(),s=hinge==='l'?1:-1,dw=w-.004,dh=h-.004;
+    piv.position.set(hinge==='l'?x+.002:x+w-.002,y+h/2,z);p.add(piv);
+    put(piv,gBox,mat,dw,dh,K.door,s*dw/2,0,K.door/2);handle(piv,s*dw/2,0,dw,dh,hp,s);
+    doors.push({piv,rot:-s*ang})}
+
+  /* ящики: hs высоты фасадов сверху вниз, верхний выезжает дальше */
+  function drawers(p,w,y0,hs,z,k){let y=y0+hs.reduce((a,b)=>a+b,0);
+    hs.forEach((h,i)=>{y-=h;const g=new T.Group();g.position.set(w/2,y+h/2,z);p.add(g);
+      put(g,gBox,mFac,w-.004,h-.004,K.door,0,0,K.door/2);
+      put(g,gBowl,mCarc,w-.07,Math.max(.06,h-.07),K.depth-.08,0,-.01,-(K.depth-.08)/2);
+      handle(g,0,0,w-.004,h-.004,'h',1);slides.push({g,z,d:(.34-.1*i)*k})})}
+
+  function lower(run,x,w,type,o){const g=new T.Group(),h=K.lowH-K.plinth,cz=K.depth-.012,yc=K.plinth+h/2,zc=.012+cz/2;
+    g.position.x=x;run.add(g);items.push({o:g,d:o.delay||0,m:0});
+    put(g,gOpenLow,mCarc,w-.002,h,cz,w/2,yc,zc);
+    if(o.endL)put(g,gBox,mFac,.016,h,cz,.008,yc,zc);
+    if(o.endR)put(g,gBox,mFac,.016,h,cz,w-.008,yc,zc);
+    if(type==='drawers')drawers(g,w,K.plinth,[.15,.3,.3],K.depth,o.k||1);
+    else if(type==='oven'){ /* духовка под варочной: стекло, ручка, планка снизу */
+      put(g,gBox,mGlass,w-.004,.596,K.door,w/2,K.lowH-.3,K.depth+K.door/2);
+      put(g,gBox,mMetal,w-.14,.014,.03,w/2,K.lowH-.075,K.depth+K.door+.015);
+      put(g,gBox,mFac,w-.004,.146,K.door,w/2,K.plinth+.075,K.depth+K.door/2)}
+    else{put(g,gBox,mCarc,w-.03,.016,cz-.04,w/2,yc,zc-.02);
+      if(w>.66&&!o.single){door(g,0,K.plinth,w/2,h,K.depth,'l','top');door(g,w/2,K.plinth,w/2,h,K.depth,'r','top')}
+      else door(g,0,K.plinth,w,h,K.depth,o.hinge||'l','top',o.ang)}}
+
+  function upper(run,x,w,o){const g=new T.Group(),cz=K.upC-.012,zc=.012+cz/2;
+    g.position.set(x,Y_UP,0);run.add(g);items.push({o:g,d:(o.delay||0)+.12,m:0});
+    put(g,gOpen,mCarc,w-.002,K.upH,cz,w/2,K.upH/2,zc);put(g,gBox,mCarc,w-.03,.016,cz-.02,w/2,K.upH/2,zc);
+    if(o.endL)put(g,gBox,mUp,.016,K.upH+.002,cz,.008,K.upH/2+.001,zc);
+    if(o.endR)put(g,gBox,mUp,.016,K.upH+.002,cz,w-.008,K.upH/2+.001,zc);
+    if(w>.66&&!o.single){door(g,0,0,w/2,K.upH,K.upC,'l','bottom',1.4,mUp);door(g,w/2,0,w/2,K.upH,K.upC,'r','bottom',1.4,mUp)}
+    else door(g,0,0,w,K.upH,K.upC,o.hinge||'l','bottom',1.4,mUp)}
+
+  /* пенал под холодильник: две двери, шов на линии верхних шкафов */
+  function tall(run,x,hinge,delay){const g=new T.Group(),w=K.tallW,h=Y_MAX-K.plinth,cz=K.depth-.012,zc=.012+cz/2;
+    g.position.x=x;run.add(g);items.push({o:g,d:delay,m:0});
+    put(g,gOpen,mCarc,w-.002,h,cz,w/2,K.plinth+h/2,zc);
+    for(const y of[.5,.95,Y_UP-.01,Y_UP+.36])put(g,gBox,mCarc,w-.04,.016,cz-.03,w/2,y,zc);
+    for(const sx of[.008,w-.008])put(g,gBox,mFac,.016,h+.002,cz,sx,K.plinth+h/2+.001,zc);
+    door(g,0,K.plinth,w,Y_UP-K.plinth,K.depth,hinge,'mid');door(g,0,Y_UP,w,K.upH,K.depth,hinge,'bottom')}
+
+  /* раскладка стороны. s,e: wall стена, free свободный торец, own угол наш, skip угол занят соседней стороной */
+  const split=u=>{const n=Math.floor(u/K.mod+1e-6),r=u-n*K.mod,ws=Array(n).fill(K.mod);
+    if(r>.02){if(r>=.3||!n)ws.push(r);else ws[n-1]+=r}return ws};
+  function plan(len,s,e,tallAt){const cor=v=>v==='own'||v==='skip';let a=cor(s)?K.mod:0,b=len-(cor(e)?K.mod:0),tx=-1;
+    if(tallAt==='s'){tx=a;a+=K.tallW}else if(tallAt==='e'){b-=K.tallW;tx=b}
+    const mods=[];let x=a;
+    split(Math.max(.3,b-a)).forEach((w,i)=>{mods.push({x,w,type:i%3===2?'drawers':'door',hinge:i%2?'r':'l'});x+=w});
+    const m0=mods[0],ml=mods[mods.length-1];
+    /* у угла: на главной стороне ящики с коротким ходом, на боковой одна дверь с петлёй от угла, чтобы не сталкивались */
+    if(s==='own')Object.assign(m0,{type:'drawers',k:.7,cor:1,hinge:'r'});
+    if(e==='own')Object.assign(ml,{type:'drawers',k:.7,cor:1,hinge:'l'});
+    if(s==='skip')Object.assign(m0,{type:'door',single:1,hinge:'r'});
+    if(e==='skip')Object.assign(ml,{type:'door',single:1,hinge:'l'});
+    return{len,s,e,a,b,tx,tallAt,mods}}
+  const sinkIn=(P,i)=>{const m=P.mods[i];m.sink=1;if(m.type!=='door'){m.type='door';if(m.cor){m.single=1;m.ang=1}}};
+  const hobIn=(P,i)=>{const m=P.mods[i];if(!m||m.w<.5||m.sink)return false;m.hob=1;m.type='oven';return true};
+
+  function buildRun(P,d0){const g=new T.Group(),n=P.mods.length,len=P.len,ts=P.tallAt==='s',te=P.tallAt==='e',cor=v=>v==='own'||v==='skip';
+    g.position.set(P.at[0],0,P.at[1]);g.rotation.y=P.at[2];kit.add(g);
+    const tg=new T.Group();g.add(tg);items.push({o:tg,d:d0+.1+n*.03,m:1});
+    let hole=null;
+    P.mods.forEach((m,i)=>{const o={...m,delay:d0+i*.05,endL:!i&&P.s==='free'&&!ts,endR:i===n-1&&P.e==='free'&&!te},cx=m.x+m.w/2;
+      lower(g,m.x,m.w,m.type,o);if(cfg.uppers)upper(g,m.x,m.w,o);
+      if(m.sink){const hw=Math.min(.23,m.w/2-.04);hole=[cx-hw,cx+hw];
+        put(tg,gBowl,mSteel,2*hw-.004,.17,.396,cx,Y_TOP-.083,.32);
+        put(tg,gCyl,mMetal,.02,.012,.02,cx,Y_TOP+.006,.07);put(tg,gCyl,mMetal,.013,.27,.013,cx,Y_TOP+.135,.07);
+        put(tg,gCyl,mMetal,.011,.19,.011,cx,Y_TOP+.262,.155).rotation.x=Math.PI/2}
+      if(m.hob){const hw=Math.min(.28,m.w/2-.03),k=hw/.28;put(tg,gBox,mGlass,2*hw,.008,.5,cx,Y_TOP+.004,.32);
+        for(const[dx,dz,r]of[[-.13,-.11,.085],[.13,-.11,.065],[-.13,.12,.065],[.13,.12,.085]])put(tg,gRing,mRing,r*k,1,r*k,cx+dx*k,Y_TOP+.0086,.32+dz)}});
+    if(P.tx>=0)tall(g,P.tx,ts?'l':'r',d0);
+    /* цоколь */
+    const p0=P.s==='skip'?K.depth-.04:0,p1=P.e==='skip'?len-K.depth+.04:len;
+    put(g,gBox,mPlinth,p1-p0-.004,K.plinth,K.depth-.06,(p0+p1)/2,K.plinth/2,.02+(K.depth-.06)/2);
+    /* столешница, вокруг мойки четырьмя кусками */
+    const t0=ts?P.a:P.s==='skip'?K.topD:P.s==='free'?-.01:0,t1=te?P.b:P.e==='skip'?len-K.topD:P.e==='free'?len+.01:len;
+    const sl=(a,b,c,d)=>{if(b-a>.001)tg.add(new T.Mesh(slab(a,b,c,d,K.lowH,Y_TOP),mTop))};
+    if(hole){sl(t0,hole[0],0,K.topD);sl(hole[1],t1,0,K.topD);sl(hole[0],hole[1],0,.12);sl(hole[0],hole[1],.52,K.topD)}else sl(t0,t1,0,K.topD);
+    /* фартук */
+    const a0=ts?P.a:0,a1=te?P.b:len;put(g,gBox,mApron,a1-a0,K.gap,.008,(a0+a1)/2,Y_TOP+K.gap/2,.004);
+    if(cfg.uppers){const ug=new T.Group();ug.position.y=Y_UP;g.add(ug);items.push({o:ug,d:d0+.1,m:0});
+      /* глухой верхний угол: короб и фальшпанель */
+      const blk=(x0,x1,f0,f1)=>{put(ug,gBox,mCarc,x1-x0-.002,K.upH,K.upC-.012,(x0+x1)/2,K.upH/2,.012+(K.upC-.012)/2);
+        put(ug,gBox,mUp,f1-f0-.004,K.upH-.004,K.door,(f0+f1)/2,K.upH/2,K.upC+K.door/2)};
+      if(cor(P.s))blk(P.s==='own'?0:UPD,K.mod,UPD,K.mod);
+      if(cor(P.e))blk(len-K.mod,P.e==='own'?len:len-UPD,len-K.mod,len-UPD);
+      /* мягкая тень от верхних шкафов на стене и фартуке */
+      const hl=P.s==='free'&&!ts?.14:0,hr=P.e==='free'&&!te?.14:0;
+      const hm=new T.Mesh(slice9(a0-hl,a1+hr,-.24,K.upH+.14,hl?.3:0,hr?.3:0,.32,.3),mHalo);hm.position.z=.014;hm.renderOrder=2;ug.add(hm);
+      /* лента под шкафами и её свет на фартуке и столешнице */
+      put(g,gBox,mStrip,a1-a0-.06,.008,.014,(a0+a1)/2,Y_UP-.005,UPD-.06);
+      glows.push(put(g,gPlane,mGlowA,a1-a0,K.gap-.01,1,(a0+a1)/2,Y_TOP+K.gap/2,.012));
+      const gt=put(tg,gPlane,mGlowT,t1-t0,K.topD-.02,1,(t0+t1)/2,Y_TOP+.003,K.topD/2);gt.rotation.x=-Math.PI/2;glows.push(gt)}
+    /* жилые мелочи на главной стороне: чайник, доска у фартука, цветок в горшке */
+    if(!d0){const free=P.mods.filter(m=>!m.sink&&!m.hob&&!m.cor&&m.w>=.45);
+      if(free.length){const k=free[0],kx=k.x+k.w/2;
+        put(tg,gCyl,mKettle,.085,.2,.085,kx-.1,Y_TOP+.1,.3);put(tg,gSph,mKettle,.022,.022,.022,kx-.1,Y_TOP+.21,.3);
+        put(tg,gCyl,mKettle,.012,.1,.012,kx-.02,Y_TOP+.12,.3).rotation.z=-.9;
+        put(tg,gBox,mBoard,.28,.4,.018,kx+.14,Y_TOP+.2,.05).rotation.x=-.12}
+      if(free.length>1){const q=free[free.length-1],qx=q.x+q.w/2;put(tg,gCyl,mPot,.075,.15,.075,qx,Y_TOP+.075,.32);
+        for(let i=0;i<8;i++){const a=i/8*TAU;put(tg,gSph,mLeaf,.045,.11,.045,qx+Math.cos(a)*.06,Y_TOP+.2+(i%3)*.04,.32+Math.sin(a)*.06).rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5)}}}
+    /* тень на полу */
+    const f0=P.s==='free'?-.3:P.s==='skip'?K.depth:0,f1=P.e==='free'?len+.3:P.e==='skip'?len-K.depth:len;
+    const sh=new T.Mesh(slice9(f0,f1,-(K.depth+.45),0,P.s==='free'?.4:0,P.e==='free'?.4:0,.5,0),mShade);
+    sh.rotation.x=-Math.PI/2;sh.position.y=.004;sh.renderOrder=2;g.add(sh)}
+
+  /* остров: ящики к кухне, вынос столешницы и стулья с другой стороны */
+  function island(cx,d0){const g=new T.Group(),[W,D]=K.isl,h=K.lowH-K.plinth,zc=D-.02-K.depth-K.door,zFar=K.depth+K.door+K.aisle+D-.02;
+    g.position.set(cx+W/2,0,zFar);g.rotation.y=Math.PI;kit.add(g);
+    const sub=new T.Group();sub.position.z=zc;g.add(sub);
+    for(let i=0;i<3;i++)lower(sub,i*K.mod,K.mod,'drawers',{delay:d0+i*.05,endL:!i,endR:i===2});
+    put(g,gBox,mFac,W,h,.016,W/2,K.plinth+h/2,zc+.002);
+    put(g,gBox,mPlinth,W-.1,K.plinth,K.depth-.1,W/2,K.plinth/2,zc+.06+(K.depth-.1)/2);
+    const tg=new T.Group();g.add(tg);items.push({o:tg,d:d0+.2,m:1});
+    tg.add(new T.Mesh(slab(-.02,W+.02,0,D,K.lowH,Y_TOP),mTop));
+    const sh=new T.Mesh(slice9(-.35,W+.35,-(D+.35),.35,.45,.45,.45,.45),mShade);sh.rotation.x=-Math.PI/2;sh.position.y=.004;sh.renderOrder=2;g.add(sh);
+    for(const sx of[-.42,.42]){const st=new T.Group();st.position.set(W/2+sx,0,-.1);g.add(st);items.push({o:st,d:d0+.3,m:0});
+      put(st,gCyl,mSeat,.17,.045,.17,0,.66,0);put(st,gCyl,mMetal,.022,.63,.022,0,.325,0);put(st,gCyl,mMetal,.2,.016,.2,0,.008,0);
+      put(st,gTor,mMetal,.13,.13,.13,0,.26,0);
+      const b=put(g,gBlob,mShade,.62,1,.62,W/2+sx,.005,-.1);b.renderOrder=2}
+    /* миска с апельсинами и две лампы над островом */
+    put(tg,gCyl,mBoard,.15,.06,.15,W/2-.35,Y_TOP+.03,D*.42);
+    for(const[fx,fz]of[[-.05,0],[.05,.02],[0,-.05]])put(tg,gSph,mFruit,.042,.042,.042,W/2-.35+fx,Y_TOP+.09,D*.42+fz);
+    const lg=new T.Group();g.add(lg);items.push({o:lg,d:d0+.45,m:1});
+    for(const sx of[-.45,.45]){const x=W/2+sx,z=D/2;
+      put(lg,gCyl,mKettle,.004,.75,.004,x,2.33,z);put(lg,gCone,mLamp,.16,.18,.16,x,1.86,z);put(lg,gSph,mBulb,.045,.045,.045,x,1.79,z);
+      const sp=new T.Sprite(mSprite);sp.scale.set(.75,.75,1);sp.position.set(x,1.78,z);lg.add(sp);glows.push(sp);
+      glows.push(put(tg,gBlob,mPool,1.2,1,1.2,x,Y_TOP+.004,z))}
+    eye.p=[cx+W/2,EYE_H,zFar+.8];eye.yaw=0;eye.pt=-.3;
+    return zFar}
+
+  /* комната: пол и стены тают к краям, стены односторонние и не закрывают кухню сзади */
+  function room(W,Dz,u){const H=2.7,xr=u?0:1,add=(geo,mat,rx,ry,x)=>{const m=new T.Mesh(geo,mat);m.rotation.set(rx,ry,0);m.position.x=x;kit.add(m)};
+    add(slice9(0,W+xr,-Dz,0,0,xr,1,0),mFloor,-Math.PI/2,0,0);
+    if(!roomOn)return; /* room:false оставляет только пол, стены не загораживают мир страницы */
+    add(slice9(0,W+xr,0,H,0,xr,0,.7),mWall,0,0,0);
+    add(slice9(-Dz,0,0,H,1,0,0,.7),mWall,0,Math.PI/2,0);
+    if(u)add(slice9(0,Dz,0,H,0,1,0,.7),mWall,0,-Math.PI/2,W)}
+
+  /* камера */
+  const cur={az:.62,el:.36,zm:1,ev:0,yw:0,pt:-.26,b:[0,0,0,3,2.2,.6]},goal={az:.62,el:.36,zm:1,ev:0,yw:0,pt:-.26,b:[0,0,0,3,2.2,.6]};
+  let lim=[-1.25,1.25],vName='corner';
+  const viewOf=n=>{const u=cfg.layout==='u',c=cfg.layout==='corner';
+    return n==='top'?{az:0,el:1.38}:n==='front'?{az:0,el:u?.34:.17}:{az:u?.24:c?.56:.62,el:u?.52:.36}};
+  function place(){const{az,el,zm,b}=cur,ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el),
+      cx=(b[0]+b[3])/2,cy=(b[1]+b[4])/2,cz=(b[2]+b[5])/2,tx=tanH*cam.aspect;let d=0;
+    for(let i=0;i<8;i++){const x=(i&1?b[3]:b[0])-cx,y=(i&2?b[4]:b[1])-cy,z=(i&4?b[5]:b[2])-cz,
+        rx=x*ca-z*sa,uy=-x*sa*se+y*ce-z*ca*se,fz=-(x*sa*ce+y*se+z*ca*ce);
+      d=Math.max(d,Math.abs(rx)/tx-fz,Math.abs(uy)/tanH-fz)}
+    d*=FIT*zm;cam.position.set(cx+sa*ce*d,cy+se*d,cz+ca*ce*d);
+    const s=sm(cl(cur.ev)),fov=mix(FOV,EYE_FOV,s);
+    if(Math.abs(cam.fov-fov)>1e-3){cam.fov=fov;cam.updateProjectionMatrix()}
+    if(s<1e-3){cam.lookAt(cx,cy,cz);return}
+    /* вид человека: стоим в комнате, крутим головой */
+    const[ex,ey,ez]=eye.p,cp=Math.cos(cur.pt),lx=ex+Math.sin(cur.yw)*cp*2,ly=ey+Math.sin(cur.pt)*2,lz=ez-Math.cos(cur.yw)*cp*2;
+    cam.position.set(mix(cam.position.x,ex,s),mix(cam.position.y,ey,s),mix(cam.position.z,ez,s));
+    cam.lookAt(mix(cx,lx,s),mix(cy,ly,s),mix(cz,lz,s))}
+
+  function rebuild(){
+    if(kit)scene.remove(kit);for(const g of tmp)g.dispose();tmp=[];doors=[];slides=[];items=[];glows=[];
+    kit=new T.Group();scene.add(kit);
+    const L=cfg.lengths,lay=cfg.layout,runs=[];let W,Z,X1,hasTall=false;
+    if(lay==='corner'){const A=plan(L[0],'own','free',L[0]>3?'e':0),B=plan(L[1],'free','skip',L[0]<=3&&L[1]>3?'s':0),n=A.mods.length,nb=B.mods.length,si=n>1?1:0;
+      A.at=[0,0,0];B.at=[0,L[1],Math.PI/2];sinkIn(A,si);
+      if(!(nb>1&&hobIn(B,(nb-1)>>1))){let h=n-1;if(A.mods[h].w<.5)h--;if(h>si)hobIn(A,h)}
+      runs.push(A,B);W=L[0];Z=L[1]}
+    else if(lay==='u'){const Lf=plan(L[0],'free','skip',L[0]>3?'s':0),Bk=plan(L[1],'own','own',0),Rt=plan(L[2],'skip','free',L[0]<=3&&L[2]>3?'e':0),nl=Lf.mods.length,nr=Rt.mods.length;
+      Lf.at=[0,L[0],Math.PI/2];Bk.at=[0,0,0];Rt.at=[L[1],0,-Math.PI/2];sinkIn(Bk,(Bk.mods.length-1)>>1);
+      if(!(nl>1&&hobIn(Lf,(nl-1)>>1))&&nr>1)hobIn(Rt,nr>>1);
+      runs.push(Bk,Lf,Rt);W=L[1];Z=Math.max(L[0],L[2])}
+    else{const A=plan(L[0],'wall','free',L[0]>3?'s':0),n=A.mods.length,si=n>3?1:0;A.at=[0,0,0];sinkIn(A,si);
+      let h=n>3?n-2:n-1;if(A.mods[h].w<.5)h--;if(h>si)hobIn(A,h);
+      runs.push(A);W=L[0];Z=K.topD}
+    X1=W;
+    /* где стоит человек в виде «встать на кухне» */
+    eye.pt=-.26;
+    if(lay==='corner'){eye.p=[Math.min(W,3)*.62,EYE_H,Math.min(Z,3)*.62+.35];eye.yaw=-.55}
+    else if(lay==='u'){eye.p=[W/2,EYE_H,Z*.78];eye.yaw=0}
+    else{eye.p=[W/2,EYE_H,1.8];eye.yaw=0}
+    runs.forEach((P,i)=>{if(P.tx>=0)hasTall=true;buildRun(P,i*.15)});
+    if(lay==='island'){const cx=Math.max(1.2,((runs[0].tx>=0?K.tallW:0)+W)/2);Z=island(cx,.3)+.4;X1=Math.max(W,cx+.95)}
+    room(Math.max(W,X1),Math.max(2.6,Z+1),lay==='u');
+    goal.b=[0,0,0,Math.max(X1,cfg.fit||0),hasTall||cfg.uppers?Y_MAX:1.5,Z]; /* fit: постоянная ширина кадра, чтобы было видно, как кухня растёт */
+    lim=lay==='u'?[-.35,.35]:lay==='corner'?[-.5,1.3]:[-1.25,1.25];
+    tA=0;aEnd=items.reduce((m,it)=>Math.max(m,it.d),0)+.55;applyAppear();applyOpen();applyNight();if(vName==='eye'){goal.yw=eye.yaw;goal.pt=eye.pt}}
+
+  /* анимации: появление, двери, материалы */
+  let tA=0,aEnd=0,openCur=0,openGoal=0,matBusy=false,lastLayout='',nightCur=0,nightGoal=0;
+  function applyNight(){const e=sm(nightCur);scene.environmentIntensity=mix(ENV,ENV*NIGHT.env,e);
+    key.intensity=mix(KEY,KEY*NIGHT.key,e);fill.intensity=mix(FILL,FILL*NIGHT.fill,e);
+    mGlowA.opacity=.6*e;mGlowT.opacity=.45*e;mPool.opacity=.55*e;mSprite.opacity=.95*e;
+    mStrip.color.copy(cStrip[0]).lerp(cStrip[1],e);mBulb.color.copy(cBulb[0]).lerp(cBulb[1],e);for(const o of glows)o.visible=e>.002}
+  function applyAppear(){for(const it of items){const e=cl((tA-it.d)/.5),q=e-1;it.o.visible=e>0;
+    if(it.m)it.o.position.y=(1-sm(e))*.35;else it.o.scale.y=Math.max(.02,1+2.2*q*q*q+1.2*q*q)}}
+  function applyOpen(){const e=sm(openCur);for(const d of doors)d.piv.rotation.y=d.rot*e;for(const s of slides)s.g.position.z=s.z+s.d*e}
+  const facT={col:new T.Color(),r:.6,c:.001,cr:.3},upT={col:new T.Color(),r:.6,c:.001,cr:.3},topT={col:new T.Color(),r:.5,c:.001,cr:.2};
+  function matGoal(){const f=FIN[cfg.facade.finish],t=TOPK[cfg.top.kind];
+    facT.col.set(cfg.facade.color);facT.r=f.r;facT.c=Math.max(.001,f.c);facT.cr=f.cr;
+    topT.col.set(cfg.top.color);topT.r=t.r;topT.c=Math.max(.001,t.c);
+    const u=cfg.upper||cfg.facade,fu=FIN[u.finish];upT.col.set(u.color);upT.r=fu.r;upT.c=Math.max(.001,fu.c);upT.cr=fu.cr;
+    mFac.map=cfg.facade.finish==='wood'?tWood:tWhite;mUp.map=u.finish==='wood'?tWood:tWhite;mTop.map=cfg.top.kind==='oak'?tWood:cfg.top.kind==='stone'?tVein:cfg.top.kind==='quartz'?tSpeck:tWhite;matBusy=true}
+  const matStep=(m,t,k)=>{m.color.lerp(t.col,k);m.roughness=mix(m.roughness,t.r,k);m.clearcoat=mix(m.clearcoat,t.c,k);m.clearcoatRoughness=mix(m.clearcoatRoughness,t.cr,k);
+    return Math.abs(m.color.r-t.col.r)+Math.abs(m.color.g-t.col.g)+Math.abs(m.color.b-t.col.b)+Math.abs(m.roughness-t.r)+Math.abs(m.clearcoat-t.c)>.004};
+
+  let raf=0,dead=false,last=0,ex=null;
+  const draw=()=>{if(dead||!kit)return;place();renderer.render(scene,cam)};
+  const tick=now=>{raf=0;if(dead||!kit)return;const dt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now;let busy=false,d=0;
+    const kc=1-Math.exp(-dt*9),kb=1-Math.exp(-dt*5);
+    for(const p of['az','el','zm','ev','yw','pt']){const df=goal[p]-cur[p];cur[p]+=df*(p==='ev'?kb*.8:kc);d+=Math.abs(df)}
+    for(let i=0;i<6;i++){const df=goal.b[i]-cur.b[i];cur.b[i]+=df*kb;d+=Math.abs(df)}
+    if(d>.002)busy=true;else{for(const p of['az','el','zm','ev','yw','pt'])cur[p]=goal[p];cur.b=goal.b.slice()}
+    if(nightCur!==nightGoal){nightCur=cl(nightCur+Math.sign(nightGoal-nightCur)*dt/1.1);applyNight();busy=true}
+    if(tA<aEnd){tA+=dt;applyAppear();busy=true}
+    if(openCur!==openGoal){openCur=cl(openCur+Math.sign(openGoal-openCur)*dt/.75);applyOpen();busy=true}
+    if(matBusy){const k=1-Math.exp(-dt*7),a=matStep(mFac,facT,k),b=matStep(mTop,topT,k),u2=matStep(mUp,upT,k);matBusy=a||b||u2;busy=true}
+    if(ex&&ex.tick&&ex.tick(dt))busy=true;
+    draw();if(busy)raf=requestAnimationFrame(tick)};
+  const kick=()=>{if(!raf&&!dead&&kit){last=performance.now();raf=requestAnimationFrame(tick)}};
+  const snap=()=>{for(const p of['az','el','zm','ev','yw','pt'])cur[p]=goal[p];cur.b=goal.b.slice();nightCur=nightGoal;applyNight();tA=aEnd;applyAppear();openCur=openGoal;applyOpen();
+    matStep(mFac,facT,1);matStep(mUp,upT,1);matStep(mTop,topT,1);matBusy=false;draw()};
+
+  /* параметры: неполный cfg дополняется текущим */
+  const num=(v,d)=>{v=+v;return isFinite(v)?cl(Math.round(v*20)/20,1.2,6):d};
+  function norm(c){const p=cfg||{},lay=['straight','corner','u','island'].includes(c.layout)?c.layout:p.layout||'straight',
+      L=c.lengths||(lay===p.layout?p.lengths:[])||[],def=lay==='u'?[2.4,3,2.4]:lay==='corner'?[3,2.2]:[3.2],lengths=def.map((d,i)=>num(L[i],d)),
+      f={...(p.facade||{}),...(c.facade||{})},t={...(p.top||{}),...(c.top||{})},h=c.handles||p.handles,up=c.upper!==undefined?c.upper:p.upper;
+    if(lay==='u')lengths[1]=Math.max(2.4,lengths[1]);if(lay==='island')lengths[0]=Math.max(1.8,lengths[0]);
+    return{layout:lay,lengths,facade:{color:f.color||'#e9e4da',finish:FIN[f.finish]?f.finish:'film'},top:{color:t.color||'#d9d4cb',kind:TOPK[t.kind]?t.kind:'ldsp'},
+      handles:['profile','bar','none'].includes(h)?h:'profile',uppers:(c.uppers!==undefined?c.uppers:p.uppers)!==false,
+      upper:up&&up.color?{color:up.color,finish:FIN[up.finish]?up.finish:'film'}:null,fit:+(c.fit!==undefined?c.fit:p.fit)||0}}
+  function set(c,instant){if(dead)return;const first=!kit;cfg=norm(c||{});matGoal();
+    const key=JSON.stringify([cfg.layout,cfg.lengths,cfg.handles,cfg.uppers,cfg.fit]);
+    if(key!==sKey){sKey=key;rebuild()}
+    if(cfg.layout!==lastLayout){lastLayout=cfg.layout;const v=viewOf(vName);goal.az=v.az;goal.el=v.el;goal.zm=1}
+    goal.az=cl(goal.az,lim[0],lim[1]);
+    if(first||instant)snap();else kick()}
+  function open(on){openGoal=(on===undefined?openGoal<.5:!!on)?1:0;kick()}
+  function view(name,instant){if(!cfg||dead)return;vName=VIEW_ORDER.includes(name)||name==='eye'?name:'corner';
+    if(vName==='eye'){goal.ev=1;goal.yw=eye.yaw;goal.pt=eye.pt}
+    else{const v=viewOf(vName);goal.ev=0;goal.az=cl(v.az,lim[0],lim[1]);goal.el=v.el;goal.zm=1}
+    if(instant)snap();else kick()}
+  function night(on){nightGoal=(on===undefined?nightGoal<.5:!!on)?1:0;kick()}
+
+  /* жесты: вертикальную прокрутку страницы забирает браузер (touch-action: pan-y), нам достаётся горизонтальный жест и щипок */
+  const pts=new Map();let moved=false,downT=0,downX=0,downY=0,lastTap=0,tapX=0,tapY=0,pinch=0,vaz=0,vel=0,lastMv=0,active=false;
+  const pd=()=>{const[a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
+  const onDown=e=>{if(e.pointerType==='mouse'&&e.button)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    try{canvas.setPointerCapture(e.pointerId)}catch(_){}
+    active=true;canvas.style.cursor='grabbing';
+    if(pts.size===1){moved=false;downT=e.timeStamp;downX=e.clientX;downY=e.clientY;vaz=vel=0}else if(pts.size===2){pinch=pd();moved=true}};
+  const onMove=e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+    if(pts.size===1){if(!moved&&Math.hypot(e.clientX-downX,e.clientY-downY)<6)return;moved=true;
+      const s=2.8/Math.max(200,canvas.clientWidth),dt=Math.max(1,e.timeStamp-lastMv);lastMv=e.timeStamp;
+      if(vName==='eye'){goal.yw=cl(goal.yw-dx*s*.8,-2.6,2.6);goal.pt=cl(goal.pt+dy*s*.6,-1,.45);kick();return}
+      goal.az=cl(goal.az-dx*s,lim[0],lim[1]);goal.el=cl(goal.el+dy*s*.7,EL[0],EL[1]);
+      vaz=mix(vaz,-dx*s/dt,.4);vel=mix(vel,dy*s*.7/dt,.4);kick()}
+    else if(pts.size===2){const d=pd();if(pinch>0)goal.zm=cl(goal.zm*pinch/d,ZM[0],ZM[1]);pinch=d;kick()}};
+  const onUp=e=>{if(!pts.delete(e.pointerId))return;
+    if(pts.size===1){pinch=0;moved=true;return}
+    canvas.style.cursor='grab';if(e.type!=='pointerup')return;
+    if(!moved&&e.timeStamp-downT<350){ /* двойной тап листает ракурсы */
+      if(e.timeStamp-lastTap<380&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<40){lastTap=0;view(VIEW_ORDER[(VIEW_ORDER.indexOf(vName)+1)%VIEW_ORDER.length])}
+      else{lastTap=e.timeStamp;tapX=e.clientX;tapY=e.clientY}}
+    else if(moved&&vName!=='eye'&&e.timeStamp-lastMv<80){goal.az=cl(goal.az+vaz*160,lim[0],lim[1]);goal.el=cl(goal.el+vel*160,EL[0],EL[1]);kick()}};
+  const onLeave=()=>{active=false};
+  /* колесо приближает только после клика по канвасу или с Ctrl, иначе страница не прокрутится */
+  const onWheel=e=>{if(!(wheel==='always'||active||e.ctrlKey))return;e.preventDefault();
+    goal.zm=cl(goal.zm*Math.exp(e.deltaY*(e.deltaMode===1?16:1)*.0012),ZM[0],ZM[1]);kick()};
+  canvas.addEventListener('pointerdown',onDown);canvas.addEventListener('pointermove',onMove);
+  canvas.addEventListener('pointerup',onUp);canvas.addEventListener('pointercancel',onUp);
+  canvas.addEventListener('pointerleave',onLeave);canvas.addEventListener('wheel',onWheel,{passive:false});
+
+  function resize(){const w=canvas.clientWidth|0,h=canvas.clientHeight|0;if(!w||!h||dead)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();draw()}
+  const lost=ev=>{ev.preventDefault();dead=true;cancelAnimationFrame(raf);onFail&&onFail(new Error('webglcontextlost'))};
+  canvas.addEventListener('webglcontextlost',lost);
+  const ro=new ResizeObserver(resize);ro.observe(canvas);resize();
+  /* extra: страница может достроить свой мир вокруг кухни (шоурум ОЛДИ): получает three, сцену и камеру, tick(dt) вызывается каждый кадр */
+  if(extra){try{ex=extra({T,scene,cam,renderer,canvas,kick:()=>kick()})||null}catch(e){ex=null}}
+  return{set,open,view,night,resize,kick:()=>kick(),
+    dispose(){dead=true;cancelAnimationFrame(raf);ro.disconnect();
+      canvas.removeEventListener('webglcontextlost',lost);canvas.removeEventListener('pointerdown',onDown);canvas.removeEventListener('pointermove',onMove);
+      canvas.removeEventListener('pointerup',onUp);canvas.removeEventListener('pointercancel',onUp);canvas.removeEventListener('pointerleave',onLeave);canvas.removeEventListener('wheel',onWheel);
+      for(const g of tmp)g.dispose();for(const g of shared)g.dispose();for(const m of mats)m.dispose();
+      for(const t of[tWhite,tWood,tVein,tSpeck,tBlob,tGlow,tRad,env])t.dispose();renderer.dispose()}}
+}
