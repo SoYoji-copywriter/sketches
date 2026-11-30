@@ -893,10 +893,10 @@ function geo(W,H){const k=SET,iw=k==='d'?FR.d.w||1440:750,ih=k==='d'?FR.d.h||810
 function paint(){const dpr=Math.min(2,devicePixelRatio||1),W=rcv.clientWidth,H=rcv.clientHeight;if(!W||!H||!SET)return;
   if(rcv.width!==Math.round(W*dpr)||rcv.height!==Math.round(H*dpr)){rcv.width=Math.round(W*dpr);rcv.height=Math.round(H*dpr);shownKey=''}
   const atEnd=!rLive||cP>=PH.land+.01;const useOv=ovImg&&(picked||!rLive)&&atEnd;
-  /* соседние кадры есть: показываем ближний; кадр ещё не загрузился: плавный переход между готовыми */
+  /* всегда смешиваем два соседних готовых кадра по положению прокрутки: движение без ступенек */
   let bi=-1,bj=-1,w=0;if(rLive){const P=FR.p;let lo=0;while(lo<NF-2&&P[lo+1]<=cP)lo++;const fi=lo+cl((cP-P[lo])/(P[lo+1]-P[lo]));
     let a=Math.floor(fi);while(a>=0&&!imgs[a])a--;let b=Math.ceil(fi);while(b<NF&&!imgs[b])b++;
-    if(a<0&&b>=NF){bi=-1}else if(a<0)bi=b;else if(b>=NF||a===b)bi=a;else if(b-a===1)bi=fi-a<.5?a:b;else{bi=a;bj=b;w=Math.round((fi-a)/(b-a)*24)/24;if(w>=1){bi=b;bj=-1;w=0}else if(w<=0){bj=-1;w=0}}}
+    if(a<0&&b>=NF){bi=-1}else if(a<0)bi=b;else if(b>=NF||a===b)bi=a;else if(b-a===1){if(cP>=PH.fan[1]&&cP<PH.close[0]){bi=fi-a<.5?a:b}else{bi=a;bj=b;w=Math.round((fi-a)*32)/32;if(w>=1){bi=b;bj=-1;w=0}else if(w<=0){bj=-1;w=0}}}else{bi=a;bj=b;w=Math.round((fi-a)/(b-a)*24)/24;if(w>=1){bi=b;bj=-1;w=0}else if(w<=0){bj=-1;w=0}}}
   const base=bi>=0?imgs[bi]:null,F=FR[SET];
   const key=[W,H,dpr,bi,bj,w,useOv?ovImg.src:'',useOv?ovA.toFixed(3):'',useOv&&ovPrev?ovPrev.src:''].join('|');if(key===shownKey)return false;shownKey=key;
   let top,bot;if(useOv){top=F.sTop[ovI];bot=F.sBot[ovI]}else if(bi>=0){const k=w>.5?bj:bi;top=F.top[k];bot=F.bot[k]}else{top=bot=F.top[0]}
@@ -910,7 +910,7 @@ function paint(){const dpr=Math.min(2,devicePixelRatio||1),W=rcv.clientWidth,H=r
     if(g.x>0){for(const[x0,x1]of[[g.x-1,g.x+g.w*.08],[g.x+g.w+1,g.x+g.w*.92]]){const gr=ctx.createLinearGradient(x0,0,x1,0);gr.addColorStop(0,bot);gr.addColorStop(1,bot+'00');ctx.fillStyle=gr;ctx.fillRect(Math.min(x0,x1),0,Math.abs(x1-x0),H)}}}
   setBg(bot);ral.classList.toggle('wait',!base&&!useOv);return true}
 function dTick(now){drawBusy=false;const dt=Math.min(.1,(now-(lastT||now))/1000);lastT=now;let busy=false;
-  const d=tP-cP;if(Math.abs(d)>1e-4){cP+=d*(1-Math.exp(-dt*14));busy=true}else cP=tP;
+  const d=tP-cP;if(Math.abs(d)>1e-4){cP+=d*(1-Math.exp(-dt*6));busy=true}else cP=tP;
   if(ovA<1){ovA=Math.min(1,(now-ovT)/420);busy=true}
   paint();if(busy)dKick()}
 function dKick(){if(!drawBusy){drawBusy=true;requestAnimationFrame(dTick)}}
