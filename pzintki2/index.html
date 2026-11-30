@@ -159,7 +159,9 @@ blockquote footer,.cite{display:block;margin-top:10px;font:400 .84rem/1.3 var(--
 .ba-h::after{content:"";position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M17 15l-6 7 6 7M27 15l6 7-6 7' fill='none' stroke='%2325272a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/44px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .ba-l{position:absolute;top:12px;font-size:.78rem;font-weight:600;background:rgba(37,39,42,.78);color:#fff;border-radius:6px;padding:3px 9px}
 .ba-l.l{left:12px}.ba-l.r{right:12px}
-.ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.ba{cursor:ew-resize}
+.ba input{position:absolute;left:0;bottom:0;width:100%;height:1px;opacity:0;margin:0;pointer-events:none}
+.ba:has(input:focus-visible){outline:2px solid var(--glow);outline-offset:3px}
 .ba-note{margin-top:8px;font-size:.78rem;color:var(--mute)}
 .rep-q{margin-top:30px;padding-left:18px;border-left:2px solid var(--glow-d)}
 .rep-price{margin-top:22px;font:500 1.3rem/1.3 var(--disp)}
@@ -1015,8 +1017,13 @@ if(GL){rLive=true;ral.classList.add('wait');addEventListener('scroll',rKick,{pas
 /* ---------- до и после ---------- */
 const ba=$('#ba'),baIn=$('input',ba);
 const baSet=v=>ba.style.setProperty('--x',v+'%');baIn.addEventListener('input',()=>baSet(baIn.value));
+/* тянуть за любую точку картинки, тап переносит границу туда */
+let baDrag=false,baTouched=false;const baAt=e=>{const r=ba.getBoundingClientRect(),v=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100));baSet(v.toFixed(1));baIn.value=v};
+ba.addEventListener('pointerdown',e=>{baDrag=true;baTouched=true;try{ba.setPointerCapture(e.pointerId)}catch(_){}baAt(e)});
+ba.addEventListener('pointermove',e=>{if(baDrag)baAt(e)});
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>ba.addEventListener(t,()=>{baDrag=false}));
 if(!RM){let done=false;new IntersectionObserver((es,io)=>{if(!es[0].isIntersecting||done)return;done=true;io.disconnect();
-  const t0=performance.now();const st=t=>{const k=Math.min(1,(t-t0)/1600),v=50+28*Math.sin(k*Math.PI*1.5)*(1-k);baSet(v.toFixed(1));baIn.value=v;if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)},{threshold:.6}).observe(ba)}
+  const t0=performance.now();const st=t=>{if(baTouched)return;const k=Math.min(1,(t-t0)/1600),v=50+28*Math.sin(k*Math.PI*1.5)*(1-k);baSet(v.toFixed(1));baIn.value=v;if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)},{threshold:.6}).observe(ba)}
 new IntersectionObserver((es,io)=>{if(es[0].isIntersecting){$('#days').classList.add('on');io.disconnect()}},{threshold:.6}).observe($('#days'));
 
 /* ---------- расчёт ---------- */
