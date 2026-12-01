@@ -620,7 +620,7 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
     if(openCur!==openGoal){openCur=cl(openCur+Math.sign(openGoal-openCur)*dt/.75);applyOpen();busy=true}
     if(matBusy){const k=1-Math.exp(-dt*7),a=matStep(mFac,facT,k),b=matStep(mTop,topT,k),u2=matStep(mUp,upT,k);matBusy=a||b||u2;syncT();busy=true}
     if(ex&&ex.tick&&ex.tick(dt))busy=true;
-    draw();chain=busy;if(busy)raf=requestAnimationFrame(tick)};
+    draw();chain=busy;if(busy&&!raf)raf=requestAnimationFrame(tick)}; /* kick() изнутри кадра не даёт второй цикл */
   const kick=()=>{if(!raf&&!dead&&kit){last=performance.now();chain=false;raf=requestAnimationFrame(tick)}};
   const snap=()=>{for(const p of['az','el','zm','ev','yw','pt'])cur[p]=goal[p];cur.b=goal.b.slice();nightCur=nightGoal;applyNight();tA=man>=0?man*aEnd:aEnd;applyAppear();openCur=openGoal;applyOpen();
     matStep(mFac,facT,1);matStep(mUp,upT,1);matStep(mTop,topT,1);syncT();matBusy=false;draw()};
