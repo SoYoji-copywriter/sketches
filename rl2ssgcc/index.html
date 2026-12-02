@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#eceeea">
 <title>Арко: перегородки и мебель на заказ в Якутске</title>
 <meta name="description" content="Концепт сайта для «Арко»: раздвижные и подвесные перегородки, 3D-комната и конструктор перегородки, заявка на замер, бот и CRM.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 30 30%27%3E%3Cpath d=%27M2 6l8 3v16l-8-3z%27 fill=%27%23ffa443%27/%3E%3Cpath d=%27M11 9l8-3v16l-8 3z%27 fill=%27%23f7861d%27/%3E%3Cpath d=%27M20 6l8 3v16l-8-3z%27 fill=%27%23ec6a0c%27/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-1 -6 36 34%27%3E%3Cpath d=%27M0 0l9.5 5.3v16.3L0 16.3zM12.2 0l9.5 5.3v16.3l-9.5-5.3zM24.4 0l9.5 5.3v16.3l-9.5-5.3z%27 fill=%27%23f47a14%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Didact+Gothic&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -55,9 +55,9 @@ section{scroll-margin-top:var(--hh)}
 
 /* знак: три створки, сложенные гармошкой */
 .mark{display:inline-flex;align-items:center;gap:10px;text-decoration:none}
-.mark svg{width:30px;height:30px;flex:none}
-.mark b{font:400 1.32rem/1 var(--disp);letter-spacing:.08em}
-.mark small{display:block;font-size:.66rem;color:var(--mute);letter-spacing:.02em;margin-top:2px}
+.mark .mk-i{width:35px;height:23px;flex:none}
+.mark .mk-w{display:block;width:59px;height:16px}
+.mark small{display:block;font-size:.66rem;color:var(--mute);letter-spacing:.02em;margin-top:4px}
 
 /* шапка */
 .hdr{position:sticky;top:0;z-index:50;height:var(--hh);background:rgba(236,238,234,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .3s,background-color .4s,color .4s}
@@ -87,8 +87,17 @@ body.in-night .hdr .mark small{color:#9ca197}
 .pane>*+*{border-top:3px solid var(--gold-l)}
 .hero-p{font-size:1.08rem;line-height:1.45;font-weight:500}
 .hero-kind{display:none;margin-top:34px;max-width:34ch;color:var(--ink2);font-size:1rem;border-left:3px solid var(--gold-l);padding-left:14px}
-.hero-btns{display:flex;flex-wrap:wrap;gap:10px}
+.hero-btns{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
 .hero-btns .btn{flex:1 1 170px}
+/* вторая кнопка: на телефоне подчёркнутая ссылка, на компьютере контурная */
+.lnk{font-weight:600;font-size:.98rem;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px;white-space:nowrap;padding:12px 0}
+@media(max-width:999px){
+  .pane{margin:0 10px 10px;background:rgba(240,242,238,.8)}
+  .pane>*{padding:12px 14px 13px}
+  .hero-p{font-size:1rem;line-height:1.4}
+  .hero-btns{gap:8px 16px}.hero-btns .btn{flex:0 1 auto;min-height:48px;padding:0 16px}.lnk{font-size:.94rem}
+  .hero-ph img{object-position:50% 34%}
+}
 @media(min-width:1000px){
   .hero{min-height:min(860px,calc(100svh - var(--hh) - 30px));grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
   .hero-ph{position:relative;grid-column:2;grid-row:1}
@@ -101,11 +110,13 @@ body.in-night .hdr .mark small{color:#9ca197}
   .pane{margin:0 -110px 0 0;max-width:560px}
   .pane>*{padding:22px 26px 24px}
   .hero-p{font-size:1.2rem}
+  .lnk{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border:1.5px solid currentColor;border-radius:4px;text-decoration:none;flex:1 1 170px;justify-content:center}
+  .lnk:hover{background:rgba(31,33,29,.06)}
 }
 @media(max-width:999px){.hero-col{display:contents}.hero-top{grid-row:1}.pane{grid-row:2}.hero{grid-template-rows:1fr auto}}
 
 /* главный момент: одна комната, две жизни */
-.mo{position:relative;height:620svh;--bg:#e4e3dc;--fg:var(--ink)}
+.mo{position:relative;height:680svh;--bg:#e4e3dc;--fg:var(--ink)}
 .mo-st{position:sticky;top:0;height:100svh;overflow:hidden;background:var(--bg);color:var(--fg);transition:color .4s}
 .mo-st canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .8s}
 .mo.gl .mo-st canvas{opacity:1}
@@ -121,16 +132,17 @@ body.in-night .hdr .mark small{color:#9ca197}
 .cap.sw{opacity:0}
 .cap b{display:block;font:400 clamp(1.45rem,6vw,2.1rem)/1.1 var(--disp)}
 .cap span{display:block;margin-top:6px;font-size:.95rem;opacity:.78}
-/* часы установки: кольцо 0-60 минут */
-.clock{position:absolute;right:14px;top:calc(var(--hh) + 14px);width:92px;text-align:center;transition:opacity .4s}
-.clock svg{width:92px;height:92px;display:block}
-.clock .tr{fill:none;stroke:currentColor;opacity:.16;stroke-width:3}
-.clock .pr{fill:none;stroke:var(--gold-l);stroke-width:3;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
-.clock .tk{stroke:currentColor;opacity:.35;stroke-width:1.2}
-.clock text{fill:currentColor;font:400 21px var(--disp);text-anchor:middle}
-.clock small{display:block;font-size:.72rem;opacity:.7;margin-top:2px;line-height:1.2}
-.mo.past-head .clock,.mo .clock{opacity:1}
-.mo:not(.run) .clock{opacity:0}
+/* минуты установки: огромная цифра за комнатой (DOM под прозрачным холстом), считает по прокрутке.
+   Контур золотом, заливка поднимается снизу, как вода в стакане */
+.mo-big{position:absolute;left:0;right:0;top:calc(var(--hh) + 4px);text-align:center;pointer-events:none;opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}
+.mo.big .mo-big{opacity:1;transform:none}
+.mo-big small{display:block;font:600 .74rem/1 var(--body);letter-spacing:.3em;text-transform:uppercase;color:var(--gold);padding-left:.3em}
+.mo-big .w{position:relative;display:inline-block;font:400 clamp(11rem,62vw,30rem)/.84 var(--disp);letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin-top:.04em}
+.mo-big .o{color:transparent;-webkit-text-stroke:1.5px rgba(176,135,63,.55)}
+.mo-big .f{position:absolute;inset:0;color:rgba(216,180,108,.3);clip-path:inset(calc((1 - var(--f,0))*100%) 0 0 0)}
+.mo.full .mo-big .f{color:rgba(216,180,108,.42)}
+/* подпись поверх комнаты: снизу фон сцены, чтобы текст читался и на 3D */
+.mo-scrim{position:absolute;left:0;right:0;bottom:0;height:34%;pointer-events:none;background:linear-gradient(rgba(0,0,0,0),var(--bg) 62%);opacity:.94;transition:background .4s}
 .dn{position:absolute;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;border:1.5px solid currentColor;border-radius:4px;overflow:hidden;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .4s,transform .4s}
 .mo.can-dn .dn{opacity:1;pointer-events:auto;transform:none}
 .dn button{padding:9px 14px;font-weight:600;font-size:.88rem}
@@ -138,8 +150,9 @@ body.in-night .hdr .mark small{color:#9ca197}
 .dn button[aria-pressed=true] span{color:var(--bg)}
 .tap-h{position:absolute;right:14px;bottom:calc(50px + env(safe-area-inset-bottom));font-size:.78rem;opacity:0;transition:opacity .4s}
 .mo.can-dn .tap-h{opacity:.7}
-@media(max-width:699px){.cap{bottom:calc(128px + env(safe-area-inset-bottom))}.dn{left:16px;right:auto;bottom:calc(66px + env(safe-area-inset-bottom))}.tap-h{left:16px;right:auto;bottom:calc(40px + env(safe-area-inset-bottom))}.clock{width:76px}.clock svg{width:76px;height:76px}}
-@media(min-width:1000px){.mo{height:560svh}.mo-head{left:48px;top:calc(var(--hh) + 34px)}.cap{left:48px;bottom:56px}.clock{right:48px;top:calc(var(--hh) + 34px);width:120px}.clock svg{width:120px;height:120px}.dn{right:48px;bottom:56px}.tap-h{right:48px;bottom:24px}}
+@media(max-width:699px){.cap{bottom:calc(96px + env(safe-area-inset-bottom))}.dn{left:16px;right:auto;bottom:calc(40px + env(safe-area-inset-bottom))}.tap-h{left:auto;right:16px;bottom:calc(50px + env(safe-area-inset-bottom));max-width:16ch;text-align:right;line-height:1.25}}
+@media(min-width:1000px){.mo{height:600svh}.mo-head{left:48px;top:calc(var(--hh) + 34px)}.cap{left:48px;bottom:56px}.dn{right:48px;bottom:56px}.tap-h{right:48px;bottom:24px}
+  .mo-big{left:auto;right:3vw;top:calc(var(--hh) + 9vh);text-align:right}.mo-big small{font-size:.9rem;padding-right:.6em}.mo-big .w{font-size:clamp(15rem,25vw,28rem)}.mo-scrim{height:26%}}
 /* без 3D: фото и переключатель дня и вечера */
 .mo.flat{height:auto}
 .mo.flat .mo-st{position:relative;height:auto;min-height:0;padding:70px 0 40px;display:flex;flex-direction:column}
@@ -147,15 +160,17 @@ body.in-night .hdr .mark small{color:#9ca197}
 .mo.flat .mo-st canvas{display:none}
 .mo.flat .mo-fb{display:block;position:relative;height:62svh;margin-top:120px}
 .mo.flat .mo-head{position:relative;top:auto;left:auto;right:auto;padding:0 16px}
-.mo.flat .clock{display:none}
+.mo.flat .mo-big,.mo.flat .mo-scrim{display:none}
 .mo.flat .cap{position:relative;left:auto;bottom:auto;padding:18px 16px 0}
 .mo.flat .dn{position:relative;right:auto;bottom:auto;left:auto;margin:16px;opacity:1;pointer-events:auto;transform:none;display:inline-flex}
 .mo.flat .tap-h{display:none}
 .mo.flat .mo-fb{margin-top:20px}
 
 /* как это происходит: неделя */
-.how{padding:84px 0 70px;background:var(--frost)}
-.week{list-style:none;margin-top:40px;position:relative;display:grid;gap:30px}
+.how{padding:70px 0 60px;background:var(--frost)}
+/* фон вытекает из последнего цвета сцены (днём светлый, вечером тёмный) */
+.how.flow{padding-top:calc(14svh + 60px);background:linear-gradient(var(--mo-end,#e4e3dc) 0,color-mix(in srgb,var(--mo-end,#e4e3dc) 45%,var(--frost)) 7svh,var(--frost) 19svh)}
+.week{list-style:none;margin-top:32px;position:relative;display:grid;gap:22px}
 .week::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:var(--gold-l)}
 .week li{position:relative;padding-left:34px}
 .week li::before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;border:2px solid var(--gold);background:var(--frost);border-radius:50%}
@@ -165,7 +180,7 @@ body.in-night .hdr .mark small{color:#9ca197}
 .week p{color:var(--ink2);margin-top:6px;max-width:40ch}
 .week .qt{margin-top:10px;font-size:.92rem;color:var(--ink);border-left:2px solid var(--frost3);padding-left:10px}
 .week .qt cite{display:block;font-style:normal;color:var(--mute);font-size:.8rem;margin-top:2px}
-@media(min-width:1000px){.how{padding:130px 0 110px}
+@media(min-width:1000px){.how{padding:110px 0 100px}.how.flow{padding-top:calc(16svh + 80px)}
   .week{grid-template-columns:repeat(4,1fr);gap:36px;margin-top:64px;padding-top:34px}
   .week::before{left:0;right:0;top:7px;bottom:auto;width:auto;height:2px}
   .week li{padding:20px 0 0}.week li::before{top:-34px}}
@@ -222,7 +237,7 @@ body.in-night .hdr .mark small{color:#9ca197}
   .ctrls{padding:4px 0 0}}
 
 /* работы */
-.works{padding:84px 0 70px}
+.works{padding:80px 0 64px}
 .rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:30px 16px 8px;scroll-padding:0 16px;scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
 .work{flex:0 0 80%;scroll-snap-align:start;display:flex;flex-direction:column}
@@ -237,27 +252,19 @@ body.in-night .hdr .mark small{color:#9ca197}
   .rail{display:grid;grid-template-columns:repeat(3,1fr);gap:46px 34px;overflow:visible;max-width:1320px;margin:0 auto;padding:54px 48px 0}
   .work:nth-child(3n+2){margin-top:70px}.work:nth-child(3n+2) figure{aspect-ratio:3/4}
   .rail-hint{display:none}}
-/* и мебель */
-.mebel{display:grid;gap:18px;margin-top:70px}
-.mebel h3{font-size:clamp(1.8rem,7vw,2.6rem)}
-.meb{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.meb figure{position:relative}
-.meb figure:first-child{grid-column:1/-1}
-.meb img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
-.meb figcaption{font-size:.9rem;margin-top:8px;color:var(--ink2)}
-.meb figcaption b{display:block;color:var(--ink);font-weight:600}
-@media(min-width:1000px){.mebel{grid-template-columns:1fr 2fr;gap:48px;margin-top:120px;align-items:start}.meb{grid-template-columns:1.4fr 1fr 1fr}.meb figure:first-child{grid-column:auto}.meb img{aspect-ratio:3/4}}
+/* и мебель: одна полоса */
+.mebel{display:grid;gap:14px;margin-top:56px;border-top:1px solid var(--line);padding-top:22px}
+.meb-t{font-size:1rem;color:var(--ink2);max-width:58ch}
+.meb-t b{color:var(--ink);font-weight:600}
+.meb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.meb img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover}
+.meb figcaption{font-size:.8rem;margin-top:6px;color:var(--ink2);line-height:1.25}
+@media(min-width:1000px){.mebel{grid-template-columns:1fr 2fr;gap:48px;margin-top:100px;align-items:center;padding-top:34px}.meb-t{font-size:1.1rem}.meb{gap:16px}.meb img{aspect-ratio:4/3}.meb figcaption{font-size:.9rem}}
 
-/* рассрочка */
-.pay{background:var(--sage-d);color:var(--snow);padding:80px 0}
-.pay .lead{color:#c7cdc1}
-.pay-q{margin-top:34px;border-left:3px solid var(--gold-l);padding-left:18px}
-.pay-q p{font:400 1.3rem/1.35 var(--disp)}
-.pay-q cite{display:block;margin-top:10px;font-style:normal;font-size:.86rem;color:#aab1a4}
-.promo{margin-top:34px;border:3px solid var(--gold-l);padding:18px;display:grid;gap:6px}
-.promo b{font:400 1.45rem/1.15 var(--disp)}
-.promo span{font-size:.9rem;color:#c7cdc1}
-@media(min-width:1000px){.pay{padding:120px 0}.pay .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:80px;align-items:start}.pay-q{margin-top:0}}
+/* рассрочка: одна строка с цитатой в заявке */
+.pay-l{margin-top:16px;border-left:3px solid var(--gold-l);padding-left:12px;font-size:.95rem;color:var(--ink2);max-width:46ch}
+.pay-l b{color:var(--ink);font-weight:600}
+.pay-l cite{display:block;font-style:normal;font-size:.8rem;color:var(--mute);margin-top:3px}
 
 /* отзывы */
 .rev{padding:84px 0 60px}
@@ -266,11 +273,11 @@ body.in-night .hdr .mark small{color:#9ca197}
 .big-q{margin-top:34px}
 .big-q p{font:400 clamp(1.55rem,6.4vw,2.5rem)/1.2 var(--disp);max-width:30ch}
 .big-q cite,.rq cite{display:block;font-style:normal;font-size:.86rem;color:var(--mute);margin-top:10px}
-.rqs{display:grid;gap:26px;margin-top:44px}
+.rqs{display:grid;gap:22px;margin-top:36px}
 .rq{border-top:1px solid var(--line);padding-top:16px}
 .rq p{font-size:1.02rem}
 .rq .yk{font:400 1.2rem var(--disp);color:var(--sage)}
-@media(min-width:1000px){.rev{padding:130px 0 100px}.rqs{grid-template-columns:repeat(4,1fr);gap:30px;margin-top:70px}}
+@media(min-width:1000px){.rev{padding:110px 0 90px}.rev .wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:20px 70px;align-items:end}.rev h2,.rev-top{grid-column:1}.big-q{grid-column:1}.rqs{grid-column:2;grid-row:1/4;margin-top:0}}
 
 /* заявка */
 .zm{background:var(--frost2);padding:80px 0}
@@ -417,18 +424,22 @@ body>footer p+p{margin-top:6px}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="logo" viewBox="0 0 30 30"><path d="M2 6l8 3v16l-8-3z" fill="#ffa443"/><path d="M11 9l8-3v16l-8 3z" fill="#f7861d"/><path d="M20 6l8 3v16l-8-3z" fill="#ec6a0c"/></symbol>
+  <defs><linearGradient id="lgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9d24"/><stop offset=".55" stop-color="#f7801a"/><stop offset="1" stop-color="#ef5f0c"/></linearGradient></defs>
+  <!-- знак Арко по их логотипу с фото 004 и 028: три створки-параллелограмма с оранжевым градиентом -->
+  <symbol id="logo" viewBox="-.5 -.5 35 23"><path d="M0 0l9.5 5.3v16.3L0 16.3zM12.2 0l9.5 5.3v16.3l-9.5-5.3zM24.4 0l9.5 5.3v16.3l-9.5-5.3z" fill="url(#lgA)"/></symbol>
+  <!-- надпись АРКО: геометрический шрифт, «А» без перекладины с засечкой внутри, как в оригинале -->
+  <symbol id="word" viewBox="0 0 81.2 22"><g fill="none" stroke="currentColor" stroke-width="2.6"><path d="M1.3 21L9.7 1.4 18.1 21M5.1 12.9l3.9 3.6" stroke-linejoin="miter"/><path d="M24.6 21V2.3h6a5.3 5.3 0 0 1 0 10.6h-6"/><path d="M41.6 1v20M53.6 1.2L42.9 11.4M47.2 7.6L54.4 21"/><ellipse cx="70.4" cy="11.1" rx="9.4" ry="9.5"/></g></symbol>
 </svg>
 <div class="bar">Концепт сайта для «Арко». Подготовил Максим, <a href="tel:+79048221677">+7 904 822-16-77</a></div>
 
 <header class="hdr">
   <div class="wrap">
-    <a class="mark" href="#top" aria-label="Арко, наверх"><svg aria-hidden="true"><use href="#logo"/></svg><span><b>АРКО</b><small>перегородки и мебель</small></span></a>
+    <a class="mark" href="#top" aria-label="Арко, наверх"><svg class="mk-i" aria-hidden="true"><use href="#logo"/></svg><span><svg class="mk-w" aria-hidden="true"><use href="#word"/></svg><small>перегородки и мебель</small></span></a>
     <nav class="nav" aria-label="Разделы">
       <a href="#komnata">Как это выглядит</a>
       <a href="#raschet">Расчёт</a>
-      <a href="#raboty">Работы</a>
       <a href="#crm">Как видит менеджер<span class="badge" id="navBadge" hidden>1</span></a>
+      <a href="#raboty">Работы</a>
       <a href="#kontakty">Контакты</a>
     </nav>
     <a class="btn btn-o sm" href="#zamer">Замер</a>
@@ -447,10 +458,10 @@ body>footer p+p{margin-top:6px}
       <p class="hero-kind">Раздвижные и подвесные. Профиль чёрный, белый или золото, стекло матовое, прозрачное, тонированное, рифлёное или зеркало.</p>
     </div>
     <div class="pane">
-      <p class="hero-p">Одна комната станет двумя за час. Замер в субботу, во вторник перегородка уже стоит.</p>
+      <p class="hero-p">Одна комната станет двумя: створки готовим в цехе, дома ставим за пару часов.</p>
       <div class="hero-btns">
-        <a class="btn btn-or" href="#raschet">Рассчитать перегородку</a>
-        <a class="btn btn-o" href="#zamer">Бесплатный замер</a>
+        <a class="btn btn-or" href="#raschet">Рассчитать цену</a>
+        <a class="lnk" href="#zamer">Бесплатный замер</a>
       </div>
     </div>
   </div>
@@ -459,28 +470,25 @@ body>footer p+p{margin-top:6px}
 <section class="mo" id="komnata" aria-label="Одна комната, две жизни: перегородка в 3D">
   <div class="mo-st" id="moSt">
     <div class="mo-fb" id="moFb"><img src="img/room-fb.webp" width="1000" height="870" loading="lazy" alt="Перегородка Арко в золотом профиле делит комнату на гостиную и спальню"></div>
-    <canvas id="rc" aria-label="3D-комната: перегородка встаёт по прокрутке"></canvas>
+    <div class="mo-big" id="moBig" aria-hidden="true"><small>минут установки</small><span class="w"><span class="o" id="bigO">0</span><span class="f" id="bigF">0</span></span></div>
+    <canvas id="rc" aria-label="3D-комната: перегородка встаёт по прокрутке, потом проход в спальню на уровне глаз"></canvas>
+    <div class="mo-scrim" aria-hidden="true"></div>
     <div class="mo-head"><h2>Одна комната, две&nbsp;жизни</h2><p>Листайте: поставим перегородку прямо здесь.</p></div>
-    <div class="clock" aria-hidden="true">
-      <svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="44"/><circle class="pr" id="clkArc" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="276.5"/>
-        <g id="clkTicks"></g><text x="50" y="58" id="clkT">0</text></svg>
-      <small>минут<br>установки</small>
-    </div>
     <div class="cap" id="cap" aria-live="polite"><b id="cap1">Это одна комната.</b><span id="cap2">Спальня и кухня в одном воздухе.</span></div>
     <div class="dn" role="group" aria-label="Время суток"><button type="button" data-n="0" aria-pressed="true"><span>День</span></button><button type="button" data-n="1" aria-pressed="false"><span>Вечер</span></button></div>
     <p class="tap-h" id="tapH">Коснитесь стекла: створки поедут</p>
   </div>
 </section>
 
-<section class="how" id="kak">
+<section class="how flow" id="kak">
   <div class="wrap">
     <h2>Суббота: заявка. Вторник: перегородка стоит.</h2>
-    <p class="lead">Так пишут клиенты в отзывах. Вот как проходит неделя.</p>
+    <p class="lead">Так было у Mr. MakSik, отзыв в 2ГИС. Бывает дольше: срок зависит от проёма и стекла.</p>
     <ol class="week">
-      <li><span class="day">Суббота, утро</span><h3>Заявка онлайн</h3><p>Пишете в Telegram, WhatsApp или здесь на сайте. Ездить никуда не нужно.</p><p class="qt">«Всё оформляется онлайн, никуда ездить не надо»<cite>Mr. MakSik, ноябрь 2025</cite></p></li>
-      <li><span class="day">Суббота, через пару часов</span><h3>Замер и макет</h3><p>Замерщик снимает размеры, показывает профиль и стекло и тут же рисует макет.</p><p class="qt">«Написала, через 2 часа приехали, взяли замер»<cite>Наталья Анисимова, июль 2025</cite></p></li>
-      <li><span class="day">Понедельник</span><h3>Свой цех</h3><p>Режем профиль и собираем створки у себя. Дома не пилим, поэтому без пыли.</p></li>
-      <li><span class="day">Вторник</span><h3>Установка за час</h3><p>Ставим, показываем, как ходят створки, подметаем и забираем мусор с собой.</p><p class="qt">«Всё прибрали, подмели и мусор с собой забрали»<cite>Ана Ч., март 2025</cite></p></li>
+      <li><span class="day">Суббота, утро</span><h3>Заявка онлайн</h3><p>Telegram, WhatsApp или форма здесь. «Всё оформляется онлайн, никуда ездить не надо».</p></li>
+      <li><span class="day">Через пару часов</span><h3>Замер и макет</h3><p>Замерщик снимает размеры и тут же рисует макет.</p></li>
+      <li><span class="day">Понедельник</span><h3>Свой цех</h3><p>Режем профиль и собираем створки у себя, поэтому дома без пыли.</p></li>
+      <li><span class="day">Вторник</span><h3>Установка</h3><p>Пару часов. Потом подметаем и забираем мусор с собой.</p></li>
     </ol>
   </div>
 </section>
@@ -518,56 +526,12 @@ body>footer p+p{margin-top:6px}
   </div>
 </section>
 
-<section class="works" id="raboty">
-  <div class="wrap">
-    <h2>Работы</h2>
-    <p class="lead">Перегородки, которые мы поставили в Якутске. Нажмите «Хочу такую же», и она встанет в конструктор.</p>
-  </div>
-  <div class="rail" id="rail"></div>
-  <p class="rail-hint">листайте вбок</p>
-  <div class="wrap mebel">
-    <div><h3>И мебель</h3><p class="lead">Кухни, шкафы-купе и гардеробные делаем в том же цехе. До 31 декабря проект кухни в подарок.</p></div>
-    <div class="meb">
-      <figure><img src="img/m046.webp" width="820" height="771" loading="lazy" alt="Кухня Арко: белые фасады до потолка, фартук под дуб, остров"><figcaption><b>Кухни под потолок</b>белые фасады, дуб, остров</figcaption></figure>
-      <figure><img src="img/m009.webp" width="820" height="1027" loading="lazy" alt="Гардеробная за стеклом в чёрной раме"><figcaption><b>Гардеробная за стеклом</b>кот проверил первым</figcaption></figure>
-      <figure><img src="img/m063.webp" width="820" height="771" loading="lazy" alt="Шкаф и перегородка в золотом профиле"><figcaption><b>Шкаф и перегородка</b>в одном проекте</figcaption></figure>
-    </div>
-  </div>
-</section>
-
-<section class="pay" id="rassrochka">
-  <div class="wrap">
-    <div>
-      <h2>Можно в рассрочку</h2>
-      <p class="lead">Платить частями можно, условия обсудим на замере. Бывает, дарим подарки по акции: в начале года клиенты увозили аэрогриль.</p>
-      <div class="promo"><b>Проект кухни в подарок и бесплатный замер</b><span>до 31 декабря 2026</span></div>
-    </div>
-    <blockquote class="pay-q">
-      <p>«Я честно объяснила ребятам свою ситуацию и попросила сделать заказ в долг на 1,5 месяца. Они сразу же согласились и без лишних вопросов пошли мне навстречу».</p>
-      <cite>Татьяна Иванова, перегородка со шкафами, сентябрь 2026</cite>
-    </blockquote>
-  </div>
-</section>
-
-<section class="rev" id="otzyvy">
-  <div class="wrap">
-    <h2>Что пишут</h2>
-    <p class="rev-top"><b>4,8</b> в 2ГИС, 150 отзывов</p>
-    <blockquote class="big-q"><p>«В субботу замерили, сегодня установили. На 6 этаж пешком занесли стеклянные двери!»</p><cite>Mr. MakSik, ноябрь 2025</cite></blockquote>
-    <div class="rqs">
-      <blockquote class="rq"><p>«Очень рада, что комната и кухня теперь раздельно».</p><cite>Надежда Ядреева, август 2026</cite></blockquote>
-      <blockquote class="rq"><p>«Теперь у детей есть отдельные комнаты, разделённые двухэтажной кроватью и раздвижной перегородкой».</p><cite>Елена Неспанова, май 2025</cite></blockquote>
-      <blockquote class="rq"><p>«В этот же день сделали замеры, на следующий буквально за 15-20 минут поставили стену».</p><cite>Ирина, март 2025</cite></blockquote>
-      <blockquote class="rq"><p><span class="yk">Махтал</span> за оперативность! Классную минималистичную трёхдверную перегородку заказали, быстро всё установили.</p><cite>Александр Илларионов, февраль 2026</cite></blockquote>
-    </div>
-  </div>
-</section>
-
 <section class="zm" id="zamer">
   <div class="wrap">
     <div>
       <h2>Заявка на замер</h2>
       <p class="lead">Замер бесплатный. Замерщик может приехать в тот же день и нарисует макет на месте.</p>
+      <p class="pay-l"><b>Можно в рассрочку.</b> «Попросила сделать заказ в долг на 1,5 месяца. Они сразу же согласились» <cite>Татьяна Иванова, сентябрь 2026</cite></p>
     </div>
     <div>
     <form class="blank" id="orderForm" novalidate>
@@ -607,6 +571,35 @@ body>footer p+p{margin-top:6px}
     </div>
   </div>
   <div class="kb" id="kb"></div>
+</section>
+
+<section class="works" id="raboty">
+  <div class="wrap">
+    <h2>Работы</h2>
+    <p class="lead">Перегородки, которые мы поставили в Якутске. Нажмите «Хочу такую же», и она встанет в конструктор.</p>
+  </div>
+  <div class="rail" id="rail"></div>
+  <p class="rail-hint">листайте вбок</p>
+    <div class="wrap mebel">
+    <p class="meb-t"><b>И мебель в том же цехе:</b> кухни, шкафы-купе, гардеробные. До 31 декабря 2026 проект кухни в подарок.</p>
+    <div class="meb">
+      <figure><img src="img/m046.webp" width="820" height="771" loading="lazy" alt="Кухня Арко: белые фасады до потолка, фартук под дуб, остров"><figcaption>Кухня под потолок</figcaption></figure>
+      <figure><img src="img/m009.webp" width="820" height="1027" loading="lazy" alt="Гардеробная за стеклом в чёрной раме, у двери кот"><figcaption>Гардеробная за стеклом</figcaption></figure>
+      <figure><img src="img/m063.webp" width="820" height="771" loading="lazy" alt="Шкаф и перегородка в золотом профиле"><figcaption>Шкаф и перегородка</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="rev" id="otzyvy">
+  <div class="wrap">
+    <h2>Что пишут</h2>
+    <p class="rev-top"><b>4,8</b> в 2ГИС, 150 отзывов</p>
+    <blockquote class="big-q"><p>«В субботу замерили, сегодня установили. На 6 этаж пешком занесли стеклянные двери!»</p><cite>Mr. MakSik, ноябрь 2025</cite></blockquote>
+    <div class="rqs">
+      <blockquote class="rq"><p>«Очень рада, что комната и кухня теперь раздельно».</p><cite>Надежда Ядреева, август 2026</cite></blockquote>
+      <blockquote class="rq"><p><span class="yk">Махтал</span> за оперативность! Классную минималистичную трёхдверную перегородку заказали, быстро всё установили.</p><cite>Александр Илларионов, февраль 2026</cite></blockquote>
+    </div>
+  </div>
 </section>
 
 <section class="ct" id="kontakty">
@@ -690,46 +683,71 @@ const snapshot=()=>{const[lo,hi]=priceOf(C);return{t:tName(C),d:m1(C.w)+' × '+m
 let push=()=>{},syncUI=()=>{};
 
 /* ---------- главный момент ---------- */
-const mo=$('#komnata'),moSt=$('#moSt'),rcv=$('#rc'),cap=$('#cap'),cap1=$('#cap1'),cap2=$('#cap2'),clkT=$('#clkT'),clkArc=$('#clkArc');
-$('#clkTicks').innerHTML=Array.from({length:12},(_,i)=>{const a=i/12*Math.PI*2,r1=i%3?38:35.5,r2=40;return `<line class="tk" x1="${50+Math.sin(a)*r1}" y1="${50-Math.cos(a)*r1}" x2="${50+Math.sin(a)*r2}" y2="${50-Math.cos(a)*r2}"/>`}).join('');
-const PH={frame:[.07,.2],pan:[.21,.57],end:[.57,.63],open:[.67,.72],close:[.73,.79],eve:[.82,.9]};
-let rApi=null,rLive=false,manualN=null,nightNow=0,capKey='';
+const mo=$('#komnata'),moSt=$('#moSt'),rcv=$('#rc'),cap=$('#cap'),cap1=$('#cap1'),cap2=$('#cap2'),bigO=$('#bigO'),bigF=$('#bigF'),moBig=$('#moBig');
+/* доли прокрутки: профиль, створки, итог, створки разъехались, проход на уровне глаз (вход, порог, спальня, подъём, общий план), створки закрылись, вечер */
+const PH={frame:[.05,.15],pan:[.16,.41],end:[.41,.47],open:[.47,.52],in:[.52,.58],thru:[.58,.65],bed:[.65,.71],up:[.73,.78],out:[.78,.83],close:[.82,.86],eve:[.86,.94]};
+let rApi=null,rLive=false,manualN=null,nightNow=0,capKey='',camOn=false,minShown=-1;
 const BG_D=[228,227,220],BG_N=[27,31,26];
-function setNightLook(n){nightNow=n;const c=BG_D.map((v,i)=>Math.round(v+(BG_N[i]-v)*n));mo.style.setProperty('--bg',`rgb(${c})`);
+function setNightLook(n){nightNow=n;const c=BG_D.map((v,i)=>Math.round(v+(BG_N[i]-v)*n)),bg=`rgb(${c})`;mo.style.setProperty('--bg',bg);
+  /* следующая секция начинается цветом сцены и вытекает в светлый фон */
+  document.documentElement.style.setProperty('--mo-end',bg);
   mo.style.setProperty('--fg',n>.5?'#eef0ea':'#1f211d');document.body.classList.toggle('in-night',n>.5&&document.body.classList.contains('in-mo'));
   $$('.dn button').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.n)===(n>.5?1:0)));mo.style.setProperty('--nf',n)}
 function caption(k,a,b){if(k===capKey)return;capKey=k;if(RM||!rLive){cap1.textContent=a;cap2.textContent=b;return}
   cap.classList.add('sw');clearTimeout(caption.t);caption.t=setTimeout(()=>{cap1.textContent=a;cap2.textContent=b;cap.classList.remove('sw')},260)}
 function moProg(){const r=mo.getBoundingClientRect(),span=r.height-moSt.offsetHeight;return span>0?cl(-r.top/span):0}
+/* проход на уровне глаз: от кухни к открытому проёму, порог, спальня, шаг назад из комнаты и обратно на общий план.
+   Кадры в метрах комнаты (room3d.js): перегородка по x=-0,45, кровать у зелёной стены слева, стол и кухня справа */
+function eyeShots(){const port=innerWidth<innerHeight,f=port?60:46;return[
+  {pos:[2,1.5,1.3],target:[-2.3,1,1.25],fov:f,sx:0,sy:0},
+  {pos:[-.3,1.52,1.5],target:[-2.4,.85,.95],fov:f,sx:0,sy:0},
+  {pos:[-1.2,1.5,1.75],target:[-2.4,.7,.4],fov:f,sx:0,sy:0},
+  {pos:[-2.7,2.1,5.4],target:[-1.2,1,1.2],fov:port?52:40,sx:0,sy:0}]}
+function camAt(p){if(!rApi)return;
+  if(p<PH.in[0]||p>PH.out[1]){if(camOn){camOn=false;rApi.shot(null,.25);rApi.eye(0)}return}
+  camOn=true;const E=eyeShots(),k=a=>sm(seg(p,...a));rApi.eye(p>PH.in[0]+.03&&p<PH.out[1]-.01?1:0);
+  if(p<PH.in[1])rApi.blend({},E[0],k(PH.in));
+  else if(p<PH.thru[1])rApi.blend(E[0],E[1],k(PH.thru));
+  else if(p<PH.up[0])rApi.blend(E[1],E[2],k(PH.bed));
+  else if(p<PH.up[1])rApi.blend(E[2],E[3],k(PH.up));
+  else rApi.blend(E[3],{},k(PH.out))}
+/* на телефоне комната чуть выше центра: под ней подпись */
+const looks=()=>innerWidth<innerHeight?{sy:.035,zm:1}:{sy:.06,zm:1};
 let mBusy=false;
 function moFrame(){mBusy=false;if(!rLive)return;const p=moProg();
   const frame=seg(p,...PH.frame),n=4,step=(PH.pan[1]-PH.pan[0])/n,pan=Array.from({length:n},(_,i)=>seg(p,PH.pan[0]+i*step,PH.pan[0]+(i+.92)*step));
   const slide=p<PH.close[0]?seg(p,...PH.open):1-seg(p,...PH.close);
   if(p<PH.open[0]-.03)manualN=null;
   const autoN=seg(p,...PH.eve),nt=manualN===null?autoN:manualN;
-  if(rApi){rApi.scene({frame,pan,slide,cam:seg(p,.18,.95)});rApi.night(nt)}
-  if(manualN===null||true)setNightLook(nt);
-  const mins=Math.round(60*seg(p,PH.frame[0],PH.end[1]));clkT.textContent=mins;clkArc.style.strokeDashoffset=(276.5*(1-mins/60)).toFixed(1);
-  mo.classList.toggle('past-head',p>.05);mo.classList.toggle('run',p>.04);mo.classList.toggle('can-dn',p>PH.end[1]);
+  if(rApi){rApi.scene({frame,pan,slide,cam:seg(p,.16,.47)});rApi.night(nt);camAt(p)}
+  setNightLook(nt);
+  /* минуты: от первого профиля до последней створки */
+  const fm=seg(p,PH.frame[0],PH.end[0]-.01),mins=Math.round(60*fm);
+  if(mins!==minShown){minShown=mins;bigO.textContent=bigF.textContent=mins}moBig.style.setProperty('--f',fm.toFixed(3));
+  mo.classList.toggle('big',p>PH.frame[0]-.02&&p<PH.open[1]);mo.classList.toggle('full',mins>=60);
+  mo.classList.toggle('past-head',p>.04);mo.classList.toggle('run',p>.03);mo.classList.toggle('can-dn',p>PH.end[1]);
   if(p<PH.frame[0])caption('a','Это одна комната.','Спальня и кухня в одном воздухе.');
   else if(p<PH.pan[0])caption('b','Профиль выходит из стены.','Трек крепим к потолку, стартовый профиль к стене.');
   else if(p<PH.end[0])caption('c','Створки встают по одной.','Всё подготовлено в цехе, поэтому дома без пыли.');
-  else if(p<PH.open[0])caption('d','60 минут, и комнат две.','«Установили за 1 час». Анна Габышева, 2ГИС');
-  else if(p<PH.eve[0])caption('e','Створки ходят легко.','Места для открывания не нужно: удобно в небольшой квартире.');
+  else if(p<PH.open[0])caption('d','60 минут, и комнат две.','«Установили за 1 час», пишет Анна Габышева. Так бывает не всегда: срок зависит от проёма.');
+  else if(p<PH.thru[0])caption('e','Створки разъезжаются.','Места для открывания не нужно: створки едут вдоль трека.');
+  else if(p<PH.up[0])caption('g','Пара шагов, и вы в спальне.','Створки собраны по краям, проход свободный.');
+  else if(p<PH.close[0])caption('i','Свет из окна общий на обе половины.','Стекло делит комнату, но не крадёт свет.');
+  else if(p<PH.eve[0])caption('h','Закрыли створки, и спальня отдельно.','А кухня и стол остаются в светлой половине.');
   else caption('f','Вечером за стеклом горит свет спальни.','Матовое стекло пропускает свет, но не взгляд.');
   const inMo=p>0&&p<.999;document.body.classList.toggle('in-mo',inMo);document.body.classList.toggle('in-night',inMo&&nightNow>.5)}
 const mKick=()=>{if(!mBusy){mBusy=true;requestAnimationFrame(moFrame)}};
 $$('.dn button').forEach(b=>b.addEventListener('click',()=>{const v=+b.dataset.n;manualN=v;if(rApi)rApi.night(v);setNightLook(v);
-  if(rLive)caption(v?'f':'g',v?'Вечером за стеклом горит свет спальни.':'Днём свет из окна проходит в обе зоны.',v?'Матовое стекло пропускает свет, но не взгляд.':'Стекло не крадёт свет у второй половины комнаты.')}));
+  if(rLive)caption(v?'f':'k',v?'Вечером за стеклом горит свет спальни.':'Днём свет из окна проходит в обе зоны.',v?'Матовое стекло пропускает свет, но не взгляд.':'Стекло не крадёт свет у второй половины комнаты.')}));
 function moFlat(){rLive=false;$('.mo-head p').textContent='Перегородка делит комнату на две зоны и не крадёт свет.';mo.classList.remove('gl');mo.classList.add('flat','can-dn');document.body.classList.remove('in-mo');
-  cap1.textContent='Одна комната за час становится двумя.';cap2.textContent='Переключите день и вечер: матовое стекло пропускает свет, но не взгляд.'}
-if(GL){rLive=true;addEventListener('scroll',mKick,{passive:true});addEventListener('resize',mKick);
+  cap1.textContent='Одна комната становится двумя.';cap2.textContent='Переключите день и вечер: матовое стекло пропускает свет, но не взгляд.'}
+if(GL){rLive=true;addEventListener('scroll',mKick,{passive:true});addEventListener('resize',()=>{if(rApi)rApi.look(looks());mKick()});
   let asked=false;
   new IntersectionObserver((es,io)=>{if(!es[0].isIntersecting||asked)return;asked=true;io.disconnect();
     let dead=false;const to=setTimeout(()=>{dead=true;moFlat()},9000);
     import('./room3d.js').then(m=>m.mount(rcv,{mode:'room',quality:QUAL,maxDpr:1.6,onFail:()=>{dead=true;moFlat()},onTap:()=>{}})).then(a=>{clearTimeout(to);
       if(dead){a&&a.dispose();return}if(!a){moFlat();return}
-      rApi=a;rApi.scene({frame:0,pan:[0,0,0,0],slide:0,cam:0});rApi.night(0);rApi.snap();mo.classList.add('gl');moFrame()}).catch(()=>{clearTimeout(to);moFlat()});
+      rApi=a;rApi.look(looks());rApi.scene({frame:0,pan:[0,0,0,0],slide:0,cam:0});rApi.night(0);rApi.snap();mo.classList.add('gl');moFrame()}).catch(()=>{clearTimeout(to);moFlat()});
   },{rootMargin:'150% 0px'}).observe(mo);
   mKick();
 }else moFlat();
@@ -794,13 +812,10 @@ new IntersectionObserver(es=>document.body.classList.toggle('in-cfg',es[0].isInt
 const WORKS=[
  {img:'082',w:900,h:846,t:'Гостиная и зелёная спальня',g:'матовое стекло',cfg:{w:3.2,h:2.7,n:3,profile:'gold',glass:'matte',type:'slide'}},
  {img:'025',w:900,h:1128,t:'Гардеробная за стеклом',g:'прозрачное стекло',cfg:{w:2.2,h:2.7,n:2,profile:'black',glass:'clear',type:'slide'}},
- {img:'001',w:900,h:634,t:'Спальное место в студии',g:'матовое стекло, решётка',cfg:{w:2.6,h:2.6,n:2,profile:'black',glass:'matte',type:'slide'}},
  {img:'073',w:900,h:1128,t:'Перегородка в гостиной',g:'тонированное рифлёное',cfg:{w:2.8,h:2.7,n:3,profile:'black',glass:'flute',type:'slide'}},
  {img:'041',w:900,h:1128,t:'Спальня в золотом профиле',g:'матовое стекло',cfg:{w:2.4,h:2.7,n:2,profile:'gold',glass:'matte',type:'hang'}},
  {img:'021',w:900,h:634,t:'Спальня с зеркальной створкой',g:'матовое стекло и зеркало',cfg:{w:3.0,h:2.7,n:3,profile:'white',glass:'matte',type:'slide'}},
- {img:'003',w:900,h:1128,t:'Спальня за тёмным стеклом',g:'тонированное стекло',cfg:{w:2.0,h:2.7,n:2,profile:'white',glass:'tint',type:'slide'}},
- {img:'030',w:900,h:1058,t:'Спальня за прозрачным стеклом',g:'прозрачное стекло',cfg:{w:2.2,h:2.7,n:2,profile:'black',glass:'clear',type:'slide'}},
- {img:'078',w:900,h:1073,t:'Гостиная с синим диваном',g:'матовое стекло',cfg:{w:2.6,h:2.7,n:2,profile:'white',glass:'matte',type:'slide'}}
+ {img:'003',w:900,h:1128,t:'Спальня за тёмным стеклом',g:'тонированное стекло',cfg:{w:2.0,h:2.7,n:2,profile:'white',glass:'tint',type:'slide'}}
 ];
 $('#rail').innerHTML=WORKS.map((w,i)=>{const p=PROFS[w.cfg.profile];
   return `<article class="work"><figure><img src="img/w${w.img}.webp" width="${w.w}" height="${w.h}" loading="lazy" alt="Перегородка Арко: ${esc(w.t.toLowerCase())}, профиль ${p.n.toLowerCase()}, ${esc(w.g)}"></figure>
@@ -844,7 +859,7 @@ $('#orderForm').addEventListener('submit',e=>{e.preventDefault();
   if(k)patch.proj=snapshot();else{patch.what=what;patch.budT='размеры снимет замерщик'}
   if(L.find(l=>l.id==='calc')&&k)upsert('calc',patch,'Заявка на замер с сайта',name+': телефон и время замера');
   else upsert(null,patch,'Заявка на замер с сайта',name+', '+what.toLowerCase());
-  $('#orderForm').hidden=true;$('#orderDone').hidden=false;setTimeout(goCRM,1600)});
+  $('#orderForm').hidden=true;$('#orderDone').hidden=false;setTimeout(goCRM,1300)});
 $('#doneGo').addEventListener('click',e=>{e.preventDefault();goCRM()});
 $('#again').onclick=()=>{$('#orderForm').reset();$('#orderDone').hidden=true;$('#orderForm').hidden=false};
 
@@ -881,7 +896,8 @@ function note(t,s){const n=$('#kbNote');$('#kbNoteT').textContent=t;$('#kbNoteS'
 let toastT;
 function toast(t,s){$('#toastT').textContent=t;$('#toastS').textContent=s;const el=$('#toast');el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),6500)}
 $('#toastGo').onclick=()=>{$('#toast').classList.remove('show');goCRM()};
-function goCRM(){go('#crm',hh());kb.scrollTo({left:0,behavior:'smooth'})}
+/* к доске: на телефоне сразу к колонкам (над ними видна плашка «Новая заявка»), на компьютере вся секция */
+function goCRM(){go(desk()?'#crm':'#kb',hh()+(desk()?0:96));kb.scrollTo({left:0,behavior:'smooth'})}
 function upsert(id,patch,t,s){let l=id&&L.find(x=>x.id===id);
   if(l){Object.assign(l,patch);L=[l,...L.filter(x=>x!==l)]}
   else{l={id:id||++uid,...patch};L.unshift(l);mine++;const b=$('#navBadge');b.hidden=false;b.textContent=mine}
@@ -921,7 +937,7 @@ function askText(ph,tel){return new Promise(res=>{inForm.hidden=false;inp.value=
   inForm.onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v)return;inForm.hidden=true;msg(v,'u');res(v)}})}
 const QA={
  'Сколько стоит перегородка?':'Примерно от 14&nbsp;000'+RUB+' за квадратный метр: чёрный или белый профиль и матовое стекло. Перегородка 3 × 2,7 м выходит от 113&nbsp;000'+RUB+'. Точную цену скажет замерщик, замер бесплатный.',
- 'Сколько длится установка?':'Обычно около часа. Все детали готовим в своём цехе, поэтому дома без пыли, а мусор забираем с собой.',
+ 'Сколько длится установка?':'Обычно пару часов, бывает и быстрее: зависит от проёма. Все детали готовим в своём цехе, поэтому дома без пыли, а мусор забираем с собой.',
  'Есть рассрочка?':'Да, можно в рассрочку. Условия обсудим на замере.',
  'Работаете по улусам?':'Да, перегородки отправляем в любой улус. Напишите, куда, и подскажем по доставке.',
  'Демонтируете старую дверь?':'Это уточним на замере: посмотрим проём и скажем, что нужно сделать.'
@@ -949,9 +965,8 @@ async function flow(){const id=++run;body.innerHTML='';optsEl.innerHTML='';inFor
   const budN={'До 100 тыс.':90,'100-150 тыс.':125,'Больше 150 тыс.':180,'До 200 тыс.':180,'200-350 тыс.':280,'Больше 350 тыс.':400}[B.bud]||100;
   upsert(null,{name:B.name,what:whatT,budT:'бюджет '+B.bud.toLowerCase()+(B.pay==='Нет'?'':', рассрочка'),bud:budN,src:'bot',task:'Перезвонить '+cbTime(),resp:'Ме',ago:'только что',isNew:true,st:0,note:'Замер: '+B.slot.toLowerCase()},'Новая заявка от бота',B.name+', '+whatT.toLowerCase());
   await say('Готово, заявка у менеджера, замерщик может приехать '+(B.slot==='Сегодня'&&new Date().getHours()>=16?'завтра с утра':B.slot.toLowerCase())+'.');
-  await say('Хотите посмотреть, как её видит менеджер?');
-  const a=await ask(['Показать','Начать заново']);
-  if(a==='Показать'){closeChat();setTimeout(goCRM,250)}else flow();
+  await say('Показываю, как её видит менеджер.');
+  await wait(RM?200:1100);if(id!==run)return;started=false;closeChat();setTimeout(goCRM,300);
   }catch(e){}
 }
 

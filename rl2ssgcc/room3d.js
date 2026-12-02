@@ -23,7 +23,8 @@ const VIEW={room:{az:.1,el:0},roomP:{az:.24,el:-.06},config:{az:.4,el:-.16},conf
 
 export async function mount(canvas,{onFail,mode='room',maxDpr=1.75,quality='auto',onTap=null,onFrame=null}={}){
   const CFG=mode==='config';let W=null;
-  const K=await kMount(canvas,{onFail,maxDpr,quality,room:false,floor:false,taps:false,wheel:'never',keyDir:[-.62,.66,.42],azLim:[-.15,1.15],
+  /* сцена на телефоне: комната по плотному силуэту на 64% высоты, края (окно, торец кухни) можно чуть срезать */
+  const K=await kMount(canvas,{onFail,maxDpr,quality,room:false,floor:false,taps:false,wheel:'never',keyDir:[-.62,.66,.42],azLim:[-.15,1.15],fitPortrait:CFG?false:{h:.64,w:1.34},
     extra:a=>{W=world(a);return W}});
   if(!K||!W)return null;
   W.K=K;K.frame(W.fbox(),W.lbox);K.set(KCFG,true);K.view('corner',true);W.warm();
@@ -94,6 +95,11 @@ export async function mount(canvas,{onFail,mode='room',maxDpr=1.75,quality='auto
   const mWhite=S('#f1efea',.4),mOak=S('#c39a68',.55),mOakD=S('#a97f52',.55),mFab=S('#cfc6b8',.96,{map:tWeave}),mLinen=S('#f4f1eb',.92,{map:tWeave}),mDuvet=S('#aab59f',.97,{map:tWeave}),mThrow=S('#d4b07a',.97,{map:tWeave}),mPillow=S('#ebe5da',.96,{map:tWeave});
   const mDark=S('#2a2827',.42,{metalness:.5}),mBrass=S('#d1ab66',.28,{metalness:1}),mCer=S('#ece8e0',.35),mLeaf=S('#4c6a38',.6,{side:T.DoubleSide}),mLeaf2=S('#5f7f45',.6,{side:T.DoubleSide}),mSoil=S('#3b2d22',1),mTrunk=S('#6d5440',.8),mCurt=S('#e7dcc8',.97,{map:tWeave});
   const mRug=S('#ffffff',.98,{map:tRug}),mRad=S('#f3f2ee',.38),mFrame=S('#f5f4f0',.35);
+  const mCeil=S('#f3f1ec',.95,{map:tPlaster,emissive:'#d8d3c8',emissiveIntensity:.55});
+  /* картина на правой стене (её видно только в зеркале): спокойная абстракция в цветах спальни */
+  const tArt=new T.CanvasTexture(cv(256,176,(g,w,h)=>{g.fillStyle='#efe9dd';g.fillRect(0,0,w,h);g.fillStyle='#6c7a62';g.beginPath();g.arc(w*.36,h*.58,h*.34,0,7);g.fill();
+    g.fillStyle='#d8b46c';g.fillRect(w*.56,h*.16,w*.2,h*.62);g.fillStyle='#2e362b';g.fillRect(w*.12,h*.84,w*.76,3)}));tArt.colorSpace=T.SRGBColorSpace;
+  const mArt=S('#ffffff',.8,{map:tArt});texs.push(tArt);
   const mPane=new T.MeshPhysicalMaterial({color:'#ffffff',roughness:.04,metalness:0,transparent:true,opacity:.18,envMapIntensity:1.6,depthWrite:false});
   const mShadeF=new T.MeshStandardMaterial({color:'#f2e8d6',roughness:.9,side:T.DoubleSide,map:tWeave,emissive:'#ffb15e',emissiveIntensity:0});
   const mBulb=new T.MeshBasicMaterial({color:'#e9e1d2',toneMapped:false});
@@ -113,8 +119,9 @@ export async function mount(canvas,{onFail,mode='room',maxDpr=1.75,quality='auto
   GL.flute=S('#e6ebea',.2,{map:tFluteC.clone(),normalMap:tFluteN.clone(),transparent:true,opacity:.62,depthWrite:false});
   GL.mirror=S('#eef2f2',.03,{metalness:1,envMapIntensity:1.1});
   if(!LOW){const P=o=>new T.MeshPhysicalMaterial({transmission:1,thickness:.008,ior:1.5,specularIntensity:.8,...o});
-    G.matte=P({color:'#ffffff',roughness:.55,transmission:.72});G.clear=P({color:'#f4fbf9',roughness:.02});G.tint=P({color:'#82786b',roughness:.05});
-    G.flute=P({color:'#eef2f1',roughness:.2,thickness:.03,normalMap:tFluteN.clone(),normalScale:new T.Vector2(1.6,1.6)})}
+    /* матовое: мягкий размыв, силуэт кровати угадывается; рифлёное: толстое стекло с сильным рельефом, картинка за ним ломается по рёбрам */
+    G.matte=P({color:'#ffffff',roughness:.42,transmission:.86});G.clear=P({color:'#f4fbf9',roughness:.02});G.tint=P({color:'#82786b',roughness:.05});
+    G.flute=P({color:'#eef2f1',roughness:.07,thickness:.34,ior:1.52,normalMap:tFluteN.clone(),normalScale:new T.Vector2(2.6,2.6)})}
   for(const m of[GL.flute,G.flute])if(m){if(m.normalMap)m.normalMap.needsUpdate=true;if(m.map)m.map.needsUpdate=true}
   /* свет из спальни на матовом стекле вечером: абажур торшера, ореол, ночник, тёплая заливка. Считается по мировым координатам */
   const mGlow=new T.ShaderMaterial({transparent:true,depthWrite:false,toneMapped:false,
@@ -140,8 +147,8 @@ export async function mount(canvas,{onFail,mode='room',maxDpr=1.75,quality='auto
           reflectedLight.indirectDiffuse*=ao;reflectedLight.directDiffuse*=mix(1.,ao,.55);reflectedLight.indirectSpecular*=ao;}`)};
     m.customProgramCacheKey=()=>'arkoao'+kind};
   aoMat(mFloor,0);const mWallB=mWall.clone(),mSageB=mSage.clone(),mWallL=mWall.clone();aoMat(mWallB,1);aoMat(mSageB,1);aoMat(mWallL,2);
-  const mats=[mWall,mSage,mCut,mSlab,mBase,mFloor,mWhite,mOak,mOakD,mFab,mLinen,mDuvet,mThrow,mPillow,mDark,mBrass,mCer,mLeaf,mLeaf2,mSoil,mTrunk,mCurt,mRug,mRad,mFrame,mPane,mShadeF,mBulb,mSky,mProf,mTrack,mSprite,mPool,mGlintB,mGlow,mBlobP,mWallB,mSageB,mWallL,...Object.values(G),...Object.values(GL)];
-  const FLAT=new Set([mSprite,mPool,mGlintB,mGlow,mBlobP,mSky,mBulb,mFloor,mRug,mPane]);
+  const mats=[mCeil,mArt,mWall,mSage,mCut,mSlab,mBase,mFloor,mWhite,mOak,mOakD,mFab,mLinen,mDuvet,mThrow,mPillow,mDark,mBrass,mCer,mLeaf,mLeaf2,mSoil,mTrunk,mCurt,mRug,mRad,mFrame,mPane,mShadeF,mBulb,mSky,mProf,mTrack,mSprite,mPool,mGlintB,mGlow,mBlobP,mWallB,mSageB,mWallL,...Object.values(G),...Object.values(GL)];
+  const FLAT=new Set([mCeil,mArt,mSprite,mPool,mGlintB,mGlow,mBlobP,mSky,mBulb,mFloor,mRug,mPane]);
   const glassOf=t=>t==='mirror'?mMir:(TRANS&&G[t])||GL[t];
 
   const put=(p,g,m,sx,sy,sz,x,y,z)=>{const o=new T.Mesh(g,m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);p.add(o);return o};
@@ -149,7 +156,7 @@ export async function mount(canvas,{onFail,mode='room',maxDpr=1.75,quality='auto
   const root=new T.Group();scene.add(root);
 
   /* ---------- оболочка: пол-срез, стены со штукатуркой, плинтус, окно с откосами ---------- */
-  let shell=null,shellG=[],roomD=ROOM_D,roomH=2.7;
+  let shell=null,shellG=[],roomD=ROOM_D,roomH=2.7,ceil=null,eyeOn=false;
   const WZ0=1.55,WZ1=2.85,WY0=.84,WY1=2.3;
   function buildShell(D,H){if(shell){root.remove(shell);for(const g of shellG)g.dispose()}shellG=[];
     shell=new T.Group();root.add(shell);roomD=D;roomH=H;const z1=Z0+D;
@@ -177,6 +184,16 @@ export async function mount(canvas,{onFail,mode='room',maxDpr=1.75,quality='auto
     /* шторы складками по обе стороны окна */
     for(const[z0,dir]of[[WZ0-.05,-1],[WZ1+.05,1]])for(let i=0;i<6;i++)put(shell,gCyl,mCurt,.04,H-.16,.055,RX0+.09+(i%2)*.03,(H-.16)/2+.02,z0+dir*(.03+i*.062));
     put(shell,gCyl,mBrass,.012,ww+.9,.012,RX0+.12,H-.1,wz).rotation.x=Math.PI/2;
+    /* потолок: смотрит вниз, поэтому сверху его не видно; включается только на проходе на уровне глаз (eye) */
+    ceil=put(shell,gFlat,mCeil,RX1-RX0,1,D,(RX0+RX1)/2,H,Z0+D/2);ceil.rotation.x=Math.PI;ceil.userData.flat=1;ceil.visible=eyeOn;
+    /* стены со стороны зрителя и справа: их видит только зеркало (слой 3), чтобы в зеркальной створке была комната, а не пустота */
+    const mOnly=[];const z1w=Z0+D;
+    mOnly.push(put(shell,gBox,mWall,RX1-RX0,H,WT,(RX0+RX1)/2,H/2,z1w+WT/2),put(shell,gBox,mWall,WT,H,D,RX1+WT/2,H/2,Z0+D/2),put(shell,gFlat,mCeil,RX1-RX0,1,D,(RX0+RX1)/2,H,Z0+D/2));
+    mOnly[2].rotation.x=Math.PI;
+    /* дверь в прихожую на ближней стене и картина на правой */
+    const dx=Math.min(RX1-.7,.75);mOnly.push(putR(shell,mOakD,.98,2.14,.03,.006,dx,1.07,z1w-.015),putR(shell,mOak,.86,2.04,.035,.006,dx,1.02,z1w-.03),put(shell,gSph,mBrass,.022,.022,.022,dx-.34,1.0,z1w-.06));
+    mOnly.push(putR(shell,mDark,.03,.62,.86,.006,RX1-.015,1.55,Z0+D*.55),put(shell,gPlane,mArt,.78,.54,1,RX1-.032,1.55,Z0+D*.55));mOnly[mOnly.length-1].rotation.y=-Math.PI/2;
+    for(const o of mOnly){o.layers.set(3);o.userData.flat=1}
     shell.traverse(o=>{if(o.isMesh){o.receiveShadow=SH()&&!o.userData.flat&&!FLAT.has(o.material);o.castShadow=SH()&&(o.material===mCurt||o.material===mFrame||o.material===mRad)}})}
 
   /* ---------- мебель: кровать с мягкими краями, тумбы, лампы, стол, стулья, фикус ---------- */
@@ -261,11 +278,12 @@ export async function mount(canvas,{onFail,mode='room',maxDpr=1.75,quality='auto
   /* ---------- зеркальные створки: плоское отражение комнаты со стороны зрителя, только когда выбрано зеркало ---------- */
   const hf=renderer.extensions.has('EXT_color_buffer_float')||renderer.extensions.has('EXT_color_buffer_half_float');
   const mrRT=new T.WebGLRenderTarget(2,2,{type:hf?T.HalfFloatType:T.UnsignedByteType}),mrCam=new T.PerspectiveCamera(),mrTM=new T.Matrix4(),mrClip=[new T.Plane(new T.Vector3(1,0,0),-(PX+.05))];
-  mrCam.layers.enable(1);const mrBg=new T.Color(),mrBgD=new T.Color('#dcdcd5'),mrBgN=new T.Color('#1b1f1a');
-  const mMir=new T.ShaderMaterial({uniforms:{t:{value:mrRT.texture},tm:{value:mrTM}},
+  mrCam.layers.enable(1);mrCam.layers.enable(3);const mrBg=new T.Color(),mrBgD=new T.Color('#dcdcd5'),mrBgN=new T.Color('#1b1f1a');
+  const mMir=new T.ShaderMaterial({uniforms:{t:{value:mrRT.texture},tm:{value:mrTM},uN:{value:0}},
     vertexShader:'uniform mat4 tm;varying vec4 vP;varying vec3 vW,vN;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vP=tm*w;gl_Position=projectionMatrix*viewMatrix*w;}',
-    fragmentShader:'uniform sampler2D t;varying vec4 vP;varying vec3 vW,vN;void main(){vec3 c=texture2D(t,vP.xy/vP.w).rgb;vec3 v=normalize(cameraPosition-vW);float f=pow(1.-max(dot(v,vN),0.),4.);'+
-      'c=c*vec3(.9,.93,.93)+vec3(.02,.025,.025)+f*.12;if(vN.x<.5)c=vec3(.55,.58,.58);gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
+    fragmentShader:'uniform sampler2D t;uniform float uN;varying vec4 vP;varying vec3 vW,vN;void main(){vec3 c=texture2D(t,vP.xy/vP.w).rgb;vec3 v=normalize(cameraPosition-vW);float f=pow(1.-max(dot(v,vN),0.),4.);'+
+      'float q=vW.z*.62+vW.y*.38;float st=smoothstep(.14,0.,abs(fract(q*.55)-.5)-.16)*.28+smoothstep(.05,0.,abs(fract(q*.55+.31)-.5)-.035)*.18;'+
+      'c=c*vec3(.74,.8,.81)*mix(.84,1.,smoothstep(0.,2.2,vW.y))+vec3(.012,.022,.026)+f*.14+st*(1.-uN*.7);if(vN.x<.5)c=vec3(.55,.58,.58);gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
   mats.push(mMir);
   function mirror(){if(!panels.length)return;const p=cam.position;cam.updateMatrixWorld();const e=cam.matrixWorld.elements;
     mrCam.position.set(2*PX-p.x,p.y,p.z);mrCam.up.set(-e[4],e[5],e[6]);mrCam.lookAt(2*PX-(p.x-e[8]),p.y-e[9],p.z-e[10]);
@@ -340,15 +358,15 @@ export async function mount(canvas,{onFail,mode='room',maxDpr=1.75,quality='auto
   function applyNight(){const e=sm(cu.night);nCur=e;pTor.intensity=4*e;pPend.intensity=3*e;
     mSky.color.copy(cSkyD).lerp(cSkyN,e);mShadeF.emissiveIntensity=e*(LOW?1.6:1.1);mBulb.color.copy(cBulb[0]).lerp(cBulb[1],e);
     mSprite.opacity=e*.95;mPool.opacity=e*.5;for(const g of glows)g.visible=e>.003;
-    mGlow.uniforms.uN.value=e;mGlow.uniforms.uK.value=TRANS?.7:1;GL.matte.emissiveIntensity=.6*(1-e)+.08;mPane.opacity=mix(.18,.32,e)}
+    mGlow.uniforms.uN.value=e;mGlow.uniforms.uK.value=TRANS?.7:1;GL.matte.emissiveIntensity=.6*(1-e)+.08;mPane.opacity=mix(.18,.32,e);mCeil.emissiveIntensity=mix(.55,.05,e);mMir.uniforms.uN.value=e}
 
   /* ---------- кадр: рамка сцены для kitchen3d и добавка к ракурсу ---------- */
-  const lbox=[RX0,0,Z0,RX1,2.7,Z0+ROOM_D];let lastBox='';
+  const lbox=[RX0,0,Z0,RX1,2.7,Z0+ROOM_D];let lastBox='',rigX={sx:0,sy:0,zm:1};
   function fbox(){const port=cam.aspect<.85;
     if(CFG){const{w,h}=cfg;return port?[PX-.6,0,Z0,PX+.25,h,Z0+w]:[PX-1.5,0,Z0-.05,PX+.5,h,Z0+w+.05]}
     const k=cu.cam;return port?[mix(-2.5,-2.2,k),0,Z0,mix(1.4,.9,k),2.7,Z0+ROOM_D]:[mix(RX0,-3.2,k),0,Z0,mix(RX1,1.4,k),2.7,Z0+ROOM_D]}
   function frameNow(){const b=fbox(),key=b.map(v=>v.toFixed(3)).join();if(key!==lastBox&&W.K){lastBox=key;W.K.frame(b)}
-    const port=cam.aspect<.85,v=VIEW[(CFG?'config':'room')+(port?'P':'')];rig.az=v.az+(CFG?0:mix(0,.08,cu.cam));rig.el=v.el+(CFG?0:mix(.04,-.04,cu.cam));rig.zm=CFG?1.1:1}
+    const port=cam.aspect<.85,v=VIEW[(CFG?'config':'room')+(port?'P':'')];rig.az=v.az+(CFG?0:mix(0,.08,cu.cam));rig.el=v.el+(CFG?0:mix(.04,-.04,cu.cam));rig.zm=CFG?1.1:rigX.zm;if(!CFG){rig.sx=rigX.sx;rig.sy=rigX.sy}}
 
   const v3=new T.Vector3();
   function dims(){if(!onFrame)return;const{w,h}=cfg,Wd=canvas.clientWidth,Hd=canvas.clientHeight;cam.updateMatrixWorld();
@@ -385,6 +403,8 @@ export async function mount(canvas,{onFail,mode='room',maxDpr=1.75,quality='auto
       else applyProfile();kick()},
     scene(s){if(s.frame!==undefined)tg.frame=s.frame;if(s.slide!==undefined)tg.slide=s.slide;if(s.cam!==undefined)tg.cam=s.cam;if(s.pan)tgPan=s.pan.slice();kick()},
     night(v){tg.night=v;kick()},
+    eye(k){const on=k>0;if(on!==eyeOn){eyeOn=on;if(ceil)ceil.visible=on;kick()}},
+    look(o){Object.assign(rigX,o);kick()},
     snap(){cu.frame=tg.frame;cu.slide=tg.slide;cu.cam=tg.cam;cu.night=tg.night;panels.forEach((p,i)=>{p.e=tgPan[i]===undefined?1:tgPan[i];p.landed=p.e>.985});applyNight();applyPart(0);frameNow();kick()},
     flip(v){tapFlip=v===undefined?!tapFlip:!!v;kick()},
     reland(){panels.forEach((p,i)=>{p.e=-i*.22;p.landed=false});tgPan=panels.map(()=>1);kick()},
@@ -399,6 +419,8 @@ export async function mount(canvas,{onFail,mode='room',maxDpr=1.75,quality='auto
     scene:s=>W.scene(s),
     night(v){const n=typeof v==='number'?cl(v):(v?1:0);W.night(n);K.night(n)},
     snap:()=>W.snap(),flip:v=>W.flip(v),reland:()=>W.reland(),
+    /* камера движка: пролёт по кадрам, кадр между двумя по прокрутке, яркость пятна окна; eye(k) включает потолок на проходе */
+    shot:(a,t)=>K.shot(a,t),blend:(a,b,p,e)=>K.blend(a,b,p,e),win:k=>K.win(k),eye:k=>W.eye(k),look:o=>W.look(o),
     resize:()=>K.resize(),kick:()=>K.kick(),
     quality:()=>({...K.quality(),q:canvas.dataset.q,trans:W.trans()}),
     dispose(){W.dispose();K.dispose()}}
