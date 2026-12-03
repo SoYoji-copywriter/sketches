@@ -828,7 +828,11 @@ function tags(){$$('.co .tg').forEach(g=>{const t=$('text',g),r=$('rect',g),x=+g
   const xl=sc?(vb.width-cw/sc)/2+12/sc:0,xr=sc?vb.width-xl:vb.width;
   const px=fs*.32,h=fs*1.12,x0=Math.min(Math.max(g.dataset.a==='end'?x-w-px*2:x,xl),xr-w-px*2);
   t.setAttribute('x',x0+px);t.setAttribute('y',y-fs*.3);
-  r.setAttribute('x',x0);r.setAttribute('y',y-h-fs*.02);r.setAttribute('width',w+px*2);r.setAttribute('height',h);r.setAttribute('rx',fs*.18)})}
+  r.setAttribute('x',x0);r.setAttribute('y',y-h-fs*.02);r.setAttribute('width',w+px*2);r.setAttribute('height',h);r.setAttribute('rx',fs*.18)});
+  /* на широком экране фото обрезано сверху: выноска, которая уходит под шапку, не показывается */
+  const hd=document.querySelector('header');$$('.co > g').forEach(gr=>{gr.style.display='';const sv=gr.ownerSVGElement;if(!sv.clientWidth)return;
+    const top=gr.getBoundingClientRect().top-sv.getBoundingClientRect().top,lim=(hd?hd.getBoundingClientRect().bottom-sv.getBoundingClientRect().top:0)+10;
+    if(top<lim)gr.style.display='none'})}
 tags();if(document.fonts)document.fonts.ready.then(tags);addEventListener('resize',()=>{clearTimeout(tags.t);tags.t=setTimeout(tags,150)});
 
 /* ---------- состояние расчёта (общее с главным моментом) ---------- */
