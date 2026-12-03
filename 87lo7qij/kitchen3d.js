@@ -1,4 +1,5 @@
 /* kitchen3d: эталон в .claude/skills/restaurant-sketch/templates/3d, копии в папках набросков (prayd-mebel-a2, stroymebel, arko).
+   03.12: форма под фото (mogumebel14): talls, mezz, hood, micro, hobOven, tall, apron в set(); без них всё как раньше.
    Править только эталон и копировать байт в байт вместе с ao.png и oak.webp. */
 const THREE_URL='./three.module.min.js';
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),sm=x=>x*x*(3-2*x),mix=(a,b,t)=>a+(b-a)*t,TAU=Math.PI*2;
@@ -156,6 +157,14 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
   const tSpeck=tex(cv(256,256,(g,w,h)=>{g.fillStyle='#e9e9e9';g.fillRect(0,0,w,h);
     for(let i=0;i<2600;i++){g.fillStyle=R()<.6?'#55555a':'#fff';g.globalAlpha=.25+R()*.45;g.beginPath();g.arc(R()*w,R()*h,.4+R()*R()*1.6,0,7);g.fill()}g.globalAlpha=1}));
   tVein.repeat.set(1/1.5,1/1.5);tSpeck.repeat.set(1/.45,1/.45);
+  /* фартук-плитка «пэчворк»: квадраты 15 см с серо-синим узором, затирка светлая */
+  const tTile=tex(cv(256,256,(g,w)=>{const s=w/4;g.fillStyle='#d9d9d6';g.fillRect(0,0,w,w);
+    for(let i=0;i<4;i++)for(let j=0;j<4;j++){const x=i*s,y=j*s,v=(i*3+j*5)%4;g.fillStyle='#f4f3ef';g.fillRect(x+2,y+2,s-4,s-4);
+      g.strokeStyle=g.fillStyle=['#55606c','#7b8794','#3f4852','#97a1aa'][v];g.lineWidth=3;
+      g.beginPath();g.moveTo(x+s/2,y+6);g.lineTo(x+s-6,y+s/2);g.lineTo(x+s/2,y+s-6);g.lineTo(x+6,y+s/2);g.closePath();v&1?g.stroke():g.fill();
+      g.fillStyle='#f4f3ef';g.beginPath();g.arc(x+s/2,y+s/2,s*.16,0,7);g.fill();
+      g.fillStyle=g.strokeStyle;for(const[cx,cy]of[[x+2,y+2],[x+s-2,y+2],[x+2,y+s-2],[x+s-2,y+s-2]]){g.beginPath();g.arc(cx,cy,s*.13,0,7);g.fill()}}}));
+  tTile.repeat.set(1/.6,1/.6);
   /* маски свечения: вертикальная (свет сверху вниз) и круглая */
   const tGlow=new T.CanvasTexture(cv(8,128,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#fff');gr.addColorStop(.3,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)}));
   const tRad=new T.CanvasTexture(cv(64,64,(g,w)=>{const gr=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);gr.addColorStop(0,'#fff');gr.addColorStop(.25,'rgba(255,255,255,.6)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,w)}));
@@ -201,7 +210,9 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
   const mSteel=new T.MeshStandardMaterial({color:COL.steel,metalness:1,roughness:.3,side:T.DoubleSide});
   const mGlass=new T.MeshStandardMaterial({color:COL.glass,roughness:.05});
   const mRing=new T.MeshBasicMaterial({color:'#4a4a4c',polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-  const mApron=new T.MeshStandardMaterial({color:COL.apron,roughness:.3});
+  const mApron=new T.MeshStandardMaterial({color:COL.apron,map:tWhite,roughness:.3});
+  /* техника в колоннах: стиральная машина, холодильник, корпус микроволновки */
+  const mApp=new T.MeshStandardMaterial({color:'#f2f2f0',roughness:.22});
   const mWall=new T.MeshStandardMaterial({color:COL.wall,roughness:.95,alphaMap:tBlob,transparent:true});
   const mFloor=new T.MeshStandardMaterial({color:COL.floor,map:tFloor,roughnessMap:tFloor,roughness:.5,envMapIntensity:.9,alphaMap:tBlob,transparent:true});
   if(tone){if(tone.wall)mWall.color.set(tone.wall);if(tone.floor)mFloor.color.set(tone.floor)}
@@ -233,7 +244,8 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
   const mFruit=new T.MeshStandardMaterial({color:'#e58a2c',roughness:.45});
   /* пенал: та же отделка, что у фасадов, но без тени от свеса столешницы (над ним столешницы нет) */
   const mFacT=mFac.clone();
-  const syncT=()=>{mFacT.color.copy(mFac.color);mFacT.roughness=mFac.roughness;mFacT.clearcoat=mFac.clearcoat;mFacT.clearcoatRoughness=mFac.clearcoatRoughness;mFacT.map=mFac.map};
+  const syncT=()=>{if(cfg&&cfg.tall){mFacT.map=cfg.tall.finish==='wood'?tWood:tWhite;return} /* свой цвет колонн: идёт своим шагом в matStep */
+    mFacT.color.copy(mFac.color);mFacT.roughness=mFac.roughness;mFacT.clearcoat=mFac.clearcoat;mFacT.clearcoatRoughness=mFac.clearcoatRoughness;mFacT.map=mFac.map};
   /* общие uniform-ы запечённого света: значения меняются на лету, шейдеры не пересобираются */
   const V2=()=>new T.Vector2(99,99),V3=()=>new T.Vector3();
   const AOU={uAOT:{value:tAOL||tWhite},uAOk:{value:0},uAODir:{value:SHADOWS?AO_K.dir:AO_K.dirLow},uOpen:{value:0},
@@ -247,7 +259,7 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
         .replace('#include <opaque_fragment>',kind===5?'if(uRK>0.){vec4 rf=aRefl((-vViewPosition)*mat3(viewMatrix)+cameraPosition);outgoingLight=mix(outgoingLight,rf.rgb,rf.a);}\n#include <opaque_fragment>':'#include <opaque_fragment>')};
     m.customProgramCacheKey=()=>'a2ao'+(kind===5?'f':'')};
   aoMat(mFac,0);aoMat(mPlinth,0);aoMat(mUp,1);aoMat(mTop,2);aoMat(mApron,3);aoMat(mWall,4);aoMat(mFloor,5);aoMat(mFacT,6);
-  const mats=[mFac,mFacT,mUp,mTop,mCarc,mPlinth,mMetal,mSteel,mGlass,mRing,mApron,mWall,mFloor,mSeat,mShade,mHalo,mGlowA,mGlowT,mPool,mSprite,mStrip,mBulb,mLamp,mPot,mLeaf,mBoard,mKettle,mFruit,mSeam,mAO,mUnder,mToe,mWinF,mWinW,mLedH,mLampH];
+  const mats=[mFac,mFacT,mUp,mTop,mCarc,mPlinth,mMetal,mSteel,mGlass,mRing,mApron,mApp,mWall,mFloor,mSeat,mShade,mHalo,mGlowA,mGlowT,mPool,mSprite,mStrip,mBulb,mLamp,mPot,mLeaf,mBoard,mKettle,mFruit,mSeam,mAO,mUnder,mToe,mWinF,mWinW,mLedH,mLampH];
   /* что не отбрасывает и не принимает тень и не попадает в запечённую контактную тень */
   const FLAT=new Set([mUnder,mShade,mHalo,mGlowA,mGlowT,mPool,mSprite,mStrip,mBulb,mRing,mSeam,mAO,mWall,mFloor,mToe,mWinF,mWinW,mLedH,mLampH]);
 
@@ -327,7 +339,7 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
       if(!_b3.isEmpty())out.push([_b3.min.x,_b3.min.y,_b3.min.z,_b3.max.x,_b3.max.y,_b3.max.z])}
     if(!out.length){tbox=null;return}
     while(out.length<NB)out.push(out[0]);tbox=out.slice(0,NB).flat()}
-  let kbox=[0,0,0,3,2.2,.6],fbox=null,lbox=null;
+  let kbox=[0,0,0,3,2.2,.6],fbox=null,lbox=null,mz=0;
   let cfg=null,sKey='',kit=null,kitCS=null,tmp=[],doors=[],slides=[],items=[],glows=[],eye={p:[1.5,EYE_H,1.8],yaw:0};
   const put=(p,g,m,sx,sy,sz,x,y,z)=>{const o=new T.Mesh(g,m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);p.add(o);return o};
 
@@ -372,9 +384,9 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
     doors.push({piv,rot:-s*ang})}
 
   /* ящики: hs высоты фасадов сверху вниз, верхний выезжает дальше */
-  function drawers(p,w,y0,hs,z,k){let y=y0+hs.reduce((a,b)=>a+b,0);
+  function drawers(p,w,y0,hs,z,k,mat=mFac){let y=y0+hs.reduce((a,b)=>a+b,0);
     hs.forEach((h,i)=>{y-=h;const g=new T.Group();g.position.set(w/2,y+h/2,z);p.add(g);
-      put(g,rbox(w-GAP,h-GAP,K.door,vrN++),mFac,1,1,1,0,0,K.door/2);put(g,gPlane,mSeam,w,h,1,0,0,-.0025);
+      put(g,rbox(w-GAP,h-GAP,K.door,vrN++),mat,1,1,1,0,0,K.door/2);put(g,gPlane,mSeam,w,h,1,0,0,-.0025);
       put(g,gBowl,mCarc,w-.07,Math.max(.06,h-.07),K.depth-.08,0,-.01,-(K.depth-.08)/2);
       handle(g,0,0,w-GAP,h-GAP,'h',1);slides.push({g,z,d:(.34-.1*i)*k})})}
 
@@ -392,29 +404,60 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
       if(w>.66&&!o.single){door(g,0,K.plinth,w/2,h,K.depth,'l','top');door(g,w/2,K.plinth,w/2,h,K.depth,'r','top')}
       else door(g,0,K.plinth,w,h,K.depth,o.hinge||'l','top',o.ang)}}
 
-  function upper(run,x,w,o){const g=new T.Group(),cz=K.upC-.012,zc=.012+cz/2;
+  /* верхний шкаф. o.hood: над варочной, низ занят наклонной вытяжкой; o.micro: внизу открытая ниша с микроволновкой.
+     mz (cfg.mezz) второй ряд антресолей до потолка */
+  function upper(run,x,w,o){const g=new T.Group(),cz=K.upC-.012,zc=.012+cz/2,H=K.upH+mz,dbl=w>.66&&!o.single;
     g.position.set(x,Y_UP,0);run.add(g);items.push({o:g,d:(o.delay||0)+.12,m:0});
-    put(g,gOpen,mCarc,w-.002,K.upH,cz,w/2,K.upH/2,zc);put(g,gBox,mCarc,w-.03,.016,cz-.02,w/2,K.upH/2,zc);
-    put(g,gBox,mUp,w,.006,K.upC+K.door,w/2,K.upH+.003,(K.upC+K.door)/2);
-    if(o.endL)put(g,gBox,mUp,.016,K.upH+.002,cz,.008,K.upH/2+.001,zc);
-    if(o.endR)put(g,gBox,mUp,.016,K.upH+.002,cz,w-.008,K.upH/2+.001,zc);
-    if(w>.66&&!o.single){door(g,0,0,w/2,K.upH,K.upC,'l','bottom',1.4,mUp);door(g,w/2,0,w/2,K.upH,K.upC,'r','bottom',1.4,mUp)}
-    else door(g,0,0,w,K.upH,K.upC,o.hinge||'l','bottom',1.4,mUp)}
+    const y0=o.hood?.34:o.micro?.38:0; /* где начинаются двери */
+    put(g,gOpen,mCarc,w-.002,K.upH,cz,w/2,K.upH/2,zc);put(g,gBox,mCarc,w-.03,.016,cz-.02,w/2,o.micro?y0:K.upH/2,zc);
+    put(g,gBox,mUp,w,.006,K.upC+K.door,w/2,H+.003,(K.upC+K.door)/2);
+    if(o.endL)put(g,gBox,mUp,.016,H+.002,cz,.008,H/2+.001,zc);
+    if(o.endR)put(g,gBox,mUp,.016,H+.002,cz,w-.008,H/2+.001,zc);
+    const row=(y,h)=>{if(dbl){door(g,0,y,w/2,h,K.upC,'l','bottom',1.4,mUp);door(g,w/2,y,w/2,h,K.upC,'r','bottom',1.4,mUp)}
+      else door(g,0,y,w,h,K.upC,o.hinge||'l','bottom',1.4,mUp)};
+    row(y0,K.upH-y0);
+    if(mz){put(g,gOpen,mCarc,w-.002,mz,cz,w/2,K.upH+mz/2,zc);row(K.upH,mz)}
+    if(o.hood){const p=put(g,gBox,mGlass,w-.05,.38,.012,w/2,.17,K.upC-.07);p.rotation.x=-.62; /* стекло наклонной вытяжки */
+      put(g,gBox,mSteel,w-.1,.05,.24,w/2,.315,.14)}
+    if(o.micro){const mw=Math.min(.5,w-.08);put(g,gBox,mApp,mw,.28,.3,w/2,.16,.17);
+      put(g,gBox,mGlass,mw*.64,.2,.004,w/2-mw*.14,.16,.322);put(g,gBox,mGlass,mw*.18,.05,.004,w/2+mw*.34,.22,.322)}}
 
-  /* пенал под холодильник: две двери, шов на линии верхних шкафов */
-  function tall(run,x,hinge,delay){const g=new T.Group(),w=K.tallW,h=Y_MAX-K.plinth,cz=K.depth-.012,zc=.012+cz/2;
+  /* колонна (пенал) во всю высоту. kind: plain две двери; oven ящики, духовка и микроволновка на уровне глаз;
+     fridge холодильник с дверями, над ним шкаф; washer стиральная машина, над ней ниша и шкаф.
+     tone: split низ в цвет нижних фасадов, верх в цвет верхних */
+  function tall(run,x,hinge,delay,kind='plain',tone){const g=new T.Group(),w=K.tallW,top=Y_MAX+mz,app=kind==='fridge'||kind==='washer',
+      yb=app?0:K.plinth,h=top-yb,cz=K.depth-.012,zc=.012+cz/2,mL=tone==='split'?mFac:mFacT,mU=tone==='split'?mUp:mFacT;
     g.position.x=x;run.add(g);items.push({o:g,d:delay,m:0});
-    put(g,gOpen,mCarc,w-.002,h,cz,w/2,K.plinth+h/2,zc);
-    put(g,gBox,mFacT,w,.006,K.depth+K.door,w/2,Y_MAX+.003,(K.depth+K.door)/2);
-    for(const y of[.5,.95,Y_UP-.01,Y_UP+.36])put(g,gBox,mCarc,w-.04,.016,cz-.03,w/2,y,zc);
-    for(const sx of[.008,w-.008])put(g,gBox,mFacT,.016,h+.002,cz,sx,K.plinth+h/2+.001,zc);
-    door(g,0,K.plinth,w,Y_UP-K.plinth,K.depth,hinge,'mid',1.4,mFacT);door(g,0,Y_UP,w,K.upH,K.depth,hinge,'bottom',1.4,mFacT)}
+    put(g,gOpen,mCarc,w-.002,h,cz,w/2,yb+h/2,zc);
+    put(g,gBox,mFacT,w,.006,K.depth+K.door,w/2,top+.003,(K.depth+K.door)/2);
+    for(const sx of[.008,w-.008])put(g,gBox,mFacT,.016,h+.002,cz,sx,yb+h/2+.001,zc);
+    const hi=y=>{if(y<Y_MAX-.05)door(g,0,y,w,Y_MAX-y,K.depth,hinge,'bottom',1.4,mU);if(mz)door(g,0,Y_MAX,w,mz,K.depth,hinge,'bottom',1.4,mU)},
+      fz=K.depth+K.door/2;
+    if(kind==='oven'){const y1=K.plinth+.66,y2=y1+.6;drawers(g,w,K.plinth,[.33,.33],K.depth,1,mL);
+      put(g,gBox,mGlass,w-.004,.596,K.door,w/2,y1+.3,fz);put(g,gBox,mMetal,w-.14,.014,.03,w/2,y2-.07,K.depth+K.door+.015);
+      put(g,gBox,mGlass,w-.004,.376,K.door,w/2,y2+.19,fz);put(g,gBox,mMetal,.01,.16,.006,w-.06,y2+.19,K.depth+K.door+.003);
+      put(g,gBox,mCarc,w-.04,.016,cz-.03,w/2,Y_MAX-.2,zc);hi(y2+.38)}
+    else if(kind==='washer'){put(g,gBox,mApp,w-.03,.84,.56,w/2,.42,.3);
+      put(g,gTor,mMetal,.19,.19,.19,w/2,.4,.585).rotation.x=Math.PI/2;put(g,gCyl,mGlass,.165,.02,.165,w/2,.4,.582).rotation.x=Math.PI/2;
+      put(g,gBox,mGlass,.2,.05,.004,w/2+.08,.775,.581);put(g,gCyl,mMetal,.022,.02,.022,w/2-.16,.775,.585).rotation.x=Math.PI/2;
+      for(const y of[.86,1.22])put(g,gBox,mCarc,w-.03,.016,cz,w/2,y,zc);hi(1.23)}
+    else if(kind==='fridge'){const fh=1.86;put(g,gBox,mApp,w-.03,fh-.01,.56,w/2,fh/2,.3);
+      put(g,rbox(w-.035,.7,.02),mApp,1,1,1,w/2,.36,.59);put(g,rbox(w-.035,fh-.74,.02),mApp,1,1,1,w/2,.72+(fh-.72)/2,.59);
+      const hx=hinge==='l'?w-.06:.06;put(g,gCyl,mMetal,.009,.28,.009,hx,.55,.615);put(g,gCyl,mMetal,.009,.42,.009,hx,1.0,.615);
+      for(const z of[.605])for(const y of[.55,1.0])for(const s of[-1,1])put(g,gCyl,mMetal,.006,.02,.006,hx,y+s*(y>.6?.19:.12),z).rotation.x=Math.PI/2;
+      hi(fh+.02)}
+    else{for(const y of[.5,.95,Y_UP-.01,Y_UP+.36])put(g,gBox,mCarc,w-.04,.016,cz-.03,w/2,y,zc);
+      if(tone==='split'){door(g,0,K.plinth,w,K.lowH-K.plinth,K.depth,hinge,'top',1.4,mL);hi(K.lowH)}
+      else{door(g,0,K.plinth,w,Y_UP-K.plinth,K.depth,hinge,'mid',1.4,mL);door(g,0,Y_UP,w,K.upH,K.depth,hinge,'bottom',1.4,mU);if(mz)door(g,0,Y_MAX,w,mz,K.depth,hinge,'bottom',1.4,mU)}}}
 
   /* раскладка стороны. s,e: wall стена, free свободный торец, own угол наш, skip угол занят соседней стороной */
   const split=u=>{const n=Math.floor(u/K.mod+1e-6),r=u-n*K.mod,ws=Array(n).fill(K.mod);
     if(r>.02){if(r>=.3||!n)ws.push(r);else ws[n-1]+=r}return ws};
-  function plan(len,s,e,tallAt){const cor=v=>v==='own'||v==='skip';let a=cor(s)?K.mod:0,b=len-(cor(e)?K.mod:0),tx=-1;
-    if(tallAt==='s'){tx=a;a+=K.tallW}else if(tallAt==='e'){b-=K.tallW;tx=b}
+  /* tl (cfg.talls этой стороны): список колонн {at:'s'|'e', kind, tone}, от торца внутрь. Без него одна колонна по tallAt, как раньше */
+  function plan(len,s,e,tallAt,tl){const cor=v=>v==='own'||v==='skip';let a=cor(s)?K.mod:0,b=len-(cor(e)?K.mod:0),tx=-1;const talls=[];
+    if(tl){for(const t of tl){if(t.at==='e'){b-=K.tallW;talls.push({...t,at:'e',x:b})}else{talls.push({...t,at:'s',x:a});a+=K.tallW}}
+      tallAt=talls.some(t=>t.at==='s')?'s':talls.length?'e':0;tx=talls.length?talls[0].x:-1}
+    else if(tallAt==='s'){tx=a;a+=K.tallW;talls.push({at:'s',x:tx})}else if(tallAt==='e'){b-=K.tallW;tx=b;talls.push({at:'e',x:tx})}
     const mods=[];let x=a;
     split(Math.max(.3,b-a)).forEach((w,i)=>{mods.push({x,w,type:i%3===2?'drawers':'door',hinge:i%2?'r':'l'});x+=w});
     const m0=mods[0],ml=mods[mods.length-1];
@@ -423,25 +466,25 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
     if(e==='own')Object.assign(ml,{type:'drawers',k:.7,cor:1,hinge:'l'});
     if(s==='skip')Object.assign(m0,{type:'door',single:1,hinge:'r'});
     if(e==='skip')Object.assign(ml,{type:'door',single:1,hinge:'l'});
-    return{len,s,e,a,b,tx,tallAt,mods}}
+    return{len,s,e,a,b,tx,tallAt,talls,mods}}
   const sinkIn=(P,i)=>{const m=P.mods[i];m.sink=1;if(m.type!=='door'){m.type='door';if(m.cor){m.single=1;m.ang=1}}};
-  const hobIn=(P,i)=>{const m=P.mods[i];if(!m||m.w<.5||m.sink)return false;m.hob=1;m.type='oven';return true};
+  const hobIn=(P,i)=>{const m=P.mods[i];if(!m||m.w<.5||m.sink)return false;m.hob=1;m.type=cfg.hobOven===false?'drawers':'oven';return true};
 
-  function buildRun(P,d0){const g=new T.Group(),n=P.mods.length,len=P.len,ts=P.tallAt==='s',te=P.tallAt==='e',cor=v=>v==='own'||v==='skip';
+  function buildRun(P,d0){const g=new T.Group(),n=P.mods.length,len=P.len,ts=P.talls.some(t=>t.at==='s'),te=P.talls.some(t=>t.at==='e'),cor=v=>v==='own'||v==='skip';
     g.position.set(P.at[0],0,P.at[1]);g.rotation.y=P.at[2];kit.add(g);
     const tg=new T.Group();g.add(tg);items.push({o:tg,d:d0+.1+n*.03,m:1});
     /* цоколь, фартук и лента тоже собираются и разбираются вместе с кухней */
     const bg=new T.Group();g.add(bg);items.push({o:bg,d:d0+.05,m:0});
     let hole=null;
     P.mods.forEach((m,i)=>{const o={...m,delay:d0+i*.05,endL:!i&&P.s==='free'&&!ts,endR:i===n-1&&P.e==='free'&&!te},cx=m.x+m.w/2;
-      lower(g,m.x,m.w,m.type,o);if(cfg.uppers)upper(g,m.x,m.w,o);
+      lower(g,m.x,m.w,m.type,o);if(cfg.uppers)upper(g,m.x,m.w,{...o,hood:m.hob&&cfg.hood,micro:!d0&&i===cfg.micro&&!m.hob});
       if(m.sink){const hw=Math.min(.23,m.w/2-.04);hole=[cx-hw,cx+hw];
         put(tg,gBowl,mSteel,2*hw-.004,.17,.396,cx,Y_TOP-.083,.32);
         put(tg,gCyl,mMetal,.02,.012,.02,cx,Y_TOP+.006,.07);put(tg,gCyl,mMetal,.013,.27,.013,cx,Y_TOP+.135,.07);
         put(tg,gCyl,mMetal,.011,.19,.011,cx,Y_TOP+.262,.155).rotation.x=Math.PI/2}
       if(m.hob){const hw=Math.min(.28,m.w/2-.03),k=hw/.28;put(tg,gBox,mGlass,2*hw,.008,.5,cx,Y_TOP+.004,.32);
         for(const[dx,dz,r]of[[-.13,-.11,.085],[.13,-.11,.065],[-.13,.12,.065],[.13,.12,.085]])put(tg,gRing,mRing,r*k,1,r*k,cx+dx*k,Y_TOP+.0086,.32+dz)}});
-    if(P.tx>=0)tall(g,P.tx,ts?'l':'r',d0);
+    for(const t of P.talls)tall(g,t.x,t.at==='e'?'r':'l',d0,t.kind,t.tone);
     /* цоколь */
     const p0=P.s==='skip'?K.depth-.04:0,p1=P.e==='skip'?len-K.depth+.04:len;
     put(bg,gBox,mPlinth,p1-p0-.004,K.plinth,K.depth-.06,(p0+p1)/2,K.plinth/2,.02+(K.depth-.06)/2);
@@ -451,20 +494,21 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
     const sl=(a,b,c,d)=>{if(b-a>.001)tg.add(new T.Mesh(slab(a,b,c,d,K.lowH,Y_TOP,d>K.topD-1e-6?1:0),mTop))};
     if(hole){sl(t0,hole[0],0,K.topD);sl(hole[1],t1,0,K.topD);sl(hole[0],hole[1],0,.12);sl(hole[0],hole[1],.52,K.topD)}else sl(t0,t1,0,K.topD);
     /* фартук */
-    const a0=ts?P.a:0,a1=te?P.b:len;put(bg,gBox,mApron,a1-a0,K.gap,.008,(a0+a1)/2,Y_TOP+K.gap/2,.004);
+    const a0=ts?P.a:0,a1=te?P.b:len;bg.add(new T.Mesh(slab(a0,a1,0,.008,Y_TOP,Y_TOP+K.gap),mApron)); /* UV в метрах: плитка и дерево не тянутся */
     put(bg,gPlane,mAO,a1-a0,.07,1,(a0+a1)/2,Y_TOP+.035,.0086).renderOrder=2; /* тень в стыке со столешницей */
     /* тень от свеса столешницы на верх фасадов: гаснет, когда дверцы открыты */
     {const m0=P.mods[0],m1=P.mods[n-1],u0=m0.x,u1=m1.x+m1.w,u=put(bg,gPlane,mUnder,u1-u0,.1,1,(u0+u1)/2,K.lowH-.05,K.depth+K.door+.0008);u.renderOrder=2}
     if(cfg.uppers){const ug=new T.Group();ug.position.y=Y_UP;g.add(ug);items.push({o:ug,d:d0+.1,m:0});
       /* глухой верхний угол: короб и фальшпанель */
-      const blk=(x0,x1,f0,f1)=>{put(ug,gBox,mCarc,x1-x0-.002,K.upH,K.upC-.012,(x0+x1)/2,K.upH/2,.012+(K.upC-.012)/2);
+      const H=K.upH+mz,blk=(x0,x1,f0,f1)=>{put(ug,gBox,mCarc,x1-x0-.002,H,K.upC-.012,(x0+x1)/2,H/2,.012+(K.upC-.012)/2);
         put(ug,gBox,mUp,f1-f0-.004,K.upH-.004,K.door,(f0+f1)/2,K.upH/2,K.upC+K.door/2);
-        put(ug,gBox,mUp,x1-x0,.006,K.upC+K.door,(x0+x1)/2,K.upH+.003,(K.upC+K.door)/2)};
+        if(mz)put(ug,gBox,mUp,f1-f0-.004,mz-.004,K.door,(f0+f1)/2,K.upH+mz/2,K.upC+K.door/2);
+        put(ug,gBox,mUp,x1-x0,.006,K.upC+K.door,(x0+x1)/2,H+.003,(K.upC+K.door)/2)};
       if(cor(P.s))blk(P.s==='own'?0:UPD,K.mod,UPD,K.mod);
       if(cor(P.e))blk(len-K.mod,P.e==='own'?len:len-UPD,len-K.mod,len-UPD);
       /* мягкая тень от верхних шкафов на стене и фартуке */
       const hl=P.s==='free'&&!ts?.14:0,hr=P.e==='free'&&!te?.14:0;
-      const hm=new T.Mesh(slice9(a0-hl,a1+hr,-.24,K.upH+.14,hl?.3:0,hr?.3:0,.32,.3),mHalo);hm.position.z=.014;hm.renderOrder=2;ug.add(hm);
+      const hm=new T.Mesh(slice9(a0-hl,a1+hr,-.24,H+.14,hl?.3:0,hr?.3:0,.32,.3),mHalo);hm.position.z=.014;hm.renderOrder=2;ug.add(hm);
       /* лента под шкафами и её свет на фартуке и столешнице */
       put(bg,gBox,mStrip,a1-a0-.06,.008,.014,(a0+a1)/2,Y_UP-.005,UPD-.06);
       if(halos){const n=Math.max(2,Math.round((a1-a0)/.42));for(let i=0;i<n;i++){const sp=new T.Sprite(mLedH);sp.scale.set(.62,.2,1);sp.position.set(a0+.05+(a1-a0-.1)*(i+.5)/n,Y_UP-.03,UPD-.03);bg.add(sp);glows.push(sp)}}
@@ -517,9 +561,9 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
     if(lay==='corner'){cl.push([FZ,FZ]);cu.push([UPD,UPD])}
     if(lay==='u'){cl.push([FZ,FZ],[L[1]-FZ,FZ]);cu.push([UPD,UPD],[L[1]-UPD,UPD])}
     for(const P of runs){const[ax,az,th]=P.at,c=Math.cos(th),s=Math.sin(th),u0=-ax*c+az*s;
-      if(P.tx>=0&&cfg.uppers)cu.push(tw(P,P.tallAt==='s'?P.tx+K.tallW:P.tx,UPD));
+      if(cfg.uppers){if(P.talls.some(t=>t.at==='s'))cu.push(tw(P,P.a,UPD));if(P.talls.some(t=>t.at==='e'))cu.push(tw(P,P.b,UPD))}
       const m0=P.mods[0],m1=P.mods[P.mods.length-1];let x0=P.s==='own'?FZ:m0.x,x1=P.e==='own'?P.len-FZ:m1.x+m1.w;
-      if(P.tx>=0){x0=Math.min(x0,P.tx);x1=Math.max(x1,P.tx+K.tallW)}
+      for(const t of P.talls){x0=Math.min(x0,t.x);x1=Math.max(x1,t.x+K.tallW)}
       const ov=P.mods.find(m=>m.type==='oven');
       rb.push([s,c,ax*s+az*c+FZ,0]);rs.push([u0-x1,u0-x0,P.tx>=0?u0-P.tx-K.tallW:99,P.tx>=0?u0-P.tx:99]);ro.push(ov?[u0-ov.x-ov.w,u0-ov.x,0,0]:[99,99,0,0])}
     if(isl){const[gx,zF,zc]=isl,W=K.isl[0];rb.push([0,1,zF-zc+.006,0]);rs.push([-gx,-(gx-W),99,99]);ro.push([99,99,0,0])}
@@ -634,16 +678,16 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
     if(!useCache){for(const g of tmp)g.dispose();if(kitCS){kitCS.userData.rt.dispose();kitCS.dispose();FLAT.delete(kitCS);csMats.splice(csMats.indexOf(kitCS),1)}}
     tmp=[];doors=[];slides=[];items=[];glows=[];kitCS=null;vrN=0;
     kit=new T.Group();scene.add(kit);
-    const L=cfg.lengths,lay=cfg.layout,runs=[];let W,Z,X1,hasTall=false;
-    if(lay==='corner'){const A=plan(L[0],'own','free',L[0]>3?'e':0),B=plan(L[1],'free','skip',L[0]<=3&&L[1]>3?'s':0),n=A.mods.length,nb=B.mods.length,si=n>1?1:0;
+    const L=cfg.lengths,lay=cfg.layout,runs=[],TL=r=>cfg.talls?cfg.talls.filter(t=>(t.r||0)===r):null;let W,Z,X1,hasTall=false;mz=cfg.mezz;
+    if(lay==='corner'){const A=plan(L[0],'own','free',L[0]>3?'e':0,TL(0)),B=plan(L[1],'free','skip',L[0]<=3&&L[1]>3?'s':0,TL(1)),n=A.mods.length,nb=B.mods.length,si=n>1?1:0;
       A.at=[0,0,0];B.at=[0,L[1],Math.PI/2];sinkIn(A,si);
       if(!(nb>1&&hobIn(B,(nb-1)>>1))){let h=n-1;if(A.mods[h].w<.5)h--;if(h>si)hobIn(A,h)}
       runs.push(A,B);W=L[0];Z=L[1]}
-    else if(lay==='u'){const Lf=plan(L[0],'free','skip',L[0]>3?'s':0),Bk=plan(L[1],'own','own',0),Rt=plan(L[2],'skip','free',L[0]<=3&&L[2]>3?'e':0),nl=Lf.mods.length,nr=Rt.mods.length;
+    else if(lay==='u'){const Lf=plan(L[0],'free','skip',L[0]>3?'s':0,TL(1)),Bk=plan(L[1],'own','own',0,TL(0)),Rt=plan(L[2],'skip','free',L[0]<=3&&L[2]>3?'e':0,TL(2)),nl=Lf.mods.length,nr=Rt.mods.length;
       Lf.at=[0,L[0],Math.PI/2];Bk.at=[0,0,0];Rt.at=[L[1],0,-Math.PI/2];sinkIn(Bk,(Bk.mods.length-1)>>1);
       if(!(nl>1&&hobIn(Lf,(nl-1)>>1))&&nr>1)hobIn(Rt,nr>>1);
       runs.push(Bk,Lf,Rt);W=L[1];Z=Math.max(L[0],L[2])}
-    else{const A=plan(L[0],'wall','free',L[0]>3?'s':0),n=A.mods.length,si=n>3?1:0;A.at=[0,0,0];sinkIn(A,si);
+    else{const A=plan(L[0],'wall','free',L[0]>3?'s':0,TL(0)),n=A.mods.length,si=n>3?1:0;A.at=[0,0,0];sinkIn(A,si);
       let h=n>3?n-2:n-1;if(A.mods[h].w<.5)h--;if(h>si)hobIn(A,h);
       runs.push(A);W=L[0];Z=K.topD}
     X1=W;
@@ -656,7 +700,7 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
     islD=null;if(lay==='island'){const cx=Math.max(1.2,((runs[0].tx>=0?K.tallW:0)+W)/2);Z=island(cx,.3)+.4;X1=Math.max(W,cx+.95)}
     aoCur=aoPlan(runs,lay,L,islD);aoApply(aoCur);
     room(Math.max(W,X1),Math.max(2.6,Z+1),lay==='u');
-    kbox=[0,0,0,Math.max(X1,cfg.fit||0),hasTall||cfg.uppers?Y_MAX:1.5,Z]; /* fit: постоянная ширина кадра, чтобы было видно, как кухня растёт */goal.b=fbox?fbox.slice():kbox.slice();
+    kbox=[0,0,0,Math.max(X1,cfg.fit||0),hasTall||cfg.uppers?Y_MAX+mz:1.5,Z]; /* fit: постоянная ширина кадра, чтобы было видно, как кухня растёт */goal.b=fbox?fbox.slice():kbox.slice();
     lim=azLim||(lay==='u'?[-.35,.35]:lay==='corner'?[-.5,1.3]:[-1.25,1.25]);
     aEnd=items.reduce((m,it)=>Math.max(m,it.d),0)+.55;
     kit.traverse(o=>{if(o.isMesh){if(o.material===mFloor||o.material===mShade)o.layers.set(1);const f=FLAT.has(o.material);o.castShadow=SHADOWS&&!f;o.receiveShadow=SHADOWS&&(!f||o.material===mFloor||o.material===mWall)}});
@@ -672,7 +716,7 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
     AOU.uRC.value.set(rfP.position.x,rfP.position.z,rfP.scale.x/2,rfP.scale.y/2);AOU.uFP.value.copy(hero.position);shDirty()}
   /* prewarm: заранее собрать кухни списка по одной за раз, текущая остаётся на месте */
   function prewarm(list){if(!useCache||dead)return;let i=0;
-    const step=()=>{if(dead||!kit)return;if(i>=list.length)return;const c=norm(list[i++]),key=JSON.stringify([c.layout,c.lengths,c.handles,c.uppers,c.fit]);
+    const step=()=>{if(dead||!kit)return;if(i>=list.length)return;const c=norm(list[i++]),key=skey(c);
       if(!kits.has(key)){const pc=cfg,pk=sKey,pb=goal.b.slice();cfg=c;sKey=key;rebuild(true);cfg=pc;sKey=pk;rebuild(true);goal.b=pb}
       setTimeout(step,60)};
     setTimeout(step,60)}
@@ -695,13 +739,15 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
   let akCur=0;function winL(){const v=(1-sm(nightCur))*akCur*winK;mWinF.opacity=WIN.floor*v;mWinW.opacity=WIN.wall*v}
   function applyOpen(){const e=sm(openCur);for(const d of doors)d.piv.rotation.y=d.rot*e;for(const s of slides)s.g.position.z=s.z+s.d*e;
     mSeam.opacity=SEAM*(1-e);mUnder.opacity=UNDER*(1-e);AOU.uOpen.value=e;shDirty()}
-  const facT={col:new T.Color(),r:.6,c:.001,cr:.3},upT={col:new T.Color(),r:.6,c:.001,cr:.3},topT={col:new T.Color(),r:.5,c:.001,cr:.2};
+  const facT={col:new T.Color(),r:.6,c:.001,cr:.3},upT={col:new T.Color(),r:.6,c:.001,cr:.3},topT={col:new T.Color(),r:.5,c:.001,cr:.2},talT={col:new T.Color(),r:.6,c:.001,cr:.3};
   function matGoal(){const f=FIN[cfg.facade.finish],t=TOPK[cfg.top.kind];
     facT.col.set(cfg.facade.color);facT.r=f.r;facT.c=f.c;facT.cr=f.cr;
     topT.col.set(cfg.top.color);topT.r=t.r;topT.c=t.c;
     const u=cfg.upper||cfg.facade,fu=FIN[u.finish];upT.col.set(u.color);upT.r=fu.r;upT.c=fu.c;upT.cr=fu.cr;
+    const tl=cfg.tall||cfg.facade,ft=FIN[tl.finish];talT.col.set(tl.color);talT.r=ft.r;talT.c=ft.c;talT.cr=ft.cr;
+    const ap=cfg.apron,ak=ap?ap.kind:'plain';mApron.color.set(ap?ap.color:COL.apron);mApron.map=ak==='oak'?tWood:ak==='stone'?tVein:ak==='tile'?tTile:tWhite;mApron.roughness=ak==='oak'?.55:ak==='tile'?.22:.3;
     /* слабый уровень: лак не отдельным слоем, а в самой отделке (блик чуть уже и ярче). Второй проход отражения на фасадах не считается */
-    if(FOLD)for(const[o,cr]of[[facT,f.cr],[upT,fu.cr],[topT,.2]])if(o.c){o.r=mix(o.r,cr,Math.min(1,o.c*.9));o.c=0}
+    if(FOLD)for(const[o,cr]of[[facT,f.cr],[upT,fu.cr],[topT,.2],[talT,ft.cr]])if(o.c){o.r=mix(o.r,cr,Math.min(1,o.c*.9));o.c=0}
     mFac.map=cfg.facade.finish==='wood'?tWood:tWhite;mUp.map=u.finish==='wood'?tWood:tWhite;mTop.map=cfg.top.kind==='oak'?tWood:cfg.top.kind==='stone'?tVein:cfg.top.kind==='quartz'?tSpeck:tWhite;syncT();matBusy=true}
   /* A2: у матовых отделок второй слой лака выключается совсем (0, а не 0.001): минус целый проход отражения на каждом пикселе фасада.
      Оба варианта шейдера собираются в warm(), поэтому смена отделки не даёт рывка */
@@ -729,24 +775,30 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
     if(nightCur!==nightGoal){const st=dt/1.1,df=nightGoal-nightCur;nightCur=Math.abs(df)<=st?nightGoal:cl(nightCur+Math.sign(df)*st);applyNight();busy=true}
     if(man<0&&tA<aEnd){tA+=dt;applyAppear();busy=true}
     if(openCur!==openGoal){openCur=cl(openCur+Math.sign(openGoal-openCur)*dt/.75);applyOpen();busy=true}
-    if(matBusy){const k=1-Math.exp(-dt*7),a=matStep(mFac,facT,k),b=matStep(mTop,topT,k),u2=matStep(mUp,upT,k);matBusy=a||b||u2;syncT();busy=true}
+    if(matBusy){const k=1-Math.exp(-dt*7),a=matStep(mFac,facT,k),b=matStep(mTop,topT,k),u2=matStep(mUp,upT,k),t2=cfg.tall?matStep(mFacT,talT,k):false;matBusy=a||b||u2||t2;syncT();busy=true}
     if(ex&&ex.tick&&ex.tick(dt))busy=true;
     draw();chain=busy;if(busy&&!raf)raf=requestAnimationFrame(tick)}; /* Арко: kick() изнутри кадра не даёт второй цикл */
   const kick=()=>{if(!raf&&!dead&&kit){last=performance.now();chain=false;raf=requestAnimationFrame(tick)}};
   const snap=()=>{for(const p of['az','el','zm','ev','yw','pt'])cur[p]=goal[p];cur.b=goal.b.slice();if(goal.bx)cur.bx=goal.bx.slice();shE=1;shW=shWG;if(!shW)shA=shB=null;nightCur=nightGoal;applyNight();tA=man>=0?man*aEnd:aEnd;applyAppear();openCur=openGoal;applyOpen();
-    matStep(mFac,facT,1);matStep(mUp,upT,1);matStep(mTop,topT,1);syncT();matBusy=false;draw()};
+    matStep(mFac,facT,1);matStep(mUp,upT,1);matStep(mTop,topT,1);if(cfg.tall)matStep(mFacT,talT,1);syncT();matBusy=false;draw()};
 
   /* параметры: неполный cfg дополняется текущим */
   const num=(v,d)=>{v=+v;return isFinite(v)?cl(Math.round(v*20)/20,1.2,6):d};
   function norm(c){const p=cfg||{},lay=['straight','corner','u','island'].includes(c.layout)?c.layout:p.layout||'straight',
       L=c.lengths||(lay===p.layout?p.lengths:[])||[],def=lay==='u'?[2.4,3,2.4]:lay==='corner'?[3,2.2]:[3.2],lengths=def.map((d,i)=>num(L[i],d)),
-      f={...(p.facade||{}),...(c.facade||{})},t={...(p.top||{}),...(c.top||{})},h=c.handles||p.handles,up=c.upper!==undefined?c.upper:p.upper;
+      f={...(p.facade||{}),...(c.facade||{})},t={...(p.top||{}),...(c.top||{})},h=c.handles||p.handles,up=c.upper!==undefined?c.upper:p.upper,
+      q=k=>c[k]!==undefined?c[k]:p[k],tl=q('tall'),ap=q('apron');
     if(lay==='u')lengths[1]=Math.max(2.4,lengths[1]);if(lay==='island')lengths[0]=Math.max(1.8,lengths[0]);
     return{layout:lay,lengths,facade:{color:f.color||'#e9e4da',finish:FIN[f.finish]?f.finish:'film'},top:{color:t.color||'#d9d4cb',kind:TOPK[t.kind]?t.kind:'ldsp'},
       handles:['profile','bar','none'].includes(h)?h:'profile',uppers:(c.uppers!==undefined?c.uppers:p.uppers)!==false,
-      upper:up&&up.color?{color:up.color,finish:FIN[up.finish]?up.finish:'film'}:null,fit:+(c.fit!==undefined?c.fit:p.fit)||0}}
+      upper:up&&up.color?{color:up.color,finish:FIN[up.finish]?up.finish:'film'}:null,fit:+(c.fit!==undefined?c.fit:p.fit)||0,
+      /* форма под фото (необязательно): колонны, антресоли, вытяжка, ниша с микроволновкой, духовка не под варочной, цвет колонн, фартук */
+      talls:Array.isArray(q('talls'))?q('talls'):null,mezz:cl(+q('mezz')||0,0,.6),hood:!!q('hood'),micro:q('micro')!=null&&q('micro')!==false?+q('micro'):-1,hobOven:q('hobOven')!==false,
+      tall:tl&&tl.color?{color:tl.color,finish:FIN[tl.finish]?tl.finish:'film'}:null,
+      apron:ap&&ap.color?{color:ap.color,kind:['oak','stone','tile','plain'].includes(ap.kind)?ap.kind:'plain'}:null}}
+  const skey=c=>JSON.stringify([c.layout,c.lengths,c.handles,c.uppers,c.fit,c.talls,c.mezz,c.hood,c.micro,c.hobOven]);
   function set(c,instant){if(dead)return;const first=!kit;cfg=norm(c||{});matGoal();
-    const key=JSON.stringify([cfg.layout,cfg.lengths,cfg.handles,cfg.uppers,cfg.fit]);
+    const key=skey(cfg);
     if(key!==sKey){sKey=key;rebuild()}
     if(cfg.layout!==lastLayout){lastLayout=cfg.layout;const v=viewOf(vName);goal.az=v.az;goal.el=v.el;goal.zm=1}
     goal.az=cl(goal.az,lim[0],lim[1]);

@@ -476,7 +476,7 @@ footer p+p{margin-top:6px}
   <div class="wrap k3-g">
     <div class="k3-tx">
       <h2>Кухня в 3D</h2>
-      <p>Как на фото сверху: мятный низ и пенал, белый верх, столешница под дуб. Покрутите её, откройте дверцы. Нажмите на другую нашу кухню: в 3D поменяются форма и цвета.</p>
+      <p>Как на фото сверху: мятный низ и пенал, белый верх, столешница под дуб. Покрутите её, откройте дверцы. Нажмите на другую нашу кухню: 3D соберёт её как на фото: с колоннами и техникой.</p>
     </div>
     <div class="stage" id="stage">
       <img class="ph" src="img/r-kitchen.webp" width="800" height="853" alt="Мятная кухня МогуМебель" loading="lazy">
@@ -706,10 +706,14 @@ new IntersectionObserver((es,io)=>{if(!es[0].isIntersecting)return;io.disconnect
 /* ================= кухня в 3D ================= */
 /* фасады по их работам: 001 мята, 009 бежевая, 027 белая, 013 графит с деревом */
 const FAC={
- mint:{t:'Мята',ph:'k001',s:'угловая, пенал',c:{layout:'corner',lengths:[3.2,1.6],facade:{color:'#86a29b',finish:'film'},upper:{color:'#f3f2ee',finish:'film'},top:{color:'#c09466',kind:'oak'},handles:'profile'}},
- beige:{t:'Бежевая',ph:'k009',s:'прямая 3,4 м',c:{layout:'straight',lengths:[3.4],facade:{color:'#cfc6b7',finish:'film'},upper:null,top:{color:'#c9a274',kind:'oak'},handles:'bar'}},
- white:{t:'Белая',ph:'k027',s:'прямая, под камень',c:{layout:'straight',lengths:[3.2],facade:{color:'#efede8',finish:'film'},upper:null,top:{color:'#dedad3',kind:'stone'},handles:'none'}},
- graph:{t:'Графит',ph:'k013',s:'прямая 4,2 м',c:{layout:'straight',lengths:[4.2],facade:{color:'#434444',finish:'film'},upper:null,top:{color:'#b98451',kind:'oak'},handles:'bar'}}};
+ mint:{t:'Мята',ph:'k001',s:'угловая, до потолка',c:{layout:'corner',lengths:[3,1.8],talls:[{r:0,at:'e',tone:'split'},{r:1,at:'s'}],mezz:.36,hood:false,micro:-1,hobOven:true,tall:null,
+   facade:{color:'#86a29b',finish:'film'},upper:{color:'#f3f2ee',finish:'film'},top:{color:'#c09466',kind:'oak'},apron:{color:'#dcd8d0',kind:'plain'},handles:'none'}},
+ beige:{t:'Бежевая',ph:'k009',s:'стиралка, духовка в колоннах',c:{layout:'straight',lengths:[3],talls:[{at:'s',kind:'washer'},{at:'e',kind:'oven'}],mezz:.36,hood:false,micro:-1,hobOven:false,tall:{color:'#f0efeb',finish:'film'},
+   facade:{color:'#bdb5a8',finish:'film'},upper:null,top:{color:'#dcc3a2',kind:'oak'},apron:{color:'#ffffff',kind:'tile'},handles:'bar'}},
+ white:{t:'Белая',ph:'k027',s:'холодильник в колонне',c:{layout:'straight',lengths:[3],talls:[{at:'s',kind:'fridge'}],mezz:.36,hood:true,micro:1,hobOven:true,tall:null,
+   facade:{color:'#efede8',finish:'film'},upper:null,top:{color:'#dedad3',kind:'stone'},apron:{color:'#cfcdc9',kind:'stone'},handles:'none'}},
+ graph:{t:'Графит',ph:'k013',s:'4,2 м, три колонны',c:{layout:'straight',lengths:[4.2],talls:[{at:'s'},{at:'s'},{at:'e',kind:'oven'}],mezz:.36,hood:true,micro:-1,hobOven:false,tall:null,
+   facade:{color:'#3a3b3c',finish:'film'},upper:null,top:{color:'#c08a55',kind:'oak'},apron:{color:'#c08a55',kind:'oak'},handles:'none'}}};
 const kCfg=()=>({uppers:true,...FAC[fac].c});
 $('#fac').innerHTML=Object.entries(FAC).map(([k,f])=>`<button type="button" data-f="${k}" aria-pressed="${k===fac}"><img src="img/${f.ph}.webp" width="300" height="300" alt="" loading="lazy">${f.t}<small>${f.s}</small></button>`).join('');
 const stage=$('#stage');let kApi=null,kDead=false,kN=false,kO=false;
