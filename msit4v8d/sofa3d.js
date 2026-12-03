@@ -68,14 +68,22 @@ function pipeGeo(T,w,h,d,o,face){
   const curve=new T.CatmullRomCurve3(pts,true,'centripetal');
   return new T.TubeGeometry(curve,pts.length*2,o.pr||.0055,6,true)}
 
-function pillowGeo(T,w,h,t){const g=new T.BoxGeometry(w,h,t,20,20,1),P=g.attributes.position,UV=g.attributes.uv;
+function pillowGeo(T,w,h,t,ex=.5){const g=new T.BoxGeometry(w,h,t,20,20,1),P=g.attributes.position,UV=g.attributes.uv;
   for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);const u=x/(w/2),v=y/(h/2);
-    const bu=Math.pow(Math.max(0,1-u*u),.5),bv=Math.pow(Math.max(0,1-v*v),.5);
+    const bu=Math.pow(Math.max(0,1-u*u),ex),bv=Math.pow(Math.max(0,1-v*v),ex);
     z=Math.sign(z||1)*(.01+(t/2-.01)*bu*bv)*(1+.04*Math.sin(u*5+v*3));
     x*=1-.08*(1-v*v)*Math.abs(u);y*=1-.08*(1-u*u)*Math.abs(v);P.setXYZ(i,x,y,z);UV.setXY(i,x*US,y*US)}
   g.computeVertexNormals();return g}
 
-export async function mount(canvas,{onFail,maxDpr,drag=false,story=null,onFrame=null,cfg:cfg0=null}={}){
+/* одеяло: плоский мягкий брусок с лёгкой волной (ox: сдвиг по x, чтобы отворот лёг в ту же волну) */
+function blanketGeo(T,w,h,d,ox=0){const g=rbox(T,w,h,d,{r:Math.min(.022,h/2*.9),puff:.008,seg:.035}),P=g.attributes.position,N=g.attributes.normal;
+  const f=(x,z)=>.014*Math.sin((x+ox)*6.3+z*2.1)+.008*Math.sin(z*8.1-(x+ox)*3.3)+.004*Math.sin((x+ox)*15+z*11);
+  const e=.002;
+  for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i),fx=(f(x+e,z)-f(x-e,z))/(2*e),fz=(f(x,z+e)-f(x,z-e))/(2*e);
+    P.setY(i,P.getY(i)+f(x,z));const nx=N.getX(i),ny=N.getY(i),nz=N.getZ(i),a=nx-fx*ny,c=nz-fz*ny,L=Math.hypot(a,ny,c)||1;N.setXYZ(i,a/L,ny/L,c/L)}
+  g.computeBoundingSphere();return g}
+
+export async function mount(canvas,{onFail,maxDpr,drag=false,story=null,onFrame=null,cfg:cfg0=null,pad=null}={}){
   let T,renderer;
   try{T=await import(THREE_URL);renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'})}
   catch(e){onFail&&onFail(e);return null}
@@ -134,6 +142,10 @@ vec4 diffuseColor=vec4(mix(uA,uB,wt)*uMul*(1.+.18*crest),opacity);`)};
     tcase:new T.MeshStandardMaterial({color:'#f2c21e',roughness:.32}),
     tblk:new T.MeshStandardMaterial({color:'#232323',roughness:.45}),
     steel:new T.MeshStandardMaterial({color:'#c9c9c9',roughness:.25,metalness:.9}),
+    pil:new T.MeshPhysicalMaterial({color:'#cbc6bd',bumpMap:tFab,bumpScale:.25,roughness:.86,sheen:.2,sheenRoughness:.55,sheenColor:new T.Color('#ffffff')}),
+    blank:new T.MeshPhysicalMaterial({color:'#c9b99f',bumpMap:tFab,bumpScale:.35,roughness:.93,sheen:.25,sheenRoughness:.5,sheenColor:new T.Color('#fffaf2')}),
+    fur:new T.MeshPhysicalMaterial({color:'#121112',roughness:.62,bumpMap:tFab,bumpScale:.35,sheen:1,sheenRoughness:.42,sheenColor:new T.Color('#5c5853'),envMapIntensity:.9}),
+    eye:new T.MeshStandardMaterial({color:'#c6b53a',emissive:'#2e2a08',roughness:.18}),
     blob:new T.MeshBasicMaterial({color:0x2a2420,alphaMap:tBlob,transparent:true,depthWrite:false,opacity:.5,toneMapped:false})};
 
   /* кэш геометрий по размерам */
@@ -145,6 +157,41 @@ vec4 diffuseColor=vec4(mix(uA,uB,wt)*uMul*(1.+.18*crest),opacity);`)};
   const mesh=(g,m,cast=true)=>{const x=new T.Mesh(g,m);x.castShadow=cast;x.receiveShadow=true;return x};
   const blob=(w,d)=>{const m=new T.Mesh(G('blob',()=>new T.PlaneGeometry(1,1)),M.blob.clone());m.rotation.x=-Q;m.scale.set(w*1.32+.3,d*1.32+.3,1);m.position.y=.002;m.renderOrder=-1;return m};
 
+  /* кот: тело из трёх эллипсоидов, голова с мордой, ушами и глазами, четыре лапы, хвост цепочкой.
+     позы: 0 прыжок, 1 стоит, 2 спит клубком; set(t) смешивает соседние */
+  function makeCat(){const S=G('sph',()=>new T.SphereGeometry(1,28,18)),cg=new T.Group(),body=new T.Group();cg.add(body);
+    const sp=()=>{const m=mesh(S,M.fur);body.add(m);return m};
+    const torso=mesh(G('ctor',()=>new T.CapsuleGeometry(1,1.4,10,24).rotateZ(Q)),M.fur);body.add(torso);const hip=sp(),chest=sp(),head=new T.Group();body.add(head);
+    const hm=(g,m,cast=true)=>{const x=mesh(g,m,cast);head.add(x);return x};
+    hm(S,M.fur).scale.set(.072,.064,.07);
+    const mz=hm(S,M.fur);mz.scale.set(.036,.029,.04);mz.position.set(.05,-.02,0);
+    const eyes=[];
+    for(const s of[-1,1]){const e=hm(G('ear',()=>new T.ConeGeometry(.03,.062,4,1)),M.fur);e.scale.set(.55,1,1);e.position.set(-.008,.058,s*.04);e.rotation.set(s*.3,0,-.1);
+      const ey=hm(S,M.eye,false);ey.scale.set(.011,.013,.009);ey.position.set(.062,.014,s*.03);eyes.push(ey)}
+    const legs=[0,1,2,3].map(()=>{const m=mesh(G('leg',()=>new T.CapsuleGeometry(.025,.075,4,10)),M.fur);body.add(m);return m});
+    const TN=18,tail=[...Array(TN)].map((_,i)=>{const m=sp();m.scale.setScalar(.023-.0095*i/(TN-1));return m});
+    const v=(x,y,z)=>[x,y,z];
+    // [pos, scale, rot] для torso, hip, chest; head [pos, rot]; legs [pos, rotZ, s]; хвост функцией
+    const P=[
+      {torso:[v(-.01,.2,0),v(.128,.08,.076)],hip:[v(-.13,.2,0),v(.08,.074,.07)],chest:[v(.1,.205,0),v(.08,.076,.07)],head:[v(.24,.262,0),v(0,0,-.12)],
+       legs:[[v(.17,.155,.042),v(0,0,1.05),1],[v(.17,.155,-.042),v(0,0,1.05),1],[v(-.19,.155,.046),v(0,0,-1.05),1],[v(-.19,.155,-.046),v(0,0,-1.05),1]],
+       tail:i=>{const t=i/(TN-1);return v(-.24-.3*t,.2+.06*t*t,0)}},
+      {torso:[v(-.01,.175,0),v(.118,.09,.084)],hip:[v(-.11,.178,0),v(.085,.086,.078)],chest:[v(.08,.18,0),v(.085,.086,.078)],head:[v(.185,.265,0),v(0,0,.05)],
+       legs:[[v(.1,.07,.043),v(0,0,0),1],[v(.1,.07,-.043),v(0,0,0),1],[v(-.12,.07,.047),v(0,0,0),1],[v(-.12,.07,-.047),v(0,0,0),1]],
+       tail:i=>{const t=i/(TN-1);return v(-.19-.1*Math.sin(t*1.7)+.06*t*t*t,.19+.2*t,0)}},
+      {torso:[v(0,.076,0),v(.104,.076,.14)],hip:[v(-.06,.082,-.02),v(.12,.082,.115)],chest:[v(.05,.072,.02),v(.1,.072,.1)],head:[v(.12,.083,.118),v(.25,-1.05,-.12)],
+       legs:[[v(.15,.024,.08),v(0,-.55,Q),.8],[v(.08,.03,.02),v(0,0,0),.01],[v(-.05,.03,0),v(0,0,0),.01],[v(-.05,.03,0),v(0,0,0),.01]],
+       tail:i=>{const t=i/(TN-1),th=3.05-1.95*t;return v(.198*Math.cos(th),.036-.012*t,.178*Math.sin(th))}}];
+    const L3=(a,b,t)=>a.map((x,i)=>mix(x,b[i],t));
+    const put=(m,p,s,r)=>{m.position.set(...p);if(s)m.scale.set(...s);if(r)m.rotation.set(...r)};
+    function set(t,eyeOpen=1){const i=Math.min(1,Math.floor(t)),f=t-i,A=P[i],Bp=P[i+1];
+      for(const[n,m]of[['torso',torso],['hip',hip],['chest',chest]])put(m,L3(A[n][0],Bp[n][0],f),L3(A[n][1],Bp[n][1],f));
+      put(head,L3(A.head[0],Bp.head[0],f),null,L3(A.head[1],Bp.head[1],f));
+      legs.forEach((m,k)=>{const a=A.legs[k],b=Bp.legs[k],s=mix(a[2],b[2],f);put(m,L3(a[0],b[0],f),[s,s,s],L3(a[1],b[1],f));m.visible=s>.05});
+      tail.forEach((m,k)=>m.position.set(...L3(A.tail(k),Bp.tail(k),f)));
+      eyes.forEach(e=>{e.scale.y=.013*Math.max(.04,eyeOpen);e.visible=eyeOpen>.06})}
+    set(1);return{g:cg,body,set}}
+
   /* части с анимацией сборки: обёртка с началом в низу-центре детали */
   let parts=[];
   const part=(parent,obj,x,y,z,o={})=>{const w=new T.Group();w.add(obj);w.position.set(x,y,z);if(o.ry)w.rotation.y=o.ry;if(o.rx)w.rotation.x=o.rx;if(o.rz)w.rotation.z=o.rz;parent.add(w);
@@ -154,9 +201,9 @@ vec4 diffuseColor=vec4(mix(uA,uB,wt)*uMul*(1.+.18*crest),opacity);`)};
   const C={shape:'straight',length:2680,depth:1170,arm:'shelf',color:'#b9bbbb',accent:null,pillows:2,pouf:false,side:'right'};
   if(cfg0)Object.assign(C,cfg0);
   let B=null; // текущая сборка
-  const st={asm:story?0:1,len:C.length/1000,box:0,unf:0,rmv:0,tapeA:0,unfT:0,boxT:0};
+  const st={asm:story?0:1,len:C.length/1000,box:0,unf:0,rmv:0,tapeA:0,unfT:0,boxT:0,rise:0,landB:0,landP:0,jump:0,curl:0,pb:0};
   const tw={}; // твины: имя -> {a,b,t0,ms}
-  const YB=.26,SH=.2,TB=.2,F=.6,ARMW={soft:.2,shelf:.34,table:.24},CHW=.95;
+  const YB=.26,SH=.2,TB=.2,F=.6,ARMW={soft:.2,shelf:.34,table:.24},CHW=.95,ARMH=.648;
 
   function build(){
     if(B){root.remove(B.g)}
@@ -180,7 +227,7 @@ vec4 diffuseColor=vec4(mix(uA,uB,wt)*uMul*(1.+.18*crest),opacity);`)};
     base.add(at(mesh(RB(span-.04,.18,.018,{r:.004}),M.inner),0,.16,z0+.01));
     base.add(at(mesh(RB(span-.04,.18,.018,{r:.004}),M.inner),0,.16,z0+bd-.01));
     const lin=[[-.27,.5,.4,M.linen,.11],[.26,.46,.36,M.linen2,.1],[.02,.42,.32,M.linen,.17]];
-    lin.forEach(([x,w,d,m,y],i)=>{if(Math.abs(x)+w/2>span/2-.05)return;const o=mesh(RB(w,.06,d,{r:.028,puff:.008}),m);o.position.set(x*Math.min(1,span/1.6),y,z0+.06+d/2+(i===2?.03:0));o.rotation.y=(i-1)*.06;base.add(o)});
+    if(!story)lin.forEach(([x,w,d,m,y],i)=>{if(Math.abs(x)+w/2>span/2-.05)return;const o=mesh(RB(w,.06,d,{r:.028,puff:.008}),m);o.position.set(x*Math.min(1,span/1.6),y,z0+.06+d/2+(i===2?.03:0));o.rotation.y=(i-1)*.06;base.add(o)});
     part(mid,base,0,0,0,{t0:0,d:.22,h:1.3,sq:.03});
     // спинка-книжка: шарнир по нижней передней кромке
     const piv=new T.Group();piv.position.set(0,YB,z0);mid.add(piv);
@@ -257,8 +304,17 @@ vec4 diffuseColor=vec4(mix(uA,uB,wt)*uMul*(1.+.18*crest),opacity);`)};
       cs.add(at(mesh(RB(.07,.07,.05,{r:.02}),M.tblk),0,.05,0));cs.rotation.x=-Q;cs.position.set(0,.024,-.03);tg.add(cs);
       const hook=mesh(RB(.012,.03,.03,{r:.003}),M.steel);hook.position.set(0,.015,0);tg.add(hook);
       tape={g:tg,blade,cs,hook}}
+    /* постель из короба и кот (только в сюжете) */
+    let bed=null,cat=null;
+    if(story){const bw=span-.82,bdp=F+sd-.36;
+      const bl=new T.Group(),blM=mesh(G('blk'+k3(bw,bdp),()=>blanketGeo(T,bw,.05,bdp)),M.blank);bl.add(blM);
+      const fold=mesh(G('blf'+k3(bdp),()=>blanketGeo(T,.3,.026,bdp-.004,-bw/2+.15)),M.blank);fold.position.set(-bw/2+.15,.034,0);bl.add(fold);
+      g.add(bl);
+      const pils=[0,1].map(i=>{const pg=new T.Group(),m=mesh(G('bpil',()=>pillowGeo(T,.66,.46,.22,.95)),M.pil);m.rotation.set(-Q,0,Q);pg.add(m);g.add(pg);return pg});
+      bed={bl,pils,bw,bdp,lin:[[.02,.42,.32,.17],[-.27,.5,.4,.11],[.26,.46,.36,.1]]};
+      cat=makeCat();g.add(cat.g)}
     gc.forEach((v,k)=>{if(!used.has(k)){v.dispose();gc.delete(k)}});
-    B={g,mid,midBlob,seat,seatBlob,piv,ends,pouf,tape,L,D,aw,wl,wr,span,z0,sd,chD,chL,chR,extR:(C.arm==='table'?.3:0)};
+    B={g,mid,midBlob,seat,seatBlob,piv,ends,pouf,tape,bed,cat,L,D,aw,wl,wr,span,z0,sd,chD,chL,chR,extR:(C.arm==='table'?.3:0)};
     updShadowCam()}
   function updShadowCam(){const s=key.shadow.camera,e=Math.max(2.2,C.length/2000+1.2);s.left=-e;s.right=e;s.top=e;s.bottom=-e;s.updateProjectionMatrix()}
 
@@ -286,31 +342,76 @@ vec4 diffuseColor=vec4(mix(uA,uB,wt)*uMul*(1.+.18*crest),opacity);`)};
     if(B.tape){const t=B.tape,a=st.tapeA,z=B.D/2+.13;t.g.visible=a>.01;t.g.position.set(0,0,z);
       const len=L*a;t.blade.scale.x=Math.max(.001,len);t.blade.position.x=L/2-len/2;M.tape.map.repeat.set(len/.5,1);M.tape.map.offset.x=-len/.5;
       t.cs.position.x=L/2+.05;t.hook.position.x=L/2-len;t.hook.visible=a>.05;t.cs.scale.setScalar(sm(cl(a*4)))}
+    if(B.bed)applyBed(L,k);
+    if(B.cat)applyCat(L);
     B.g.updateMatrixWorld(true)}
+  const bump=u=>u<=0||u>=1?0:Math.sin(u*Math.PI)*(1-u*.45);
+  function applyBed(L,k){const b=B.bed,mx=B.mid.position.x,hw=(L-B.wl-B.wr)/2,z0=B.z0,zF=z0+F+B.sd,zc=(z0+zF)/2,top=YB+SH+.024;
+    const show=st.box>.02;b.bl.visible=show;b.pils.forEach(p=>p.visible=show);if(!show)return;
+    // в коробе: на месте сложенного белья; над коробом: висят; на кровати: одеяло у ног, подушки у изголовья (слева)
+    const items=[{o:b.bl,lin:b.lin[0],hov:[mx-.05,1.02,z0+.34],fin:[mx+hw-.2-b.bw/2,top+.03,zc+.02],rise:cl(st.rise*1.25),land:st.landB},
+      {o:b.pils[0],lin:b.lin[1],hov:[mx-.42,.9,z0+.26],fin:[mx-hw+.3,top+.1,zc-.37],rise:cl(st.rise*1.25-.12),land:cl(st.landP*1.3,0,1.3)},
+      {o:b.pils[1],lin:b.lin[2],hov:[mx+.36,.92,z0+.3],fin:[mx-hw+.3,top+.1,zc+.37],rise:cl(st.rise*1.25-.25),land:cl(st.landP*1.3-.3,0,1.3)}];
+    items.forEach((it,i)=>{const o=it.o,[lx,lw,ld,ly]=it.lin,box=[mx+lx*k,ly+.02,z0+.06+ld/2+(i===0?.03:0)];
+      const r=sm(it.rise),l=Math.min(1,it.land),ls=sm(l);
+      let x=mix(box[0],it.hov[0],r),y=mix(box[1],it.hov[1],1-(1-it.rise)**3),z=mix(box[2],it.hov[2],r);
+      y+=.025*Math.sin(st.rise*5+i*2)*r*(1-ls);
+      x=mix(x,it.fin[0],ls);z=mix(z,it.fin[2],ls);y=mix(y,it.fin[1],l<1?1-(1-l)*(1-l)*(1+l*.4):1)+.1*Math.sin(Math.PI*l)*(1-l);
+      o.position.set(x,y,z);
+      const tilt=(1-ls)*r;o.rotation.set(.18*tilt*(i?1:-1),(i===0?.0:i===1?.06:-.05)*ls+.3*tilt*(i-1),.12*tilt);
+      const q=bump((it.land-1)/.3);
+      if(i===0){const ux=sm(cl((l-.35)/.4)),uz=sm(cl((l-.6)/.4)),sx=mix(lw/b.bw,1,ux),sz=mix(ld/b.bdp,1,uz);
+        o.scale.set(sx,mix(1.7,1,Math.max(ux,uz))*(1-.15*bump((l-.88)/.12)),sz)}
+      else{const f=sm(cl(it.rise*1.4)),sx=1+.1*q,sy=mix(.42,1,f)*(1-.28*q);o.scale.set(sx,sy,mix(.6,1,f)*(1+.08*q))}})}
+  const cv3=new T.Vector3();
+  function applyCat(L){const c=B.cat,J=st.jump;c.g.visible=J>0;if(!J)return;
+    const land=[L/2-B.aw/2+.01,ARMH,.02];
+    // старт за правым краем кадра: идём от места посадки вправо-вперёд, пока точка не уйдёт за край
+    let s=1;for(;s<4.5;s+=.25){cv3.set(land[0]+s*.86,0,land[2]+s*.5).applyMatrix4(root.matrixWorld).project(cam);if(cv3.x>1.12||cv3.y<-1.15)break}
+    const st0=[land[0]+s*.86,0,land[2]+s*.5],hA=.28+.1*s,j=Math.min(1,J);
+    const yawJ=Math.atan2(-(land[2]-st0[2]),land[0]-st0[0]),yawF=-Q+2*Math.PI;
+    let x=mix(st0[0],land[0],j),y=mix(st0[1],land[1],j)+4*hA*j*(1-j),z=mix(st0[2],land[2],j);
+    const vy=(land[1]-st0[1])+4*hA*(1-2*j),hz=Math.hypot(land[0]-st0[0],land[2]-st0[2]);
+    const lp=j<1?Math.pow(Math.sin(Math.PI*j),.6):0,cu=st.curl;
+    c.g.position.set(x,y,z);
+    c.g.rotation.y=mix(yawJ,yawF,sm(cl(cu/.75)));
+    c.body.rotation.z=j<1?cl(Math.atan2(vy,hz)*.55,-.6,.6):0;
+    const q=bump(cl((J-1)/.3)),sq=.88;
+    c.g.scale.set(sq*(1+.13*q),sq*(1-.24*q),sq*(1+.13*q));
+    const pose=cu>0?1+sm(cl((cu-.28)/.6)):1-lp;
+    c.set(pose,1-sm(cl((cu-.78)/.2)))}
 
   /* камера: подгон под рамку */
-  let az=story?.55:.5,azD=0,el=.42;const camS={x:0,y:.4,z:0,d:6,init:false},camT={x:0,y:.4,z:0,d:6};
+  let az=story?.55:.5,azD=0,el=.42;const camS={x:0,y:.4,z:0,d:6,pb:0,init:false},camT={x:0,y:.4,z:0,d:6,pb:0};
   const corners=[],V=new T.Vector3();
-  function framing(){if(!B)return;const L=story?B.L:st.len,D=B.D,ext=story?F:F*Math.max(st.unfT,st.boxT);
-    const xa=-L/2-(B.chL?0:0)-.05,xb=L/2+(B.pouf?B.extR+.8:B.extR)+.05,za=-D/2-.05,zb=Math.max(D/2+ext+(story?.2:0),(B.chL||B.chR)?-D/2+B.chD:0,B.pouf?D/2+.1:0)+.05;
-    corners.length=0;for(const x of[xa,xb])for(const y of[0,.95])for(const z of[za,zb])corners.push(new T.Vector3(x,y,z));
+  function framing(){if(!B)return;const L=story?B.L:st.len,D=B.D,ext=story?F*Math.max(st.box,st.unf)+.16*cl(st.tapeA*8):F*Math.max(st.unfT,st.boxT);
+    const xa=-L/2-(B.chL?0:0)-.05,xb=L/2+(B.pouf?B.extR+.8:B.extR)+.05,za=-D/2-.05,zb=Math.max(D/2+ext,(B.chL||B.chR)?-D/2+B.chD:0,B.pouf?D/2+.1:0)+.05;
+    const yT=story?mix(.95,.74,st.unf):.95;corners.length=0;for(const x of[xa,xb])for(const y of[0,yT])for(const z of[za,zb])corners.push(new T.Vector3(x,y,z));
     root.updateMatrixWorld(true);const ctr=new T.Vector3((xa+xb)/2,.38,(za+zb)/2).applyMatrix4(root.matrixWorld);
-    const port=cam.aspect<1,e=el+(port?.1:0),a=az+azD,margin=port?.98:.86;
+    const port=cam.aspect<1,e=el+(port?.14:0),a=az+azD,margin=port?.99:.86,pb=pad?cl(+pad()||0,0,.45):0,ky=(port?(pb>0?1.06:1.22):1.12)/(1-pb);
+    if(cam.view&&cam.view.enabled){cam.clearViewOffset()}
     let d=6;for(let it=0;it<4;it++){cam.position.set(ctr.x+Math.sin(a)*Math.cos(e)*d,ctr.y+Math.sin(e)*d,ctr.z+Math.cos(a)*Math.cos(e)*d);cam.lookAt(ctr);cam.updateMatrixWorld();
-      let m=0;for(const c of corners){V.copy(c).applyMatrix4(root.matrixWorld).project(cam);m=Math.max(m,Math.abs(V.x),Math.abs(V.y)*(port?1.25:1.12))}d*=m/margin}
-    camT.x=ctr.x;camT.y=ctr.y;camT.z=ctr.z;camT.d=d;camT.e=e;camT.a=a;if(!camS.init){Object.assign(camS,camT);camS.init=true}}
+      let m=0;for(const c of corners){V.copy(c).applyMatrix4(root.matrixWorld).project(cam);m=Math.max(m,Math.abs(V.x),Math.abs(V.y)*ky)}d*=m/margin}
+    camT.x=ctr.x;camT.y=ctr.y;camT.z=ctr.z;camT.d=d;camT.e=e;camT.a=a;camT.pb=pb;if(!camS.init){Object.assign(camS,camT);camS.init=true}}
   function placeCam(dt){const k=dt>0?1-Math.exp(-dt/140):1;let live=false;
-    for(const n of['x','y','z','d','e','a']){const df=camT[n]-camS[n];if(Math.abs(df)>1e-4){camS[n]+=df*k;live=true}else camS[n]=camT[n]}
-    cam.position.set(camS.x+Math.sin(camS.a)*Math.cos(camS.e)*camS.d,camS.y+Math.sin(camS.e)*camS.d,camS.z+Math.cos(camS.a)*Math.cos(camS.e)*camS.d);cam.lookAt(camS.x,camS.y,camS.z);return live}
+    for(const n of['x','y','z','d','e','a','pb']){const df=camT[n]-camS[n];if(Math.abs(df)>1e-4){camS[n]+=df*k;live=true}else camS[n]=camT[n]}
+    cam.position.set(camS.x+Math.sin(camS.a)*Math.cos(camS.e)*camS.d,camS.y+Math.sin(camS.e)*camS.d,camS.z+Math.cos(camS.a)*Math.cos(camS.e)*camS.d);cam.lookAt(camS.x,camS.y,camS.z);
+    const w=canvas.clientWidth|0,h=canvas.clientHeight|0;if(camS.pb>.002&&w&&h)cam.setViewOffset(w,h,0,camS.pb*h/2,w,h);else if(cam.view&&cam.view.enabled)cam.clearViewOffset();return live}
 
   /* сюжет прокрутки */
   let prog=0;
-  function storyState(p){const S=story;st.asm=cl(.2+p*2.75);
-    const s=sm(cl((p-.34)/.15));st.len=mix(S.from/1000,C.length/1000,s);
-    st.tapeA=p<.33?sm(cl((p-.28)/.05))*.06:p<.5?mix(.06,1,s):1-sm(cl((p-.56)/.05));
-    const w=cl((p-.52)/.16);U.a.value.set(S.colorFrom);U.b.value.set(C.color);const x0=-B.L/2-.4,x1=B.L/2+.4;U.w.value=w<=0?-99:mix(x0,x1,sm(w));if(w>=1)U.w.value=99;
-    st.rmv=sm(cl((p-.7)/.06));st.box=sm(cl((p-.72)/.08));st.unf=sm(cl((p-.84)/.11));
-    az=mix(.62,.4,sm(cl(p/.6)))-.1*st.unf;el=.42+.2*st.box+.04*st.unf}
+  // доли прокрутки: сборка 0-.23, размер .23-.34, ткань .35-.46, короб .48-.55, бельё вверх .57-.63,
+  // раскладка .61-.69, постель ложится .69-.79, кот .80-.93
+  function storyState(p){const S=story;st.asm=cl(.2+p*4.05);
+    const s=sm(cl((p-.231)/.102));st.len=mix(S.from/1000,C.length/1000,s);
+    st.tapeA=p<.224?sm(cl((p-.19)/.034))*.06:p<.34?mix(.06,1,s):1-sm(cl((p-.381)/.034));
+    const w=cl((p-.354)/.109);U.a.value.set(S.colorFrom);U.b.value.set(C.color);const x0=-B.L/2-.4,x1=B.L/2+.4;U.w.value=w<=0?-99:mix(x0,x1,sm(w));if(w>=1)U.w.value=99;
+    st.wave=w>0&&w<1?Math.sin(Math.PI*w):0;
+    st.rmv=sm(cl((p-.476)/.041));st.box=sm(cl((p-.49)/.054));
+    st.rise=cl((p-.57)/.055);st.unf=sm(cl((p-.615)/.075));
+    st.landB=cl((p-.69)/.055);st.landP=cl((p-.725)/.06);
+    st.jump=cl((p-.80)/.05,0,1.3);st.curl=cl((p-.865)/.065);
+    az=mix(.62,.4,sm(cl(p/.408)))-.1*st.unf;el=.42+.2*st.box+.04*st.unf}
 
   /* цикл: рисуем только когда видно и что-то меняется */
   let raf=0,dead=false,vis=true,dirty=true,last=0,ptw=null,waveT=null,asmT=null;
@@ -330,7 +431,8 @@ vec4 diffuseColor=vec4(mix(uA,uB,wt)*uMul*(1.+.18*crest),opacity);`)};
   function prj(x,y,z){V.set(x,y,z).applyMatrix4(root.matrixWorld).project(cam);const w=canvas.clientWidth,h=canvas.clientHeight;return[(V.x+1)/2*w,(1-V.y)/2*h]}
   function info(){if(!B)return{};const mx=B.mid.position.x,zb=B.z0+(F+B.sd)/2;
     return{len:Math.round(st.len*1000),sleep:[1600,Math.round((st.len-B.wl-B.wr)*1000)],
-      tape:[...prj(0,.02,B.D/2+.13),st.tapeA],box:[...prj(mx,.25,B.z0+F*.45),st.box*(1-st.unf)],bed:[...prj(mx,.48,zb),st.unf],
+      tape:[...prj(0,.02,B.D/2+.13),st.tapeA],box:[...prj(mx,.25,B.z0+F*.45),st.box*(1-st.unf)*(1-cl(st.rise*6))],bed:[...prj(mx,.48,zb),st.unf],
+      front:prj(mx,.05,B.z0+F+B.sd+.02),cat:B.cat&&B.cat.g.visible?prj(B.cat.g.position.x,B.cat.g.position.y+.1,B.cat.g.position.z):null,wave:[...prj(cl(U.w.value,-B.L/2,B.L/2),.33,B.D/2+.03),st.wave||0],
       sofa:prj(mx,.95,0)}}
 
   /* вращение пальцем */

@@ -119,7 +119,7 @@ q,blockquote p{quotes:"«" "»"}
 @media(min-width:1200px){.hero-note{display:block}}
 
 /* ================= сцена: диван собирается ================= */
-.sc{position:relative;height:250svh;background:linear-gradient(180deg,var(--sand) 0%,#f3eee7 100%)}
+.sc{position:relative;height:340svh;background:linear-gradient(180deg,var(--sand) 0%,#f3eee7 100%)}
 .sc-pin{position:sticky;top:var(--hh);height:calc(100svh - var(--hh));display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:16px 0 14px;overflow:hidden}
 .sc-head{padding:0 var(--side);position:relative;z-index:2}
 .sc h2{font-size:clamp(1.75rem,7.6vw,2.7rem)}
@@ -151,8 +151,19 @@ q,blockquote p{quotes:"«" "»"}
 .sc-q cite{display:block;margin-top:6px;font:500 .8rem var(--disp);font-style:normal;color:var(--mute)}
 .sc-steps{display:none}
 .sc.flat .sc-steps{display:block}
+@media(max-width:999px){
+  .sc:not(.flat) .sc-stage{grid-row:2/4;grid-column:1}
+  .sc:not(.flat) .sc-foot{grid-row:3;grid-column:1;pointer-events:none}
+  .sc-stage::before{bottom:18%}
+}
+.lupa{position:absolute;left:0;top:0;z-index:2;pointer-events:none;width:96px;height:96px;border-radius:50%;border:3px solid #fff;
+  background:#1f8c95 url(img/f-turq.webp) no-repeat;background-size:1300px auto;background-position:-666px -250px;
+  box-shadow:0 14px 30px -12px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.08);opacity:0;transition:opacity .3s ease;will-change:transform}
+.lupa.on{opacity:1}
+.lupa span{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);white-space:nowrap;font:700 .74rem var(--disp);color:var(--ink2);background:rgba(252,250,247,.92);border-radius:999px;padding:2px 8px}
+@media(min-width:1000px){.lupa{width:132px;height:132px;background-size:1520px auto;background-position:-774px -284px}}
 @media(min-width:1000px){
-  .sc{height:320vh}
+  .sc{height:420vh}
   .sc-pin{grid-template-columns:minmax(340px,30%) minmax(0,1fr);grid-template-rows:1fr auto;padding:0;max-width:1680px;margin:0 auto}
   .sc-head{grid-column:1;grid-row:1;align-self:center;padding:0 0 0 48px}
   .sc h2{font-size:clamp(2.3rem,3.4vw,3.6rem)}
@@ -536,6 +547,7 @@ footer p+p{margin-top:6px}
       <span class="lab cloth" id="labFab"><i style="--c:#a3a7a8"></i><i style="--c:#1f8c95"></i>Ткань: бирюза</span>
       <span class="lab box" id="labBox">Короб для белья</span>
       <span class="lab bed" id="labBed">Спальное место<b>1600 × 2000</b></span>
+      <span class="lupa" id="lupa" aria-hidden="true"><span>бирюза вблизи</span></span>
     </div>
     <div class="sc-foot">
       <blockquote class="sc-q" id="scQ"><p>«То мне ткань не та, то подлокотники не те, только тут учли все мои пожелания и сделали мне то, что я нарисовала себе в голове»</p><cite>Мария Приймак, отзыв в 2ГИС, декабрь 2026</cite></blockquote>
@@ -799,25 +811,28 @@ const sc=$('#kak'),rail=$$('#rail li'),scCap=$('#scCap'),scQ=$('#scQ');
 const CAPS=['Каркас, сиденья со стёжкой, мягкие подушки и подлокотник с полкой.','Длину подгоняем под вашу стену: было 2 300 мм, стало 2 680.','Ткань и цвет выбираете в магазине по образцам. Тут светло-серый стал бирюзой.','Еврокнижка: короб для белья и спальное место 1600 × 2000, как у «Гранд Премиум».'];
 const labs={tape:$('#labTape'),fab:$('#labFab'),box:$('#labBox'),bed:$('#labBed')},labLen=$('#labLen');
 let scApi=null,scStep=-1,scP=0;
-function place(el,pt,on,dy=0){if(!pt)return;el.classList.toggle('on',on);if(on)el.style.transform=`translate(${pt[0].toFixed(1)}px,${pt[1].toFixed(1)}px) translate(-50%,calc(-100% + ${dy}px))`}
+function place(el,pt,on,dy=0,below=false){if(!pt)return;el.classList.toggle('on',on);if(on)el.style.transform=`translate(${pt[0].toFixed(1)}px,${pt[1].toFixed(1)}px) translate(-50%,${below?dy+'px':`calc(-100% + ${dy}px)`})`}
 function onFrame(i){if(!i.tape)return;
   labLen.textContent=num(Math.round(i.len/10)*10);
-  place(labs.tape,i.tape,i.tape[2]>.25&&scP<.6,-12);
-  place(labs.fab,i.sofa,scP>.52&&scP<.7,-6);
+  place(labs.tape,i.tape,i.tape[2]>.25&&scP<.408,-12);
+  place(labs.fab,i.sofa,scP>.354&&scP<.476,-6);
   place(labs.box,i.box,i.box[2]>.6,-10);
-  place(labs.bed,i.bed,i.bed[2]>.7,-14)}
+  place(labs.bed,i.front,i.bed[2]>.7&&!(mob()&&scQ.classList.contains('on')),10,true);
+  if(i.wave)place(lupa,i.wave,i.wave[2]>.25,mob()?28:36,true)}
+const lupa=$('#lupa'),mob=()=>innerWidth<1000;
+function scPad(){if(!mob()||!scQ.classList.contains('on'))return 0;const h=$('#scStage').clientHeight;return h?(scQ.offsetHeight+22)/h:0}
 function scUpd(){const r=sc.getBoundingClientRect(),vh=innerHeight,pin=sc.firstElementChild.offsetHeight,track=Math.max(1,sc.offsetHeight-pin);
   if(r.bottom<-50||r.top>vh+50)return;
   const p=cl(-(r.top-hh())/track);scP=p;
-  const st=p<.3?0:p<.5?1:p<.7?2:3;
+  const st=p<.204?0:p<.34?1:p<.476?2:3;
   if(st!==scStep){scStep=st;rail.forEach((li,i)=>li.classList.toggle('on',i===st));scCap.textContent=CAPS[st]}
-  scQ.classList.toggle('on',p>.86||(!scApi&&p>.1));
+  scQ.classList.toggle('on',p>.93||(!scApi&&p>.1));
   if(scApi)scApi.setProgress(p)}
 let scRaf=0;addEventListener('scroll',()=>{if(!scRaf)scRaf=requestAnimationFrame(()=>{scRaf=0;scUpd()})},{passive:true});
 addEventListener('resize',()=>scUpd());
-if(GL){mount3d(sc,$('#scC'),{story:{from:2300,colorFrom:'#a3a7a8'},cfg:{shape:'straight',length:2680,depth:1170,arm:'shelf',color:'#1f8c95',accent:'#ece5d8',pillows:2,pouf:false},onFrame},
+if(GL){mount3d(sc,$('#scC'),{story:{from:2300,colorFrom:'#a3a7a8'},cfg:{shape:'straight',length:2680,depth:1170,arm:'shelf',color:'#1f8c95',accent:'#ece5d8',pillows:2,pouf:false},onFrame,pad:scPad},
   a=>{scApi=a;sc.classList.add('gl');scUpd()},
-  ()=>{scApi=null;sc.classList.remove('gl');sc.classList.add('flat');Object.values(labs).forEach(l=>l.classList.remove('on'))})}
+  ()=>{scApi=null;sc.classList.remove('gl');sc.classList.add('flat');Object.values(labs).forEach(l=>l.classList.remove('on'));lupa.classList.remove('on')})}
 else sc.classList.add('flat');
 scUpd();
 
