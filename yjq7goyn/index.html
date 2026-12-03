@@ -215,6 +215,22 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .kph{position:relative;overflow:hidden;background:var(--cream)}
 .kph img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 70%;transition:opacity .3s ease}
 .kph small{position:absolute;left:10px;bottom:10px;background:rgba(248,246,240,.92);padding:4px 8px;font-size:.78rem}
+.chip:disabled{opacity:.38;cursor:not-allowed;background:transparent}
+.hint{font-size:.78rem;color:var(--mute);line-height:1.35}
+.hint:empty{display:none}
+/* схема сборки: вид спереди, номера как на листах */
+.sch svg{max-height:520px;margin:0 auto}
+.sch .map-lg i.d{height:0;width:18px;background:none;border-top:2px dashed #26272b;vertical-align:3px}
+.sch-n{font-size:.8rem;color:var(--ink2);margin-top:8px;max-width:52ch}
+/* живой итог калькулятора на телефоне */
+.cbar{position:fixed;left:0;right:0;bottom:0;z-index:58;display:flex;align-items:center;gap:12px;padding:10px 12px calc(10px + env(safe-area-inset-bottom)) 16px;background:var(--gr2);color:#f1efe8;box-shadow:0 -12px 30px -14px rgba(20,20,24,.55);transform:translateY(115%);visibility:hidden;transition:transform .32s var(--ease),visibility 0s .32s}
+.cbar.show{transform:none;visibility:visible;transition:transform .32s var(--ease)}
+.cbar p{flex:1;min-width:0;font-size:.8rem;line-height:1.3;color:#bcbab1}
+.cbar p b{display:block;font:800 1.2rem/1.15 var(--sans);color:#fff;letter-spacing:-.015em;margin-top:2px;transform-origin:0 60%}
+.cbar p b.bump{animation:bump .42s var(--ease)}
+@keyframes bump{0%{transform:scale(1.07);color:#f3b08e}100%{transform:none}}
+.cbar .btn{flex:none;min-height:48px;padding:0 14px;font-size:.88rem;line-height:1.15;white-space:normal;text-align:center;max-width:150px}
+@media(min-width:1000px){.cbar{display:none}}
 @media(min-width:1000px){
   .calc{padding:110px 0 100px}
   .calc-h{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:end}.calc-h .lead{margin:0}
@@ -309,7 +325,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .facts p{font-size:1rem;max-width:42ch}
 .facts b{font:800 1.5rem/1.1 var(--sans);letter-spacing:-.02em;display:block}
 .facts cite{display:block;font-style:normal;color:var(--mute);font-size:.82rem;margin-top:3px}
-@media(min-width:1000px){.works{padding:110px 0 90px}.wk{grid-template-columns:repeat(6,1fr);gap:36px 20px;margin-top:44px}.wk figure{grid-column:span 3}.wk .w4{grid-column:span 4}.wk .w2{grid-column:span 2}.wk .w4 img,.wk figure:not(.w2) img{aspect-ratio:16/10}.wk .w2 img{aspect-ratio:4/5}.facts{grid-template-columns:repeat(3,1fr);gap:40px}}
+@media(min-width:1000px){.works{padding:110px 0 90px}.wk{grid-template-columns:repeat(6,1fr);gap:36px 20px;margin-top:44px}.wk figure{grid-column:span 3}.wk .w4{grid-column:span 4}.wk .w2{grid-column:span 2}.wk .w4 img,.wk figure:not(.w2) img{aspect-ratio:16/10}.wk .w2 img{aspect-ratio:4/5}.facts{grid-template-columns:repeat(4,1fr);gap:40px}}
 
 /* проектировщики */
 .ppl{background:var(--cream);padding:72px 0 64px}
@@ -462,7 +478,7 @@ body>footer p+p{margin-top:6px}
           <label class="f"><span>Высота</span><div class="row"><input type="range" id="iH" min="600" max="2700" step="50" value="2100"><output id="oH"></output></div></label>
           <label class="f"><span>Глубина</span><div class="row"><input type="range" id="iD" min="300" max="650" step="10" value="500"><output id="oD"></output></div></label>
           <div class="f"><span>Полки, всего</span><div class="step"><button type="button" id="shM" aria-label="Меньше полок">−</button><output id="oSh">6</output><button type="button" id="shP" aria-label="Больше полок">+</button></div></div>
-          <div class="f"><span class="lbl">Двери</span><div class="chips" id="cDn"></div></div>
+          <div class="f"><span class="lbl">Двери</span><div class="chips" id="cDn"></div><p class="hint" id="dnHint"></p></div>
           <div class="f"><span class="lbl">Задняя стенка из ДВПО</span><div class="chips" id="cBk"></div></div>
           <div class="f"><span class="lbl">Отверстия под петли и крепёж (присадка)</span><div class="chips" id="cHo"></div></div>
           <div class="f"><span class="lbl">Цвет ЛДСП</span><div class="chips" id="cCol"></div></div>
@@ -470,6 +486,7 @@ body>footer p+p{margin-top:6px}
         <div class="res">
           <div class="sum4"><div><b id="sP">16</b><small>деталей</small></div><div><b id="sS">2</b><small>листа ЛДСП</small></div><div><b id="sE">0</b><small>м кромки</small></div><div><b id="sWa">0</b><small>обрезки</small></div></div>
           <div class="map" id="map" aria-label="Карта раскроя"></div>
+          <div class="map sch" id="sch" aria-label="Схема сборки"></div>
           <details class="plist" id="plist"><summary id="plSum">Список деталей</summary><table class="pt"><thead><tr><th>№</th><th>Деталь</th><th>Размер, мм</th><th>Кромка</th></tr></thead><tbody id="ptb"></tbody></table></details>
           <div class="price">
             <p class="p-h">Примерно, с материалом</p>
@@ -567,6 +584,7 @@ body>footer p+p{margin-top:6px}
       <p><b>4 дня</b>шкаф в ванную<cite>из отзыва в 2ГИС</cite></p>
       <p><b>5 рабочих дней</b>шкаф в прихожую и ТВ-зона<cite>из отзыва в 2ГИС</cite></p>
       <p><b>«Решили всё вплоть до дизайна кухни»</b>и приехали на замер в указанный срок<cite>из отзыва в 2ГИС</cite></p>
+      <p><b>«По самой низкой цене в городе»</b>комплект на распил, собрали сами по инструкции<cite>Светлана, отзыв в 2ГИС, 24.09.2026</cite></p>
     </div>
   </div>
 </section>
@@ -577,9 +595,9 @@ body>footer p+p{margin-top:6px}
     <div class="pp">
       <div><h3><small>проектировщик</small>Владислав</h3><blockquote>«Очень щепетильный, внимательный и терпеливый»</blockquote><cite>из отзыва в 2ГИС</cite></div>
       <div><h3><small>менеджер-проектировщик</small>Анна</h3><blockquote>«Кухня мечты»</blockquote><cite>отзыв, июнь 2026</cite></div>
-      <div><h3><small>проектировщик</small>Альберт</h3><blockquote>Проект большого магазина нарисовали «с каляки-маляки»</blockquote><cite>из отзыва про магазин «Мой размер»</cite></div>
+      <div><h3><small>проектировщик</small>Альберт</h3><cite>его называют в отзывах в 2ГИС</cite></div>
     </div>
-    <p class="tail">Можно прийти со своим чертежом, с размерами в заметках или с рисунком от руки. Многие заказывают второй раз: «второй год у него заказываю».</p>
+    <p class="tail">Можно прийти со своим чертежом, с размерами в заметках или с рисунком от руки: проект магазина «Мой размер» в ТЦ Олонхо нарисовали «с каляки-маляки». Многие заказывают второй раз: «второй год у него заказываю».</p>
   </div>
 </section>
 
@@ -627,8 +645,9 @@ body>footer p+p{margin-top:6px}
   <div class="ch-body" id="chBody"></div>
   <div class="ch-opts" id="chOpts"></div>
   <form class="ch-in" id="chIn" hidden><input id="chInput" autocomplete="off"><button type="submit">Ок</button></form>
-  <p class="ch-note">Это демо: ответы заготовлены. Настоящий бот отвечает по вашим ценам и передаёт заявку проектировщику.</p>
+  <p class="ch-note">Это демо: ответы заготовлены, расчёт по условным ценам. Настоящий бот считает по вашим ценам и передаёт заявку проектировщику.</p>
 </div>
+<div class="cbar" id="cbar" aria-hidden="true"><p><span id="cbN">16 деталей, 2 листа,</span><b id="cbP"></b></p><button class="btn btn-a" type="button" id="cbGo" tabindex="-1">Отправить проектировщику</button></div>
 <div class="toast" id="toast" role="status"><b id="toastT"></b><span id="toastS"></span><button type="button" id="toastGo">Смотреть</button></div>
 
 <script>
@@ -655,7 +674,13 @@ const GL=gate()&&Q.get('gl')!=='0';
 const hdr=$('.hdr');const onScroll=()=>{hdr.classList.toggle('solid',scrollY>30);document.body.classList.toggle('past',scrollY>innerHeight*.7)};addEventListener('scroll',onScroll,{passive:true});onScroll();
 
 /* ================= детали и раскрой: те же правила, что в cut3d.js ================= */
-const TT=16,PL=80,SHEET={l:2800,w:2070,trim:10,kerf:4},DVPO={l:2745,w:1700};
+const TT=16,PL=80,SHEET={l:2800,w:2070,trim:10,kerf:4},DVPO={l:2745,w:1700,trim:10,kerf:4};
+/* двери: створка не шире 700 мм и не уже 250 мм (типовое правило, не их) */
+const DMAX=700,DMIN=250,dwOf=(W,n)=>(W-4-2*(n-1))/n;
+const minDn=W=>{for(let n=1;n<4;n++)if(dwOf(W,n)<=DMAX)return n;return 4};
+const maxDn=W=>{for(let n=4;n>1;n--)if(dwOf(W,n)>=DMIN)return n;return 1};
+/* задняя стенка: целиком, если влезает на лист ДВПО 2745 × 1700, иначе из двух половин со стыком посередине */
+const backFits=(l,w)=>Math.max(l,w)<=DVPO.l-2*DVPO.trim&&Math.min(l,w)<=DVPO.w-2*DVPO.trim;
 function cabParts(c){const{W,H,D,sh,dn,back}=c,iw=W-2*TT,ps=[];
   const P=(n,l,w,e,k='ldsp')=>ps.push({n,l,w,e,k});
   P('Боковина',H,D,1);P('Боковина',H,D,1);P('Крыша',iw,D,1);P('Дно',iw,D,1);
@@ -664,7 +689,8 @@ function cabParts(c){const{W,H,D,sh,dn,back}=c,iw=W-2*TT,ps=[];
   for(let i=0;i<nd;i++)P('Стойка',H-PL-2*TT,D-20,1);
   for(let i=0;i<sh;i++)P('Полка',Math.round(sw-2),D-20,1);
   if(dn){const dh=H-PL-4,dw=Math.round((W-4-2*(dn-1))/dn);for(let i=0;i<dn;i++)P('Дверь',dh,dw,4)}
-  if(back)P('Задняя стенка',H-PL-4,W-4,0,'dvpo');
+  if(back){const bl=H-PL-4,bw=W-4;if(backFits(bl,bw))P('Задняя стенка',bl,bw,0,'dvpo');
+    else{const hw=Math.round((bw-2)/2);P('Задняя стенка, левая',bl,hw,0,'dvpo');P('Задняя стенка, правая',bl,hw,0,'dvpo')}}
   return ps}
 function pack(list,S=SHEET){const L=S.l-2*S.trim,Hh=S.w-2*S.trim,k=S.kerf,sheets=[];
   const its=list.map((p,i)=>{let l=Math.max(p.l,p.w),w=Math.min(p.l,p.w),rot=false;if(l>L){[l,w]=[w,l];rot=true}return{i,l,w,rot}}).sort((a,b)=>b.w-a.w||b.l-a.l);
@@ -681,16 +707,16 @@ function pack(list,S=SHEET){const L=S.l-2*S.trim,Hh=S.w-2*S.trim,k=S.kerf,sheets
 const COLS={white:{n:'Белый',c:'#f2f0ea',p:[5200,6400]},grey:{n:'Серый',c:'#b7b8b3',p:[5600,6900]},oak:{n:'Дуб',c:'#c49b6c',p:[6300,7600]},cream:{n:'Крем',c:'#e4dcc4',p:[6300,7600]},graph:{n:'Графит',c:'#3e3f43',p:[6300,7600]}};
 const PR={cut:[700,1000],edge:[45,90],hole:[25,40],dvpo:[1300,1700],dvpoCut:[250,350]};
 function hingeN(h){return h<1000?2:h<1500?3:h<2100?4:5}
-function calc(c){const ps=cabParts(c),ld=ps.filter(p=>p.k==='ldsp'),pk=pack(ld);
+function calc(c){const ps=cabParts(c),ld=ps.filter(p=>p.k==='ldsp'),pk=pack(ld),dv=ps.filter(p=>p.k==='dvpo'),dpk=dv.length?pack(dv,DVPO):null;
   let edge=0;for(const p of ps){if(p.e===1)edge+=Math.max(p.l,p.w);else if(p.e===4)edge+=2*(p.l+p.w)}edge/=1000;
   let holes=0;if(c.holes){const jn=c.D<=400?2:3,nd=c.W>1800?2:c.W>1000?1:0;holes+=(4+4+2*nd)*jn*2;holes+=c.sh*4;
     if(c.dn){const dh=c.H-PL-4;holes+=c.dn*(hingeN(dh)*3+2)}}
   const col=COLS[c.col],L=[],add=(t,q,u,pr)=>L.push({t,q,u,lo:q*pr[0],hi:q*pr[1]});
   add('ЛДСП «'+col.n+'»',pk.n,'л.',col.p);add('Распил',pk.n,'л.',PR.cut);add('Кромка',Math.round(edge*10)/10,'м',PR.edge);
   if(c.holes)add('Присадка',holes,'отв.',PR.hole);
-  if(c.back){add('ДВПО',1,'л.',PR.dvpo);add('Распил ДВПО',1,'л.',PR.dvpoCut)}
+  if(dpk){add('ДВПО',dpk.n,'л.',PR.dvpo);add('Распил ДВПО',dpk.n,'л.',PR.dvpoCut)}
   const lo=L.reduce((a,x)=>a+x.lo,0),hi=L.reduce((a,x)=>a+x.hi,0);
-  return{ps,ld,pk,edge,holes,L,lo:Math.round(lo/100)*100,hi:Math.round(hi/100)*100}}
+  return{ps,ld,pk,dv,dpk,edge,holes,L,lo:Math.round(lo/100)*100,hi:Math.round(hi/100)*100}}
 
 /* ================= главный момент ================= */
 const PH={split:[.05,.24],lay:[.3,.56],asm:[.66,.88],open:[.91,.98]};
@@ -705,7 +731,7 @@ const CAPS={
  b:[demo.ps.length+' деталей, на каждой номер.','«Все детали ЛДСП и МДФ пронумерованы, поэтому всё понятно». Ася Алексеева про свою кухню.'],
  c:['Кромка на видимых торцах.','Оранжевым показали, где она будет. «Идеальная кромка, никакого лишнего клея и сколов», из отзыва.'],
  d:[demo.pk.n+' листа ЛДСП, обрезки '+demoW+' %.','Детали раскладывают так, чтобы на обрезки ушло меньше. «Разработали оптимальную схему положения деталей на листе», Светлана, сентябрь 2026.'],
- e:['Собираете по схеме.','К комплекту схема: какая деталь куда. Отверстия сверлит ЧПУ: «дырки тут дороже, зато точно».'],
+ e:['Собираете по схеме.','К комплекту схема: какая деталь куда. «Распил до этого заказывал у двух фирм, мини-сколы были, а тут всё ровно», из отзыва.'],
  f:['Шкаф стоит, двери на петлях.','Свой шкаф можно посчитать ниже: детали, кромка и листы.']};
 function caption(k){if(k===capKey)return;capKey=k;const set=()=>{cap1.textContent=CAPS[k][0];cap2.textContent=CAPS[k][1];capBtn.hidden=k!=='f'};
   if(RM||!rLive){set();return}cap.classList.add('sw');clearTimeout(caption.t);caption.t=setTimeout(()=>{set();cap.classList.remove('sw')},200)}
@@ -754,20 +780,70 @@ function mapSVG(r){const col=COLS[C.col].c,dark=C.col==='graph',tc=dark?'#f1efe8
       if(p.e===4)g+=`<rect x="${x+8}" y="${y+8}" width="${it.l-16}" height="${it.w-16}" fill="none" stroke="#c4501d" stroke-width="16"/>`;
       g+=`<text x="${x+it.l/2}" y="${y+it.w/2}" font-family="Martian Mono, monospace" font-weight="600" font-size="${fs}" fill="${tc}" text-anchor="middle" dominant-baseline="central">${String(n).padStart(2,'0')}</text>`});
     h+=`<p class="map-h"><span>Лист ${s+1} из ${r.pk.n}, ЛДСП ${COLS[C.col].n.toLowerCase()}</span><span>2800 × 2070</span></p>`+g+'</svg>'}
-  if(C.back){const p=r.ps.find(x=>x.k==='dvpo'),n=r.ps.indexOf(p)+1,L=Math.max(p.l,p.w),Wd=Math.min(p.l,p.w);
-    h+=`<p class="map-h"><span>ДВПО, белая</span><span>2745 × 1700</span></p><svg viewBox="-20 -20 ${DVPO.l+40} ${DVPO.w+40}" role="img" aria-label="Лист ДВПО"><defs><pattern id="htd" width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="60" height="60" fill="#f3efe4"/><rect width="14" height="60" fill="#ddd5c2"/></pattern></defs><rect x="0" y="0" width="${DVPO.l}" height="${DVPO.w}" fill="url(#htd)" stroke="#26272b" stroke-width="6"/>`+
-      (L<=DVPO.l-20&&Wd<=DVPO.w-20?`<rect x="10" y="10" width="${L}" height="${Wd}" fill="#f6f3ec" stroke="rgba(38,39,43,.55)" stroke-width="4"/><text x="${10+L/2}" y="${10+Wd/2}" font-family="Martian Mono, monospace" font-weight="600" font-size="130" fill="#26272b" text-anchor="middle" dominant-baseline="central">${n}</text>`:`<text x="${DVPO.l/2}" y="${DVPO.w/2}" font-family="Overpass, sans-serif" font-size="110" fill="#26272b" text-anchor="middle">задняя стенка из двух частей</text>`)+'</svg>'}
-  h+='<p class="map-lg"><span><i></i>кромка</span><span><i class="h"></i>обрезки, отдаём вместе с деталями</span></p>';return h}
-function upd(){$('#oW').textContent=num(C.W)+' мм';$('#oH').textContent=num(C.H)+' мм';$('#oD').textContent=C.D+' мм';$('#oSh').textContent=C.sh;
+  if(r.dpk){const dp=r.dpk;for(let s=0;s<dp.n;s++){
+    let g=`<svg viewBox="-20 -20 ${DVPO.l+40} ${DVPO.w+40}" role="img" aria-label="Лист ДВПО ${s+1}"><defs><pattern id="htd${s}" width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="60" height="60" fill="#f3efe4"/><rect width="14" height="60" fill="#ddd5c2"/></pattern></defs><rect x="0" y="0" width="${DVPO.l}" height="${DVPO.w}" fill="url(#htd${s})" stroke="#26272b" stroke-width="6"/>`;
+    dp.its.forEach(it=>{if(it.s!==s)return;const p=r.dv[it.i],n=r.ps.indexOf(p)+1,x=DVPO.trim+it.x,y=DVPO.trim+it.y;
+      g+=`<rect x="${x}" y="${y}" width="${it.l}" height="${it.w}" fill="#f6f3ec" stroke="rgba(38,39,43,.55)" stroke-width="4"/><text x="${x+it.l/2}" y="${y+it.w/2}" font-family="Martian Mono, monospace" font-weight="600" font-size="${Math.min(130,it.w*.8,it.l*.3)}" fill="#26272b" text-anchor="middle" dominant-baseline="central">${String(n).padStart(2,'0')}</text>`});
+    h+=`<p class="map-h"><span>${dp.n>1?'ДВПО, лист '+(s+1)+' из '+dp.n:'ДВПО, белая'}</span><span>2745 × 1700</span></p>`+g+'</svg>'}
+    if(r.dv.length>1)h+='<p class="map-lg">Шкаф шире 1680 мм: задняя стенка из двух половин, стык посередине.</p>'}
+  h+='<p class="map-lg"><span><i></i>кромка</span><span><i class="h"></i>обрезки</span></p>';return h}
+/* схема сборки: шкаф спереди, номера как на листах и в 3D. Размеры в мм, y снизу вверх */
+function schSVG(r){const{W,H}=C,ps=r.ps,col=COLS[C.col].c,acc='#c4501d',ink='#26272b';
+  const by=n=>ps.map((p,i)=>p.n.startsWith(n)?i+1:0).filter(Boolean);
+  const sides=by('Боковина'),roof=by('Крыша')[0],bot=by('Дно')[0],pl=by('Цоколь'),st=by('Стойка'),sh=by('Полка'),dr=by('Дверь'),bk=by('Задняя');
+  const iw=W-2*TT,nd=st.length,secs=nd+1,sw=(iw-nd*TT)/secs,ih=H-PL-2*TT,y0=PL+TT;
+  const fs=Math.round(Math.max(W,H,1200)*.042),th=Math.round(fs*1.45),tw=Math.round(fs*2.35),gp=Math.round(fs*.7),sb=Math.round(fs*.26);
+  const Y=(y,h=0)=>H-y-h,secX=k=>TT+k*(sw+TT);
+  const box=(x,y,w,h,f,ex='')=>`<rect x="${x}" y="${Y(y,h)}" width="${w}" height="${h}" fill="${f}"${ex}/>`;
+  let back='',body='',over='',tags='';
+  const tag=(n,cx,cy,hid)=>{const x=Math.round(cx-tw/2),y=Math.round(Y(cy)-th/2);
+    tags+=`<rect x="${x}" y="${y}" width="${tw}" height="${th}" rx="${Math.round(fs*.1)}" fill="#fbfaf6" stroke="${hid?ink:'rgba(38,39,43,.4)'}" stroke-width="${Math.round(fs*.06)}"${hid?` stroke-dasharray="${Math.round(fs*.2)} ${Math.round(fs*.14)}"`:''}/>`+
+      (hid?'':`<rect x="${x}" y="${y}" width="${sb}" height="${th}" fill="${acc}"/>`)+
+      `<text x="${x+(hid?0:sb)+(tw-(hid?0:sb))/2}" y="${y+th/2}" font-family="Martian Mono, monospace" font-weight="600" font-size="${fs}" fill="${ink}" text-anchor="middle" dominant-baseline="central">${String(n).padStart(2,'0')}</text>`};
+  const lead=(x1,y1,x2,y2)=>{tags+=`<line x1="${x1}" y1="${Y(y1)}" x2="${x2}" y2="${Y(y2)}" stroke="${ink}" stroke-width="${Math.round(fs*.05)}"/>`};
+  /* задняя стенка видна внутри */
+  back+=box(TT,y0,iw,ih,'#f3efe4');
+  if(bk.length>1)over+=`<line x1="${W/2}" y1="${Y(y0)}" x2="${W/2}" y2="${Y(H-TT)}" stroke="${ink}" stroke-width="${Math.round(fs*.06)}" stroke-dasharray="${Math.round(fs*.3)} ${Math.round(fs*.2)}" opacity=".55"/>`;
+  /* каркас: видимые передние торцы с кромкой, цоколь без кромки */
+  body+=box(TT,0,iw,PL,col,` stroke="rgba(38,39,43,.5)" stroke-width="${Math.round(fs*.04)}"`);
+  body+=box(0,0,TT,H,acc)+box(W-TT,0,TT,H,acc)+box(TT,H-TT,iw,TT,acc)+box(TT,PL,iw,TT,acc);
+  /* полки поровну по секциям, лишние в левые */
+  const per=[...Array(secs)].map((_,k)=>Math.floor(sh.length/secs)+(k<sh.length%secs?1:0));let si=0;const low=[];
+  /* стойка: номер между полками, не на их линии */
+  st.forEach((n,k)=>{const x=secX(k)+sw;body+=box(x,y0,TT,ih,acc);const c=Math.max(per[k],per[k+1]);tag(n,x+TT/2,y0+ih/2+(c%2?ih/(c+1)/2:0))});
+  per.forEach((cnt,k)=>{let first=H-TT;for(let j=0;j<cnt;j++){const y=Math.round(y0+ih*(j+1)/(cnt+1)-TT/2);if(j===0)first=y;
+    body+=box(secX(k)+1,y,sw-2,TT,acc);tag(sh[si++],secX(k)+sw/2,y+TT/2)}low.push(first)});
+  /* двери пунктиром, номера под шкафом */
+  const dh=H-PL-4,dw=dr.length?Math.round((W-4-2*(dr.length-1))/dr.length):0;
+  dr.forEach((n,i)=>{const x=2+i*(dw+2);over+=box(x,PL+2,dw,dh,'none',` stroke="${ink}" stroke-width="${Math.round(fs*.07)}" stroke-dasharray="${Math.round(fs*.32)} ${Math.round(fs*.2)}"`);tag(n,x+dw/2,-gp-th/2)});
+  /* задняя стенка: выноска снаружи в нижнюю ячейку, точка на самой стенке */
+  bk.forEach((n,i)=>{const right=i===1,k=right?secs-1:0,cy=Math.round(Math.min((y0+(low[k]??H-TT))/2,y0+ih*.3)),px=right?secX(k)+sw*.78:secX(k)+sw*.22;
+    lead(right?W+gp:-gp,cy,px,cy);tags+=`<circle cx="${px}" cy="${Y(cy)}" r="${Math.round(fs*.13)}" fill="${ink}"/>`;tag(n,right?W+gp+tw/2:-gp-tw/2,cy)});
+  tag(roof,W/2,H-TT/2);tag(bot,W/2,PL+TT/2);
+  /* боковины и цоколи: выноски снаружи */
+  const yS=Math.round(H*.56);
+  lead(-gp,yS,0,yS);tag(sides[0],-gp-tw/2,yS);lead(W,yS,W+gp,yS);tag(sides[1],W+gp+tw/2,yS);
+  lead(W-TT,PL/2,W+gp,PL/2);tag(pl[0],W+gp+tw/2,PL/2);tag(pl[1],W+gp*1.5+tw*1.5,PL/2,true);
+  const x0=-(gp*2+tw),x1=W+gp*2.5+tw*2,yT=H+th/2+gp,yB=-(gp*2+th);
+  return `<p class="map-h"><span>Схема сборки, вид спереди</span><span>${num(W)} × ${num(H)}</span></p><svg viewBox="${x0} ${Y(yT)} ${x1-x0} ${yT-yB}" role="img" aria-label="Схема сборки шкафа спереди: номера деталей как на карте раскроя">`+
+    back+body+over+`<line x1="${x0}" y1="${H}" x2="${x1}" y2="${H}" stroke="${ink}" stroke-width="${Math.round(fs*.05)}" opacity=".35"/>`+tags+'</svg>'+
+    `<p class="map-lg"><span><i></i>кромка на торце</span><span><i class="d"></i>двери</span><span>${String(pl[1]).padStart(2,'0')} в пунктирной рамке: стоит за ${String(pl[0]).padStart(2,'0')}</span></p>`+
+    '<p class="sch-n">Номера те же, что на листах и в списке деталей. Такую схему кладут к заказу: какая деталь куда.</p>'}
+function syncDn(){const lo=minDn(C.W),hi=maxDn(C.W);if(C.dn&&C.dn<lo)C.dn=lo;if(C.dn>hi)C.dn=hi;
+  $$('#cDn .chip').forEach(b=>{const v=+b.dataset.v;b.disabled=v>0&&(v<lo||v>hi);b.setAttribute('aria-pressed',v===C.dn)});
+  $('#dnHint').textContent=lo>1?'При ширине '+num(C.W)+' мм от '+lo+' дверей: створка не шире '+DMAX+' мм.':''}
+function upd(){syncDn();$('#oW').textContent=num(C.W)+' мм';$('#oH').textContent=num(C.H)+' мм';$('#oD').textContent=C.D+' мм';$('#oSh').textContent=C.sh;
   R=calc(C);const r=R;
   $('#sP').textContent=r.ps.length;$('#sS').textContent=r.pk.n;$('#sS').nextElementSibling.textContent=plural(r.pk.n,'лист ЛДСП','листа ЛДСП','листов ЛДСП');
   $('#sP').nextElementSibling.textContent=plural(r.ps.length,'деталь','детали','деталей');
   $('#sE').textContent=m1(r.edge);$('#sWa').textContent=Math.round(r.pk.waste*100)+' %';
-  $('#map').innerHTML=mapSVG(r);
+  $('#map').innerHTML=mapSVG(r);$('#sch').innerHTML=schSVG(r);
   $('#plSum').textContent='Список деталей, '+r.ps.length;
   $('#ptb').innerHTML=r.ps.map((p,i)=>`<tr><td class="n">${String(i+1).padStart(2,'0')}</td><td>${p.n}${p.k==='dvpo'?', ДВПО':''}</td><td class="d">${p.l} × ${p.w}</td><td>${p.e===4?'по кругу':p.e===1?'1 торец':'нет'}</td></tr>`).join('');
   $('#pV').innerHTML='от '+num(r.lo)+' до '+num(r.hi)+RUB;
-  $('#pL').innerHTML=r.L.map(x=>`<li><span>${x.t}, ${String(x.q).replace('.',',')} ${x.u}</span><span>${num(Math.round(x.lo/10)*10)}-${num(Math.round(x.hi/10)*10)}</span></li>`).join('')}
+  $('#pL').innerHTML=r.L.map(x=>`<li><span>${x.t}, ${String(x.q).replace('.',',')} ${x.u}</span><span>${num(Math.round(x.lo/10)*10)}-${num(Math.round(x.hi/10)*10)}</span></li>`).join('');
+  $('#cbN').textContent=r.ps.length+' '+plural(r.ps.length,'деталь','детали','деталей')+', '+r.pk.n+' '+plural(r.pk.n,'лист','листа','листов')+',';
+  const pv='от '+num(r.lo)+' ₽',pb=$('#cbP');if(pb.textContent!==pv){pb.textContent=pv;if(!RM){pb.classList.remove('bump');void pb.offsetWidth;pb.classList.add('bump')}}}
 if(desk())$('#plist').open=true;
 upd();
 const cutSum=()=>{const r=R;return{t:'Шкаф на распил '+C.W+'×'+C.H+'×'+C.D,d:r.ps.length+' '+plural(r.ps.length,'деталь','детали','деталей')+', '+r.pk.n+' '+plural(r.pk.n,'лист','листа','листов')+' ЛДСП '+COLS[C.col].n.toLowerCase()+', кромка '+m1(r.edge)+' м'+(C.holes?', присадка':''),
@@ -791,7 +867,13 @@ const keySum=()=>({t:'Кухня под ключ '+m1(KC.len)+' м',d:KL[KC.l].n
 function setTab(t){const cut=t==='cut';$('#tCut').setAttribute('aria-selected',cut);$('#tKey').setAttribute('aria-selected',!cut);$('#pCut').hidden=!cut;$('#pKey').hidden=cut}
 $('#tCut').onclick=()=>setTab('cut');$('#tKey').onclick=()=>setTab('key');
 $$('[data-tab]').forEach(a=>a.addEventListener('click',()=>setTab(a.dataset.tab)));
-new IntersectionObserver(es=>document.body.classList.toggle('in-calc',es[0].isIntersecting),{rootMargin:'-15% 0px -15% 0px'}).observe($('#raschet .cg'));
+/* полоска с итогом на телефоне: пока поля на экране, а блок с ценой ещё нет */
+let inCalc=false,priceVis=false;const cbar=$('#cbar');
+const barSync=()=>{const on=inCalc&&!priceVis&&!desk()&&!$('#pCut').hidden&&!document.body.classList.contains('chat-open');cbar.classList.toggle('show',on);cbar.setAttribute('aria-hidden',!on);$('#cbGo').tabIndex=on?0:-1};
+new IntersectionObserver(es=>{inCalc=es[0].isIntersecting;document.body.classList.toggle('in-calc',inCalc);barSync()},{rootMargin:'-15% 0px -15% 0px'}).observe($('#raschet .cg'));
+new IntersectionObserver(es=>{priceVis=es[0].isIntersecting;barSync()},{threshold:.35}).observe($('#pCut .price'));
+addEventListener('resize',barSync);$$('[role=tab]').forEach(b=>b.addEventListener('click',barSync));
+$('#cbGo').addEventListener('click',()=>$('#toZ').click());
 
 /* ================= заявка ================= */
 const WHAT=['Распил по моему проекту','Распил, нужен проект','Кухня под ключ','Шкаф под ключ','Двери'];
@@ -827,7 +909,7 @@ $('#again').onclick=()=>{$('#zForm').reset();$('#zDone').hidden=true;$('#zForm')
 /* ================= CRM (карточки: заглушка) ================= */
 const STG=['Заявка','Проект','Распил','Готово к выдаче','Монтаж'];
 const STC=['#c4501d','#d9d1b9','#b58a5b','#55565a','#24262a'];
-const TASK=[null,'Отправить проект в WhatsApp','Распил на ЧПУ в пятницу','Позвонить: забрать со склада','Монтаж в субботу'];
+const TASK=[null,'Отправить проект в WhatsApp','Распил на ЧПУ в пятницу','Позвонить: заказ готов','Монтаж в субботу'];
 const SRC={site:['Сайт','#33363a'],wa:['WhatsApp','#2f8f52'],bot:['Бот на сайте','#c4501d']};
 const RESP={'Вл':'Владислав','Ан':'Анна','Ал':'Альберт'};
 const clock='<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="6.3"/><path d="M8 4.5V8l2.4 1.6"/></svg>';
@@ -837,7 +919,7 @@ let L=[
  {id:3,st:1,name:'Мичил',what:'Кухня под ключ 3,2 м',budT:'бюджет 150-180 тыс.',bud:165,src:'site',task:'Показать проект в среду',resp:'Ан',ago:'вчера'},
  {id:4,st:2,name:'Туяра',what:'Шкаф-купе на распил',budT:'22 детали, 3 листа',bud:31,src:'bot',task:'Распил на ЧПУ в пятницу',resp:'Вл',ago:'3 дня назад'},
  {id:5,st:2,name:'Ньургун',what:'Тумба в ванную на распил',budT:'9 деталей',bud:9,src:'wa',task:'Распил на ЧПУ в пятницу',resp:'Ал',ago:'3 дня назад'},
- {id:6,st:3,name:'Валентина',what:'Полки на распил',budT:'12 деталей, кромка 2 стороны',bud:7,src:'wa',task:'Позвонить: забрать со склада',resp:'Вл',ago:'неделю назад',note:'Склад: Светлый пер., 2 к1'},
+ {id:6,st:3,name:'Валентина',what:'Полки на распил',budT:'12 деталей, кромка 2 стороны',bud:7,src:'wa',task:'Позвонить: заказ готов',resp:'Вл',ago:'неделю назад'},
  {id:7,st:4,name:'Семья Егоровых',what:'Кухня под ключ 4,1 м',budT:'договор на 236 тыс.',bud:236,src:'site',task:'Монтаж в субботу',resp:'Ан',ago:'2 недели назад'}
 ];
 let uid=100,boardVis=false,queued=null,mine=0;const kb=$('#kb');
@@ -875,8 +957,8 @@ draw();
 /* ================= бот ================= */
 const chat=$('#chat'),body=$('#chBody'),optsEl=$('#chOpts'),inForm=$('#chIn'),inp=$('#chInput');
 let started=false,run=0;mask(inp);
-function openChat(){chat.classList.add('open');document.body.classList.add('chat-open');if(!started){started=true;flow()}}
-function closeChat(){chat.classList.remove('open');document.body.classList.remove('chat-open')}
+function openChat(){chat.classList.add('open');document.body.classList.add('chat-open');barSync();if(!started){started=true;flow()}}
+function closeChat(){chat.classList.remove('open');document.body.classList.remove('chat-open');barSync()}
 $('#fab').onclick=openChat;$('#chX').onclick=closeChat;
 addEventListener('keydown',e=>{if(e.key==='Escape')closeChat()});
 const scrollDown=()=>{body.scrollTop=body.scrollHeight};
@@ -889,22 +971,45 @@ function askText(ph,tel){return new Promise(res=>{inForm.hidden=false;inp.value=
   if(!touch)setTimeout(()=>inp.focus(),60);
   inForm.onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v)return;inForm.hidden=true;msg(v,'u');res(v)}})}
 const QA={
- 'Где забирать заказ?':'Магазин на улице 8 Марта, 54. Распил обычно выдаём со склада: Светлый переулок, 2 к1. Есть доставка, стоимость скажет менеджер.',
+ 'Где забирать заказ?':'Магазин на улице 8 Марта, 54, склад на Светлом переулке, 2 к1. Где забрать ваш заказ, подскажет менеджер. Есть доставка, её стоимость он тоже назовёт.',
  'Можно прислать свой проект?':'Да, присылайте чертёж или размеры в WhatsApp. Можно даже рисунок от руки: проектировщик перерисует и разложит детали на листе.',
  'Делаете двери?':'Да, межкомнатные и входные. Короба и доборы продаём и отдельно, без двери. Магазин на 8 Марта, 54.',
- 'Сколько стоит распил?':'Зависит от числа листов, кромки и отверстий. В калькуляторе на сайте можно прикинуть свой шкаф, точную сумму назовёт проектировщик.'};
+ 'Сколько стоит распил?':null};
+/* размеры из текста: «1400 на 2100 на 500», «140х210х50 см», «1,4 x 2,1 x 0,5 м». Глубина: самое маленькое число */
+function parseDims(t){const s=t.toLowerCase().replace(/\b(\d)\s(\d{3})\b/g,'$1$2');
+  const ns=(s.match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>parseFloat(x.replace(',','.'))).filter(x=>x>0);if(ns.length<3)return null;
+  const u=/мм|миллим/.test(s)?1:/см|сантим/.test(s)?10:/\d\s*м(?![а-яё])|метр/.test(s)?1000:0;
+  const v=ns.slice(0,3).map(x=>Math.round(u?x*u:x<10?x*1000:x<300?x*10:x)),i=v.indexOf(Math.min(...v)),D=v[i],r=v.filter((_,k)=>k!==i);
+  const d={W:r[0],H:r[1],D};
+  if(d.W<400||d.W>2400||d.H<600||d.H>2700||d.D<300||d.D>650)d.err='Посчитал бы, но размер '+num(d.W)+' × '+num(d.H)+' × '+num(d.D)+' мм вне калькулятора: ширина 400-2400, высота 600-2700, глубина 300-650 мм. Такой шкаф проектировщик посчитает сам, пришлите размеры в WhatsApp.';
+  return d}
+/* оценка по тем же правилам, что калькулятор: двери по ширине, полки по высоте, кромка и присадка. Цвет любой: от белого до дуба */
+function botEst(d,kind){const open=kind==='Стеллаж',secs=(d.W>1800?2:d.W>1000?1:0)+1,per=Math.max(1,Math.round((d.H-PL-2*TT)/450)-1);
+  const c={W:d.W,H:d.H,D:d.D,sh:Math.min(12,per*secs),dn:open?0:minDn(d.W),back:!open,holes:true};
+  const a=calc({...c,col:'white'}),b=calc({...c,col:'oak'});
+  return{c,kind,np:a.ps.length,ns:a.pk.n,lo:a.lo,hi:b.hi,
+    t1:'Примерно '+a.ps.length+' '+plural(a.ps.length,'деталь','детали','деталей')+', '+a.pk.n+' '+plural(a.pk.n,'лист','листа','листов')+' ЛДСП, от '+num(a.lo)+' до '+num(b.hi)+'&nbsp;₽. Точную сумму пришлёт проектировщик.',
+    t2:'Считал '+({Стеллаж:'стеллаж',Тумба:'тумбу'}[kind]||'шкаф')+' '+num(d.W)+' × '+num(d.H)+' × '+num(d.D)+'&nbsp;мм: '+(open?'без дверей и задней стенки':c.dn+' '+plural(c.dn,'дверь','двери','дверей')+', задняя стенка из ДВПО')+', '+c.sh+' '+plural(c.sh,'полка','полки','полок')+', кромка и присадка на ЧПУ. Цена зависит от цвета ЛДСП, цифры условные.'}}
+async function askDims(ex){for(let k=0;k<3;k++){const v=await askText(ex,false);const d=parseDims(v);if(d)return d;
+    await say(k<2?'Не нашёл трёх размеров. Пришлите ширину, высоту и глубину, например 140 × 210 × 50 см.':'Ничего, проектировщик уточнит размеры в WhatsApp.')}
+  return null}
+async function priceQA(kind){await say('Посчитаю примерно. Напишите ширину, высоту и глубину, например 1400 на 2100 на 500. Можно в сантиметрах.');
+  const d=await askDims('1400 на 2100 на 500');if(!d)return null;if(d.err){await say(d.err);return null}
+  const e=botEst(d,kind);await say(e.t1);await say(e.t2);return e}
 const STARTQ='Отправить заявку проектировщику';
 async function flow(){const id=++run;body.innerHTML='';optsEl.innerHTML='';inForm.hidden=true;
   try{
   await say('Здравствуйте! Я помощник Ремстроя. Соберу заявку для проектировщика или отвечу на вопрос.');
-  for(;;){const a=await ask([STARTQ,...Object.keys(QA)]);if(a===STARTQ)break;await say(QA[a]);await say('Что ещё подсказать?')}
+  for(;;){const a=await ask([STARTQ,...Object.keys(QA)]);if(a===STARTQ)break;if(QA[a])await say(QA[a]);else await priceQA();await say('Что ещё подсказать?')}
   const B={};
   await say('Соберёте сами или нужна мебель под ключ?');B.way=await ask(['Соберу сам, нужен распил','Под ключ, с установкой','Пока не знаю']);
   const self=B.way.startsWith('Соберу');
   await say('Что делаем?');B.what=await ask(['Шкаф','Кухня','Стеллаж','Тумба','Другое']);
   await say('Размеры знаете? Можно написать примерно, например 1400 × 2100 × 500.');
   B.sz=await ask(['Напишу размеры','Есть свой проект','Нужен замер']);
-  if(B.sz==='Напишу размеры'){await say('Пишите: ширина, высота, глубина в миллиметрах.');B.dims=await askText('1400 × 2100 × 500',false)}
+  if(B.sz==='Напишу размеры'){const calcable=B.way!=='Под ключ, с установкой'&&['Шкаф','Стеллаж','Тумба'].includes(B.what);
+    await say('Пишите: ширина, высота, глубина. Можно в миллиметрах или сантиметрах.');const d=await askDims('1400 × 2100 × 500');
+    if(d){B.dims=num(d.W)+'×'+num(d.H)+'×'+num(d.D);if(d.err&&calcable)await say(d.err);else if(calcable){B.est=botEst(d,B.what);await say(B.est.t1);await say(B.est.t2)}}}
   await say('Какой цвет ЛДСП?');B.col=await ask(['Белый','Серый','Дуб','Крем','Графит','Пока не выбрал']);
   if(self){await say('Кромку и отверстия под петли делаем на ЧПУ?');B.cnc=await ask(['Да, всё сразу','Только распил и кромка','Подскажите, как лучше'])}
   await say('Когда нужно?');B.when=await ask(['На этой неделе','В этом месяце','Не срочно']);
@@ -912,7 +1017,7 @@ async function flow(){const id=++run;body.innerHTML='';optsEl.innerHTML='';inFor
   await say(esc(B.name)+', оставьте телефон с WhatsApp. Туда придёт проект.');
   for(;;){const p=await askText('+7 (___) ___-__-__',true);if(digits(p).length===10)break;await say('В номере не хватает цифр. Нужно 10 цифр после +7.')}
   const wt=B.what+(self?' на распил':B.way.startsWith('Под')?' под ключ':'');
-  upsert(null,{name:B.name,what:wt+(B.dims?', '+B.dims:''),budT:B.sz==='Есть свой проект'?'пришлёт свой проект':B.sz==='Нужен замер'?'нужен замер':'размеры в заявке',bud:0,src:'bot',
+  upsert(null,{name:B.name,what:wt+(B.dims?', '+B.dims:''),budT:B.est?'расчёт '+num(Math.round(B.est.lo/1000))+'-'+num(Math.round(B.est.hi/1000))+' тыс., '+B.est.np+' дет.':B.sz==='Есть свой проект'?'пришлёт свой проект':B.sz==='Нужен замер'?'нужен замер':'размеры в заявке',bud:B.est?(B.est.lo+B.est.hi)/2000:0,src:'bot',
     note:'ЛДСП: '+B.col.toLowerCase()+(B.cnc?'. '+B.cnc:'')+'. Срок: '+B.when.toLowerCase(),task:'Ответить в WhatsApp '+cbTime(),timer:1,resp:'Вл',ago:'только что',isNew:true,st:0},'Новая заявка от бота',B.name+', '+wt.toLowerCase());
   await say('Готово, проект у проектировщика, он ответит в WhatsApp '+cbTime()+'.');
   await say('Показываю, как заявку видит менеджер.');
