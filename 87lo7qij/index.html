@@ -476,7 +476,7 @@ footer p+p{margin-top:6px}
   <div class="wrap k3-g">
     <div class="k3-tx">
       <h2>Кухня в 3D</h2>
-      <p>Как на фото сверху: мятный низ и пенал, белый верх, столешница под дуб. Покрутите её, откройте дверцы, поменяйте фасады на цвет другой нашей кухни.</p>
+      <p>Как на фото сверху: мятный низ и пенал, белый верх, столешница под дуб. Покрутите её, откройте дверцы. Нажмите на другую нашу кухню: в 3D поменяются форма и цвета.</p>
     </div>
     <div class="stage" id="stage">
       <img class="ph" src="img/r-kitchen.webp" width="800" height="853" alt="Мятная кухня МогуМебель" loading="lazy">
@@ -706,11 +706,11 @@ new IntersectionObserver((es,io)=>{if(!es[0].isIntersecting)return;io.disconnect
 /* ================= кухня в 3D ================= */
 /* фасады по их работам: 001 мята, 009 бежевая, 027 белая, 013 графит с деревом */
 const FAC={
- mint:{t:'Мята',ph:'k001',s:'с фото сверху',c:{facade:{color:'#86a29b',finish:'film'},upper:{color:'#f3f2ee',finish:'film'},top:{color:'#c09466',kind:'oak'},handles:'profile'}},
- beige:{t:'Бежевая',ph:'k009',s:'фартук с узором',c:{facade:{color:'#cfc6b7',finish:'film'},upper:null,top:{color:'#c9a274',kind:'oak'},handles:'bar'}},
- white:{t:'Белая',ph:'k027',s:'фартук под мрамор',c:{facade:{color:'#efede8',finish:'film'},upper:null,top:{color:'#dedad3',kind:'stone'},handles:'none'}},
- graph:{t:'Графит',ph:'k013',s:'столешница под дуб',c:{facade:{color:'#434444',finish:'film'},upper:null,top:{color:'#b98451',kind:'oak'},handles:'none'}}};
-const kCfg=()=>({layout:'straight',lengths:[3.4],uppers:true,...FAC[fac].c});
+ mint:{t:'Мята',ph:'k001',s:'угловая, пенал',c:{layout:'corner',lengths:[3.2,1.6],facade:{color:'#86a29b',finish:'film'},upper:{color:'#f3f2ee',finish:'film'},top:{color:'#c09466',kind:'oak'},handles:'profile'}},
+ beige:{t:'Бежевая',ph:'k009',s:'прямая 3,4 м',c:{layout:'straight',lengths:[3.4],facade:{color:'#cfc6b7',finish:'film'},upper:null,top:{color:'#c9a274',kind:'oak'},handles:'bar'}},
+ white:{t:'Белая',ph:'k027',s:'прямая, под камень',c:{layout:'straight',lengths:[3.2],facade:{color:'#efede8',finish:'film'},upper:null,top:{color:'#dedad3',kind:'stone'},handles:'none'}},
+ graph:{t:'Графит',ph:'k013',s:'прямая 4,2 м',c:{layout:'straight',lengths:[4.2],facade:{color:'#434444',finish:'film'},upper:null,top:{color:'#b98451',kind:'oak'},handles:'bar'}}};
+const kCfg=()=>({uppers:true,...FAC[fac].c});
 $('#fac').innerHTML=Object.entries(FAC).map(([k,f])=>`<button type="button" data-f="${k}" aria-pressed="${k===fac}"><img src="img/${f.ph}.webp" width="300" height="300" alt="" loading="lazy">${f.t}<small>${f.s}</small></button>`).join('');
 const stage=$('#stage');let kApi=null,kDead=false,kN=false,kO=false;
 $('#fac').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;fac=b.dataset.f;$$('#fac button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(kApi)kApi.set(kCfg());renderEst();syncK()});
