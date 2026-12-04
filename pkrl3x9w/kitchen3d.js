@@ -83,7 +83,7 @@ vec4 aRefl(vec3 P){vec3 C=cameraPosition;float fd=uRK*(1.-smoothstep(.25,1.,leng
   res.a*=fd;return res;}
 `;
 
-export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null,room:roomOn=true,floor:floorOn=true,taps=true,keyDir=null,azLim=null,tone=null,cache:useCache=false,quality='auto',fitPortrait,window:winOn=true,halos=true}={}){
+export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null,room:roomOn=true,floor:floorOn=true,taps=true,keyDir=null,azLim=null,tone=null,cache:useCache=false,quality='auto',fitPortrait,window:winOn=true,halos=true,pad=false}={}){
   /* Арко: keyDir свет из окна, floor:false пол строит страница, taps:false без смены ракурса двойным тапом, frame(b) рамка кадра и света под всю комнату.
      fitPortrait: false выключает портретное кадрирование, число задаёт долю высоты, {h,w} обе доли. Без него портрет работает, пока страница не задала frame().
      window:false без пятна света от окна, halos:false без ореолов ленты вечером */
@@ -107,6 +107,7 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
   if(SHADOWS){renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false}
   canvas.dataset.q=LOW?'low':'high'; /* уровень качества виден снаружи: для проверки */
   const shDirty=()=>{if(SHADOWS)renderer.shadowMap.needsUpdate=true};
+  let padEl=null; /* кружок-джойстик, см. жесты */
   canvas.style.touchAction='pan-y';canvas.style.userSelect='none';canvas.style.webkitUserSelect='none';canvas.style.cursor='grab';
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(FOV,1,.2,80),tanH=Math.tan(FOV*Math.PI/360);
 
@@ -378,10 +379,34 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
 
   /* дверь на петле. x,y левый нижний угол проёма */
   function door(p,x,y,w,h,z,hinge,hp,ang=1.4,mat=mFac){const piv=new T.Group(),s=hinge==='l'?1:-1,dw=w-GAP,dh=h-GAP;
-    piv.position.set(hinge==='l'?x+GAP/2:x+w-GAP/2,y+h/2,z);p.add(piv);
-    put(piv,rbox(dw,dh,K.door,vrN++),mat,1,1,1,s*dw/2,0,K.door/2);handle(piv,s*dw/2,0,dw,dh,hp,s);
-    put(piv,gPlane,mSeam,dw+GAP,dh+GAP,1,s*dw/2,0,-.0025);
+    /* ось петли у наружного края фасада: при открытии торец уходит в свою сторону и не заходит в соседнюю дверь */
+    piv.position.set(hinge==='l'?x+GAP/2:x+w-GAP/2,y+h/2,z+K.door);p.add(piv);const q=new T.Group();q.position.z=-K.door;piv.add(q);
+    put(q,rbox(dw,dh,K.door,vrN++),mat,1,1,1,s*dw/2,0,K.door/2);handle(q,s*dw/2,0,dw,dh,hp,s);
+    put(q,gPlane,mSeam,dw+GAP,dh+GAP,1,s*dw/2,0,-.0025);
     doors.push({piv,rot:-s*ang})}
+
+  /* открытые дверцы и ящики не должны входить друг в друга (у углов и у колонн). Проверяем коробки (OBB) в открытом
+     положении и, где упираются, открываем дверь на меньший угол, а ящик выдвигаем меньше, как упёрлось бы в жизни */
+  function settle(){if(!doors.length&&!slides.length)return;
+    const V=()=>new T.Vector3(),ob=(m,sh)=>{m.updateWorldMatrix(true,false);const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();
+      const c=V(),h=V();g.boundingBox.getCenter(c);g.boundingBox.getSize(h).multiplyScalar(.5);const M=m.matrixWorld,a=[0,1,2].map(i=>V().setFromMatrixColumn(M,i)),
+      sc=a.map(v=>v.length());a.forEach(v=>v.normalize());return{c:c.applyMatrix4(M),a,h:[0,1,2].map(i=>Math.max(0,h.getComponent(i)*sc[i]-sh))}};
+    const hit=(A,B)=>{const t=B.c.clone().sub(A.c),ax=[...A.a,...B.a];for(const p of A.a)for(const q of B.a){const x=p.clone().cross(q);if(x.lengthSq()>1e-8)ax.push(x.normalize())}
+      for(const L of ax){let ra=0,rb=0;for(let i=0;i<3;i++){ra+=A.h[i]*Math.abs(A.a[i].dot(L));rb+=B.h[i]*Math.abs(B.a[i].dot(L))}if(Math.abs(t.dot(L))>ra+rb)return false}return true};
+    const mv=[];
+    for(const d of doors){let m=null;d.piv.traverse(o=>{if(!m&&o.isMesh&&o.material!==mSeam)m=o});if(m)mv.push({d,ms:[m],grp:d.piv.parent})}
+    for(const sl of slides){const ms=sl.g.children.filter((o,i)=>o.isMesh&&(i===0||i===2));if(ms.length)mv.push({s:sl,ms,grp:sl.g.parent})}
+    const pose=(x,on)=>{if(x.d)x.d.piv.rotation.y=on?x.d.rot:0;else x.s.g.position.z=x.s.z+(on?x.s.d:0);(x.d?x.d.piv:x.s.g).updateMatrixWorld(true)},
+      box=x=>x.ms.map(m=>ob(m,.004)),meet=(x,y)=>{const A=box(x),B=box(y);return A.some(p=>B.some(q=>hit(p,q)))};
+    for(const x of mv)pose(x,1);kit.updateMatrixWorld(true);
+    for(let pass=0;pass<3;pass++){let any=false;
+      for(let i=0;i<mv.length;i++)for(let j=i+1;j<mv.length;j++){const x=mv[i],y=mv[j];if(x.grp===y.grp||!meet(x,y))continue;any=true;
+        /* если места нет совсем, дверь остаётся закрытой. Уступает дверь (она шире раскрывается), из двух дверей та, что открыта сильнее; из ящиков тот, что дальше выезжает */
+        let u=x.d&&!y.d?x:y.d&&!x.d?y:x.d?(Math.abs(x.d.rot)>=Math.abs(y.d.rot)?x:y):(x.s.d>=y.s.d?x:y);
+        for(let k=0;k<32&&meet(x,y);k++){if(u.d?!u.d.rot:!u.s.d)u=u===x?y:x; /* этот уже закрыт, уступает второй */
+          if(u.d){const r=Math.abs(u.d.rot);if(r<=0)break;u.d.rot=Math.sign(u.d.rot)*(r>.35?r-.12:0)}else{if(u.s.d<=0)break;u.s.d=u.s.d>.05?u.s.d*.7:0}pose(u,1)}}
+      if(!any)break}
+    for(const x of mv)pose(x,0);kit.updateMatrixWorld(true)}
 
   /* ящики: hs высоты фасадов сверху вниз, верхний выезжает дальше */
   function drawers(p,w,y0,hs,z,k,mat=mFac){let y=y0+hs.reduce((a,b)=>a+b,0);
@@ -704,7 +729,7 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
     lim=azLim||(lay==='u'?[-.35,.35]:lay==='corner'?[-.5,1.3]:[-1.25,1.25]);
     aEnd=items.reduce((m,it)=>Math.max(m,it.d),0)+.55;
     kit.traverse(o=>{if(o.isMesh){if(o.material===mFloor||o.material===mShade)o.layers.set(1);const f=FLAT.has(o.material);o.castShadow=SHADOWS&&!f;o.receiveShadow=SHADOWS&&(!f||o.material===mFloor||o.material===mWall)}});
-    kitCS=bakeContact(kbox);goal.bx=tbox;if(!cur.bx&&tbox)cur.bx=tbox.slice();fitLight(lbox||goal.b);
+    settle();kitCS=bakeContact(kbox);goal.bx=tbox;if(!cur.bx&&tbox)cur.bx=tbox.slice();fitLight(lbox||goal.b);
     if(!keepT)tA=man>=0?man*aEnd:0;applyAppear();applyOpen();applyNight();if(vName==='eye'){goal.yw=eye.yaw;goal.pt=eye.pt}
     if(useCache){kits.set(sKey,{kit,doors,slides,items,glows,aEnd,ep:eye.p.slice(),ey:eye.yaw,et:eye.pt,b:kbox.slice(),tb:tbox,lim,cs:kitCS,ao:aoCur});kept.push(...tmp)}}
   /* рамка теней и лампа «Вечера» под размер кухни */
@@ -851,13 +876,39 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
   canvas.addEventListener('pointerup',onUp);canvas.addEventListener('pointercancel',onUp);
   canvas.addEventListener('pointerleave',onLeave);canvas.addEventListener('wheel',onWheel,{passive:false});
 
-  function resize(){const w=canvas.clientWidth|0,h=canvas.clientHeight|0;if(!w||!h||dead)return;renderer.setSize(w,h,false);if(REFL)rfSize();cam.aspect=w/h;cam.updateProjectionMatrix();draw()}
+  /* кружок-джойстик на сенсорных экранах: на самом канвасе вертикальный свайп листает страницу, а на кружке палец
+     крутит модель во все стороны, в том числе наклоняет вверх и вниз (просьба тестировщика 04.12) */
+  if(pad===true||(pad==='auto'&&matchMedia('(pointer: coarse)').matches)){
+    if(!document.getElementById('k3pad-css')){const st=document.createElement('style');st.id='k3pad-css';st.textContent=
+      '.k3pad{position:absolute;z-index:5;width:56px;height:56px;margin:0;padding:0;border:1px solid rgba(0,0,0,.12);border-radius:50%;background:rgba(255,255,255,.9);color:#2a2a2a;box-shadow:0 4px 14px rgba(0,0,0,.16);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;display:grid;place-items:center;cursor:grab}'+
+      '.k3pad svg{width:34px;height:34px;transition:transform .15s ease;pointer-events:none}.k3pad.on{background:#fff;cursor:grabbing}.k3pad.on svg{transform:scale(.9)}'+
+      '.k3pad:before{content:"";position:absolute;inset:-1px;border-radius:50%;border:2px solid currentColor;opacity:0;pointer-events:none}'+
+      '.k3pad.hello:before{animation:k3pad 1.4s ease-out 2}@keyframes k3pad{0%{opacity:.5;transform:scale(1)}100%{opacity:0;transform:scale(1.55)}}'+
+      '@media (prefers-reduced-motion: reduce){.k3pad.hello:before{animation:none}}';document.head.appendChild(st)}
+    padEl=document.createElement('button');padEl.type='button';padEl.className='k3pad';padEl.setAttribute('aria-label','Вращать модель: ведите пальцем по кружку');
+    padEl.innerHTML='<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 4.5l-3 3M17 4.5l3 3M17 29.5l-3-3M17 29.5l3-3M4.5 17l3-3M4.5 17l3 3M29.5 17l-3-3M29.5 17l-3 3"/><path d="M11.5 14.2 17 11.4l5.5 2.8-5.5 2.8zM11.5 14.2v5.6l5.5 2.8v-5.6M22.5 14.2v5.6L17 22.6"/></svg>';
+    let pid=null,px=0,py=0;
+    padEl.addEventListener('pointerdown',e=>{pid=e.pointerId;px=e.clientX;py=e.clientY;padEl.classList.add('on');padEl.classList.remove('hello');try{padEl.setPointerCapture(pid)}catch(_){}e.preventDefault()});
+    padEl.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const dx=(e.clientX-px)*1.6,dy=(e.clientY-py)*1.6;px=e.clientX;py=e.clientY;
+      const s=2.8/Math.max(200,canvas.clientWidth);
+      if(vName==='eye'){goal.yw=cl(goal.yw-dx*s*.8,-2.6,2.6);goal.pt=cl(goal.pt+dy*s*.6,-1,.45)}
+      else{goal.az=cl(goal.az-dx*s,lim[0],lim[1]);goal.el=cl(goal.el+dy*s*.7,EL[0],EL[1])}kick()});
+    const padUp=e=>{if(e.pointerId!==pid)return;pid=null;padEl.classList.remove('on')};
+    padEl.addEventListener('pointerup',padUp);padEl.addEventListener('pointercancel',padUp);
+    padEl.addEventListener('click',e=>e.preventDefault());
+    const placePad=()=>{const par=canvas.offsetParent;if(!par||!canvas.offsetWidth){padEl.style.display='none';return}
+      if(padEl.parentNode!==par)par.appendChild(padEl);padEl.style.display='';
+      padEl.style.left=(canvas.offsetLeft+canvas.offsetWidth-56-12)+'px';padEl.style.top=(canvas.offsetTop+canvas.offsetHeight-56-12)+'px'};
+    padEl._place=placePad;placePad();
+    if('IntersectionObserver' in window){const pio=new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();setTimeout(()=>padEl&&padEl.classList.add('hello'),700)}},{threshold:.6});pio.observe(canvas);padEl._io=pio}}
+
+  function resize(){if(padEl)padEl._place();const w=canvas.clientWidth|0,h=canvas.clientHeight|0;if(!w||!h||dead)return;renderer.setSize(w,h,false);if(REFL)rfSize();cam.aspect=w/h;cam.updateProjectionMatrix();draw()}
   const lost=ev=>{ev.preventDefault();dead=true;cancelAnimationFrame(raf);onFail&&onFail(new Error('webglcontextlost'))};
   canvas.addEventListener('webglcontextlost',lost);
   const ro=new ResizeObserver(resize);ro.observe(canvas);resize();
   /* extra: страница может достроить свой мир вокруг кухни (шоурум ОЛДИ): получает three, сцену и камеру, tick(dt) вызывается каждый кадр */
   /* info: двери, модули и ход сборки, чтобы страница могла вынуть фасад и пустить круги по полу (Прайд) */
-  if(extra){try{ex=extra({T,scene,cam,renderer,canvas,kick:()=>kick(),rig,box:()=>cur.b,info:()=>({doors,items,tA,aEnd,kit})})||null}catch(e){ex=null}}
+  if(extra){try{ex=extra({T,scene,cam,renderer,canvas,kick:()=>kick(),rig,box:()=>cur.b,info:()=>({doors,slides,items,tA,aEnd,kit})})||null}catch(e){ex=null}}
   function replay(){if(!kit||dead)return;man=-1;tA=0;applyAppear();kick()}
   /* appear(t): сборка по прокрутке, 0 разобрана, 1 собрана; appear(-1) возвращает обычную анимацию */
   function appear(t){man=t<0?-1:cl(t);if(man>=0&&kit){tA=man*aEnd;applyAppear()}kick()}
@@ -871,7 +922,7 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
   return{set,open,view,night,frame,resize,replay,appear,restage,prewarm,shot,blend,win,tone:setTone,kick:()=>kick(),
     cam:()=>({...cNow,c:cNow.c.slice(),shots:Object.keys(SHOTS)}),anchor:n=>anchor(n).slice(),
     quality:()=>({low:LOW,shadows:renderer.shadowMap.enabled&&key.castShadow,dpr:renderer.getPixelRatio()}),
-    dispose(){dead=true;cancelAnimationFrame(raf);ro.disconnect();
+    dispose(){dead=true;cancelAnimationFrame(raf);ro.disconnect();if(padEl){if(padEl._io)padEl._io.disconnect();padEl.remove();padEl=null}
       canvas.removeEventListener('webglcontextlost',lost);canvas.removeEventListener('pointerdown',onDown);canvas.removeEventListener('pointermove',onMove);
       canvas.removeEventListener('pointerup',onUp);canvas.removeEventListener('pointercancel',onUp);canvas.removeEventListener('pointerleave',onLeave);canvas.removeEventListener('wheel',onWheel);
       for(const g of tmp)g.dispose();for(const g of kept)g.dispose();for(const g of shared)g.dispose();for(const m of mats)m.dispose();
