@@ -24,7 +24,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tektur:wght@400;500;600&family=Exo+2:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/hero-d.webp">
-<link rel="preload" as="image" href="img/pan-r.webp">
 <style>
 :root{
   --bg:#e7e6e3;--paper:#f3f3f1;--sand:#dad9d5;--line:#cfcdc9;--line2:#b5b3ae;
@@ -92,44 +91,51 @@ section{scroll-margin-top:var(--hh)}
 @media(min-width:1000px){.nav{display:flex}.hdr .btn{margin-left:0}.ytm{width:40px;height:40px}.mark b{font-size:1.1rem}}
 
 /* ================= первый экран ================= */
-/* ================= первый экран: две панели-кнопки ================= */
-.hero2{position:relative;display:flex;flex-direction:column;height:calc(100svh - 33px - var(--hh));min-height:620px;max-height:1400px;background:var(--dk);color:#fff}
-.h2-top{padding:16px var(--side) 14px;display:grid;gap:6px;border-bottom:1px solid rgba(255,255,255,.12)}
-.h2-top h1{font-size:clamp(1.9rem,9.4vw,5.6rem);line-height:.95;letter-spacing:-.015em;font-weight:600}
-.h2-top p{font-size:.95rem;line-height:1.4;color:var(--dkl);max-width:44ch}
-.pans{flex:1 1 0;min-height:0;display:grid;grid-template-rows:1fr 1fr;gap:3px;background:var(--edge)}
-.pan{position:relative;display:block;overflow:hidden;color:#fff;text-decoration:none;isolation:isolate;-webkit-tap-highlight-color:transparent}
-.pan img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease),filter .5s ease}
-.pan-m img{object-position:50% 62%}
-.pan-r img{object-position:30% 55%}
-.pan::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(24,26,28,.86) 0,rgba(24,26,28,.32) 52%,rgba(24,26,28,0) 78%)}
-.pan-n{position:absolute;z-index:2;left:var(--side);top:12px;font:500 .78rem/1 var(--mono);color:#fff;background:rgba(24,26,28,.55);padding:5px 7px;border-radius:2px}
-.pan-t{position:absolute;z-index:2;left:var(--side);right:var(--side);bottom:14px;display:grid;gap:3px}
-.pan-t b{font:600 clamp(1.45rem,6.6vw,2.6rem)/1.05 var(--disp);letter-spacing:-.01em}
-.pan-t small{font-size:.86rem;color:#d9dce0}
-.pan-t i{font-style:normal;display:inline-flex;align-items:center;gap:10px;justify-self:start;margin-top:8px;font:500 .9rem/1 var(--text);padding:10px 14px;background:#fff;color:var(--ink);border-radius:3px;transition:background-color .2s ease,color .2s ease}
-.pan-t i svg{width:20px;height:12px}
-.pan-m .pan-t i{background:var(--edge);color:#fff}
-.pan:active img{transform:scale(1.03)}
+/* ================= первый экран: их кухня y17 и полоса-лист для мебельщиков ================= */
+.hero2{position:relative;background:var(--dk);color:#fff}
+.hx-ph{position:relative;overflow:hidden;height:max(300px,calc(70svh - var(--hh) - 50px))}
+.hx-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 72%}
+.hx-ph::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(22,24,26,.84) 0,rgba(22,24,26,.5) 34%,rgba(22,24,26,0) 62%)}
+.hx-t{position:absolute;z-index:1;left:var(--side);right:var(--side);bottom:16px;display:grid;gap:8px;justify-items:start}
+.hx-t h1{font-size:clamp(1.9rem,8.6vw,2.4rem);line-height:1;letter-spacing:-.012em}
+.hx-t p{font-size:.95rem;line-height:1.4;color:#e1e3e6;max-width:30ch}
+.hx-b{margin-top:4px;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;background:var(--edge);color:#fff;font:500 .95rem/1 var(--text);border-radius:3px;text-decoration:none;transition:background-color .2s ease}
+.hx-b:active{background:#a9432f}
+.hx-r{position:relative;display:block;height:84px;overflow:hidden;color:var(--ink);text-decoration:none;background:linear-gradient(rgba(231,230,227,.3),rgba(231,230,227,.3)),#d9d4cc url(img/wood.webp) 50% 50%/300px auto;border-top:3px solid var(--edge);-webkit-tap-highlight-color:transparent}
+.hx-cut{position:absolute;inset:0;width:100%;height:100%}
+.hx-cut path{fill:none;stroke:rgba(34,36,38,.62);stroke-width:1.2;stroke-dasharray:6 5;vector-effect:non-scaling-stroke}
+.hx-cut path.kr{stroke:var(--edge);stroke-width:4;stroke-dasharray:none}
+.hx-r .d{display:none}
+.hx-rt{position:absolute;left:var(--side);top:50%;transform:translateY(-50%);display:grid;gap:3px;max-width:60%}
+.hx-rt small{font:500 .84rem/1.2 var(--text);color:#3d3f42}
+.hx-rt b{font:600 1.08rem/1.12 var(--disp);letter-spacing:-.005em}
+.hx-go{position:absolute;right:calc(17% - 46px);bottom:8px;width:92px;text-align:center;font:500 .76rem/1 var(--mono);color:#fff;background:var(--dk);padding:8px 0;border-radius:2px}
+.hx-r:active .hx-go{background:var(--edge)}
 .h2-meta{display:none}
-@media(hover:hover) and (pointer:fine){.pan:hover img{transform:scale(1.04)}.pans:hover .pan:not(:hover) img{filter:saturate(.6) brightness(.8)}}
 @media(min-width:1000px){
-  .hero2{height:calc(100svh - 33px - var(--hh));min-height:640px}
-  .h2-top{grid-template-columns:auto minmax(24ch,34ch);align-items:end;justify-content:space-between;gap:40px;padding:26px max(48px,calc((100vw - 1320px)/2 + 48px)) 22px}
-  .h2-top h1{font-size:clamp(2.9rem,4.6vw,4.5rem);white-space:nowrap}
-  .h2-top p{font-size:1.08rem;margin-bottom:6px}
-  .pans{grid-template-rows:none;grid-template-columns:1fr 1fr}
-  .pan-n{left:32px;top:24px;font-size:.84rem}
-  .pan-t{left:32px;right:32px;bottom:30px;gap:6px}
-  .pan-t b{font-size:clamp(2rem,2.9vw,3.3rem)}
-  .pan-t small{font-size:1rem}
-  .pan-t i{font-size:1rem;padding:13px 18px;margin-top:12px}
-  .pan-m img{object-position:50% 55%}
+  .hero2{display:flex;flex-direction:column;height:calc(100svh - 33px - var(--hh));min-height:600px;max-height:1400px}
+  .hx{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,68fr) minmax(0,32fr)}
+  .hx-ph{height:auto}
+  .hx-ph img{object-position:50% 60%}
+  .hx-ph::after{background:linear-gradient(0deg,rgba(22,24,26,.82) 0,rgba(22,24,26,.42) 30%,rgba(22,24,26,0) 56%)}
+  .hx-t{left:max(48px,calc((100vw - 1320px)/2 + 48px));right:40px;bottom:44px;gap:12px}
+  .hx-t h1{font-size:clamp(2.8rem,4.4vw,5.2rem);line-height:.98}
+  .hx-t p{font-size:1.1rem;max-width:34ch}
+  .hx-b{margin-top:8px;min-height:52px;padding:0 24px;font-size:1.02rem}
+  .hx-r{height:auto;border-top:0;border-left:3px solid var(--edge);background-size:auto,640px auto;background-position:0 0,0 0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),inset 18px 0 30px -18px rgba(0,0,0,.35)}
+  .hx-r .m{display:none}.hx-r .d{display:revert}
+  .hx-cut path{stroke:rgba(34,36,38,.5)}
+  .hx-sz{position:absolute;left:28px;top:22px;font:500 .78rem/1 var(--mono);color:#3d3f42;background:rgba(243,243,241,.7);padding:5px 7px;border-radius:2px}
+  .hx-rt.d{display:grid;top:auto;transform:none;left:32px;right:32px;bottom:44px;max-width:420px;gap:10px}
+  .hx-rt.d b{font-size:clamp(1.7rem,2.3vw,2.5rem);line-height:1.02}
+  .hx-rt.d small{font:400 1rem/1.4 var(--text);color:#2f3133}
+  .hx-rt i{font-style:normal;justify-self:start;margin-top:10px;display:inline-flex;align-items:center;min-height:52px;padding:0 24px;background:var(--dk);color:#fff;font:500 1.02rem/1 var(--text);border-radius:3px;transition:background-color .2s ease}
   .h2-meta{display:flex;gap:26px;padding:12px max(48px,calc((100vw - 1320px)/2 + 48px));font:400 .84rem/1.3 var(--mono);color:var(--dkl);border-top:1px solid rgba(255,255,255,.12)}
   .h2-meta span{display:flex;align-items:center;gap:8px}
   .h2-meta span::before{content:"";width:12px;height:2px;background:var(--edge)}
 }
-@media(min-width:1800px){.pan-t{left:max(32px,calc((50vw - 660px)/2));right:auto;max-width:560px}.pan-n{left:max(32px,calc((50vw - 660px)/2))}}
+@media(hover:hover) and (pointer:fine){.hx-b:hover{background:#a9432f}.hx-r:hover .hx-rt i,.hx-r:hover .hx-go{background:var(--edge)}}
+@media(min-width:2100px){.hx{grid-template-columns:minmax(0,1500px) minmax(0,1fr)}}
 
 /* ================= сцена «лист становится шкафом» ================= */
 .ls{position:relative;background:var(--bg)}
@@ -666,20 +672,25 @@ addEventListener('load',function(){setTimeout(function(){var seen={};[].forEach.
 
 <main>
 <section class="hero2" id="top">
-  <div class="h2-top">
-    <h1>Югра Технологии Мебели</h1>
-    <p>Мебель на заказ и распил ЛДСП в Сургуте. Режем, кромим и собираем в своём цеху.</p>
-  </div>
-  <div class="pans">
-    <a class="pan pan-m" href="#raschet" data-tab="m">
+  <div class="hx">
+    <div class="hx-ph">
       <img src="img/hero-d.webp" width="1125" height="1342" alt="Кухня работы «Югра Технологии Мебели»: графитовый низ, светлый рифлёный верх, фартук под мрамор" fetchpriority="high">
-      <span class="pan-n">01</span>
-      <span class="pan-t"><b>Заказать мебель</b><small>кухни, шкафы-купе, гардеробные</small><i>Рассчитать кухню</i></span>
-    </a>
-    <a class="pan pan-r" href="#raschet" data-tab="r">
-      <img src="img/pan-r.webp" width="1280" height="916" alt="Цех «Югра Технологии Мебели»: столешница под дуб на станке, за ней кромкооблицовочный станок" fetchpriority="high">
-      <span class="pan-n">02</span>
-      <span class="pan-t"><b>Я мебельщик: распил</b><small>ЛДСП в размер, кромка, фурнитура</small><i>Разложить детали на листе</i></span>
+      <div class="hx-t">
+        <h1>Югра Технологии <br>Мебели</h1>
+        <p>Кухни, шкафы-купе и гардеробные из своего цеха в Сургуте.</p>
+        <a class="hx-b" href="#raschet" data-tab="m">Рассчитать кухню</a>
+      </div>
+    </div>
+    <a class="hx-r" href="#raschet" data-tab="r">
+      <svg class="hx-cut" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <g class="m"><path d="M66 0V100M66 46H100"/></g>
+        <g class="d"><path d="M0 30H100M56 0V30M56 14H100M38 30V56M0 56H100"/></g>
+        <path class="kr d" d="M0 30H56"/>
+      </svg>
+      <span class="hx-sz d">лист ЛДСП 2800 на 2070</span>
+      <span class="hx-rt m"><small>Мебельщикам:</small><b>распил ЛДСП и кромка</b></span>
+      <span class="hx-go m">Посчитать</span>
+      <span class="hx-rt d"><b>Для мебельщиков</b><small>Распил ЛДСП в размер, кромка, фурнитура</small><i>Посчитать распил</i></span>
     </a>
   </div>
   <div class="h2-meta"><span>Производственная, 1</span><span>с 9:00 до 18:00</span><span>доставка</span></div>
