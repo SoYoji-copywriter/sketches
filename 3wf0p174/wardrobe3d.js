@@ -42,7 +42,7 @@ export async function mount(canvas,{onFail,overlay=null,scene:isScene=false,pad=
   const S=(o)=>new T.MeshStandardMaterial(o),P=(o)=>new T.MeshPhysicalMaterial(o);
   const M={carc:S({color:'#ece6da',roughness:.72}),inner:S({color:'#d9cfbf',roughness:.86}),edge:S({color:'#d8d0c2',roughness:.8}),
     metal:S({color:'#dcdcda',metalness:1,roughness:.2}),front:S({color:'#ece6da',roughness:.55}),plinth:S({color:'#c9c1b3',roughness:.8}),
-    wall:S({color:'#f0ebe2',roughness:.95}),floor:S({color:'#dfd5c5',roughness:.55}),
+    wall:S({color:'#f3f4f4',roughness:.95}),floor:S({color:'#e2e5e7',roughness:.55}),
     cloth:CLOTH.map(c=>S({color:c,roughness:.92})),shoe:['#2d2a27','#7b5a3f','#e9e4dc','#4a4f57'].map(c=>S({color:c,roughness:.6})),
     box:['#cbb89b','#e6ddcf','#9fa79a','#b9a389'].map(c=>S({color:c,roughness:.85}))};
   /* двери: свои копии, прозрачность для появления и «смотреть внутрь» */
@@ -184,17 +184,17 @@ export async function mount(canvas,{onFail,overlay=null,scene:isScene=false,pad=
       c.stroke();
       /* карандаш на кончике линии */
       if(q<1&&q>0){let i=segCum[k].findIndex(s=>s>=lim);if(i<0)i=segs[k].length-1;const s0=i?segCum[k][i-1]:0,[a,b]=segs[k][i],t=cl((lim-s0)/(segCum[k][i]-s0||1));
-        const Pp=pj([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]);c.fillStyle='#b8913a';c.beginPath();c.arc(Pp[0],Pp[1],3,0,7);c.fill()}}
+        const Pp=pj([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]);c.fillStyle='#4f7593';c.beginPath();c.arc(Pp[0],Pp[1],3,0,7);c.fill()}}
     /* выноски с подписями отделений */
     if(lab>0){c.globalAlpha=alpha*lab;const bot=pj([0,0,bd])[1],top=pj([0,bh,bd])[1],small=W<700,fs=small?11.5:13.5;
       c.font=`500 ${fs}px ${font}`;c.textAlign='center';c.textBaseline='top';
       const secs=labels.filter(l=>!l.top);
       secs.forEach((l,i)=>{const A=pj(l.a),row=small&&secs.length>3?i%2:0,ly=bot+(small?14:20)+row*(fs+8);
-        c.strokeStyle='rgba(184,145,58,.9)';c.lineWidth=1;c.setLineDash([3,3]);c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(A[0],ly-3);c.stroke();c.setLineDash([]);
-        c.fillStyle='#b8913a';c.beginPath();c.arc(A[0],A[1],2.6,0,7);c.fill();
+        c.strokeStyle='rgba(79,117,147,.9)';c.lineWidth=1;c.setLineDash([3,3]);c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(A[0],ly-3);c.stroke();c.setLineDash([]);
+        c.fillStyle='#4f7593';c.beginPath();c.arc(A[0],A[1],2.6,0,7);c.fill();
         c.fillStyle='#2b2a28';wrapText(c,l.t,A[0],ly,small?92:150,fs+3)});
-      labels.filter(l=>l.top).forEach(l=>{const A=pj(l.a),ly=top-(small?22:28);c.strokeStyle='rgba(184,145,58,.9)';c.setLineDash([3,3]);c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(A[0],ly+fs+4);c.stroke();c.setLineDash([]);
-        c.fillStyle='#b8913a';c.beginPath();c.arc(A[0],A[1],2.6,0,7);c.fill();c.fillStyle='#2b2a28';c.fillText(l.t,A[0],ly)})}
+      labels.filter(l=>l.top).forEach(l=>{const A=pj(l.a),ly=top-(small?22:28);c.strokeStyle='rgba(79,117,147,.9)';c.setLineDash([3,3]);c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(A[0],ly+fs+4);c.stroke();c.setLineDash([]);
+        c.fillStyle='#4f7593';c.beginPath();c.arc(A[0],A[1],2.6,0,7);c.fill();c.fillStyle='#2b2a28';c.fillText(l.t,A[0],ly)})}
     c.globalAlpha=1}
   function wrapText(c,t,x,y,mw,lh){const w=t.split(' ');let line='',yy=y;for(const s of w){const tr=line?line+' '+s:s;if(c.measureText(tr).width>mw&&line){c.fillText(line,x,yy);line=s;yy+=lh}else line=tr}c.fillText(line,x,yy)}
 
