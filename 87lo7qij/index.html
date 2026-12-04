@@ -778,14 +778,14 @@ $('#fac').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!
 function syncK(){const on=sel.has('kitchen');$('#kAdd').textContent=on?'Кухня уже в смете':'Добавить кухню в смету';$('#kAdd').setAttribute('aria-pressed',on);
   $('#kAddP').textContent=on?'Фасады: '+FACN[fac]+'.':''}
 $('#kAdd').onclick=()=>{if(!sel.has('kitchen'))toggle('kitchen');go('#kvartira',hh())};
-$('#kHint').textContent=touch?'крутите пальцем':'крутите мышкой';
+$('#kHint').textContent=touch?'крутите пальцем или кружком':'крутите мышкой';
 $('#kNight').onclick=()=>{kN=!kN;$('#kNight').setAttribute('aria-pressed',kN);stage.classList.toggle('night',kN);if(kApi)kApi.night(kN)};
 $('#kDoors').onclick=()=>{kO=!kO;$('#kDoors').setAttribute('aria-pressed',kO);if(kApi)kApi.open(kO)};
 function kFail(){if(kDead)return;kDead=true;if(kApi){try{kApi.dispose()}catch(e){}}kApi=null;stage.classList.remove('gl')}
 if(GL){let asked=false;
   new IntersectionObserver((es,io)=>{if(!es[0].isIntersecting||asked)return;asked=true;io.disconnect();
     const to=setTimeout(kFail,25000);
-    import('./kitchen3d.js').then(m=>m.mount($('#kc'),{onFail:kFail,maxDpr:1.75,cache:true,tone:{floor:'#e4e2dd',wall:'#f2f1ee'}})).then(a=>{clearTimeout(to);if(kDead){a&&a.dispose();return}if(!a)return kFail();
+    import('./kitchen3d.js').then(m=>m.mount($('#kc'),{pad:'auto',onFail:kFail,maxDpr:1.75,cache:true,tone:{floor:'#e4e2dd',wall:'#f2f1ee'}})).then(a=>{clearTimeout(to);if(kDead){a&&a.dispose();return}if(!a)return kFail();
       kApi=a;kApi.set(kCfg(),true);kApi.view('corner',true);stage.classList.add('gl')}).catch(()=>{clearTimeout(to);kFail()});
   },{rootMargin:'80% 0px'}).observe(stage)}
 syncK();
