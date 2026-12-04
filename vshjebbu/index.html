@@ -23,8 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Ysabeau+Office:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="img/hero-m.webp" media="(max-width:999px)">
-<link rel="preload" as="image" href="img/hero-d.webp" media="(min-width:1000px)">
+<link rel="preload" as="image" href="img/p-f07.webp">
 <style>
 @property --em{syntax:'<color>';inherits:true;initial-value:#1d5c4b}
 @property --em-d{syntax:'<color>';inherits:true;initial-value:#12443a}
@@ -66,10 +65,10 @@ section{scroll-margin-top:var(--hh)}
 .sub{color:var(--ink2);max-width:50ch;margin-top:14px;font-size:1.06rem}
 @media(min-width:1000px){:root{--hh:70px;--side:48px}}
 :root{transition:--em .7s ease,--em-d .7s ease,--em-l .7s ease,--bg .7s ease,--bg2 .7s ease,--on .7s ease,--on2 .7s ease,--hi .7s ease}
+html[data-th=em2]{--em:#1a6450;--em-d:#114a3a;--em-l:#dfeee6;--bg:#124a39;--bg2:#0e3e30;--on:#f2f4ee;--on2:#c8dbcf;--hi:#e6c79f}
 html[data-th=bi]{--em:#1e6674;--em-d:#154f5a;--em-l:#ddedf0;--bg:#1c5f6b;--bg2:#174f5a;--on:#f2f6f6;--on2:#cfe2e5;--hi:#f0cf9f}
-html[data-th=gr]{--em:#3f4245;--em-d:#2c2e30;--em-l:#e7e7e5;--bg:#3a3d40;--bg2:#2f3234;--on:#f3f2ef;--on2:#d2d2ce;--hi:#e6c79f}
 html[data-th=wo]{--em:#86592f;--em-d:#6c4623;--em-l:#f1e6d8;--bg:#ebe3d6;--bg2:#e1d6c5;--on:#231b13;--on2:#55493d;--hi:#86592f}
-html[data-th=vi]{--em:#5a1e4e;--em-d:#43163a;--em-l:#f1e3ec;--bg:#4d1b43;--bg2:#3f1537;--on:#f7eff4;--on2:#e0cbd8;--hi:#f0c9a0}
+html[data-th=co]{--em:#5b524a;--em-d:#463f38;--em-l:#ece7e1;--bg:#4f4842;--bg2:#423c37;--on:#f5f1eb;--on2:#d9d0c6;--hi:#e6c79f}
 /* цветные секции */
 .dk{background:var(--bg);color:var(--on)}
 .dk h2 i,.dk h1 i{color:var(--hi)}
@@ -114,51 +113,56 @@ html[data-th=vi]{--em:#5a1e4e;--em-d:#43163a;--em-l:#f1e3ec;--bg:#4d1b43;--bg2:#
 .hdr .btn{display:none}
 @media(min-width:700px){.hdr .btn{display:inline-flex}}
 
-/* первый экран: поле цвета, фото и большие круги цветов */
-.hero{display:flex;flex-direction:column;padding:22px 0 30px;position:relative;isolation:isolate}
-.hero-tx{order:1;padding:0 var(--side);container-type:inline-size}
-.hero h1{font-size:min(4.6rem,15.6cqi);font-weight:600;line-height:.92;letter-spacing:-.02em}
-.hero h1 i{font-weight:500}
-.hero-sub{font-size:1.12rem;line-height:1.42;margin-top:12px;max-width:30ch;color:var(--on2)}
-.hero-ph{order:2;position:relative;margin:18px var(--side) 0;border-radius:var(--r);overflow:hidden;height:min(40svh,400px);background:color-mix(in srgb,var(--on) 12%,transparent)}
-.hero-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%}
+/* первый экран: фото их кухни, круги цвета, одна кнопка */
+.hero{position:relative;padding:0 0 26px}
+.hero-ph{position:relative;height:min(49svh,470px);overflow:hidden;background:var(--bg2)}
+.hero-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 46%}
+#heroImg{object-position:30% 46%}
 .hero-ph .alt{opacity:0;transition:opacity .7s ease}
 .hero-ph .alt.on{opacity:1}
-.hero-pick{order:3;position:relative;z-index:2;margin-top:-34px;padding:0 var(--side);text-align:center}
-.hsw{display:flex;justify-content:center;gap:10px}
-.hsw button{width:58px;height:58px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px var(--bg),0 10px 22px -8px rgba(0,0,0,.5);position:relative;transition:transform .35s var(--ease-out),box-shadow .7s ease}
-.hsw button::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid var(--on);opacity:0;transform:scale(.9);transition:opacity .3s,transform .35s var(--ease-out)}
-.hsw button[aria-pressed=true]{transform:translateY(-4px)}
+.hero-ph::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to bottom,transparent 42%,color-mix(in srgb,var(--bg) 55%,transparent) 72%,var(--bg) 99%)}
+.hero-tag{position:absolute;left:var(--side);top:14px;z-index:2;padding:6px 12px;border-radius:999px;background:rgba(14,18,16,.58);color:#fff;font-size:.84rem;font-weight:600;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:opacity .3s}
+.hero-tx{position:relative;z-index:2;margin-top:-58px;padding:0 var(--side);container-type:inline-size}
+.hero h1{font-size:min(4.4rem,16.4cqi);font-weight:600;line-height:.95;letter-spacing:-.02em}
+.hero h1 i{font-weight:500}
+.hero-sub{font-size:1.04rem;line-height:1.42;margin-top:8px;max-width:34ch;color:var(--on2)}
+.hero-sub .s2{display:none}
+.hsw{display:flex;gap:10px;margin-top:14px}
+.hsw button{flex:none;width:50px;height:50px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 8px 18px -8px rgba(0,0,0,.55);position:relative;transition:transform .35s var(--ease-out)}
+.hsw button::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--on);opacity:0;transform:scale(.88);transition:opacity .3s,transform .35s var(--ease-out)}
 .hsw button[aria-pressed=true]::after{opacity:1;transform:none}
-.hsw button:active{transform:scale(.94)}
+.hsw button:active{transform:scale(.93)}
+.hsw .s7{background:linear-gradient(135deg,#5f7b74 0 50%,#3f444b 50%)}
 .hsw .w{background:linear-gradient(135deg,#ecebe6 0 50%,transparent 50%),url(img/wood.webp) center/cover}
-.hsw .g{background:radial-gradient(circle at 32% 28%,#a0558f,#5a1e4e 55%,#3c1033)}
-.hero-cap{margin-top:14px;font-size:.95rem;line-height:1.35;color:var(--on2)}
-.hero-cap b{display:block;font:italic 500 1.5rem/1.1 var(--disp);color:var(--on);margin-bottom:3px}
-.hero-btns{order:4;display:flex;flex-direction:column;gap:10px;padding:22px var(--side) 0}
-@media(min-width:600px){.hero-btns{flex-direction:row;justify-content:center}}
+.hsw .c{background:linear-gradient(135deg,#8b857d 0 50%,transparent 50%),url(img/wood.webp) center/cover}
+.hero-cap{margin-top:10px;font-size:.92rem;line-height:1.3;color:var(--on2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-btns{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;margin-top:14px}
+.hero-btns .btn{flex:1 1 100%}
+.hero-lnk{font-weight:600;font-size:1rem;color:var(--on);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--on) 45%,transparent);text-underline-offset:4px;padding:4px 0}
+.hero-lnk:hover{text-decoration-color:var(--hi)}
+@media(min-width:600px){.hero-btns .btn{flex:0 0 auto}.hero-sub .s2{display:inline}}
 @media(min-width:1000px){
-  .hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-rows:auto 1fr auto auto auto 1fr;grid-template-areas:"h1 h1" "ph ." "ph sub" "ph pick" "ph btns" "ph .";column-gap:0;max-width:1320px;margin:0 auto;padding:30px var(--side) 40px;align-items:start;
-    min-height:calc(100svh - var(--bar) - var(--hh))}
-  .hero::before{content:"";position:absolute;inset:0 calc(50% - 50vw);background:var(--bg);z-index:-1}
-  .hero-tx{display:contents}
-  .hero h1{grid-area:h1;font-size:clamp(5rem,8.4vw,10rem);white-space:nowrap}
-  .hero-sub{grid-area:sub;font-size:1.3rem;margin:0 0 0 56px;max-width:24ch}
-  .hero-pick{grid-area:pick;margin:30px 0 0 -38px;padding:0;text-align:left}
-  .hero-pick .hero-cap{margin-left:56px}
-  .hsw{justify-content:flex-start;gap:14px}
-  .hsw button{width:76px;height:76px;box-shadow:0 0 0 6px var(--bg),0 10px 22px -8px rgba(0,0,0,.5)}
-  .hsw button:hover{transform:translateY(-4px)}
-  .hero-cap{margin-top:18px;font-size:1rem}
-  .hero-cap b{font-size:1.9rem}
-  .hero-btns{grid-area:btns;padding:30px 0 0 56px;justify-content:flex-start;flex-wrap:wrap}
-  .hero-ph{grid-area:ph;margin:22px 0 0;height:clamp(400px,calc(100svh - var(--bar) - var(--hh) - 250px),720px)}
-  .hero-ph img{object-position:50% 30%}
+  .hero{display:grid;grid-template-columns:min(900px,58vw) minmax(0,1fr);height:clamp(600px,calc(100svh - var(--bar) - var(--hh)),860px);padding:0}
+  .hero-ph{height:auto;grid-column:1;grid-row:1}
+  .hero-ph img{object-position:50% 50%}
+  .hero-ph::after{background:linear-gradient(to right,transparent 74%,var(--bg) 100%),linear-gradient(to bottom,transparent 76%,var(--bg) 100%)}
+  .hero-tag{left:28px;top:24px}
+  .hero-tx{grid-column:2;grid-row:1;align-self:center;margin:0;padding:0 var(--side) 0 64px;max-width:640px}
+  .hero h1{font-size:6rem;line-height:.98}
+  .hero-sub{font-size:1.24rem;margin-top:20px;max-width:30ch}
+  .hsw{gap:14px;margin-top:34px}
+  .hsw button{width:72px;height:72px}
+  .hsw button::after{inset:-8px}
+  .hsw button:hover{transform:translateY(-3px)}
+  .hero-cap{margin-top:18px;font-size:1rem;white-space:normal}
+  .hero-btns{margin-top:30px}
 }
-@media(min-width:1000px) and (max-width:1199px){.hsw{gap:8px}.hsw button{width:62px;height:62px}}
+@media(min-width:1000px) and (max-width:1199px){.hero{grid-template-columns:50vw minmax(0,1fr)}.hero-tx{padding-left:40px}.hero h1{font-size:5rem}.hsw{gap:10px}.hsw button{width:58px;height:58px}.hsw button::after{inset:-6px}}
 
 /* сцена: кухня возрождается */
 .rb.dk{position:relative;background:var(--bg2);color:var(--on)}
+.rb.dk .rb-pin{background:radial-gradient(ellipse 60% 55% at 64% 56%,color-mix(in srgb,var(--on) 13%,transparent),transparent 72%)}
+@media(max-width:999px){.rb.dk .rb-pin{background:radial-gradient(ellipse 80% 45% at 50% 58%,color-mix(in srgb,var(--on) 13%,transparent),transparent 72%)}}
 .rb-head{padding-top:64px;padding-bottom:20px}
 .rb-head .sub{max-width:44ch}
 .rb-pin{position:relative}
@@ -338,14 +342,14 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 }
 
 /* отзывы и вешалка */
-.rv{padding:80px 0}
-.rv-top{display:flex;align-items:baseline;gap:14px;margin-top:14px;color:var(--on2)}
-.rv-top b{font:600 2.6rem/1 var(--disp);color:var(--on)}
+.rv{padding:80px 0;background:var(--paper2)}
+.rv-top{display:flex;align-items:baseline;gap:14px;margin-top:14px;color:var(--ink2)}
+.rv-top b{font:600 2.6rem/1 var(--disp);color:var(--ink)}
 .rv-g{display:grid;gap:14px;margin-top:30px}
-.rv-c{background:color-mix(in srgb,var(--on) 7%,transparent);border:1px solid color-mix(in srgb,var(--on) 18%,transparent);border-radius:var(--r);padding:22px 20px}
+.rv-c{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px 20px}
 .rv-c p{font:500 1.12rem/1.48 var(--disp)}
-.rv-c cite{display:block;margin-top:12px;font:500 .9rem var(--body);font-style:normal;color:var(--on2)}
-.rv-big{background:var(--paper);color:var(--ink);box-shadow:0 24px 50px -30px rgba(0,0,0,.5);border:0;position:relative;padding-top:146px;overflow:visible}
+.rv-c cite{display:block;margin-top:12px;font:500 .9rem var(--body);font-style:normal;color:var(--mute)}
+.rv-big{background:#fff;color:var(--ink);box-shadow:0 24px 50px -32px rgba(22,32,29,.35);border:0;position:relative;padding-top:146px;overflow:visible}
 .rv-big p{font-size:1.26rem}
 .rv-big cite{color:var(--mute)}
 .rv-big mark{background:linear-gradient(transparent 58%,#f0d9b8 58%);color:inherit}
@@ -575,27 +579,26 @@ addEventListener('load',function(){setTimeout(function(){var seen={};[].forEach.
 
 <main>
 <section class="hero dk" id="top">
+  <div class="hero-ph">
+    <img src="img/p-f07.webp" width="896" height="672" id="heroImg" alt="Кухня Fenix design: зелёный верх с подсветкой и графитовый низ" fetchpriority="high">
+    <img class="alt" id="heroAlt" alt="" decoding="async">
+    <span class="hero-tag" id="heroN" aria-live="polite">Зелёный с графитом</span>
+  </div>
   <div class="hero-tx">
     <h1>Fenix <i>design</i></h1>
-    <p class="hero-sub">Кухни и шкафы на заказ в Сургуте. В цвете, который подберём вместе.</p>
-  </div>
-  <div class="hero-ph"><picture>
-    <source media="(min-width:1000px)" srcset="img/hero-d.webp" width="1152" height="1031">
-    <img src="img/hero-m.webp" width="900" height="1006" id="heroImg" alt="Изумрудная кухня Fenix design: верх до потолка, белый остров и две подвесные лампы" fetchpriority="high">
-  </picture><img class="alt" id="heroAlt" alt="" decoding="async"></div>
-  <div class="hero-pick">
-    <div class="hsw" id="heroSw" role="group" aria-label="Цвет кухни и страницы">
-      <button type="button" data-th="em" style="--c:#1f5f4c" aria-label="Изумруд" aria-pressed="true"></button>
+    <p class="hero-sub">Кухни и шкафы на заказ в Сургуте.<span class="s2"> В цвете, который подберём вместе.</span></p>
+    <div class="hsw" id="heroSw" role="group" aria-label="Наши кухни в разных цветах">
+      <button type="button" data-th="f7" class="s7" aria-label="Зелёный с графитом" aria-pressed="true"></button>
       <button type="button" data-th="bi" style="--c:#2d7f8f" aria-label="Бирюза" aria-pressed="false"></button>
-      <button type="button" data-th="gr" style="--c:#46494c" aria-label="Графит" aria-pressed="false"></button>
+      <button type="button" data-th="em2" style="--c:#21654a" aria-label="Изумруд" aria-pressed="false"></button>
       <button type="button" data-th="wo" class="w" aria-label="Белый с дубом" aria-pressed="false"></button>
-      <button type="button" data-th="vi" class="g" aria-label="Фиолетовый глянец" aria-pressed="false"></button>
+      <button type="button" data-th="co" class="c" aria-label="Бетон и дерево" aria-pressed="false"></button>
     </div>
-    <p class="hero-cap" aria-live="polite"><b id="heroN">Изумруд</b>Цвета кухонь, которые мы уже сделали. Нажмите на круг.</p>
-  </div>
-  <div class="hero-btns">
-    <a class="btn btn-a" href="#kalk" data-tab="new">Подобрать цвет кухни</a>
-    <a class="btn btn-o" href="#obnovit">Обновить старую кухню</a>
+    <p class="hero-cap">Цвета кухонь, которые мы уже сделали</p>
+    <div class="hero-btns">
+      <a class="btn btn-a" href="#kalk" data-tab="new">Подобрать цвет кухни</a>
+      <a class="hero-lnk" href="#obnovit">Обновить старую кухню</a>
+    </div>
   </div>
 </section>
 
@@ -722,7 +725,7 @@ addEventListener('load',function(){setTimeout(function(){var seen={};[].forEach.
   </div>
 </section>
 
-<section class="rv dk" id="otzyvy">
+<section class="rv" id="otzyvy">
   <div class="wrap">
     <h2>Что пишут <i>в 2ГИС</i></h2>
     <div class="rv-top"><b>4,7</b><span>38 отзывов о Fenix design</span></div>
@@ -873,21 +876,21 @@ zone('#zForm','in-zm');
 {const vis=new Map();const io=new IntersectionObserver(es=>{es.forEach(e=>vis.set(e.target,e.isIntersecting));document.body.classList.toggle('in-sum',[...vis.values()].some(Boolean)&&!desk())});io.observe($('#sum'));io.observe($('#sumR'))}
 
 /* ================= первый экран: круги цвета перекрашивают страницу и показывают их кухню в этом цвете ================= */
-const THM={em:{n:'Изумруд',img:'',low:'em',up:null},
-  bi:{n:'Бирюза',img:'img/th-bi.webp',alt:'Бирюзовая кухня Fenix design с чёрной столешницей под мрамор',low:'bi',up:null},
-  gr:{n:'Графит',img:'img/th-gr.webp',alt:'Графитовый низ и бирюзовый верх с подсветкой',low:'gr',up:'bi'},
-  wo:{n:'Белый с дубом',img:'img/th-wo.webp',alt:'Белая угловая кухня с верхом под дуб',low:'wh',up:'oak'},
-  vi:{n:'Фиолетовый глянец',img:'img/th-vi.webp',alt:'Кухня в фиолетовом глянце',low:'vi',up:null}};
+const THM={f7:{n:'Зелёный с графитом',img:'',low:'gr',up:null},
+  bi:{n:'Бирюза',img:'img/p-bi.webp',alt:'Бирюзовая кухня Fenix design с чёрной столешницей под мрамор',low:'bi',up:null},
+  em2:{n:'Изумруд',img:'img/p-em.webp',alt:'Изумрудная кухня до потолка с подвесной лампой',low:'em',up:null},
+  wo:{n:'Белый с дубом',img:'img/p-wo.webp',alt:'Белая угловая кухня с верхом под дуб',low:'wh',up:'oak'},
+  co:{n:'Бетон и дерево',img:'img/p-co.webp',alt:'Кухня под дерево с серым низом и стеклянными лампами',low:'gr',up:'oak'}};
 {const hAlt=$('#heroAlt');let tok=0;
   const show=t=>{const k=++tok;if(!t.img){hAlt.classList.remove('on');return}
     const im=new Image();im.decoding='async';im.onload=()=>{if(k!==tok)return;const go=()=>{if(k!==tok)return;hAlt.src=t.img;hAlt.alt=t.alt;requestAnimationFrame(()=>requestAnimationFrame(()=>hAlt.classList.add('on')))};
       if(hAlt.classList.contains('on')){hAlt.classList.remove('on');setTimeout(go,RM?0:380)}else go()};im.src=t.img};
   $('#heroSw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.th,t=THM[k];
     $$('#heroSw button').forEach(x=>x.setAttribute('aria-pressed',x===b));
-    if(k==='em')document.documentElement.removeAttribute('data-th');else document.documentElement.dataset.th=k;
+    if(k==='f7')document.documentElement.removeAttribute('data-th');else document.documentElement.dataset.th=k;
     $('#heroN').textContent=t.n;show(t);
     /* калькулятор открывается в том же цвете */
-    c.low=t.low;c.up=t.up;c.rCol=t.low;if(t.low==='vi')c.rTex='gls';else if(c.rTex!=='mat')c.rTex='mat';cSync();rSync()});
+    c.low=t.low;c.up=t.up;c.rCol=t.low;if(c.rTex!=='mat')c.rTex='mat';cSync();rSync()});
   /* подгружаем фото по наведению, чтобы смена была мгновенной */
   $('#heroSw').addEventListener('pointerenter',()=>Object.values(THM).forEach(t=>{if(t.img){const i=new Image();i.src=t.img}}),{once:true})}
 
