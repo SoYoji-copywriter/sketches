@@ -933,7 +933,7 @@ else(function(){
   const fail=()=>{if(dead)return;dead=true;if(api){try{api.dispose()}catch(e){}}api=null;scStaticOn()};
   new IntersectionObserver((es,io)=>{if(!es[0].isIntersecting||asked)return;asked=true;io.disconnect();
     const to=setTimeout(fail,25000);
-    w3().then(m=>m.mount(scGl,{scene:true,overlay:scOv,onFail:fail,maxDpr:1.5})).then(a=>{clearTimeout(to);if(dead){a&&a.dispose();return}if(!a)return fail();
+    w3().then(m=>m.mount(scGl,{scene:true,overlay:scOv,onFail:fail,maxDpr:1.5,photo:{ar:900/624,x0:.12,y0:.056,x1:.872,y1:.985}})).then(a=>{clearTimeout(to);if(dead){a&&a.dispose();return}if(!a)return fail();
       api=a;a.set(SCN);a.frame(rect());upd()}).catch(()=>{clearTimeout(to);fail()})},{rootMargin:'150% 0px'}).observe(sc);
   let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;upd()})},{passive:true});
   let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(api){api.resize();api.frame(rect())}upd()},120)});
