@@ -117,7 +117,7 @@ svg.pk{display:block;overflow:visible}img.pk{display:block;object-fit:contain}
 }
 
 /* ================= сцена: рубанок ================= */
-.pl{position:relative;height:250vh;height:250svh;background:var(--dark2);color:var(--cream)}
+.pl{position:relative;height:500vh;height:500svh;background:var(--dark2);color:var(--cream)}
 .pl-pin{position:sticky;top:var(--hh);height:calc(100vh - var(--hh));height:calc(100svh - var(--hh));overflow:hidden;background:#6e4729 url(img/board.webp) center/cover}
 .pl-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pl-win{position:absolute;left:14px;right:14px;top:112px;bottom:154px;pointer-events:none}
@@ -141,7 +141,7 @@ svg.pk{display:block;overflow:visible}img.pk{display:block;object-fit:contain}
 .pl-q cite{display:block;font:500 .78rem var(--body);color:#b8ab95;margin-top:6px;font-style:normal}
 .pl-static{display:none}
 @media(min-width:1000px){
-  .pl{height:320vh}
+  .pl{height:420vh}
   .pl-win{left:auto;right:max(48px,calc((100vw - 1320px)/2 + 48px));top:50%;bottom:auto;height:min(82%,calc(min(100vw,1320px)*.65 - 60px));aspect-ratio:4/5;transform:translateY(-50%)}
   .pl-head{left:max(48px,calc((100vw - 1320px)/2 + 48px));right:auto;top:11%;width:min(440px,36vw)}
   .pl-head h2{font-size:clamp(2.4rem,3.4vw,3.6rem)}
@@ -827,11 +827,23 @@ else(function(){
   function draw(force){
     if(!ready||!W)return;
     const r=pl.getBoundingClientRect(),pin=pl.firstElementChild,track=Math.max(1,pl.offsetHeight-pin.offsetHeight);
-    if(!force&&(r.bottom<-50||r.top>innerHeight+50))return;
-    const p=cl((hh()-r.top)/track),P=p*3,i=Math.min(2,Math.floor(P)),t=P-i;
+    const pT=cl((hh()-r.top)/track);
+    if(!force&&(r.bottom<-50||r.top>innerHeight+50)){pC=pT;return}
+    /* рубанок догоняет прокрутку с ограниченной скоростью (проезд не быстрее ~2,3 с) и с остановками:
+       на эскизе («до») 2 с и на готовой работе («после») 3 с, даже если листать дальше. Назад без остановок */
+    const now=performance.now(),dt=Math.min(.1,(now-(pLast||now))/1000);pLast=now;
+    if(pC<0)pC=pT;
+    else if(now>=dwellUntil){const tc=pC*3-Math.min(2,Math.floor(pC*3)),fw=pT>pC,mx=(tc>.26&&tc<.64?.16:.9)/3*dt;
+      let nx=pC+Math.max(-mx,Math.min(mx,pT-pC));
+      if(dwellAt>=0&&Math.abs(nx-dwellAt)>.02)dwellAt=-1;
+      if(fw)for(const st of STOPS){if(pC<st[0]-1e-6&&nx>=st[0]&&st[0]!==dwellAt){nx=st[0];dwellAt=st[0];dwellUntil=now+st[1];break}}
+      pC=nx}
+    if((Math.abs(pT-pC)>1e-4||now<dwellUntil)&&!raf)raf=requestAnimationFrame(()=>{raf=0;draw()});
+    const p=pC,P=p*3,i=Math.min(2,Math.floor(P)),t=P-i;
     const key=Math.round(p*4000)+'|'+W;if(!force&&key===lastKey)return;lastKey=key;
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    const c=cl((t-.16)/.7),u=pw/900,sole=WR.y+WR.h+(desk()?.02*H:-4);
+    /* проход: новая доска (до .17), пауза на эскизе, рубанок (.27 до .64), готовая работа до конца прохода */
+    const c=cl((t-.27)/.37),u=pw/900,sole=WR.y+WR.h+(desk()?.02*H:-4);
     /* до окна с работой рубанок идёт быстро, по окну медленно */
     const x0=-.65*pw,x2=W+.45*pw,x1=Math.max(x0,WR.x),a=desk()?.2:(x1-x0)/(x2-x0);
     const ex=c<a?x0+(x1-x0)*c/a:x1+(x2-x1)*(c-a)/(1-a),px=ex-.37*pw;
@@ -856,6 +868,8 @@ else(function(){
     const qq=i===2&&t>.9;if(qq!==qOn){qOn=qq;plQ.classList.toggle('on',qq);if(!desk())$('#plCap').style.opacity=qq?0:1}
   }
   Promise.all(SRC.map(load)).then(a=>{IM=a;ready=true;size()});
+  let pC=-1,pLast=0,dwellUntil=0,dwellAt=-1;
+  const STOPS=[0,1,2].flatMap(i=>[[(i+.26)/3,2000],[(i+.66)/3,3000]]);
   let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})},{passive:true});
   let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(size,120)});
   if(window.ResizeObserver)new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(size,80)}).observe(cv);
