@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#f5f4f1">
+<meta name="theme-color" content="#e8eef0">
 <title>Галерея мебели: кухни и шкафы на заказ, Сургут и Нефтеюганск</title>
 <meta name="description" content="Набросок сайта для «Галерея мебели»: работы цеха, цена кухни и шкафа-купе сразу со скидкой, заказ, даже если вы на вахте.">
 <meta property="og:type" content="website">
@@ -24,11 +24,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/hero-m.webp" media="(max-width:999px)">
-<link rel="preload" as="image" href="img/hero-d.webp" media="(min-width:1000px)">
+<link rel="preload" as="image" href="img/hero-w.webp" media="(min-width:1000px)">
 <style>
 :root{
-  --wall:#f5f4f1;--paper:#fbfbf9;--marble:#ebe9e5;--line:#dcd9d3;
-  --ink:#1e2326;--ink2:#525a5f;--mute:#81888d;
+  --wall:#e8eef0;--paper:#ffffff;--marble:#dfe7ea;--line:#d3dde1;
+  --ink:#1b2428;--ink2:#4d5a60;--mute:#7d898f;
   --sb:#8fa3ab;--sb-d:#3f5a65;--sb-dd:#324953;--sb-l:#e1e8ea;--sb-t:#36505b;
   --wood:#cfb38e;--teal:#2e8a82;--teal-l:#d8ece9;
   --disp:'EB Garamond',Georgia,serif;--body:'Nunito Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -63,12 +63,12 @@ section{scroll-margin-top:var(--hh)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border-radius:var(--r);font-weight:700;font-size:1rem;text-decoration:none;white-space:nowrap;transition:transform .16s var(--ease-out),background-color .2s ease,color .2s ease,border-color .2s ease}
 .btn:active{transform:scale(.97)}
 .btn-a{background:var(--sb-d);color:#fff}
-.btn-o{border:1.5px solid var(--ink);color:var(--ink);background:rgba(251,251,249,.86)}
+.btn-o{border:1.5px solid var(--ink);color:var(--ink);background:rgba(255,255,255,.86)}
 .btn.sm{min-height:40px;padding:0 16px;font-size:.92rem}
 @media(hover:hover) and (pointer:fine){.btn-a:hover{background:var(--sb-dd)}.btn-o:hover{background:rgba(30,35,38,.06)}}
 
 /* шапка */
-.hdr{position:sticky;top:0;z-index:50;background:rgba(245,244,241,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .25s ease}
+.hdr{position:sticky;top:0;z-index:50;background:rgba(232,238,240,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .25s ease}
 .hdr.solid{border-color:var(--line)}
 .hdr .wrap{display:flex;align-items:center;gap:16px;height:var(--hh)}
 .mark{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0}
@@ -88,36 +88,40 @@ section{scroll-margin-top:var(--hh)}
 .plate b{display:block;color:var(--ink);font:500 1.02rem/1.2 var(--disp)}
 .plate .no{font-variant-numeric:tabular-nums;color:var(--mute);font-weight:700;font-size:.7rem;display:block;margin-bottom:1px}
 
-/* ================= первый экран ================= */
-.hero{position:relative;height:calc(100svh - var(--bar,31px) - var(--hh));min-height:600px;max-height:1000px;display:flex;flex-direction:column;overflow:hidden}
-.hero-tx{position:relative;z-index:2;padding:14px var(--side) 14px}
-.hero h1{font-size:clamp(2.75rem,12.8vw,4.6rem);line-height:.94;font-weight:500;letter-spacing:-.02em}
-.hero-sub{font-size:1.04rem;line-height:1.38;margin-top:9px;max-width:30ch;color:var(--ink2)}
-.hero-ph{position:relative;flex:1;min-height:0;background:var(--marble)}
-.hero-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:52% 34%}
-.hero-ph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(0deg,rgba(245,244,241,.95) 8%,rgba(245,244,241,0));pointer-events:none}
-.hero-ph .plate{position:absolute;left:10px;top:10px;max-width:190px;z-index:1}
-.hp-d{display:none}
-@media(max-width:999px){.hero-ph .plate.hp-m{left:8px;top:8px;max-width:none;padding:4px 9px 5px;box-shadow:none}.hp-m .no{display:inline;margin-right:6px}.hp-m b{display:inline;font-size:.86rem}.hp-m .pd{display:none}}
-@media(min-width:1700px){.hero .hero-ph .hp-d{display:none}.hero .hero-ph .hp-m{display:block}}
-.hero-foot{position:absolute;z-index:2;left:var(--side);right:var(--side);bottom:16px;display:grid;gap:10px}
-.sale{display:flex;align-items:center;gap:9px;font-size:.9rem;font-weight:700;line-height:1.3;background:rgba(255,255,255,.94);padding:7px 12px 7px 11px;border-radius:999px;justify-self:start;box-shadow:0 6px 16px -12px rgba(0,0,0,.5)}
+/* ================= первый экран: переписка поверх их кухни ================= */
+.hero{position:relative;height:calc(100svh - var(--bar,31px) - var(--hh));min-height:640px;max-height:1100px;overflow:hidden;background:#cdd8dc}
+.hero-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(22,34,40,.34),rgba(22,34,40,0) 30%,rgba(22,34,40,0) 52%,rgba(22,34,40,.3));pointer-events:none;z-index:1}
+.hero-chat{position:absolute;z-index:2;top:12px;left:var(--side);right:var(--side);display:flex;flex-direction:column;gap:7px}
+.hc-l{align-self:flex-end;font:italic 400 .86rem/1 var(--disp);color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.45);margin-bottom:1px}
+.hb{max-width:82%;padding:8px 12px 9px;border-radius:15px;font-size:.92rem;line-height:1.34;box-shadow:0 12px 26px -14px rgba(10,22,28,.6);animation:hb .55s var(--ease-out) var(--d,0s) both}
+.hb.in{background:#fff;border-bottom-left-radius:4px;align-self:flex-start}
+.hb.out{background:#d7e4e8;border-bottom-right-radius:4px;align-self:flex-end}
+.hb small{display:block;font-size:.7rem;font-weight:700;color:var(--mute);margin-bottom:1px}
+.hb.ok b{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--ink)}
+.hb.ok svg{flex:none;color:var(--teal)}
+@keyframes hb{from{opacity:0;transform:translateY(12px) scale(.96)}}
+@media(prefers-reduced-motion:reduce){.hb{animation:none}}
+.hero-card{position:absolute;z-index:2;left:10px;right:10px;bottom:10px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:16px;padding:16px 16px 14px;box-shadow:0 24px 50px -30px rgba(10,22,28,.7)}
+.hero h1{font-size:clamp(2.5rem,11.6vw,4.3rem);line-height:.95;font-weight:500;letter-spacing:-.02em}
+.hero-sub{font-size:1rem;line-height:1.38;margin-top:8px;max-width:34ch;color:var(--ink2)}
+.sale{display:flex;align-items:center;gap:9px;font-size:.9rem;font-weight:700;line-height:1.3;margin-top:10px}
 .sale i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px var(--teal-l)}
-.hero-btns{display:grid;gap:8px}
-@media(min-width:560px) and (max-width:999px){.hero-btns{grid-template-columns:1fr 1fr}}
+.hero-btns{display:grid;gap:8px;margin-top:12px}
+@media(min-width:560px) and (max-width:999px){.hero-btns{grid-template-columns:1fr 1fr}.hero-card{left:16px;right:16px;bottom:16px}}
+@media(max-height:700px) and (max-width:999px){.hero-sub{display:none}.hb{font-size:.86rem;padding:7px 11px}}
 @media(min-width:1000px){
-  .hero{display:block;min-height:640px}
-  .hero-tx{position:absolute;padding:0;container-type:inline-size;left:max(48px,calc((100vw - 1320px)/2 + 48px));width:min(36vw,520px);top:50%;transform:translateY(-60%)}
-  .hero h1{font-size:min(6.6rem,22cqi);line-height:.9}
-  .hero-sub{font-size:1.3rem;margin-top:20px;max-width:24ch}
-  .hero-ph{position:absolute;top:44px;bottom:118px;left:max(42%,calc((100vw - 1320px)/2 + 560px));right:max(48px,calc((100vw - 1320px)/2 + 48px));background:#fff;padding:12px;box-shadow:0 30px 60px -34px rgba(30,35,38,.5),0 2px 6px rgba(30,35,38,.08)}
-  .hero-ph img{position:relative;inset:auto;object-position:50% 50%}
-  .hero-ph::after{display:none}
-  .hero-ph .plate{top:auto;left:auto;right:12px;bottom:-84px;max-width:340px}
-  .hp-m{display:none}.hero-ph .hp-d{display:block}
-  .hero-foot{left:max(48px,calc((100vw - 1320px)/2 + 48px));right:auto;bottom:clamp(44px,10vh,110px);width:min(36vw,520px);gap:18px}
-  .hero-btns{display:flex;gap:10px;flex-wrap:wrap}
-  .sale{font-size:1rem;background:none;padding:0;box-shadow:none}
+  .hero{min-height:660px}
+  .hero-bg img{object-position:50% 56%}
+  .hero::after{background:linear-gradient(90deg,rgba(22,34,40,.22),rgba(22,34,40,0) 45%),linear-gradient(180deg,rgba(22,34,40,.18),rgba(22,34,40,0) 26%)}
+  .hero-chat{top:clamp(40px,8vh,96px);left:auto;right:max(48px,calc((100vw - 1320px)/2 + 48px));width:min(440px,34vw);gap:10px}
+  .hb{font-size:1.02rem;padding:11px 15px 12px;border-radius:18px}
+  .hc-l{font-size:1rem}
+  .hero-card{left:max(48px,calc((100vw - 1320px)/2 + 48px));right:auto;bottom:clamp(28px,6vh,72px);width:min(580px,46vw);padding:30px 34px 28px;border-radius:18px}
+  .hero h1{font-size:clamp(3.6rem,5.2vw,5.6rem)}
+  .hero-sub{font-size:1.16rem;margin-top:12px}
+  .sale{font-size:1rem;margin-top:16px}
+  .hero-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 }
 
 /* ================= сцена: пока вы на вахте ================= */
@@ -154,11 +158,11 @@ section{scroll-margin-top:var(--hh)}
 .sw-row i{position:relative;width:24px;height:24px;border-radius:50%;border:1px solid rgba(30,35,38,.18);display:block}
 .sw-row i b{position:absolute;inset:-5px;border:2px solid var(--ink);border-radius:50%;opacity:0}
 .st-ok{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--teal);font-size:.8rem;margin-top:5px}
-.vh-box{grid-area:box;position:relative;min-height:0;margin:0 var(--side);border-radius:6px;overflow:hidden;background:linear-gradient(#eeece8,#e4e1db)}
+.vh-box{grid-area:box;position:relative;min-height:0;margin:0 var(--side);border-radius:6px;overflow:hidden;background:linear-gradient(#eef2f4,#dde5e8)}
 .vh-box::before{content:"";position:absolute;inset:0;background:linear-gradient(#2b3236,#1d2225);opacity:calc(var(--n)*.3*(1 - var(--ph,0)));pointer-events:none}
 .vh-dims{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
 .vh-dims path{fill:none;stroke:var(--sb-d);stroke-width:1.2}
-.vh-dims text{font:700 12px var(--body);fill:var(--ink);paint-order:stroke;stroke:#efede9;stroke-width:4px;stroke-linejoin:round;font-variant-numeric:tabular-nums}
+.vh-dims text{font:700 12px var(--body);fill:var(--ink);paint-order:stroke;stroke:#eef2f4;stroke-width:4px;stroke-linejoin:round;font-variant-numeric:tabular-nums}
 .vh:not(.gl) .vh-dims{display:none}
 .vh-dims text{display:none}
 .vh-box canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none!important;opacity:0;transition:opacity .7s ease}
@@ -189,7 +193,6 @@ section{scroll-margin-top:var(--hh)}
   .vh-q p{font-size:1.5rem}
   .vh-cap{left:16px;bottom:auto;top:16px;font-size:.86rem}
 }
-@media(min-width:1000px) and (max-width:1279px),(min-width:1000px) and (max-height:820px){.hero h1{font-size:min(5.4rem,19cqi)}.hero-sub{font-size:1.1rem;margin-top:14px;max-width:28ch}.hero-tx{transform:translateY(-72%)}.hero-foot{gap:12px;bottom:36px}.sale{font-size:.94rem}}
 
 /* ================= калькулятор ================= */
 .calc{padding:70px 0 76px;background:var(--paper);border-top:1px solid var(--line)}
@@ -198,23 +201,23 @@ section{scroll-margin-top:var(--hh)}
 .ctabs button{min-height:40px;padding:0 20px;border-radius:999px;font-weight:700;font-size:.95rem;transition:background-color .2s ease,color .2s ease}
 .ctabs button[aria-selected=true]{background:var(--ink);color:#fff}
 .c-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:20px}
-.cst{position:relative;height:clamp(320px,96vw,440px);margin:0 calc(-1*var(--side));overflow:hidden;background:linear-gradient(#f1efeb,#e4e1db);transition:background .6s ease}
-.cst.night{background:linear-gradient(#353b3f,#262b2f)}
+.cst{position:relative;height:clamp(300px,84vw,400px);margin:0 calc(-1*var(--side));overflow:hidden;background:linear-gradient(#f1f5f6,#dde5e8);transition:background .6s ease}
+.cst.night{background:linear-gradient(#3a4448,#283135)}
 .k-st,.w-st{position:absolute;inset:0}
 .calc[data-t=k] .w-st,.calc[data-t=w] .k-st{display:none}
 .k-st canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s ease}
 .cst.gl .k-st canvas{opacity:1}
 .cph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .5s ease}
 .cst.gl .cph{opacity:0;pointer-events:none}
-.c-hint{position:absolute;left:12px;top:12px;font-size:.78rem;font-weight:700;background:rgba(251,251,249,.92);padding:5px 9px;border-radius:3px;pointer-events:none}
+.c-hint{position:absolute;left:12px;top:12px;font-size:.78rem;font-weight:700;background:rgba(255,255,255,.92);padding:5px 9px;border-radius:3px;pointer-events:none}
 .cst:not(.gl) .k-st .c-hint,.cst:not(.gl) .k-st .c-pills{display:none}
 .c-pills{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;z-index:2}
-.pill{min-height:38px;padding:0 14px;border-radius:999px;background:rgba(251,251,249,.94);border:1.5px solid var(--ink);font-weight:700;font-size:.86rem;transition:background-color .2s ease,color .2s ease}
+.pill{min-height:38px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.94);border:1.5px solid var(--ink);font-weight:700;font-size:.86rem;transition:background-color .2s ease,color .2s ease}
 .pill[aria-pressed=true]{background:var(--ink);color:#fff}
 .st-price{position:absolute;right:12px;top:12px;z-index:2;background:rgba(255,255,255,.95);padding:6px 10px 7px;border-radius:3px;text-align:right;pointer-events:none;box-shadow:0 6px 16px -12px rgba(0,0,0,.5)}
 .st-price small{display:block;font-size:.7rem;color:var(--mute);font-weight:700}
 .st-price b{font:500 1.22rem/1.1 var(--disp);font-variant-numeric:lining-nums tabular-nums}
-.w-st{display:grid;place-items:center;padding:16px 14px 64px;background:linear-gradient(#f6f4f0,#e9e5de)}
+.w-st{display:grid;place-items:center;padding:16px 14px 64px;background:linear-gradient(#f3f6f7,#e2e9eb)}
 .w-st svg{width:100%;height:100%;max-width:620px}
 .wsec{cursor:pointer}
 .wsec .hl{fill:none;stroke:var(--teal);stroke-width:2.5;opacity:0;transition:opacity .2s ease}
@@ -222,9 +225,6 @@ section{scroll-margin-top:var(--hh)}
 .dim{stroke:var(--sb-d);stroke-width:1;fill:none}
 .dimt{font:700 11px var(--body);fill:var(--ink);font-variant-numeric:tabular-nums}
 .nicht{font:600 10.5px var(--body);fill:var(--teal)}
-.ctl{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
-.calc[data-t=k] .w-ctl,.calc[data-t=w] .k-ctl{display:none}
-.k-ctl,.w-ctl{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;min-width:0}
 .lbl{display:block;font-size:.84rem;font-weight:700;color:var(--ink2);margin-bottom:7px}
 .lbl small{font-weight:400;color:var(--ink2);margin-left:6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -235,34 +235,55 @@ section{scroll-margin-top:var(--hh)}
 .sws button:active{transform:scale(.94)}
 .sws button[aria-pressed=true]{outline-color:var(--ink)}
 .sws .oak{background:url(img/wood.webp) center/cover,#dcc29a;background-blend-mode:multiply}
-.sws .same{background:linear-gradient(135deg,var(--c1) 50%,#fbfbf9 50%);position:relative}
+.sws .same{background:linear-gradient(135deg,var(--c1) 50%,#fff 50%);position:relative}
 .sws .same::after{content:"=";position:absolute;inset:0;display:grid;place-items:center;font:700 .8rem var(--body);color:var(--ink2)}
 .lens{display:grid;gap:8px}
 .len{display:grid;grid-template-columns:4.8em 1fr 5.4em;align-items:center;gap:12px}
 .len span{font-size:.86rem;color:var(--ink2)}
 .len input{width:100%;accent-color:var(--sb-d);height:32px}
 .len output{font:700 1rem var(--body);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.cq{border-left:2px solid var(--teal);padding:2px 0 2px 13px}
-.cq p{font:italic 400 1.08rem/1.36 var(--disp)}
-.cq cite{display:block;font-style:normal;font-size:.78rem;color:var(--mute);margin-top:4px}
-.cq .k{display:block;font:700 .84rem/1.35 var(--body);font-style:normal;color:var(--ink);margin-bottom:4px}
-.sum{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px}
-.sum-l{font-size:.86rem;color:var(--ink2);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.sum-l .tag{background:var(--teal-l);color:#1f6b64;font-weight:800;font-size:.76rem;border-radius:3px;padding:2px 7px}
-.sum-old{font-size:.95rem;color:var(--mute);text-decoration:line-through;margin-top:6px;font-variant-numeric:tabular-nums}
-.sum-v{font:500 clamp(1.75rem,7.6vw,2.3rem)/1.12 var(--disp);margin-top:2px;font-variant-numeric:lining-nums tabular-nums}
-.sum-v .rub{font-size:.58em}
-.sum-n{font-size:.86rem;color:var(--ink2);margin-top:8px;line-height:1.45}
-.sum-n b{color:var(--ink);font-weight:700}
-.sum-b{display:grid;gap:8px;margin-top:14px}
-.sum-demo{font-size:.86rem;line-height:1.4;background:var(--sb-l);border-radius:var(--r);padding:9px 11px;margin-top:10px}
-.sum-demo[hidden]{display:none}
+/* расчёт в переписке */
+.ctl{min-width:0}
+.cqb{background:#fff;border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;height:500px;overflow:hidden;box-shadow:0 18px 40px -32px rgba(20,34,40,.5)}
+.cqb .cm-h{padding:10px 14px}
+.cqb .cm-h em{font-size:.8rem}
+.cq-log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 12px 10px;display:flex;flex-direction:column;gap:8px;background:var(--wall);scrollbar-width:thin}
+.q{max-width:88%;padding:8px 12px 9px;border-radius:14px;font-size:.93rem;line-height:1.4;animation:qin .3s var(--ease-out) both}
+.q.in{background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px;align-self:flex-start}
+.q.out{background:var(--sb-d);color:#fff;border-bottom-right-radius:4px;align-self:flex-end;display:flex;align-items:center;gap:7px}
+.q.typing{display:flex;gap:4px;padding:12px 14px}
+.q.typing span{width:6px;height:6px;border-radius:50%;background:#a3adb2;animation:dot2 1s infinite}
+.q.typing span:nth-child(2){animation-delay:.15s}.q.typing span:nth-child(3){animation-delay:.3s}
+.q.price{background:#fff;border:1.5px solid var(--sb-d);max-width:94%}
+.q.price b{display:block;font:500 1.5rem/1.15 var(--disp);font-variant-numeric:lining-nums tabular-nums;margin:2px 0 1px;color:var(--ink)}
+.q.price small{display:block;font-size:.8rem;color:var(--ink2);margin-top:5px}
+.q.demo{background:var(--sb-l);border-color:transparent}
+.q.cq .k{display:block;font-weight:700;margin-bottom:5px}
+.q.cq .qq{display:block;font:italic 400 1.04rem/1.36 var(--disp);border-left:2px solid var(--teal);padding-left:10px}
+.q.cq cite{display:block;font-style:normal;font-size:.76rem;color:var(--mute);margin:4px 0 0 12px}
+.qd{flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75)}
+.qd.oak{background:url(img/wood.webp) center/cover,#dcc29a;background-blend-mode:multiply}
+@keyframes qin{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.q{animation:none}}
+.cq-ans{flex:none;border-top:1px solid var(--line);padding:10px 12px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:7px;min-height:66px;background:#fff}
+.cq-ans .chip{border-color:var(--sb-d);color:var(--sb-d)}
+.cq-ans .sws{gap:9px}
+.cq-ans .lens{width:100%}
+.cq-ans .btn.sm{min-height:42px}
+.q-go{margin-left:auto}
+.q-re{font-size:.86rem;font-weight:700;color:var(--ink2);text-decoration:underline;text-underline-offset:3px;padding:8px 4px}
+.secs{display:grid;gap:7px;width:100%}
+.secr{display:grid;grid-template-columns:5.2em 1fr;align-items:center;gap:8px;font-size:.84rem;font-weight:700;color:var(--ink2)}
+.secr .chips{gap:5px}
+.secr .chip{padding:5px 10px;font-size:.84rem}
+.secr .chip[aria-pressed=true]{background:var(--sb-d);color:#fff}
 @media(min-width:1000px){
   .calc{padding:120px 0}
   .calc-top{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:end}
   .calc-top .sub{margin-top:0}
   .c-grid{grid-template-columns:minmax(0,1.45fr) minmax(370px,1fr);gap:48px;margin-top:30px;align-items:start}
   .cst{margin:0;height:640px;border-radius:6px;position:sticky;top:calc(var(--hh) + 24px)}
+  .cqb{height:640px}
   .w-st{padding:40px 40px 80px}
 }
 
@@ -578,19 +599,19 @@ addEventListener('load',function(){setTimeout(function(){var seen={};[].forEach.
 
 <main>
 <section class="hero" id="top">
-  <div class="hero-tx">
+  <picture class="hero-bg">
+    <source media="(min-width:1000px)" srcset="img/hero-w.webp" width="1203" height="1015">
+    <img src="img/hero-m.webp" width="842" height="1020" alt="Кухня «Галерея мебели»: рифлёные белые фасады, бежевый низ, столешница и фартук с мраморным рисунком" fetchpriority="high">
+  </picture>
+  <div class="hero-chat">
+    <p class="hc-l">переписка для примера</p>
+    <div class="hb out" style="--d:.3s">Я на вахте до 20-го. Можно заказать кухню без меня?</div>
+    <div class="hb in" style="--d:1s"><small>Галерея мебели</small>Можно. Проект и цвета согласуем в переписке.</div>
+    <div class="hb in ok" style="--d:1.8s"><small>Галерея мебели</small><b><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>Готово, ждём вас дома</b></div>
+  </div>
+  <div class="hero-card">
     <h1>Галерея <em>мебели</em></h1>
     <p class="hero-sub">Кухни, шкафы-купе и гардеробные на заказ из своего цеха в Сургуте. Ставим в Сургуте и Нефтеюганске.</p>
-  </div>
-  <div class="hero-ph"><picture>
-    <source media="(min-width:1700px)" srcset="img/hero-m.webp" width="842" height="1020">
-    <source media="(min-width:1000px)" srcset="img/hero-d.webp" width="1280" height="902">
-    <img src="img/hero-m.webp" width="842" height="1020" alt="Кухня «Галерея мебели»: рифлёные белые фасады, бежевый низ, столешница и фартук с мраморным рисунком, чёрная вытяжка" fetchpriority="high">
-  </picture>
-    <div class="plate hp-m"><span class="no">№ 01</span><b>Кухня с полуостровом</b><span class="pd">Рифлёные фасады наверху, мраморный рисунок на столешнице и фартуке</span></div>
-    <div class="plate hp-d"><span class="no">№ 02</span><b>Кухня во всю стену</b>Белый низ, верх под дерево, графитовые антресоли до потолка, холодильник и духовка в колоннах</div>
-  </div>
-  <div class="hero-foot">
     <p class="sale"><i aria-hidden="true"></i><span>Сейчас скидки: 40% на шкафы-купе, 30% на кухни</span></p>
     <div class="hero-btns">
       <a class="btn btn-a" href="#cena">Узнать цену сразу</a>
@@ -639,7 +660,7 @@ addEventListener('load',function(){setTimeout(function(){var seen={};[].forEach.
 <section class="calc" id="cena" data-t="k">
   <div class="wrap calc-top">
     <h2>Цена <em>сразу</em></h2>
-    <p class="sub">Соберите кухню или шкаф-купе: форма, размеры, цвета, наполнение. Цена со скидкой меняется на глазах.</p>
+    <p class="sub">Менеджер спрашивает, вы отвечаете кнопками. Кухня или шкаф меняется на картинке, цена со скидкой приходит в конце переписки.</p>
   </div>
   <div class="wrap"><div class="ctabs" role="tablist" aria-label="Что считаем"><button type="button" role="tab" aria-selected="true" data-t="k">Кухня</button><button type="button" role="tab" aria-selected="false" data-t="w">Шкаф-купе</button></div></div>
   <div class="wrap c-grid">
@@ -657,34 +678,10 @@ addEventListener('load',function(){setTimeout(function(){var seen={};[].forEach.
       <div class="st-price" aria-hidden="true"><small id="stPl">скидка 30% учтена</small><b id="stPv"></b></div>
     </div>
     <div class="ctl">
-      <div class="k-ctl">
-        <div><span class="lbl">Форма</span><div class="chips" id="kLay"></div></div>
-        <div><span class="lbl">Длина по стенам</span><div class="lens" id="kLens"></div></div>
-        <div><span class="lbl">Цвет низа <small id="kLowN"></small></span><div class="sws" id="kLow" role="group" aria-label="Цвет нижних шкафов"></div></div>
-        <div><span class="lbl">Цвет верха <small id="kUpN"></small></span><div class="sws" id="kUp" role="group" aria-label="Цвет верхних шкафов"></div></div>
-        <div><span class="lbl">Фасады</span><div class="chips" id="kMat"></div></div>
-        <div><span class="lbl">Столешница</span><div class="chips" id="kTop"></div></div>
-        <div><span class="lbl">Ручки</span><div class="chips" id="kHnd"></div></div>
-        <div><span class="lbl">Ещё</span><div class="chips"><button type="button" class="chip" id="kMz" aria-pressed="false">Антресоли до потолка</button><button type="button" class="chip" id="kCol" aria-pressed="true">Колонна под технику</button></div></div>
-      </div>
-      <div class="w-ctl">
-        <div><span class="lbl">Размеры</span><div class="lens">
-          <label class="len"><span>Ширина</span><input type="range" id="wW" min="1.2" max="3.6" step="0.1" value="2.4" aria-label="Ширина шкафа в метрах"><output id="wWo">2400 мм</output></label>
-          <label class="len"><span>Высота</span><input type="range" id="wH" min="2.2" max="2.8" step="0.05" value="2.5" aria-label="Высота шкафа в метрах"><output id="wHo">2500 мм</output></label>
-        </div></div>
-        <div><span class="lbl">Двери</span><div class="chips" id="wDoor"></div></div>
-        <div id="wColW"><span class="lbl">Цвет дверей <small id="wColN"></small></span><div class="sws" id="wCol" role="group" aria-label="Цвет дверей"></div></div>
-        <div><span class="lbl">Наполнение <small>нажмите на секцию на чертеже</small></span><div class="chips" id="wSecs"></div><div class="chips" id="wFill" style="margin-top:8px"></div></div>
-        <div class="cq"><span class="k">Полки можно переставлять сколько угодно: на замере специалист перерисует.</span><p>«В процессе замера три раза меняла расположение полок в гардеробной, специалист все терпеливо перерисовал»</p><cite>Даша Попова, отзыв в 2ГИС, декабрь 2026</cite></div>
-        <div><span class="lbl">Где встанет</span><div class="chips"><button type="button" class="chip" id="wNiche" aria-pressed="true">В нишу</button></div></div>
-        <div class="cq" id="wNq"><span class="k">Встанет и в нишу с кривыми стенами: мастер подгонит на месте.</span><p>«Купе встал в коридорную нишу идеально, хотя стены у нас строители оставили кривыми»</p><cite>Елена Сазонова, отзыв в 2ГИС, ноябрь 2026</cite></div>
-      </div>
-      <div class="sum" id="sum">
-        <p class="sum-l"><span>Ориентир по цене</span><span class="tag" id="sumTag">скидка 30% учтена</span></p>
-                <p class="sum-v" id="sumV"></p>
-        <p class="sum-n">Цифры условные: точную цену посчитаем по вашим размерам.</p>
-        <div class="sum-b"><button class="btn btn-a" type="button" id="toZ">Записаться на замер</button><button class="btn btn-o" type="button" id="share">Переслать расчёт</button></div>
-        <p class="sum-demo" id="shareN" hidden>Это демо: здесь расчёт ушёл бы вам в WhatsApp, его удобно переслать домашним.</p>
+      <div class="cqb">
+        <div class="cm-h"><span class="cm-ava"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.6"/><rect x="11" y="11" width="10" height="10" fill="#fff" opacity=".6"/></svg></span><div><b>Галерея мебели</b><small>менеджер, расчёт</small></div><em>отвечайте кнопками</em></div>
+        <div class="cq-log" id="cq" aria-live="polite"></div>
+        <div class="cq-ans" id="cqA"></div>
       </div>
     </div>
   </div>
@@ -875,6 +872,31 @@ function mount3d(el,canvas,opts,ready,fail){let asked=false,dead=false;
   },{rootMargin:'90% 0px'}).observe(el);
   return H}
 
+/* ================= 3D: свой реквизит и холодный дневной свет ================= */
+/* стандартные чайник, доску, цветок и фрукты движка прячем (по их материалам), на их место ставим стопку тарелок и вазу без цветов */
+const DECO=new Set(['2c2c2d','c69c6d','eeeae3','4f6b3b','e58a2c']);const decoM=new WeakMap();
+const isDeco=m=>{if(!m||Array.isArray(m)||!m.color)return false;let v=decoM.get(m);if(v===undefined){v=DECO.has(m.color.getHexString());decoM.set(m,v)}return v};
+let PROPG=null;
+function propG(T){if(PROPG)return PROPG;
+  const pts=[[0,0],[.048,0],[.06,.025],[.067,.08],[.058,.15],[.036,.195],[.029,.225],[.036,.245],[.031,.25]].map(q=>new T.Vector2(q[0],q[1]));
+  PROPG={plate:new T.MeshStandardMaterial({color:'#f4f7f8',roughness:.26}),rim:new T.MeshStandardMaterial({color:'#8fa3ab',roughness:.4}),glaze:new T.MeshStandardMaterial({color:'#8ea5ad',roughness:.3}),
+    disc:new T.CylinderGeometry(.115,.098,.016,40),ring:new T.TorusGeometry(.107,.0035,6,40),vase:new T.LatheGeometry(pts,40)};return PROPG}
+function mkPlates(T){const P=propG(T),g=new T.Group();
+  for(let i=0;i<4;i++){const d=new T.Mesh(P.disc,P.plate),x=i%2?.004:-.003,z=i%2?-.003:.002,y=.008+i*.017;d.position.set(x,y,z);d.castShadow=d.receiveShadow=true;g.add(d);
+    const r=new T.Mesh(P.ring,P.rim);r.rotation.x=Math.PI/2;r.position.set(x,y+.0085,z);g.add(r)}return g}
+function mkVase(T){const m=new T.Mesh(propG(T).vase,propG(T).glaze);m.castShadow=true;return m}
+const LIT=new WeakMap();
+function dress(c,cool){const kit=c.info().kit,T=c.T;if(!kit)return;let ch=false;const V=new T.Vector3();
+  kit.traverse(o=>{if(!o.isMesh||!o.visible||!isDeco(o.material))return;o.getWorldPosition(V);if(V.y>1.35)return;
+    o.visible=false;ch=true;const hx=o.material.color.getHexString(),y0=o.position.y-o.scale.y/2;
+    if(hx==='2c2c2d'&&Math.abs(o.scale.y-.2)<.02){const g=mkPlates(T);g.position.set(o.position.x+.24,y0,o.position.z-.02);o.parent.add(g);const v=mkVase(T);v.scale.setScalar(1.15);v.position.set(o.position.x-.02,y0,o.position.z+.04);o.parent.add(v)}
+    else if(hx==='eeeae3'){const g=mkVase(T);g.position.set(o.position.x,y0,o.position.z);o.parent.add(g)}});
+  if(ch&&c.renderer.shadowMap)c.renderer.shadowMap.needsUpdate=true;
+  /* тёплый ключевой свет движка сдвигаем к холодному дневному; вечером меньше */
+  let L=LIT.get(c.scene);if(!L){L=[];c.scene.traverse(o=>{if(o.isDirectionalLight)L.push(o)});L.cool=new T.Color('#e6eeff');LIT.set(c.scene,L)}
+  for(const l of L){const u=l.userData;if(!u.mine||!l.color.equals(u.mine)){u.base=l.color.clone();u.amt=-1}
+    if(u.amt!==cool){l.color.copy(u.base).lerp(L.cool,cool);u.mine=l.color.clone();u.amt=cool}}}
+
 /* ================= сцена «Пока вы на вахте» ================= */
 /* всё идёт 1 в 1 с прокруткой: ни таймеров, ни догоняния. Переписка и сборка считаются от одной доли p */
 const VK={layout:'corner',lengths:[3,1.8],talls:[{r:0,at:'e',kind:'oven'}],mezz:0,hood:true,micro:-1,hobOven:false,uppers:true,
@@ -912,7 +934,7 @@ function vPrep(a,c){const T=c.T,inf=c.info(),kit=inf.kit;if(!kit)return;kit.upda
       pl.push({o,sx:o.scale.x,px:o.position.x,k:(cb.min.x-a)/(b-a),d:(P1.x-P0.x)/2})})}
   vI={col,uEnd,aEnd,doors,slides,pl}}
 function isIn(o,root){for(let e=o;e;e=e.parent)if(e===root)return true;return false}
-function vLate(c){if(!vI)return;const p=vP;
+function vLate(c){dress(c,.75*(1-Math.max(0,vNv)));if(!vI)return;const p=vP;
   if(vI.col){const o=vI.col.o,e=cl((p-PH.colA)/(PH.colB-PH.colA));o.visible=e>0;o.scale.y=1;
     const e1=1-Math.pow(1-cl(e/.55),3),e2=sm(cl((e-.45)/.55));o.position.y=(1-e1)*.6;o.position.z=(1-e2)*.5;for(const q of vI.pl){const on=e>0;q.o.scale.x=on?q.sx:q.sx*q.k;q.o.position.x=on?q.px:q.px+q.d}}
   /* дверцы: корпуса приходят открытыми, фасады закрываются по одному, ровно за прокруткой */
@@ -945,7 +967,7 @@ function vUpd(){const r=vh.getBoundingClientRect(),vhh=innerHeight;if(r.bottom<-
   if(vA&&vI){vA.appear(tAof(p)/vI.aEnd);
     if(nv!==vNv){vNv=nv;vA.night(nv*.42);vA.set({},true)}
     if(vC){vC.rig.az=.1-.22*p;vC.rig.el=.02+.06*sm(cl((p-PH.doorA)/.2));vC.rig.zm=(desk()?1.14:.96)-.04*p;vC.kick()}}}
-if(GL){mount3d(vh,$('#vhC'),{taps:false,wheel:'never',fitPortrait:false,maxDpr:1.75,halos:true,tone:{floor:'#e3dfd8',wall:'#efede9'},late:vLate},(a,c)=>{
+if(GL){mount3d(vh,$('#vhC'),{taps:false,wheel:'never',fitPortrait:false,maxDpr:1.75,halos:true,tone:{floor:'#dfe5e8',wall:'#edf1f3'},late:vLate},(a,c)=>{
     vA=a;vC=c;a.set(VK,true);a.view('corner',true);vPrep(a,c);vNv=-1;vUpd();vh.classList.add('gl')},
   ()=>{vh.classList.remove('gl');vh.classList.add('flat');vA=null;vI=null})}
 else vh.classList.add('flat');
@@ -958,7 +980,7 @@ cmMeasure();vUpd();
 /* формула цены: заглушка (их прайса нет), см. data.md. Скидки 30% и 40% из карточки 2ГИС */
 const calc=$('#cena');let tab='k';
 const DISC={k:.3,w:.4};
-$$('.ctabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;calc.dataset.t=tab;$$('.ctabs button').forEach(x=>x.setAttribute('aria-selected',x===b));showSum()});
+$$('.ctabs button').forEach(b=>b.onclick=()=>{if(b.dataset.t===tab)return;tab=b.dataset.t;calc.dataset.t=tab;$$('.ctabs button').forEach(x=>x.setAttribute('aria-selected',x===b));showSum();startFlow()});
 const LAY={straight:{n:'Прямая',k:1,lim:[[1200,6000]],lab:['Стена']},
   corner:{n:'Угловая',k:1.05,lim:[[1200,5000],[1200,4000]],lab:['Стена 1','Стена 2']},
   u:{n:'П-образная',k:1.1,lim:[[1200,4000],[2400,5000],[1200,4000]],lab:['Слева','По центру','Справа']},
@@ -985,27 +1007,13 @@ function kPrice(){const L=Lm(),m=L.reduce((a,b)=>a+b,0)+(k.lay==='island'?1.8:0)
 const chipRow=(el,list,cur,cb)=>{el.innerHTML=list.map(([a,n])=>`<button type="button" class="chip" data-v="${a}" aria-pressed="${a===cur}">${esc(n)}</button>`).join('');
   el.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$$('.chip',el).forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.v)})};
 const swHTML=(list,cur,same)=>(same?`<button type="button" class="same" data-v="" style="--c1:${same}" aria-label="как низ" aria-pressed="${!cur}"></button>`:'')+list.map(x=>`<button type="button" class="${x.wood?'oak':''}" data-v="${x.c}" style="${x.wood?'':'background:'+x.c}" aria-label="${x.n}" aria-pressed="${x.c===cur}"></button>`).join('');
-function renderLens(){const D=LAY[k.lay];$('#kLens').innerHTML=k.L[k.lay].map((v,i)=>`<label class="len"><span>${D.lab[i]}</span><input type="range" min="${D.lim[i][0]}" max="${D.lim[i][1]}" step="50" value="${v}" data-i="${i}" aria-label="${D.lab[i]}, мм"><output>${mmF(v)}</output></label>`).join('')}
-let lenT=0;
-$('#kLens').addEventListener('input',e=>{const t=e.target;if(t.type!=='range')return;const i=+t.dataset.i;k.L[k.lay][i]=+t.value;t.nextElementSibling.textContent=mmF(+t.value);
-  showSum();clearTimeout(lenT);lenT=setTimeout(()=>{if(kApi)kApi.set(kCfg())},touch?140:60)});
-function kSync(lens){$$('#kLay .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k.lay));
-  $('#kLow').innerHTML=swHTML(COLS,k.low);$('#kUp').innerHTML=swHTML(COLS,k.up,k.low);
-  $('#kLowN').textContent=colOf(k.low).n;$('#kUpN').textContent=k.up?colOf(k.up).n:'как низ';
-  if(lens)renderLens();$('#kMz').setAttribute('aria-pressed',k.mz);$('#kCol').setAttribute('aria-pressed',k.col);
-  showSum();if(kApi)kApi.set(kCfg())}
-chipRow($('#kLay'),Object.entries(LAY).map(([a,v])=>[a,v.n]),k.lay,v=>{k.lay=v;kSync(true)});
-chipRow($('#kMat'),Object.entries(KMAT).map(([a,v])=>[a,v.n]),k.mat,v=>{k.mat=v;kSync()});
-chipRow($('#kTop'),Object.entries(KTOP).map(([a,v])=>[a,v.n]),k.top,v=>{k.top=v;kSync()});
-chipRow($('#kHnd'),Object.entries(KHND),k.h,v=>{k.h=v;kSync()});
-$('#kLow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;k.low=b.dataset.v;if(k.up===k.low)k.up=null;kSync()});
-$('#kUp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;k.up=b.dataset.v&&b.dataset.v!==k.low?b.dataset.v:null;kSync()});
-$('#kMz').onclick=()=>{k.mz=!k.mz;kSync()};$('#kCol').onclick=()=>{k.col=!k.col;kSync()};
+let kLT=0;const kLive=()=>{showSum();clearTimeout(kLT);kLT=setTimeout(()=>{if(kApi)kApi.set(kCfg())},touch?140:60)};
+function kSync(){showSum();if(kApi)kApi.set(kCfg())}
 const cst=$('#cst');let kApi=null,kN=false,kO=false;
 $('#cHint').textContent=touch?'крутите пальцем или кружком':'крутите мышкой';
 $('#cNight').onclick=()=>{kN=!kN;$('#cNight').setAttribute('aria-pressed',kN);cst.classList.toggle('night',kN);if(kApi)kApi.night(kN)};
 $('#cDoors').onclick=()=>{kO=!kO;$('#cDoors').setAttribute('aria-pressed',kO);if(kApi)kApi.open(kO)};
-if(GL)mount3d(cst,$('#cC'),{pad:'auto',cache:true,maxDpr:1.5,tone:{floor:'#e3dfd8',wall:'#f1efeb'}},(a)=>{kApi=a;a.set(kCfg(),true);a.view('corner',true);cst.classList.add('gl')},()=>cst.classList.remove('gl'));
+if(GL)mount3d(cst,$('#cC'),{pad:'auto',cache:true,maxDpr:1.5,tone:{floor:'#dfe5e8',wall:'#eef2f3'},late:c=>dress(c,kN?0:.75)},(a)=>{kApi=a;a.set(kCfg(),true);a.view('corner',true);cst.classList.add('gl')},()=>cst.classList.remove('gl'));
 function kSummary(){const L=k.L[k.lay],[lo,hi]=kPrice(),d=1-DISC.k;
   const parts=[LAY[k.lay].n.toLowerCase()+', '+andJ(L.map(String))+' мм','низ '+colOf(k.low).n+(k.up?', верх '+colOf(k.up).n:''),'фасады '+KMAT[k.mat].n,'столешница '+KTOP[k.top].n.toLowerCase(),KHND[k.h].toLowerCase()];
   if(k.mz)parts.push('антресоли до потолка');if(kTalls().length)parts.push('колонна под технику');
@@ -1079,35 +1087,77 @@ function wDraw(){wFix();const S=120,n=wN(),Wd=w.w*S,Hd=w.h*S,x0=34,y0=40,vbW=Wd+
   g+=`<path class="dim" d="M${x0} ${y0-4}V${dy-6}M${x0+Wd} ${y0-4}V${dy-6}M${x0} ${dy}H${x0+Wd}M${x0-4} ${dy+4}l8 -8M${x0+Wd-4} ${dy+4}l8 -8"/><text class="dimt" x="${x0+Wd/2}" y="${dy-5}" text-anchor="middle">${mm(w.w)}</text>`;
   g+=`<path class="dim" d="M${x0+Wd+4} ${y0}H${dx+6}M${x0+Wd+4} ${y0+Hd}H${dx+6}M${dx} ${y0}V${y0+Hd}M${dx-4} ${y0+4}l8 -8M${dx-4} ${y0+Hd+4}l8 -8"/><text class="dimt" transform="translate(${dx+14} ${y0+Hd/2}) rotate(-90)" text-anchor="middle">${mm(w.h)}</text>`;
   svg.innerHTML=g}
-function wSync(){wFix();
-  $('#wWo').textContent=mm(w.w)+' мм';$('#wHo').textContent=mm(w.h)+' мм';
-  $$('#wDoor .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===w.door));
-  $('#wSecs').innerHTML=w.secs.map((s,i)=>`<button type="button" class="chip" data-i="${i}" aria-pressed="${i===w.sel}">Секция ${i+1}</button>`).join('');
-  $('#wFill').innerHTML=Object.entries(FILL).map(([a,b])=>`<button type="button" class="chip" data-v="${a}" aria-pressed="${w.secs[w.sel]===a}">${b}</button>`).join('');
-  $('#wColW').hidden=w.door==='mirror';$('#wCol').innerHTML=swHTML(WCOLS,w.col);$('#wColN').textContent=wColN();
-  $('#wOpen').setAttribute('aria-pressed',w.open);$('#wClose').setAttribute('aria-pressed',!w.open);
-  $('#wNiche').setAttribute('aria-pressed',w.niche);$('#wNq').hidden=!w.niche;
-  wDraw();showSum()}
-chipRow($('#wDoor'),Object.entries(WDOOR).map(([a,v])=>[a,v.n]),w.door,v=>{w.door=v;w.open=false;wSync()});
-$('#wSecs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;w.sel=+b.dataset.i;w.open=true;wSync()});
-$('#wFill').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;w.secs[w.sel]=b.dataset.v;w.open=true;wSync()});
-$('#wCol').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;w.col=b.dataset.v;w.open=false;wSync()});
+function wSync(){wFix();$('#wOpen').setAttribute('aria-pressed',w.open);$('#wClose').setAttribute('aria-pressed',!w.open);wDraw();showSum();if(cqSecR)cqSecR()}
+let wLT=0;const wLive=()=>{clearTimeout(wLT);wLT=setTimeout(wSync,30)};
 $('#wSvg').addEventListener('click',e=>{const g=e.target.closest('.wsec');if(!g)return;w.sel=+g.dataset.i;w.open=true;wSync()});
 $('#wOpen').onclick=()=>{w.open=true;wSync()};$('#wClose').onclick=()=>{w.open=false;wSync()};
-$('#wNiche').onclick=()=>{w.niche=!w.niche;wSync()};
-let wT=0;const wIn=()=>{w.w=+$('#wW').value;w.h=+$('#wH').value;$('#wWo').textContent=mm(w.w)+' мм';$('#wHo').textContent=mm(w.h)+' мм';clearTimeout(wT);wT=setTimeout(wSync,30)};
-$('#wW').addEventListener('input',wIn);$('#wH').addEventListener('input',wIn);
+/* --- цена на картинке: меняется сразу --- */
+function showSum(){const raw=tab==='k'?kPrice():wPrice(),d=1-DISC[tab],lo=Math.round(raw[0]*d/1000)*1000;
+  $('#stPl').textContent='скидка '+DISC[tab]*100+'% учтена';$('#stPv').innerHTML='от '+num(lo)+RUB}
 
-/* --- итог --- */
-let sA=null,sT=0;
-function showSum(){const raw=tab==='k'?kPrice():wPrice(),d=1-DISC[tab],lo=Math.round(raw[0]*d/1000)*1000,hi=Math.round(raw[1]*d/1000)*1000;
-  $('#sumTag').textContent='скидка '+DISC[tab]*100+'% учтена';$('#stPl').textContent='скидка '+DISC[tab]*100+'% учтена';
-  $('#stPv').innerHTML='от '+num(lo)+RUB;
-  const f=sA||[lo,hi],t0=performance.now(),el=$('#sumV');cancelAnimationFrame(sT);
-  const st=now=>{const q=RM?1:Math.min(1,(now-t0)/420),e=1-Math.pow(1-q,3);sA=[f[0]+(lo-f[0])*e,f[1]+(hi-f[1])*e];
-    el.innerHTML=rng(Math.round(sA[0]/1000)*1000,Math.round(sA[1]/1000)*1000);if(q<1)sT=requestAnimationFrame(st)};sT=requestAnimationFrame(st)}
-$('#share').onclick=()=>{$('#shareN').hidden=false};
-kSync(true);wSync();
+/* --- расчёт в переписке: менеджер спрашивает, человек отвечает кнопками и ползунком, 3D и цена меняются сразу --- */
+const cqL=$('#cq'),cqA=$('#cqA');let cqRun=0,cqSecR=null;
+const isWood=c=>c==='#c9a77c';
+const dotH=c=>`<i class="qd${isWood(c)?' oak':''}" style="${isWood(c)?'':'background:'+c}"></i>`;
+const qFit=()=>requestAnimationFrame(()=>{cqL.scrollTop=cqL.scrollHeight});
+function qMsg(h,who='in',cls=''){const m=document.createElement('div');m.className='q '+who+(cls?' '+cls:'');m.innerHTML=h;cqL.appendChild(m);cqL.scrollTop=cqL.scrollHeight;return m}
+async function qSay(h,cls){const id=cqRun;const t=qMsg('<span></span><span></span><span></span>','in','typing');await wait(RM?40:Math.min(300+h.length*3,750));t.remove();if(id!==cqRun)throw 0;return qMsg(h,'in',cls)}
+const qOut=h=>qMsg(h,'out');
+function qAsk(list){cqA.innerHTML='';return new Promise(res=>{list.forEach(o=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=o[1];b.onclick=()=>{cqA.innerHTML='';res(o)};cqA.appendChild(b)});qFit()})}
+function qSw(list,same){cqA.innerHTML='';return new Promise(res=>{const box=document.createElement('div');box.className='sws';box.setAttribute('role','group');
+  const add=(x,cls,st,lab)=>{const b=document.createElement('button');b.type='button';if(cls)b.className=cls;if(st)b.setAttribute('style',st);b.setAttribute('aria-label',lab);b.title=lab;b.onclick=()=>{cqA.innerHTML='';res(x)};box.appendChild(b)};
+  if(same)add(null,'same','--c1:'+same,'как низ');
+  list.forEach(x=>add(x,x.wood?'oak':'',x.wood?'':'background:'+x.c,x.n));cqA.appendChild(box);qFit()})}
+function qGo(t){const b=document.createElement('button');b.type='button';b.className='btn btn-a sm q-go';b.textContent=t||'Дальше';cqA.appendChild(b);qFit();return new Promise(r=>b.onclick=()=>{cqA.innerHTML='';r()})}
+function qRange(rows){const box=document.createElement('div');box.className='lens';
+  rows.forEach(r=>{const l=document.createElement('label');l.className='len';l.innerHTML=`<span>${r.lab}</span><input type="range" min="${r.min}" max="${r.max}" step="${r.step}" value="${r.get()}" aria-label="${r.lab}"><output>${r.fmt(r.get())}</output>`;
+    const inp=l.querySelector('input'),o=l.querySelector('output');inp.addEventListener('input',()=>{r.set(+inp.value);o.textContent=r.fmt(+inp.value)});box.appendChild(l)});
+  cqA.innerHTML='';cqA.appendChild(box)}
+const prH=s=>`Ориентир:<b>${rng(s.lo,s.hi)}</b>Скидка ${DISC[tab]*100}% учтена.<small>Цифры условные: точную цену посчитаем по вашим размерам.</small>`;
+function qEnd(){cqA.innerHTML='';
+  const a=document.createElement('button');a.type='button';a.className='btn btn-a sm';a.textContent='Записаться на замер';a.onclick=toZamer;
+  const b=document.createElement('button');b.type='button';b.className='btn btn-o sm';b.textContent='Переслать расчёт';b.onclick=()=>{b.disabled=true;qMsg('Это демо: здесь расчёт ушёл бы вам в WhatsApp, его удобно переслать домашним.','in','demo')};
+  const c=document.createElement('button');c.type='button';c.className='q-re';c.textContent='Посчитать заново';c.onclick=startFlow;
+  cqA.append(a,b,c);qFit()}
+async function kFlow(){const id=++cqRun;cqL.innerHTML='';cqA.innerHTML='';cqSecR=null;
+  try{
+  qMsg('Посчитаем кухню. Отвечайте кнопками, кухня на картинке будет меняться.');
+  await qSay('Какая форма?');let a=await qAsk(Object.entries(LAY).map(([v,x])=>[v,x.n]));k.lay=a[0];kSync();qOut(a[1]);
+  await qSay('Какая длина по стенам? Двигайте ползунок.');const D=LAY[k.lay];
+  qRange(k.L[k.lay].map((v,i)=>({lab:D.lab[i],min:D.lim[i][0],max:D.lim[i][1],step:50,get:()=>k.L[k.lay][i],set:x=>{k.L[k.lay][i]=x;kLive()},fmt:mmF})));
+  await qGo();qOut(andJ(k.L[k.lay].map(String))+' мм');
+  await qSay('Цвет низа?');let c=await qSw(COLS);k.low=c.c;if(k.up===k.low)k.up=null;kSync();qOut(dotH(c.c)+'Низ '+c.n);
+  await qSay('А верх? Можно как низ.');c=await qSw(COLS,k.low);k.up=c&&c.c!==k.low?c.c:null;kSync();qOut(k.up?dotH(k.up)+'Верх '+colOf(k.up).n:'Верх как низ');
+  await qSay('Фасады?');a=await qAsk(Object.entries(KMAT).map(([v,x])=>[v,x.n]));k.mat=a[0];kSync();qOut(a[1]);
+  await qSay('Столешница?');a=await qAsk(Object.entries(KTOP).map(([v,x])=>[v,x.n]));k.top=a[0];kSync();qOut(a[1]);
+  await qSay('С ручками или без?');a=await qAsk(Object.entries(KHND));k.h=a[0];kSync();qOut(a[1]);
+  await qSay('Духовку и микроволновку ставим в колонну? Антресоли до потолка?');a=await qAsk([['c','Колонна'],['cm','Колонна и антресоли'],['m','Только антресоли'],['','Не нужно']]);
+  k.col=a[0].includes('c');k.mz=a[0].includes('m');kSync();qOut(a[1]);
+  await qSay(prH(kSummary()),'price');qEnd()
+  }catch(e){}}
+const fillTxt=()=>{const cnt={};w.secs.forEach(x=>cnt[x]=(cnt[x]||0)+1);return 'Внутри: '+Object.entries(cnt).map(([a,b])=>FILL[a].toLowerCase()+(b>1?' ('+b+')':'')).join(', ')};
+function secRows(){const box=document.createElement('div');box.className='secs';
+  const draw=()=>{box.innerHTML=w.secs.map((x,i)=>`<div class="secr"><span>Секция ${i+1}</span><div class="chips">${Object.entries(FILL).map(([v,n])=>`<button type="button" class="chip" data-i="${i}" data-v="${v}" aria-pressed="${x===v}">${n}</button>`).join('')}</div></div>`).join('')};
+  box.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;w.sel=+b.dataset.i;w.secs[w.sel]=b.dataset.v;w.open=true;wSync()});
+  cqSecR=draw;draw();cqA.innerHTML='';cqA.appendChild(box)}
+async function wFlow(){const id=++cqRun;cqL.innerHTML='';cqA.innerHTML='';cqSecR=null;
+  try{
+  qMsg('Посчитаем шкаф-купе. Отвечайте кнопками, чертёж на картинке будет меняться.');
+  await qSay('Ширина и высота?');
+  qRange([{lab:'Ширина',min:1.2,max:3.6,step:.1,get:()=>w.w,set:x=>{w.w=x;wLive()},fmt:x=>mm(x)+' мм'},{lab:'Высота',min:2.2,max:2.8,step:.05,get:()=>w.h,set:x=>{w.h=x;wLive()},fmt:x=>mm(x)+' мм'}]);
+  await qGo();qOut(mm(w.w)+' на '+mm(w.h)+' мм');
+  await qSay('Какие двери?');let a=await qAsk(Object.entries(WDOOR).map(([v,x])=>[v,x.n]));w.door=a[0];w.open=false;wSync();qOut(a[1]);
+  if(w.door!=='mirror'){await qSay('Цвет дверей?');const c=await qSw(WCOLS);w.col=c.c;w.open=false;wSync();qOut(dotH(c.c)+'Двери: '+c.n)}
+  await qSay('Что внутри? Выберите для каждой секции, на чертеже сразу видно.');w.open=true;wSync();
+  secRows();await qGo('Готово');cqSecR=null;qOut(fillTxt());
+  await qSay('<span class="k">Полки можно переставлять сколько угодно: на замере специалист перерисует.</span><span class="qq">«В процессе замера три раза меняла расположение полок в гардеробной, специалист все терпеливо перерисовал»</span><cite>Даша Попова, отзыв в 2ГИС, декабрь 2026</cite>','cq');
+  await qSay('Шкаф встанет в нишу?');a=await qAsk([['1','Да, в нишу'],['0','Нет, у стены']]);w.niche=a[0]==='1';wSync();qOut(a[1]);
+  if(w.niche)await qSay('<span class="k">Встанет и в нишу с кривыми стенами: мастер подгонит на месте.</span><span class="qq">«Купе встал в коридорную нишу идеально, хотя стены у нас строители оставили кривыми»</span><cite>Елена Сазонова, отзыв в 2ГИС, ноябрь 2026</cite>','cq');
+  await qSay(prH(wSummary()),'price');qEnd()
+  }catch(e){}}
+function startFlow(){return tab==='k'?kFlow():wFlow()}
+showSum();wSync();
+new IntersectionObserver((es,io)=>{if(!es[0].isIntersecting)return;io.disconnect();startFlow()},{rootMargin:'0px 0px -15% 0px'}).observe($('.cqb'));
 
 /* ================= экспозиция ================= */
 const HALLS=[['k','Кухни'],['s','Шкафы-купе'],['v','Гардеробные'],['h','Прихожие'],['m','Для магазинов']];
@@ -1183,9 +1233,9 @@ mask($('#fPhone'));
 const errZ=t=>{const e=$('#zErr');e.textContent=t;e.hidden=!t};
 const setWhat=v=>{what=v;$$('#zWhat .chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));renderProj()};
 const budOf=s=>'расчёт от '+Math.round(s.lo/1000)+' до '+Math.round(s.hi/1000)+' тыс.';
-$('#toZ').addEventListener('click',()=>{fromCalc=true;setWhat(tab==='k'?'Кухня':'Шкаф-купе');const s=tab==='k'?kSummary():wSummary();
+function toZamer(){fromCalc=true;setWhat(tab==='k'?'Кухня':'Шкаф-купе');const s=tab==='k'?kSummary():wSummary();
   upsert('me',{name:'Гость сайта',src:'site',city:'',what:s.short,sz:s.sz,budT:budOf(s),bud:s.lo/1000,task:'Ждём телефон: собрал расчёт в калькуляторе',ago:'только что',isNew:true,st:0},'Расчёт с сайта',s.sz+', осталось оставить телефон');
-  go('#zamer',hh());if(!touch)setTimeout(()=>$('#fName').focus({preventScroll:true}),800)});
+  go('#zamer',hh());if(!touch)setTimeout(()=>$('#fName').focus({preventScroll:true}),800)}
 $('#zForm').addEventListener('submit',e=>{e.preventDefault();
   const name=$('#fName').value.trim(),ph=digits($('#fPhone').value);
   if(!name){errZ('Напишите, как к вам обращаться.');$('#fName').focus();return}
