@@ -925,9 +925,9 @@ function gShow(i){gi=i;const g=GAL[i];$$('#gtabs .gtab').forEach((b,j)=>b.setAtt
   if(gApi){gApi.set(gCfg(g));fixKit(gCtx,SCH[g.k].mz)}}
 $('#gtabs').addEventListener('click',e=>{const b=e.target.closest('.gtab');if(b)gShow(+b.dataset.i)});
 $('.gseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gMode=b.dataset.m;$$('.gseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));gst.classList.toggle('photo',gMode==='f')});
-$('#gHint').textContent=touch?'крутите пальцем':'крутите мышкой';
+$('#gHint').textContent=touch?'крутите пальцем или кружком':'крутите мышкой';
 gShow(0);
-if(GL)mount3d(gst,$('#gC'),{cache:true,maxDpr:1.5,tone:{floor:'#e7e4de',wall:'#f3f2ee'}},(a,c)=>{gApi=a;gCtx=c;a.set(gCfg(GAL[gi]),true);fixKit(c,SCH[GAL[gi].k].mz);a.view('corner',true);gst.classList.add('gl');
+if(GL)mount3d(gst,$('#gC'),{pad:'auto',cache:true,maxDpr:1.5,tone:{floor:'#e7e4de',wall:'#f3f2ee'}},(a,c)=>{gApi=a;gCtx=c;a.set(gCfg(GAL[gi]),true);fixKit(c,SCH[GAL[gi].k].mz);a.view('corner',true);gst.classList.add('gl');
   a.prewarm&&a.prewarm(GAL.map(gCfg))},()=>gst.classList.remove('gl'));
 
 /* ================= калькулятор ================= */
@@ -982,10 +982,10 @@ $('#cUp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 let lenT=0;lenI.addEventListener('input',()=>{c.m=+lenI.value;c.pre=null;lenO.textContent=mFmt(c.m);clearTimeout(lenT);lenT=setTimeout(cSync,touch?140:60);const[lo,hi]=price();animSum(lo,hi)});
 $('#cMz').onclick=()=>{c.mz=!c.mz;cSync()};$('#cCol').onclick=()=>{c.col=!c.col;c.pre=null;cSync()};
 const cst=$('#cst');let cApi=null,cCtx=null,cN=false,cO=false;
-$('#cHint').textContent=touch?'крутите пальцем':'крутите мышкой';
+$('#cHint').textContent=touch?'крутите пальцем или кружком':'крутите мышкой';
 $('#cNight').onclick=()=>{cN=!cN;$('#cNight').setAttribute('aria-pressed',cN);cst.classList.toggle('night',cN);if(cApi)cApi.night(cN)};
 $('#cDoors').onclick=()=>{cO=!cO;$('#cDoors').setAttribute('aria-pressed',cO);if(cApi)cApi.open(cO)};
-if(GL)mount3d(cst,$('#cC'),{cache:true,maxDpr:1.5,tone:{floor:'#e4e1da',wall:'#f1efea'}},(a,ct)=>{cApi=a;cCtx=ct;a.set(cCfg(),true);fixKit(ct,c.mz&&!!c.up);a.view('corner',true);cst.classList.add('gl')},()=>cst.classList.remove('gl'));
+if(GL)mount3d(cst,$('#cC'),{pad:'auto',cache:true,maxDpr:1.5,tone:{floor:'#e4e1da',wall:'#f1efea'}},(a,ct)=>{cApi=a;cCtx=ct;a.set(cCfg(),true);fixKit(ct,c.mz&&!!c.up);a.view('corner',true);cst.classList.add('gl')},()=>cst.classList.remove('gl'));
 $('#gWant').onclick=()=>{const g=GAL[gi],S=SCH[g.k];c.low=S.wood?'#b7814a':nearC(S.f);const u=S.u.finish==='wood'?'#b7814a':nearC(S.u.color);c.up=u===c.low?null:u;c.h=S.h;c.top=S.t.kind==='oak'?'ldsp':'quartz';c.lay=g.c.layout;c.pre={lengths:g.c.lengths.slice(),talls:g.c.talls.slice()};c.preN=g.t;c.m=Math.min(LAY[c.lay].max,Math.max(LAY[c.lay].min,g.c.lengths.reduce((a,b)=>a+b,0)));
   c.col=g.c.talls.length>0;c.mz=g.c.mezz>0;cSync();go('#kalkulyator',hh())};
 cSync();
