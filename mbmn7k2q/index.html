@@ -1267,10 +1267,10 @@ $('#cLow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('#cUp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;c.up=b.dataset.v&&b.dataset.v!==c.low?b.dataset.v:null;cSync()});
 $('#cMz').onclick=()=>{c.mz=!c.mz;cSync()};$('#cCol').onclick=()=>{c.col=!c.col;cSync()};
 const cst=$('#cst');let cApi=null,cN=false,cO=false;
-$('#cHint').textContent=touch?'крутите пальцем':'крутите мышкой';
+$('#cHint').textContent=touch?'крутите пальцем или кружком':'крутите мышкой';
 $('#cNight').onclick=()=>{cN=!cN;$('#cNight').setAttribute('aria-pressed',cN);cst.classList.toggle('night',cN);if(cApi)cApi.night(cN)};
 $('#cDoors').onclick=()=>{cO=!cO;$('#cDoors').setAttribute('aria-pressed',cO);if(cApi)cApi.open(cO)};
-if(GL)mount3d(cst,$('#cC'),{cache:true,maxDpr:1.5,tone:{floor:'#e2ded6',wall:'#f0ede7'}},(a)=>{cApi=a;a.set(cCfg(),true);a.view('corner',true);cst.classList.add('gl')},()=>cst.classList.remove('gl'));
+if(GL)mount3d(cst,$('#cC'),{pad:'auto',cache:true,maxDpr:1.5,tone:{floor:'#e2ded6',wall:'#f0ede7'}},(a)=>{cApi=a;a.set(cCfg(),true);a.view('corner',true);cst.classList.add('gl')},()=>cst.classList.remove('gl'));
 cSync(true);
 function cSummary(){const L=c.L[c.lay],m=L.reduce((a,b)=>a+b,0),[lo,hi]=price(),T=cTalls();
   const sz=andJ(L.map(mmN))+' мм';
