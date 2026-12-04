@@ -369,6 +369,63 @@ footer p+p{margin-top:6px}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 </style>
+<!--k3d-loader--><style>
+.k3l{position:absolute;z-index:6;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .35s ease}
+.k3l.on{opacity:1}
+.k3l-p{display:flex;align-items:center;gap:12px;padding:11px 16px 11px 12px;border-radius:16px;background:rgba(24,24,26,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:500 14px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+.k3l svg{width:40px;height:40px;flex:none;overflow:visible}
+.k3l svg .k3l-b path{stroke:rgba(255,255,255,.3);animation:none;stroke-dasharray:none}
+.k3l svg path{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:k3l-d 2.4s cubic-bezier(.65,0,.35,1) infinite}
+.k3l svg .k3l-a path:nth-child(2){animation-delay:.25s}.k3l svg .k3l-a path:nth-child(3){animation-delay:.5s}.k3l svg .k3l-a path:nth-child(4){animation-delay:.75s}
+.k3l svg .k3l-f{fill:rgba(255,255,255,.14);stroke:none;animation:k3l-f 2.4s ease infinite}
+@keyframes k3l-d{0%{stroke-dashoffset:1}45%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
+@keyframes k3l-f{0%,35%{opacity:0}55%,80%{opacity:1}100%{opacity:0}}
+.k3l-t b{display:block;font-weight:600}
+.k3l-t span{display:block;opacity:.72;font-size:12.5px;margin-top:2px}
+.k3l-bar{height:3px;border-radius:2px;background:rgba(255,255,255,.22);margin-top:7px;overflow:hidden;width:150px}
+.k3l-bar i{display:block;height:100%;width:100%;background:#fff;border-radius:2px;transform-origin:0 50%;transform:scaleX(.1);transition:transform .5s ease}
+</style><script>
+/* Заставка «Собираю 3D-модель», пока 3D-холст пустой.
+   Сама находит холсты, которые видны, но ещё ничего не нарисовали, и прячется после первого кадра WebGL
+   (или когда страница рисует на холсте плоскую замену). На устройствах, где 3D всё равно не включится, не показывается. */
+(function(){
+var RM=matchMedia('(prefers-reduced-motion: reduce)').matches,ok=!RM&&'IntersectionObserver' in window;
+if(ok&&((navigator.deviceMemory&&navigator.deviceMemory<3)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<4)))ok=false;
+if(ok){try{ok=!!document.createElement('canvas').getContext('webgl2')}catch(e){ok=false}}
+if(!ok)return;
+var P=HTMLCanvasElement.prototype,gc=P.getContext;
+var A=[];
+function ov(a,b){var r=a.getBoundingClientRect(),q=b.getBoundingClientRect(),w=Math.min(r.right,q.right)-Math.max(r.left,q.left),h=Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top);return w>0&&h>0&&w*h>.5*Math.min(r.width*r.height,q.width*q.height)}
+function done(c){if(c.__k3d)return;c.__k3d=1;A.slice().forEach(function(a){if(a===c||ov(a,c))requestAnimationFrame(function(){setTimeout(function(){hide(a)},120)})})}
+P.getContext=function(t){var x=gc.apply(this,arguments);if(x&&t==='2d')done(this);else if(x&&!this.__k3g)this.__k3g=1;return x};
+['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'].forEach(function(n){
+  [window.WebGL2RenderingContext,window.WebGLRenderingContext].forEach(function(C){if(!C||!C.prototype[n])return;var f=C.prototype[n];
+    C.prototype[n]=function(){var c=this.canvas;if(c&&!c.__k3d)done(c);return f.apply(this,arguments)}})});
+function place(c,o){if(!c.offsetWidth||!c.offsetHeight){hide(c);return false}
+  o.style.left=c.offsetLeft+'px';o.style.top=c.offsetTop+'px';o.style.width=c.offsetWidth+'px';o.style.height=c.offsetHeight+'px';return true}
+function show(c){if(c.__k3d||c.__k3l)return;var par=c.offsetParent;if(!par)return;if(A.some(function(a){return ov(a,c)}))return;
+  var o=document.createElement('div');o.className='k3l';o.setAttribute('role','status');
+  o.innerHTML='<div class="k3l-p"><svg viewBox="0 0 40 40" aria-hidden="true"><g class="k3l-b"><path d="M8 13 20 7l12 6-12 6z"/><path d="M8 13v14l12 6V19"/><path d="M32 13v14l-12 6"/><path d="M14 22.5v6M26 22.5v6"/></g><path class="k3l-f" d="M8 13 20 7l12 6-12 6z"/><g class="k3l-a"><path pathLength="1" d="M8 13 20 7l12 6-12 6z"/><path pathLength="1" d="M8 13v14l12 6V19"/><path pathLength="1" d="M32 13v14l-12 6"/><path pathLength="1" d="M14 22.5v6M26 22.5v6"/></g></svg><div class="k3l-t"><b>Собираю 3D-модель</b><span>пару секунд</span><div class="k3l-bar"><i></i></div></div></div>';
+  par.appendChild(o);c.__k3l=o;A.push(c);if(!place(c,o))return;
+  requestAnimationFrame(function(){o.classList.add('on')});
+  var t0=Date.now(),bar=o.querySelector('i'),sp=o.querySelector('span');
+  c.__k3i=setInterval(function(){if(!c.__k3l)return;place(c,o);var s=(Date.now()-t0)/1000;
+    bar.style.transform='scaleX('+(0.1+0.85*(1-Math.exp(-s/3.2))).toFixed(3)+')';
+    if(s>6)sp.textContent='ещё немного';
+    if(s>26)hide(c)},400)}
+function hide(c){var o=c.__k3l;if(!o)return;c.__k3l=null;var i=A.indexOf(c);if(i>=0)A.splice(i,1);clearInterval(c.__k3i);var b=o.querySelector('i');if(b)b.style.transform='scaleX(1)';
+  o.classList.remove('on');setTimeout(function(){o.remove()},400)}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){var c=e.target;
+  if(!e.isIntersecting){return}
+  if(c.__k3d||c.__k3l||c.__k3w)return;c.__k3w=1;
+  setTimeout(function(){c.__k3w=0;if(!c.__k3d&&c.offsetWidth>120&&c.offsetHeight>120)show(c)},650)})},{threshold:.2});
+function scan(){document.querySelectorAll('canvas').forEach(function(c){if(!c.__k3o){c.__k3o=1;io.observe(c)}})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);else scan();
+new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});
+/* 3D-модули качаем заранее, после загрузки страницы: на мобильном интернете к сцене они уже готовы */
+addEventListener('load',function(){setTimeout(function(){var seen={};[].forEach.call(document.scripts,function(sc){var m,re=/import\(['"](\.\/[\w-]+3d\.js)['"]\)/g;while((m=re.exec(sc.textContent))){if(!seen[m[1]]){seen[m[1]]=1;import(m[1]).catch(function(){})}}})},1200)});
+})();
+</script><!--/k3d-loader-->
 </head>
 <body>
 <div class="bar">Концепт сайта для «Bes Mas». Подготовил Максим, <a href="tel:+79048221677">+7 904 822-16-77</a></div>
@@ -645,7 +702,7 @@ function moFlat(){rLive=false;mo.classList.remove('gl');mo.classList.add('flat')
 if(GL){rLive=true;addEventListener('scroll',mKick,{passive:true});addEventListener('resize',mKick);
   let asked=false;
   new IntersectionObserver((es,io)=>{if(!es[0].isIntersecting||asked)return;asked=true;io.disconnect();
-    let dead=false;const to=setTimeout(()=>{dead=true;moFlat()},12000);
+    let dead=false;const to=setTimeout(()=>{dead=true;moFlat()},25000);
     import('./table3d.js').then(m=>m.mount(rcv,{mode:'scene',quality:QUAL,maxDpr:1.6,onFail:()=>{dead=true;moFlat()}})).then(a=>{clearTimeout(to);
       if(dead){a&&a.dispose();return}if(!a){moFlat();return}
       rApi=a;rApi.prog(moProg());rApi.night(0);rApi.snap();mo.classList.add('gl');moFrame()}).catch(()=>{clearTimeout(to);moFlat()});
@@ -681,7 +738,7 @@ new IntersectionObserver(es=>document.body.classList.toggle('in-calc',es[0].isIn
 const cfgSec=$('#sobrat');
 function kFail(){if(kApi){try{kApi.dispose()}catch(e){}}kApi=null;cfgSec.classList.remove('gl')}
 if(GL){let asked=false;new IntersectionObserver((es,io)=>{if(!es[0].isIntersecting||asked)return;asked=true;io.disconnect();
-    const to=setTimeout(kFail,12000);
+    const to=setTimeout(kFail,25000);
     import('./table3d.js').then(m=>m.mount($('#kc'),{mode:'config',quality:QUAL,maxDpr:1.6,onFail:kFail})).then(a=>{clearTimeout(to);if(!a)return kFail();
       kApi=a;kApi.set({...C});kApi.snap();cfgSec.classList.add('gl')}).catch(()=>{clearTimeout(to);kFail()});
   },{rootMargin:'80% 0px'}).observe(cfgSec)}
