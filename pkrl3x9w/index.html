@@ -117,7 +117,7 @@ svg.pk{display:block;overflow:visible}img.pk{display:block;object-fit:contain}
 }
 
 /* ================= сцена: рубанок ================= */
-.pl{position:relative;height:650vh;height:650svh;background:var(--dark2);color:var(--cream)}
+.pl{position:relative;height:250vh;height:250svh;background:var(--dark2);color:var(--cream)}
 .pl-pin{position:sticky;top:var(--hh);height:calc(100vh - var(--hh));height:calc(100svh - var(--hh));overflow:hidden;background:#6e4729 url(img/board.webp) center/cover}
 .pl-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pl-win{position:absolute;left:14px;right:14px;top:112px;bottom:154px;pointer-events:none}
@@ -141,7 +141,7 @@ svg.pk{display:block;overflow:visible}img.pk{display:block;object-fit:contain}
 .pl-q cite{display:block;font:500 .78rem var(--body);color:#b8ab95;margin-top:6px;font-style:normal}
 .pl-static{display:none}
 @media(min-width:1000px){
-  .pl{height:520vh}
+  .pl{height:320vh}
   .pl-win{left:auto;right:max(48px,calc((100vw - 1320px)/2 + 48px));top:50%;bottom:auto;height:min(82%,calc(min(100vw,1320px)*.65 - 60px));aspect-ratio:4/5;transform:translateY(-50%)}
   .pl-head{left:max(48px,calc((100vw - 1320px)/2 + 48px));right:auto;top:11%;width:min(440px,36vw)}
   .pl-head h2{font-size:clamp(2.4rem,3.4vw,3.6rem)}
@@ -827,14 +827,11 @@ else(function(){
   function draw(force){
     if(!ready||!W)return;
     const r=pl.getBoundingClientRect(),pin=pl.firstElementChild,track=Math.max(1,pl.offsetHeight-pin.offsetHeight);
-    const pT=cl((hh()-r.top)/track);
     if(!force&&(r.bottom<-50||r.top>innerHeight+50))return;
-    const p=pT,P=p*3,i=Math.min(2,Math.floor(P)),t=P-i;
+    const p=cl((hh()-r.top)/track),P=p*3,i=Math.min(2,Math.floor(P)),t=P-i;
     const key=Math.round(p*4000)+'|'+W;if(!force&&key===lastKey)return;lastKey=key;
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    /* сцена идёт ровно за прокруткой. Проход: новая доска (до .17), эскиз стоит до .25, рубанок (.25 до .5), дальше полпрохода
-       (около экрана прокрутки) стоит готовая работа: если чуть пролистать, новый эскиз не выскакивает */
-    const c=cl((t-.25)/.25),u=pw/900,sole=WR.y+WR.h+(desk()?.02*H:-4);
+    const c=cl((t-.16)/.7),u=pw/900,sole=WR.y+WR.h+(desk()?.02*H:-4);
     /* до окна с работой рубанок идёт быстро, по окну медленно */
     const x0=-.65*pw,x2=W+.45*pw,x1=Math.max(x0,WR.x),a=desk()?.2:(x1-x0)/(x2-x0);
     const ex=c<a?x0+(x1-x0)*c/a:x1+(x2-x1)*(c-a)/(1-a),px=ex-.37*pw;
@@ -856,7 +853,7 @@ else(function(){
     const ci=(i>0&&t<.17)||ex<WR.x+.3*WR.w?-1:i;
     if(ci!==curI){curI=ci;caps.forEach((x,j)=>x.classList.toggle('on',j===ci))}
     rail.forEach((li,j)=>li.classList.toggle('on',j===i));
-    const qq=i===2&&t>.75;if(qq!==qOn){qOn=qq;plQ.classList.toggle('on',qq);if(!desk())$('#plCap').style.opacity=qq?0:1}
+    const qq=i===2&&t>.9;if(qq!==qOn){qOn=qq;plQ.classList.toggle('on',qq);if(!desk())$('#plCap').style.opacity=qq?0:1}
   }
   Promise.all(SRC.map(load)).then(a=>{IM=a;ready=true;size()});
   let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})},{passive:true});
