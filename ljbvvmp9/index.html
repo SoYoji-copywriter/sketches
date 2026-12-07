@@ -1047,13 +1047,13 @@ const SRC={site:['Сайт','#e1302a'],vk:['ВК','#2d6fc4'],mail:['Почта',
 const clock='<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="6.3"/><path d="M8 4.5V8l2.4 1.6"/></svg>';
 const picI='<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="есть рисунок"><path d="M3 13 11.5 4.5l2 2L5 15H3z" transform="translate(0 -1.5)"/></svg>';
 let L=[
- {id:1,st:0,name:'Ксения',what:'Угловая кухня, есть рисунок',sz:'3,0 и 2,0 м',budT:'бюджет 350 тыс.',bud:350,pic:true,src:'vk',task:'Позвонить '+CB,ago:'25 мин назад'},
+ {id:1,st:0,name:'Василиса',what:'Угловая кухня, есть рисунок',sz:'3,0 и 2,0 м',budT:'бюджет 350 тыс.',bud:350,pic:true,src:'vk',task:'Позвонить '+CB,ago:'25 мин назад'},
  {id:2,st:0,name:'Артём',what:'Шкаф-купе в спальню',budT:'бюджет до 120 тыс.',bud:120,src:'mail',note:'Пришлёт план квартиры',task:'Позвонить '+CB,ago:'1 ч назад'},
- {id:3,st:1,name:'Ольга Петровна',what:'Кухня с островом',sz:'3,4 м',src:'rec',task:'Подтвердить время замера',ago:'вчера'},
+ {id:3,st:1,name:'Есения',what:'Кухня с островом',sz:'3,4 м',src:'rec',task:'Подтвердить время замера',ago:'вчера'},
  {id:4,st:2,name:'Семья Лаптевых',what:'Детская и гардеробная',pic:true,src:'site',task:'Показать 3D-проект клиенту',ago:'2 дня назад'},
  {id:5,st:3,name:'Игорь',what:'Прямая, графит и дуб',budT:'договор на 420 тыс.',bud:420,src:'bot',task:'Подписать договор, оформить рассрочку',ago:'4 дня назад'},
- {id:6,st:4,name:'Марина',what:'П-образная, белая',budT:'договор на 510 тыс.',bud:510,src:'vk',task:'Проверить фасады перед отгрузкой',ago:'неделю назад'},
- {id:7,st:5,name:'Денис',what:'Прихожая и шкаф в коридор',budT:'договор на 190 тыс.',bud:190,src:'rec',task:'Монтаж в субботу, 10:00',ago:'2 недели назад'}];
+ {id:6,st:4,name:'Агата',what:'П-образная, белая',budT:'договор на 510 тыс.',bud:510,src:'vk',task:'Проверить фасады перед отгрузкой',ago:'неделю назад'},
+ {id:7,st:5,name:'Демид',what:'Прихожая и шкаф в коридор',budT:'договор на 190 тыс.',bud:190,src:'rec',task:'Монтаж в субботу, 10:00',ago:'2 недели назад'}];
 let uid=100,boardVis=false,queued=null,mine=0;const kb=$('#kb');
 const money=t=>t>=1000?(t/1000).toFixed(2).replace(/0+$/,'').replace(/\.$/,'').replace('.',',')+' млн':num(t)+' тыс.';
 function card(l){const s=SRC[l.src],r=ROLE[l.st];
@@ -1083,7 +1083,7 @@ kb.addEventListener('dragstart',e=>{const cc=e.target.closest('.lead-c');if(!cc)
 kb.addEventListener('dragend',()=>$$('.lead-c.drag,.col.over',kb).forEach(x=>x.classList.remove('drag','over')));
 kb.addEventListener('dragover',e=>{const cc=e.target.closest('.col');if(!cc)return;e.preventDefault();$$('.col.over',kb).forEach(x=>x!==cc&&x.classList.remove('over'));cc.classList.add('over')});
 kb.addEventListener('drop',e=>{const cc=e.target.closest('.col');if(!cc)return;e.preventDefault();cc.classList.remove('over');move(e.dataTransfer.getData('text/plain'),+cc.dataset.st)});
-const EX=[{name:'Алина',what:'Кухня по рисунку от руки',sz:'2,8 и 1,9 м',budT:'бюджет 300 тыс.',bud:300,pic:true,src:'vk',task:'Позвонить '+CB},{name:'Роман',what:'Гардеробная 3 на 2 м',budT:'бюджет до 200 тыс.',bud:200,src:'mail',task:'Позвонить '+CB},{name:'Вера',what:'Прямая кухня в студию',sz:'2,6 м',src:'tg',task:'Позвонить '+CB},{name:'Павел',what:'Кухня и два шкафа',src:'rec',note:'Пришёл от друзей',task:'Позвонить '+CB}];
+const EX=[{name:'Элина',what:'Кухня по рисунку от руки',sz:'2,8 и 1,9 м',budT:'бюджет 300 тыс.',bud:300,pic:true,src:'vk',task:'Позвонить '+CB},{name:'Мирон',what:'Гардеробная 3 на 2 м',budT:'бюджет до 200 тыс.',bud:200,src:'mail',task:'Позвонить '+CB},{name:'Вера',what:'Прямая кухня в студию',sz:'2,6 м',src:'tg',task:'Позвонить '+CB},{name:'Павел',what:'Кухня и два шкафа',src:'rec',note:'Пришёл от друзей',task:'Позвонить '+CB}];
 const SRCT={vk:'Новая заявка из ВК',mail:'Новая заявка с почты',tg:'Новая заявка из Telegram',bot:'Новая заявка от бота',site:'Новая заявка с сайта',rec:'Новая заявка по рекомендации'};let exI=0;
 $('#demoLead').onclick=()=>{const x=EX[exI++%EX.length];upsert(null,{...x,ago:'только что',isNew:true,st:0},SRCT[x.src],x.name+', '+x.what.toLowerCase());$('#demoLead').textContent='Показать ещё одну'};
 draw();
