@@ -874,12 +874,12 @@ const ROLE=[['М','менеджер салона'],['М','менеджер са�
 const SRC={site:['Сайт','#c4542a'],tg:['Telegram','#2f8bd0'],vk:['ВК','#4a76a8'],wa:['WhatsApp','#2e9c58'],bot:['Бот','#5aa349']};
 const clock='<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="6.3"/><path d="M8 4.5V8l2.4 1.6"/></svg>';
 let L=[
- {id:1,st:0,name:'Алёна',what:'Угловой диван под обои',sz:'стена 3,1 м',col:'#145a5c',src:'tg',task:'Позвонить '+CB,note:'Прислала фото обоев',ago:'15 мин назад'},
- {id:2,st:0,name:'Сергей',what:'Шкаф-купе в нишу',sz:'1 740 мм',src:'vk',task:'Пригласить в салон',ago:'1 ч назад'},
- {id:3,st:1,name:'Ирина',what:'Прямой диван в детскую',sz:'1 900 мм',col:'#b08a85',src:'wa',task:'Отложить образцы пудровой ткани',ago:'вчера'},
- {id:4,st:2,name:'Виктор',what:'Шкаф-купе, зеркало в центре',sz:'2 400 на 2 500 мм',budT:'расчёт 38 тыс.',bud:38,src:'site',task:'Подписать договор в субботу',ago:'2 дня назад'},
+ {id:1,st:0,name:'Элина',what:'Угловой диван под обои',sz:'стена 3,1 м',col:'#145a5c',src:'tg',task:'Позвонить '+CB,note:'Прислала фото обоев',ago:'15 мин назад'},
+ {id:2,st:0,name:'Арсений',what:'Шкаф-купе в нишу',sz:'1 740 мм',src:'vk',task:'Пригласить в салон',ago:'1 ч назад'},
+ {id:3,st:1,name:'Василиса',what:'Прямой диван в детскую',sz:'1 900 мм',col:'#b08a85',src:'wa',task:'Отложить образцы пудровой ткани',ago:'вчера'},
+ {id:4,st:2,name:'Демид',what:'Шкаф-купе, зеркало в центре',sz:'2 400 на 2 500 мм',budT:'расчёт 38 тыс.',bud:38,src:'site',task:'Подписать договор в субботу',ago:'2 дня назад'},
  {id:5,st:3,name:'Семья Котовых',what:'П-образный диван',sz:'3 800 мм',col:'#26479a',budT:'заказ 92 тыс.',bud:92,src:'bot',task:'Сверить размер и ткань с цехом',ago:'5 дней назад'},
- {id:6,st:4,name:'Оксана',what:'Купе и тумбы к кровати',sz:'2 600 мм',budT:'заказ 54 тыс.',bud:54,src:'tg',task:'Доставка в четверг, 12:00',ago:'неделю назад'}];
+ {id:6,st:4,name:'Есения',what:'Купе и тумбы к кровати',sz:'2 600 мм',budT:'заказ 54 тыс.',bud:54,src:'tg',task:'Доставка в четверг, 12:00',ago:'неделю назад'}];
 let uid=100,boardVis=false,queued=null,mine=0;const kb=$('#kb');
 function cardH(l){const s=SRC[l.src],r=ROLE[l.st];
   return `<article class="lead-c${l.isNew?' new':''}${l.fx?' '+l.fx:''}" data-id="${l.id}" draggable="${!touch}">
@@ -908,7 +908,7 @@ kb.addEventListener('dragstart',e=>{const cc=e.target.closest('.lead-c');if(!cc)
 kb.addEventListener('dragend',()=>$$('.lead-c.drag,.col.over',kb).forEach(x=>x.classList.remove('drag','over')));
 kb.addEventListener('dragover',e=>{const cc=e.target.closest('.col');if(!cc)return;e.preventDefault();$$('.col.over',kb).forEach(x=>x!==cc&&x.classList.remove('over'));cc.classList.add('over')});
 kb.addEventListener('drop',e=>{const cc=e.target.closest('.col');if(!cc)return;e.preventDefault();cc.classList.remove('over');move(e.dataTransfer.getData('text/plain'),+cc.dataset.st)});
-const EX=[{name:'Марина',what:'Диван под зелёные обои',sz:'стена 2,6 м',col:'#7f8040',src:'wa',task:'Позвонить '+CB,note:'Прислала фото обоев'},{name:'Павел',what:'Шкаф-купе в коридор',sz:'2 200 мм',src:'vk',task:'Пригласить в салон'},{name:'Светлана',what:'Угловой диван со спальным местом',sz:'2 900 мм',src:'tg',task:'Позвонить '+CB},{name:'Денис',what:'Тумба под телевизор',sz:'1 800 мм',src:'site',task:'Пригласить в салон'}];
+const EX=[{name:'Агата',what:'Диван под зелёные обои',sz:'стена 2,6 м',col:'#7f8040',src:'wa',task:'Позвонить '+CB,note:'Прислала фото обоев'},{name:'Савелий',what:'Шкаф-купе в коридор',sz:'2 200 мм',src:'vk',task:'Пригласить в салон'},{name:'Стефания',what:'Угловой диван со спальным местом',sz:'2 900 мм',src:'tg',task:'Позвонить '+CB},{name:'Мирон',what:'Тумба под телевизор',sz:'1 800 мм',src:'site',task:'Пригласить в салон'}];
 const SRCT={wa:'Новая заявка из WhatsApp',tg:'Новая заявка из Telegram',bot:'Новая заявка от бота',site:'Новая заявка с сайта',vk:'Новая заявка из ВК'};let exI=0;
 $('#demoLead').onclick=()=>{const x=EX[exI++%EX.length];upsert(null,{...x,ago:'только что',isNew:true,st:0},SRCT[x.src],x.name+', '+x.what.toLowerCase());$('#demoLead').textContent='Показать ещё одну'};
 draw();
