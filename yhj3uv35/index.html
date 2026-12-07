@@ -232,7 +232,7 @@ h2 em{font-style:normal;color:inherit}
 @media(min-width:1000px){
   .how{padding:110px 0 100px}
   .steps{grid-template-columns:repeat(3,1fr);gap:40px 34px;margin-top:46px}
-  .steps li{grid-template-columns:1fr;padding:0}
+  .steps li{grid-template-columns:1fr;padding:0;align-content:start}
   .steps li::after{left:46px;right:-30px;top:19px;bottom:auto;width:auto;height:1.5px;background:repeating-linear-gradient(90deg,var(--ink) 0 4px,transparent 4px 8px)}
   .steps li:nth-child(3n)::after{display:none}
   .steps h3,.steps p,.steps q{grid-column:1}
@@ -933,10 +933,10 @@ const clock='<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke=
 let L=[
  {id:1,st:0,name:'Ирина',what:'Шкаф в нишу в спальне',sz:'ниша 143,8 см',note:'Прислала размеры, просит три варианта',src:'wa',task:'Отправить расчёт '+CB,ago:'20 мин назад'},
  {id:2,st:0,name:'Денис',what:'Угловая кухня',sz:'3,1 и 2,0 м',src:'avito',task:'Позвонить '+CB,ago:'1 ч назад'},
- {id:3,st:1,name:'Ольга',what:'Прихожая и шкаф-купе',sz:'2,4 м',src:'vk',task:'Замер в четверг, 11:00',ago:'вчера'},
+ {id:3,st:1,name:'Василиса',what:'Прихожая и шкаф-купе',sz:'2,4 м',src:'vk',task:'Замер в четверг, 11:00',ago:'вчера'},
  {id:4,st:2,name:'Семья Беловых',what:'Кухня до потолка, МДФ',sz:'3,4 м',budT:'варианты от 240 до 330 тыс.',bud:240,src:'rec',note:'Пришли от соседей',task:'Отправить 3D-проект и три варианта',ago:'2 дня назад'},
- {id:5,st:3,name:'Артём',what:'Тумба в ванную',sz:'90 см',budT:'договор на 46 тыс.',bud:46,src:'bot',task:'Подписать договор',ago:'4 дня назад'},
- {id:6,st:4,name:'Наталья',what:'Кухня и два шкафа',sz:'2,8 м',budT:'договор на 390 тыс.',bud:390,src:'site',task:'Монтаж в субботу, 10:00',ago:'неделю назад'},
+ {id:5,st:3,name:'Мирон',what:'Тумба в ванную',sz:'90 см',budT:'договор на 46 тыс.',bud:46,src:'bot',task:'Подписать договор',ago:'4 дня назад'},
+ {id:6,st:4,name:'Элина',what:'Кухня и два шкафа',sz:'2,8 м',budT:'договор на 390 тыс.',bud:390,src:'site',task:'Монтаж в субботу, 10:00',ago:'неделю назад'},
  {id:7,st:5,name:'Сергей',what:'Кухня 2021 года',note:'Отрегулировать петли, проверить направляющие',src:'rec',task:'Позвонить, предложить сервис',ago:'5 лет с нами'}];
 let uid=100,boardVis=false,queued=null,mine=0;const kb=$('#kb');
 const money=t=>t>=1000?(t/1000).toFixed(2).replace(/0+$/,'').replace(/\.$/,'').replace('.',',')+' млн':num(t)+' тыс.';
@@ -967,7 +967,7 @@ kb.addEventListener('dragstart',e=>{const cc=e.target.closest('.lead-c');if(!cc)
 kb.addEventListener('dragend',()=>$$('.lead-c.drag,.col.over',kb).forEach(x=>x.classList.remove('drag','over')));
 kb.addEventListener('dragover',e=>{const cc=e.target.closest('.col');if(!cc)return;e.preventDefault();$$('.col.over',kb).forEach(x=>x!==cc&&x.classList.remove('over'));cc.classList.add('over')});
 kb.addEventListener('drop',e=>{const cc=e.target.closest('.col');if(!cc)return;e.preventDefault();cc.classList.remove('over');move(e.dataTransfer.getData('text/plain'),+cc.dataset.st)});
-const EX=[{name:'Марина',what:'Шкаф в нишу, прислала фото',sz:'ниша 157,3 см',src:'wa',task:'Отправить три варианта '+CB},{name:'Павел',what:'Кухня, верх до потолка',sz:'3,6 м',src:'vk',task:'Позвонить '+CB},{name:'Светлана',what:'Стол и полка для кота',src:'avito',note:'Хочет рабочее место у окна',task:'Позвонить '+CB},{name:'Алексей',what:'Шкаф в ванную',sz:'70 см',src:'rec',task:'Позвонить '+CB}];
+const EX=[{name:'Марина',what:'Шкаф в нишу, прислала фото',sz:'ниша 157,3 см',src:'wa',task:'Отправить три варианта '+CB},{name:'Савелий',what:'Кухня, верх до потолка',sz:'3,6 м',src:'vk',task:'Позвонить '+CB},{name:'Светлана',what:'Стол и полка для кота',src:'avito',note:'Хочет рабочее место у окна',task:'Позвонить '+CB},{name:'Демид',what:'Шкаф в ванную',sz:'70 см',src:'rec',task:'Позвонить '+CB}];
 const SRCT={wa:'Новая заявка из WhatsApp',vk:'Новая заявка из ВКонтакте',avito:'Новая заявка с Авито',bot:'Новая заявка от бота',site:'Новая заявка с сайта',rec:'Новая заявка по рекомендации'};let exI=0;
 $('#demoLead').onclick=()=>{const x=EX[exI++%EX.length];upsert(null,{...x,ago:'только что',isNew:true,st:0},SRCT[x.src],x.name+', '+x.what.toLowerCase());$('#demoLead').textContent='Показать ещё одну'};
 draw();
