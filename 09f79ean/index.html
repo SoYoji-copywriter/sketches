@@ -23,19 +23,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vollkorn:ital,wght@0,500;0,600;0,700;1,500&family=Raleway:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="img/mu01.webp">
-<link rel="preload" as="image" href="img/mu03.webp">
+<link rel="preload" as="image" href="img/mu10.webp">
+<link rel="preload" as="image" href="img/mu15.webp">
 <style>
 :root{
   --sky:#eef1f4;--wall:#e1e5e8;--seam:#d0d6da;--tq:#5cc6c0;--tq2:#1d7f7a;--tq3:#e3f4f3;
-  --lamp:#ffc866;--oak:#c9b89f;--ink:#2c3136;--ink2:#5b636a;--line:#d6dbdf;--card:#fff;
+  --lamp:#ffc866;--oak:#c9b89f;--ink:#2c3136;--ink2:#4b535a;--line:#d6dbdf;--card:#fff;
   --dsp:"Vollkorn",Georgia,serif;--txt:"Raleway",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --r:14px;--wrap:1200px;--hd:58px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--hd) + 12px)}
-body{background:#fff;color:var(--ink);font:400 17px/1.55 var(--txt);font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{background:#fff;color:var(--ink);font:500 17px/1.55 var(--txt);font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 img{display:block;max-width:100%}
 a{color:inherit}
 button,input{font:inherit;color:inherit}
@@ -45,7 +45,7 @@ h1,h2,h3{font-family:var(--dsp);font-weight:600;line-height:1.05;text-wrap:balan
 h2{font-size:clamp(34px,5.4vw,60px);letter-spacing:-.01em}
 h2 em{font-style:normal;font-weight:inherit;color:inherit}
 #raboty h2 em{font-style:italic;font-weight:500;color:var(--tq2)}
-.sub{color:var(--ink2);max-width:620px;margin-top:14px;text-wrap:pretty}
+.sub{color:var(--ink);max-width:620px;margin-top:14px;text-wrap:pretty}
 .rub{font-style:normal;font-family:var(--txt)}
 .nw{white-space:nowrap}
 .sec{padding:84px 0}
@@ -78,63 +78,78 @@ h2 em{font-style:normal;font-weight:inherit;color:inherit}
 @media(min-width:1000px){.nav{display:flex}.hdr .btn{display:inline-flex}}
 
 /* ===== дом: первый экран и сцена ===== */
-.house{position:relative;background:linear-gradient(#d9e6f0 0,#e8eff5 360px,#f1f4f6 70%,#e9edf0 100%);padding-top:22px;overflow-x:clip}
-.cloud{position:absolute;border-radius:50%;background:#fff;filter:blur(18px);opacity:.75;pointer-events:none}
+.house{position:relative;--dk:0;background:var(--skyc,#e6eef4);padding:22px 0 16px;overflow-x:clip}
+.house::before{content:"";position:absolute;inset:0 0 auto;height:420px;background:linear-gradient(#d6e4ef,rgba(214,228,239,0));opacity:calc(1 - var(--dk));pointer-events:none}
+.cloud{position:absolute;border-radius:50%;background:#fff;filter:blur(18px);opacity:calc(.75 - var(--dk) * .6);pointer-events:none}
 .street{position:relative;display:flex;flex-direction:column;align-items:center;padding:0 12px}
 @media(min-width:1180px){.street{display:grid;grid-template-columns:minmax(0,860px) 300px;gap:44px;justify-content:center;align-items:start;padding:0 20px}}
 .bld{position:relative;width:100%;max-width:860px;
-  background-color:var(--wall);
-  background-image:linear-gradient(var(--seam) 1px,transparent 1px),linear-gradient(90deg,var(--seam) 1px,transparent 1px);
-  background-size:96px 64px;background-position:-1px -1px;
-  box-shadow:inset -16px 0 0 rgba(44,49,54,.045),inset 16px 0 0 rgba(255,255,255,.35),0 30px 60px -40px rgba(44,49,54,.4)}
+  background-color:#e7e9ea;
+  background-image:linear-gradient(90deg,rgba(150,160,168,.3) 1px,transparent 1px),linear-gradient(rgba(150,160,168,.24) 1px,transparent 1px),linear-gradient(100deg,rgba(255,255,255,.35),rgba(255,255,255,0) 40%,rgba(255,255,255,.18) 70%,rgba(255,255,255,0));
+  background-size:33.333% 100%,100% 340px,100% 100%;background-position:-1px 0,0 -1px,0 0;
+  box-shadow:inset -18px 0 0 rgba(44,49,54,.05),inset 18px 0 0 rgba(255,255,255,.4),0 30px 60px -40px rgba(44,49,54,.4)}
+@media(max-width:699px){.bld{background-size:50% 100%,100% 300px,100% 100%}}
 .bld::before{content:"";position:absolute;left:-8px;right:-8px;top:-10px;height:12px;background:#cdd3d7;border-radius:3px 3px 0 0;box-shadow:0 2px 0 #bfc6cb}
-.roof{text-align:center;padding:30px 16px 6px}
+.dusk{position:absolute;inset:0;background:var(--skyc,#e6eef4);mix-blend-mode:multiply;opacity:calc(var(--dk) * .62);pointer-events:none;z-index:0}
+.roof,.wins,.fin{position:relative;z-index:1}
+.roof{text-align:center;padding:30px 16px 0}
 .sign{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;background:var(--tq);color:#fff;border-radius:50%;padding:18px 44px 16px;border:3px solid #fff;box-shadow:0 0 0 1px rgba(44,49,54,.14),0 14px 30px -14px rgba(29,127,122,.8)}
 .sign::before{content:"";position:absolute;left:50%;top:-22px;width:3px;height:20px;margin-left:-1.5px;background:#9aa3a9}
-.sign h1{font-size:clamp(46px,9vw,78px);line-height:.92;font-weight:600;letter-spacing:.005em}
+.sign h1{font-size:clamp(44px,8.6vw,74px);line-height:.92;font-weight:600;letter-spacing:.005em}
 .sign small{font-size:12px;letter-spacing:.02em;margin-top:4px;opacity:.95}
-.band{display:block;width:max-content;margin:14px auto 0;background:var(--ink);border-radius:4px;padding:7px 20px 9px;box-shadow:0 8px 16px -10px rgba(0,0,0,.6)}
-.band span{font:600 clamp(22px,3.6vw,30px)/1 var(--dsp);background:linear-gradient(90deg,#ffd166,#ff9b85 22%,#fff3c4 40%,#9fe3d9 58%,#c7f08f 76%,#ffd166);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{max-width:540px;margin:16px auto 0;font-size:16.5px;color:var(--ink);text-wrap:balance}
+.slg{margin-top:10px;font:600 clamp(20px,2.6vw,26px)/1.2 var(--dsp);color:var(--ink)}
+.plq{grid-column:1/-1;text-align:center;margin:-14px 0 6px}
+.lead{max-width:540px;margin:0 auto;font-size:16.5px;color:var(--ink);text-wrap:balance}
 .cta{display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap}
-.rate{display:inline-block;margin-top:12px;font-size:13.5px;color:var(--ink2);text-decoration:none;border-bottom:1px dashed #aab2b8}
+.rate{display:inline-block;margin-top:12px;font-size:13.5px;color:var(--ink);text-decoration:none;border-bottom:1px dashed #9aa3a9}
 .rate b{color:var(--ink)}
 @media(max-width:699px){
   .roof{padding-top:26px}
-  .sign{padding:14px 34px 12px}
-  .lead{font-size:15.5px;margin-top:12px}
-  .cta{flex-wrap:nowrap;margin-top:14px}
+  .sign{padding:13px 32px 11px}
+  .slg{margin-top:8px}
+  .plq{margin:-10px 0 4px}
+  .lead{font-size:15.5px}
+  .cta{flex-wrap:nowrap;margin-top:12px}
   .cta .btn{flex:1 1 0;padding:0 8px;font-size:15px;min-height:48px}
   .rate{margin-top:10px}
 }
 
-.wins{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 22px;padding:26px 18px 34px}
-@media(min-width:700px){.wins{grid-template-columns:repeat(3,minmax(0,1fr));gap:62px 50px;padding:36px 54px 46px}}
+.wins{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:58px 26px;padding:18px 20px 64px}
+@media(min-width:700px){.wins{grid-template-columns:repeat(3,minmax(0,1fr));gap:76px 56px;padding:28px 58px 80px}}
 .win{position:relative;--p:0}
-.win::before{content:"";position:absolute;left:-26%;right:-26%;top:100%;height:96px;margin-top:2px;background:radial-gradient(50% 70% at 50% 0,rgba(255,186,72,.85),rgba(255,200,102,.25) 45%,rgba(255,200,102,0) 100%);opacity:var(--p);pointer-events:none}
-.win::after{content:"";position:absolute;left:-9px;right:-9px;bottom:-11px;height:8px;background:#f4f5f6;border-radius:2px;box-shadow:0 3px 4px -1px rgba(44,49,54,.22)}
-.win button{position:relative;display:block;width:100%;aspect-ratio:1/1.08;overflow:hidden;border:7px solid #fbfbfa;border-radius:2px;background:#8e9ba5;box-shadow:0 0 0 1px #c2c9ce,inset 0 0 0 1px rgba(0,0,0,.18),0 8px 16px -10px rgba(44,49,54,.5);-webkit-tap-highlight-color:transparent}
-.win img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.win .sh{position:absolute;inset:0;background:#2e3c48;opacity:calc((1 - var(--p)) * .4)}
-.win .gl{position:absolute;inset:0;background:linear-gradient(152deg,rgba(226,235,243,.7) 0 30%,rgba(208,220,231,.6) 38%,rgba(222,231,239,.66) 56%,rgba(214,225,235,.62) 100%);opacity:calc((1 - var(--p)) * .45)}
-.win .lt{position:absolute;inset:0;box-shadow:inset 0 0 28px 5px rgba(255,200,102,.7);background:radial-gradient(120% 90% at 50% 0,rgba(255,214,140,.26),transparent 62%);opacity:var(--p)}
-.win .zm{position:absolute;right:6px;bottom:6px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.88);display:grid;place-items:center;opacity:var(--p);box-shadow:0 2px 6px rgba(0,0,0,.2)}
-.win .zm svg{width:14px;height:14px}
-@media(hover:hover){.win button:hover{box-shadow:0 0 0 1px #c2c9ce,0 0 0 4px rgba(92,198,192,.5),0 8px 16px -10px rgba(44,49,54,.5)}}
+.win::before{content:"";position:absolute;left:-30%;right:-30%;top:100%;height:90px;margin-top:4px;background:radial-gradient(50% 70% at 50% 0,rgba(255,186,72,.8),rgba(255,200,102,.22) 45%,rgba(255,200,102,0) 100%);opacity:var(--p);pointer-events:none}
+.win::after{content:"";position:absolute;left:-10px;right:-10px;top:100%;height:9px;background:linear-gradient(#fafafa,#e7e9ea);border-radius:2px;box-shadow:0 4px 5px -2px rgba(44,49,54,.3)}
+.wb{position:relative;display:block;width:100%;padding:6px;background:linear-gradient(#aeb6bc,#cfd4d8 35%,#dde1e4);border-radius:2px;-webkit-tap-highlight-color:transparent}
+.fr{position:relative;display:block;aspect-ratio:3/4;overflow:hidden;border:6px solid #fbfbfa;background:#8e9ba5;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.fr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fr .sh{position:absolute;inset:0;background:#26333f;opacity:calc((1 - var(--p)) * (.26 + var(--dk) * .3))}
+.fr .gl{position:absolute;inset:0;background:radial-gradient(70% 45% at 22% 12%,rgba(255,255,255,.55),rgba(255,255,255,0) 70%),linear-gradient(180deg,rgba(214,229,242,.78) 0%,rgba(172,194,214,.55) 55%,rgba(132,154,176,.5) 100%);opacity:calc((1 - var(--p)) * .62)}
+.fr .lt{position:absolute;inset:0;box-shadow:inset 0 0 26px 5px rgba(255,196,92,.7);background:radial-gradient(120% 90% at 50% 0,rgba(255,214,140,.24),transparent 62%);opacity:var(--p)}
+.fr .mul{position:absolute;inset:0;pointer-events:none}
+.fr .mul::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:#fbfbfa;box-shadow:1px 0 2px rgba(0,0,0,.18)}
+.fr .mul::after{content:"";position:absolute;left:50%;right:0;top:24%;height:4px;background:#fbfbfa;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.fr .dp{position:absolute;inset:0;box-shadow:inset 0 6px 8px -4px rgba(0,0,0,.38),inset 5px 0 6px -5px rgba(0,0,0,.22);pointer-events:none}
+.wb .zm{position:absolute;right:12px;bottom:12px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;opacity:var(--p);box-shadow:0 2px 6px rgba(0,0,0,.2);z-index:2}
+.wb .zm svg{width:14px;height:14px}
+.wtag{position:absolute;left:50%;top:100%;margin-top:20px;transform:translate(-50%,calc((1 - var(--p)) * 6px));white-space:nowrap;font-size:12.5px;font-weight:600;background:#fff6df;color:var(--ink);border:1px solid #f1d38f;border-radius:999px;padding:2px 10px;opacity:var(--p);pointer-events:none;z-index:2}
+@media(max-width:699px){.fr .mul::before{width:3px;margin-left:-1.5px}.fr .mul::after{height:3px}.wtag{font-size:11.5px;margin-top:18px}}
+@media(hover:hover){.wb:hover{box-shadow:0 0 0 3px rgba(92,198,192,.55)}}
+.spark{position:absolute;left:0;top:0;width:0;height:0;z-index:3;pointer-events:none;opacity:0}
+.spark i{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,#fffaf0 0 24%,#ffd27a 46%,rgba(255,190,80,0) 72%);box-shadow:0 0 26px 12px rgba(255,190,80,.6);will-change:transform}
+.spark i+i{width:16px;height:16px;left:-8px;top:-8px;box-shadow:0 0 14px 6px rgba(255,196,92,.45);opacity:.6}
+.spark i+i+i{opacity:.38}.spark i+i+i+i{opacity:.2}
 
-.gnd{position:relative;display:flex;align-items:flex-end;gap:16px;padding:22px 18px 0;background:#cfd5d9;background-image:linear-gradient(90deg,rgba(255,255,255,.18) 1px,transparent 1px);background-size:96px 100%;border-top:6px solid #bfc6cb}
-.door{flex:none;width:64px;height:112px;background:linear-gradient(90deg,#3a4147,#2c3136);border:4px solid #f4f5f6;border-bottom:0;position:relative}
-.door::before{content:"";position:absolute;inset:8px 8px 34px;background:linear-gradient(160deg,#cfdde6,#9fb3c0 60%,#c4d3dc)}
-.door::after{content:"";position:absolute;right:8px;top:56px;width:3px;height:18px;background:#c9b89f}
-.gnd-t{padding-bottom:18px;font-size:14.5px;line-height:1.45}
-.gnd-t b{display:block;font:600 21px/1.15 var(--dsp)}
-.gnd-t a{color:var(--tq2);font-weight:600}
-.gnd::after{content:"";position:absolute;left:-12px;right:-12px;bottom:-16px;height:16px;background:linear-gradient(#b4bcc1,#c9cfd3)}
-.house{padding-bottom:16px}
+.fin{margin:0;border-top:6px solid #bfc6cb}
+.fin img{width:100%;height:auto;aspect-ratio:1440/696;object-fit:cover}
+@media(max-width:699px){.fin img{aspect-ratio:4/3.4;object-position:58% 40%}}
+.fin figcaption{position:absolute;left:0;right:0;bottom:0;padding:48px 18px 16px;background:linear-gradient(rgba(14,18,26,0),rgba(14,18,26,.82));color:#eef1f4;font-size:14.5px;line-height:1.45}
+.fin figcaption b{display:block;font:600 22px/1.15 var(--dsp);color:#fff}
+.fin figcaption a{color:#bfeeea;font-weight:600}
+.fin::after{content:"";position:absolute;left:-12px;right:-12px;bottom:-16px;height:16px;background:linear-gradient(#8f979d,#a9b0b5)}
 
 .who{position:relative;z-index:6}
 .who h2{font-size:30px}
-.who .wp{font-size:15px;color:var(--ink2);margin-top:10px}
+.who .wp{font-size:15px;color:var(--ink);margin-top:10px}
 .cnt{margin-top:16px;font-size:14px;color:var(--ink2)}
 .cnt b{font:700 28px/1 var(--dsp);color:var(--ink);margin-right:4px}
 .cnt i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--lamp);box-shadow:0 0 10px 2px rgba(255,200,102,.8);margin-right:8px;font-style:normal}
@@ -242,7 +257,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .steps li::after{content:"";position:absolute;left:19px;top:34px;bottom:6px;width:2px;background:repeating-linear-gradient(var(--seam) 0 6px,transparent 6px 10px)}
 .steps li:last-child::after{display:none}
 .steps h3{font-size:25px;margin-bottom:6px}
-.steps p{color:var(--ink2);font-size:15.5px}
+.steps p{color:var(--ink);font-size:15.5px}
 .steps q{display:block;margin-top:10px;font-size:15px;color:var(--ink);quotes:"«" "»";font-style:italic}
 .steps cite{display:block;font-style:normal;font-size:13px;color:var(--ink2);margin-top:4px}
 @media(min-width:1000px){
@@ -329,11 +344,9 @@ form.f{display:grid;gap:16px}
 .ct{padding:74px 0}
 .ct-g{display:grid;gap:30px}
 @media(min-width:1000px){.ct-g{grid-template-columns:1fr 1fr;gap:60px;align-items:start}}
-.ct dl{display:grid;grid-template-columns:auto 1fr;gap:12px 20px;font-size:16px;margin-top:22px}
+.ct dl{display:grid;grid-template-columns:auto 1fr;gap:12px 20px;font-size:16px}
 .ct dt{color:var(--ink2)}
 .ct-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.ct figure img{border-radius:12px;width:100%;height:auto}
-.ct figcaption{font-size:13.5px;color:var(--ink2);margin-top:8px}
 footer{background:var(--ink);color:#b8bfc4;font-size:14px;padding:28px 0 110px}
 footer p+p{margin-top:6px}
 
@@ -394,25 +407,21 @@ body.chat-open .fab,body.in-house .fab,body.in-calc .fab{transform:translateY(90
   <span class="cloud" style="width:200px;height:60px;left:62%;top:20px;opacity:.5"></span>
   <div class="street">
     <div class="bld" id="bld">
+      <span class="dusk" aria-hidden="true"></span>
       <div class="roof">
         <div class="sign"><h1>Мурами</h1><small>создавая уют с нами</small></div>
-        <span class="band"><span>Кухни &amp; шкафы</span></span>
-        <p class="lead">Шкафы-купе, прихожие и кухни по вашим размерам. К нам приходят по совету соседей.</p>
-        <div class="cta">
-          <a class="btn btn-a" href="#raschet">Рассчитать купе</a>
-          <a class="btn btn-o" href="#zapis">Записаться на замер</a>
-        </div>
-        <a class="rate" href="https://2gis.ru/krasnoyarsk/firm/70000001065484730/tab/reviews" target="_blank" rel="noopener"><b>5,0</b> в 2ГИС, 79 оценок, 71 отзыв</a>
+        <p class="slg">Кухни &amp; шкафы</p>
       </div>
       <ol class="wins" id="wins"></ol>
-      <div class="gnd">
-        <span class="door" aria-hidden="true"></span>
-        <div class="gnd-t"><b>Салон «Мурами»</b>пр. 60 лет образования СССР, 26а, Солнечный.<br>Ежедневно с 10:00 до 19:00, в воскресенье по записи. <a href="https://2gis.ru/krasnoyarsk/firm/70000001065484730" target="_blank" rel="noopener">Как пройти</a></div>
-      </div>
+      <div class="spark" id="spark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <figure class="fin" id="fin">
+        <img src="img/mu39.webp" width="1440" height="696" alt="Вход в салон «Мурами» вечером: овальная вывеска и «Кухни &amp; шкафы»" loading="lazy">
+        <figcaption><b>Салон «Мурами» вечером</b>пр. 60 лет образования СССР, 26а, Солнечный. Ежедневно с 10:00 до 19:00, в воскресенье по записи. <a href="https://2gis.ru/krasnoyarsk/firm/70000001065484730" target="_blank" rel="noopener">Как пройти</a></figcaption>
+      </figure>
     </div>
     <aside class="who" id="who" aria-live="polite">
       <h2>В окнах работы «Мурами»</h2>
-      <p class="wp">Листайте вниз: окна загораются по одному. Нажмите на окно, чтобы рассмотреть шкаф или кухню и прочитать отзыв.</p>
+      <p class="wp">Листайте вниз: свет переходит от окна к окну, как совет от соседа к соседу. Нажмите на окно, чтобы рассмотреть работу и прочитать отзыв.</p>
       <p class="cnt"><i></i><b id="litN">3</b>окна горят из 12</p>
       <div class="tags" id="tags"></div>
       <div class="wq" id="wq">
@@ -544,18 +553,17 @@ body.chat-open .fab,body.in-house .fab,body.in-calc .fab{transform:translateY(90
     <div>
       <span class="eyebrow">Контакты</span>
       <h2>«Мурами», Красноярск</h2>
-      <dl>
-        <dt>Салон</dt><dd>пр. 60 лет образования СССР, 26а, Солнечный, Советский район</dd>
-        <dt>Часы</dt><dd>ежедневно с 10:00 до 19:00, в воскресенье по предварительной записи</dd>
-        <dt>Филиалы</dt><dd>2 филиала, оба адреса в 2ГИС</dd>
-        <dt>Связь</dt><dd>сообщения группы ВКонтакте и Max</dd>
-      </dl>
       <div class="ct-links">
         <a class="btn btn-a" href="https://vk.ru/murami_krsk" target="_blank" rel="noopener">Написать в ВК</a>
         <a class="btn btn-o" href="https://2gis.ru/krasnoyarsk/firm/70000001065484730" target="_blank" rel="noopener">Открыть в 2ГИС</a>
       </div>
     </div>
-    <figure><img src="img/mu39.webp" width="700" height="433" alt="Вход в салон «Мурами» вечером: вывеска «Кухни и шкафы»" loading="lazy"><figcaption>Вход в салон вечером: овальная вывеска и «Кухни &amp; шкафы».</figcaption></figure>
+    <dl>
+      <dt>Салон</dt><dd>пр. 60 лет образования СССР, 26а, Солнечный, Советский район</dd>
+      <dt>Часы</dt><dd>ежедневно с 10:00 до 19:00, в воскресенье по предварительной записи</dd>
+      <dt>Филиалы</dt><dd>2 филиала, оба адреса в 2ГИС</dd>
+      <dt>Связь</dt><dd>сообщения группы ВКонтакте и Max</dd>
+    </dl>
   </div>
 </section>
 </main>
@@ -616,47 +624,69 @@ const PH={
 
 /* ================= окна дома ================= */
 /* отзывы дословно из 2ГИС; к фото не привязаны, в лайтбоксе подписано «из отзывов» */
+const Q={
+ drug:{t:'привёл друг',s:'По совету друга заказал встроенный кухонный гарнитур.',f:'По совету друга заказал встроенный кухонный гарнитур. … Он в идеальном состоянии, за время пользования ничего не нарушилось.',a:'Валерий Пригожин, май 2024'},
+ syn:{t:'привёл сын',s:'О Мурами я узнала от сына.',f:'О Мурами я узнала от сына. Он заказывал там шкаф-купе, а после набор мебели в прихожую. Мне очень понравилось качество исполнения, материалы и отношение к заказчику.',a:'Нина Сизых, март 2024'},
+ sos:{t:'привели соседи',s:'Мы пришли в Мурами по рекомендациям своих соседей.',f:'Мы пришли в Мурами по рекомендациям своих соседей, у одних мы увидели качественное исполнение шкафа в спальне, у других кухонный гарнитур и шкафы в коридоре. Мы придирчивы, очень придирчивы. Поэтому пошли только туда, где видели результат воочию.',a:'Надежда Караева, август 2024'},
+ sem:{t:'вернулась через 7 лет',s:'Когда-то, 7 лет назад, делала кухню у этой же компании. … В этом году сделали шкафы и стенку.',f:'Когда-то, 7 лет назад, делала кухню у этой же компании. Очень довольна. В этом году сделали шкафы и стенку.',a:'Мария Эльберг, май 2024'},
+ brat:{t:'привёл брат',s:'Брат заказывал себе двери купе в гардеробную… когда мне понадобился шкаф, обратился в эту компанию.',f:'Брат заказывал себе двери купе в гардеробную, ему сделали все хорошо и когда мне понадобился шкаф обратился в эту компанию. Сделали всё четко в срок.',a:'Фарходжон Дехконбоев, июнь 2025'},
+ kv2:{t:'вторая квартира',s:'Заказываю уже второй раз в разных квартирах и всегда в восторге!',f:'Заказываю уже второй раз в разных квартирах и всегда в восторге! Не только красиво, но и качественно делают. Первой кухней пользуемся уже 3 года и без нареканий, всё как новая!',a:'Марина Пантелеева, январь 2026'},
+ l10:{t:'больше десяти лет',s:'Более десяти лет пользуюсь их услугами и всегда довольна!',f:'Более десяти лет пользуюсь их услугами и всегда довольна! В этот раз заказ шкафа оформила дистанционно.',a:'Оксана Галстян, февраль 2025'},
+ zn:{t:'советует знакомым',s:'Буду советовать вас всем своим знакомым.',f:'С данной фирмой уже была знакома, и решила дальше сотрудничать, ведь там работают ответственные люди. … Буду советовать вас всем своим знакомым.',a:'Катя-Катерина Лаврова, февраль 2024'}};
 const WIN=[
- ['mu01','50% 50%',{t:'привёл друг',s:'По совету друга заказал встроенный кухонный гарнитур.',f:'По совету друга заказал встроенный кухонный гарнитур. … Он в идеальном состоянии, за время пользования ничего не нарушилось.',a:'Валерий Пригожин, май 2024'}],
- ['mu03','50% 50%',{t:'привёл сын',s:'О Мурами я узнала от сына.',f:'О Мурами я узнала от сына. Он заказывал там шкаф-купе, а после набор мебели в прихожую. Мне очень понравилось качество исполнения, материалы и отношение к заказчику.',a:'Нина Сизых, март 2024'}],
- ['mu10','50% 45%',null],
- ['mu15','50% 50%',{t:'привели соседи',s:'Мы пришли в Мурами по рекомендациям своих соседей.',f:'Мы пришли в Мурами по рекомендациям своих соседей, у одних мы увидели качественное исполнение шкафа в спальне, у других кухонный гарнитур и шкафы в коридоре. Мы придирчивы, очень придирчивы. Поэтому пошли только туда, где видели результат воочию.',a:'Надежда Караева, август 2024'}],
- ['mu106','45% 50%',{t:'вернулась через 7 лет',s:'Когда-то, 7 лет назад, делала кухню у этой же компании. … В этом году сделали шкафы и стенку.',f:'Когда-то, 7 лет назад, делала кухню у этой же компании. Очень довольна. В этом году сделали шкафы и стенку.',a:'Мария Эльберг, май 2024'}],
- ['mu19','50% 40%',{t:'привёл брат',s:'Брат заказывал себе двери купе в гардеробную… когда мне понадобился шкаф, обратился в эту компанию.',f:'Брат заказывал себе двери купе в гардеробную, ему сделали все хорошо и когда мне понадобился шкаф обратился в эту компанию. Сделали всё четко в срок.',a:'Фарходжон Дехконбоев, июнь 2025'}],
- ['mu16','50% 50%',{t:'вторая квартира',s:'Заказываю уже второй раз в разных квартирах и всегда в восторге!',f:'Заказываю уже второй раз в разных квартирах и всегда в восторге! Не только красиво, но и качественно делают. Первой кухней пользуемся уже 3 года и без нареканий, всё как новая!',a:'Марина Пантелеева, январь 2026'}],
- ['mu113','50% 50%',{t:'больше десяти лет',s:'Более десяти лет пользуюсь их услугами и всегда довольна!',f:'Более десяти лет пользуюсь их услугами и всегда довольна! В этот раз заказ шкафа оформила дистанционно.',a:'Оксана Галстян, февраль 2025'}],
- ['mu130','50% 50%',null],
- ['mu14','40% 50%',{t:'советует знакомым',s:'Буду советовать вас всем своим знакомым.',f:'С данной фирмой уже была знакома, и решила дальше сотрудничать, ведь там работают ответственные люди. … Буду советовать вас всем своим знакомым.',a:'Катя-Катерина Лаврова, февраль 2024'}],
- ['mu29','55% 50%',null],
- ['mu24','50% 45%',null]];
+ ['mu10','50% 50%',Q.drug],['mu15','50% 50%',Q.syn],['mu14','45% 50%',null],
+ ['mu03','50% 50%',Q.sos],['mu106','38% 50%',Q.sem],['mu19','50% 40%',Q.brat],
+ ['mu16','50% 50%',Q.kv2],['mu113','50% 50%',Q.l10],['mu01','32% 50%',Q.zn],
+ ['mu130','50% 50%',null],['mu29','55% 50%',null],['mu24','50% 45%',null]];
 const winsEl=$('#wins');
-winsEl.innerHTML=WIN.map(([k,pos],i)=>`<li class="win"><button type="button" data-w="${i}" aria-label="Окно ${i+1}: ${esc(PH[k][2])}"><img src="img/${k}.webp" width="${PH[k][0]}" height="${PH[k][1]}" alt="${esc(PH[k][2])}" style="object-position:${pos}"${i>2?' loading="lazy"':''}><span class="sh"></span><span class="gl"></span><span class="lt"></span><span class="zm"><svg viewBox="0 0 16 16" fill="none" stroke="#2c3136" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg></span></button></li>`).join('');
-const wins=$$('.win',winsEl);
+const plq=`<li class="plq"><p class="lead">Шкафы-купе, прихожие и кухни по вашим размерам. К нам приходят по совету соседей.</p><div class="cta"><a class="btn btn-a" href="#raschet">Рассчитать купе</a><a class="btn btn-o" href="#zapis">Записаться на замер</a></div><a class="rate" href="https://2gis.ru/krasnoyarsk/firm/70000001065484730/tab/reviews" target="_blank" rel="noopener"><b>5,0</b> в 2ГИС, 79 оценок, 71 отзыв</a></li>`;
+const winHTML=([k,pos,q],i)=>`<li class="win"><button class="wb" type="button" data-w="${i}" aria-label="Окно ${i+1}: ${esc(PH[k][2])}"><span class="fr"><img src="img/${k}.webp" width="${PH[k][0]}" height="${PH[k][1]}" alt="${esc(PH[k][2])}" style="object-position:${pos}"${i>2?' loading="lazy"':''}><span class="sh"></span><span class="gl"></span><span class="lt"></span><span class="dp"></span><span class="mul"></span></span><span class="zm"><svg viewBox="0 0 16 16" fill="none" stroke="#2c3136" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg></span></button>${q?`<span class="wtag">${q.t}</span>`:''}</li>`;
+let wins=[],NC=0;
+function build(){const nc=innerWidth>=700?3:2;if(nc===NC)return;NC=nc;
+  winsEl.innerHTML=WIN.map((w,i)=>(i===nc?plq:'')+winHTML(w,i)).join('');wins=$$('.win',winsEl);P=[]}
 $('#tags').innerHTML=WIN.map((w,i)=>w[2]?`<span data-i="${i}">${w[2].t}</span>`:'').join('');
-const tagEls=$$('#tags span');
-let tops=[],cols=[],first=0,P=[],curQ=-2,whoOn=false;
-function measure(){const sy=scrollY;tops=wins.map(w=>w.getBoundingClientRect().top+sy);first=tops[0];
-  let rowTop=null,c=0;cols=tops.map(t=>{if(rowTop===null||Math.abs(t-rowTop)>4){rowTop=t;c=0}else c++;return c});upd()}
+const tagEls=$$('#tags span'),house=$('#top'),bld=$('#bld'),spark=$('#spark'),sparkI=$$('#spark i'),fin=$('#fin');
+let tops=[],C=[],P=[],curQ=-2,whoOn=false,base=0,step=1,hTop=0,hH=1,finTop=0;
+function measure(){build();const who=$('#who');who.style.marginTop=innerWidth<1180?(-who.offsetHeight)+'px':'';const sy=scrollY,br=bld.getBoundingClientRect();
+  tops=wins.map(w=>w.getBoundingClientRect().top+sy);
+  C=wins.map(w=>{const r=w.querySelector('.wb').getBoundingClientRect();return[r.left-br.left+r.width/2,r.top-br.top+r.height/2]});
+  const R=wins.length>2*NC?tops[2*NC]-tops[NC]:tops[NC]-tops[0];step=R/NC;base=tops[NC];
+  const hr=house.getBoundingClientRect();hTop=hr.top+sy;hH=hr.height;finTop=fin.getBoundingClientRect().top+sy;upd()}
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const SKY=[[238,241,244],[241,216,198],[85,96,122]];
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 function setQ(i){if(i===curQ)return;curQ=i;const wq=$('#wq'),w=i>=0?WIN[i][2]:null;
-  const fill=()=>{$('#wqT').textContent=w?w.t:'кто привёл';$('#wqQ').textContent=w?w.s:'Листайте вниз: окна загораются по одному.';$('#wqC').textContent=w?w.a:'';$('#wqMore').hidden=!w;$('#wqMore').dataset.w=i};
+  const fill=()=>{$('#wqT').textContent=w?w.t:'кто привёл';$('#wqQ').textContent=w?w.s:'Листайте вниз: свет переходит от окна к окну.';$('#wqC').textContent=w?w.a:'';$('#wqMore').hidden=!w;$('#wqMore').dataset.w=i};
   if(RM||!wq.textContent.trim()){fill();return}
   wq.classList.add('fade');clearTimeout(setQ.t);setQ.t=setTimeout(()=>{fill();wq.classList.remove('fade')},180)}
-function upd(){const vh=innerHeight,sy=scrollY;let lit=0,last=-1,anyNext=false;
-  wins.forEach((w,i)=>{let p=Math.abs(tops[i]-first)<4?1:clamp((sy+vh*.8-tops[i]-cols[i]*vh*.07)/(vh*.32));
-    if(p!==P[i]){P[i]=p;w.style.setProperty('--p',p.toFixed(3))}
-    if(p>.6){lit++;if(WIN[i][2])last=i}
-    if(p>.02&&Math.abs(tops[i]-first)>=4)anyNext=true});
+function upd(){const vh=innerHeight,sy=scrollY,n=wins.length;let lit=0,last=-1;
+  const g=(sy+vh*.6-base)/step;
+  for(let k=0;k<n;k++){const p=k<NC?1:clamp((g-(k-NC)-.5)/.45);
+    if(p!==P[k]){P[k]=p;wins[k].style.setProperty('--p',p.toFixed(3))}
+    if(p>.6){lit++;if(WIN[k][2])last=k}}
+  /* искра: от последнего горящего окна к следующему, 1 в 1 с прокруткой */
+  const j=Math.floor(g),k=j+NC,t=g-j;
+  if(g>0&&k<n&&k>0){const a=C[k-1],b=C[k],sameRow=Math.abs(a[1]-b[1])<4;
+    const cx=(a[0]+b[0])/2,cy=sameRow?a[1]-40:(a[1]+b[1])/2;
+    const at=u=>{u=ease(clamp(u));const m=1-u;return[m*m*a[0]+2*m*u*cx+u*u*b[0],m*m*a[1]+2*m*u*cy+u*u*b[1]]};
+    const u=t/.6;sparkI.forEach((el,i)=>{const q=at(u-i*.06);el.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px)`});
+    spark.style.opacity=(t<.06?t/.06:t>.55?Math.max(0,(.72-t)/.17):1).toFixed(3)}
+  else spark.style.opacity=0;
+  /* день в сумерки */
+  const G=clamp((sy-hTop)/Math.max(1,hH-vh)),dk=clamp((G-.2)/.8);
+  const c=dk<.5?mix(SKY[0],SKY[1],dk*2):mix(SKY[1],SKY[2],(dk-.5)*2);
+  house.style.setProperty('--skyc',`rgb(${c})`);house.style.setProperty('--dk',dk.toFixed(3));
   $('#litN').textContent=lit;
-  tagEls.forEach(t=>t.classList.toggle('on',P[+t.dataset.i]>.6));
+  tagEls.forEach(el=>el.classList.toggle('on',P[+el.dataset.i]>.6));
   setQ(last);
-  const hb=$('#top').getBoundingClientRect().bottom;
-  const on=anyNext&&hb>vh*.55;if(on!==whoOn){whoOn=on;$('#who').classList.toggle('show',on)}
+  const hb=hTop+hH-sy,ft=finTop-sy;
+  const on=g>0&&ft>vh*.82;if(on!==whoOn){whoOn=on;$('#who').classList.toggle('show',on)}
   document.body.classList.toggle('in-house',hb>vh*.4);
   $('.hdr').classList.toggle('solid',sy>8)}
 let tick=false;addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(()=>{tick=false;upd()})}},{passive:true});
 addEventListener('resize',measure);addEventListener('load',measure);
 measure();if(document.fonts)document.fonts.ready.then(measure);
-new ResizeObserver(()=>measure()).observe($('#bld'));
+new ResizeObserver(()=>measure()).observe(bld);
 
 /* ================= лайтбокс ================= */
 const lb=$('#lb'),lbIn=$('#lbIn');
@@ -666,7 +696,7 @@ function lbOpen(k,rv){const p=PH[k];
   lb.classList.add('open');document.body.style.overflow='hidden';$('#lbX').focus({preventScroll:true})}
 function lbClose(){if(!lb.classList.contains('open'))return;lb.classList.remove('open');document.body.style.overflow=''}
 $('#lbX').onclick=lbClose;lb.addEventListener('click',e=>{if(e.target===lb)lbClose()});
-winsEl.addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(!b)return;const w=WIN[+b.dataset.w];lbOpen(w[0],w[2])});
+winsEl.addEventListener('click',e=>{const b=e.target.closest('.wb[data-w]');if(!b)return;const w=WIN[+b.dataset.w];lbOpen(w[0],w[2])});
 $('#wqMore').onclick=()=>{const i=+$('#wqMore').dataset.w;if(i>=0)lbOpen(WIN[i][0],WIN[i][2])};
 
 /* ================= работы ================= */
