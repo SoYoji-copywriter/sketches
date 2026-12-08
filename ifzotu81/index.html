@@ -78,8 +78,18 @@ h2 i{font-style:normal;font-weight:inherit;color:inherit}
 
 /* ================= первый экран ================= */
 .hero{position:relative}
-.hero-ph{position:relative;height:53svh;min-height:330px;overflow:hidden;background:#ddd8cc}
-.hero-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+.hero-ph{position:relative;height:53svh;min-height:330px;overflow:hidden;background:#ddd8cc;container-type:size}
+/* примерка цвета: фото, маска фасадов и слои смешивания в одном боксе с пропорцией картинки */
+.kit{position:absolute;left:50%;top:50%;width:max(100cqw,calc(100cqh * var(--arn)));aspect-ratio:var(--ar);transform:translate(-50%,-50%);isolation:isolate;--ar:900/1062;--arn:.8475;--mk:url(img/hero-m-mask.webp);--ph:url(img/hero-m.webp)}
+.kit picture,.kit img,.kit2 img{display:block;width:100%;height:100%}
+.tl,.gl{position:absolute;inset:0;pointer-events:none;-webkit-mask:var(--mk) 0 0/100% 100% no-repeat;mask:var(--mk) 0 0/100% 100% no-repeat}
+.tl.orig{background:var(--ph) 0 0/100% 100% no-repeat}
+.tl.rev{transition:clip-path .5s cubic-bezier(.3,.7,.2,1)}
+.gl{background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%) no-repeat;background-size:60% 100%;background-position:-80% 0;opacity:0}
+.gl.go{animation:glare .9s ease-out}
+@keyframes glare{0%{opacity:1;background-position:-80% 0}100%{opacity:1;background-position:180% 0}}
+.try{position:absolute;z-index:2;right:10px;bottom:44px;background:rgba(255,255,255,.93);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:.76rem;font-weight:700;line-height:1.25;max-width:64%;box-shadow:0 6px 16px -8px rgba(20,30,20,.5)}
+.pl[aria-pressed=true] i{outline:2px solid var(--ink);outline-offset:3px}
 .plate{position:absolute;z-index:3;left:14px;top:14px;background:var(--lime);color:var(--ink);padding:12px 16px 13px 14px;border-radius:4px;box-shadow:0 14px 30px -16px rgba(20,30,20,.55);display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center}
 .plate svg{width:40px;height:40px;grid-row:1/3}
 .plate h1{font-size:2.2rem;line-height:.95}
@@ -91,7 +101,8 @@ h2 i{font-style:normal;font-weight:inherit;color:inherit}
 .pl span{display:none;font-size:.82rem;font-weight:700;line-height:1.2}
 .pl:active i{transform:translateY(2px)}
 @media(hover:hover) and (pointer:fine){.pl:hover i{transform:translateY(-4px)}}
-.sw-cap{font-size:.84rem;color:var(--mute);margin-top:8px}
+.sw-q{font-size:.84rem;color:var(--ink2);margin-top:10px;line-height:1.35}
+.sw-q b{color:var(--ink)}
 .hero-t{padding:16px var(--side) 0}
 .hero-t p{font-size:1.06rem;line-height:1.45;max-width:46ch;text-wrap:pretty}
 .hero-b{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
@@ -99,7 +110,8 @@ h2 i{font-style:normal;font-weight:inherit;color:inherit}
 @media(max-width:899px){.hero-b{flex-wrap:nowrap;gap:8px}.hero-b .btn{padding:0 12px;flex:1 1 auto;font-size:.95rem}}
 @media(min-width:900px){
   .hero-ph{height:calc(100svh - var(--hh) - 120px);min-height:540px;max-height:980px}
-  .hero-ph img{object-position:50% 45%}
+  .kit{--ar:1440/1031;--arn:1.3967;--mk:url(img/hero-d-mask.webp);--ph:url(img/hero-d.webp);top:45%;transform:translate(-50%,-45%)}
+  .try{right:max(40px,calc((100vw - 1240px)/2 + 18px));top:24px;bottom:auto;font-size:.84rem;padding:6px 13px}
   .plate{position:static;padding:18px 26px 20px 20px;gap:0 18px;border-radius:4px 4px 0 0;box-shadow:none}
   .plate svg{width:58px;height:58px}
   .plate h1{font-size:3.6rem}
@@ -112,13 +124,13 @@ h2 i{font-style:normal;font-weight:inherit;color:inherit}
   .sw6{width:600px;max-width:none;gap:12px}
   .pl span{display:block;color:var(--ink);white-space:nowrap}
   .pl i{box-shadow:inset 0 0 0 6px rgba(255,255,255,.16),inset 0 0 0 7px rgba(0,0,0,.08),inset 0 0 0 13px rgba(0,0,0,0),inset 0 0 0 14px rgba(255,255,255,.22),0 16px 26px -12px rgba(20,30,20,.6),0 0 0 1px rgba(0,0,0,.06)}
-  .sw-cap{display:none}
-  .hero{margin-bottom:90px}
+  .sw-q{position:absolute;right:0;top:100%;width:600px;text-align:right;margin-top:8px}
+  .hero{margin-bottom:118px}
 }
 @media(max-width:899px){.hero-card{display:contents}}
 
 /* ================= сцена: покрасочный цех ================= */
-.ceh{position:relative;height:380svh;background:linear-gradient(#f5f6f4,#eceee9)}
+.ceh{position:relative;height:460svh;background:linear-gradient(#f5f6f4,#eceee9)}
 .stage{position:sticky;top:var(--hh);height:calc(100svh - var(--hh));display:grid;grid-template-rows:auto minmax(0,1fr) 222px;padding:14px var(--side) 10px;max-width:1240px;margin:0 auto;gap:10px}
 .st-top h2{font-size:1.7rem}
 .segs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px}
@@ -126,14 +138,17 @@ h2 i{font-style:normal;font-weight:inherit;color:inherit}
 .seg i{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0)}
 .st-name{display:flex;justify-content:space-between;align-items:baseline;margin-top:7px;font-size:.86rem;color:var(--mute)}
 .st-name b{color:var(--ink);font-size:.95rem}
-.fac-w{display:grid;place-items:center;min-height:0;position:relative}
-.fac{position:relative;height:100%;max-height:100%;aspect-ratio:4/7;max-width:100%;border-radius:3px;overflow:hidden;box-shadow:0 30px 50px -28px rgba(30,35,25,.55),0 2px 4px rgba(30,35,25,.12);--a:-12%;--b:0%}
+.fac-w{display:grid;place-items:center;min-height:0;position:relative;container-type:size}
+.fac{position:relative;z-index:2;width:min(100cqw,calc(100cqh * 4 / 7));height:min(100cqh,calc(100cqw * 7 / 4));transform-origin:50% 50%;border-radius:3px;overflow:hidden;box-shadow:0 30px 50px -28px rgba(30,35,25,.55),0 2px 4px rgba(30,35,25,.12);--a:-12%;--b:0%}
 .fac>*{position:absolute;inset:0}
 .mdf{background:linear-gradient(180deg,#b9a07f 0%,#b39a78 45%,#ab9272 100%)}
 .prev{background:var(--prev,transparent);opacity:0}
 .paint{background-color:var(--paint);background-image:linear-gradient(165deg,rgba(255,255,255,.17),rgba(255,255,255,0) 45%,rgba(0,0,0,.07));-webkit-mask-image:linear-gradient(180deg,#000 var(--a),transparent var(--b));mask-image:linear-gradient(180deg,#000 var(--a),transparent var(--b))}
 .wet{background-color:var(--paint);filter:brightness(.86) saturate(1.1);-webkit-mask-image:linear-gradient(180deg,transparent calc(var(--a) - 16%),#000 var(--a),transparent var(--b));mask-image:linear-gradient(180deg,transparent calc(var(--a) - 16%),#000 var(--a),transparent var(--b));opacity:0}
 .mill{width:100%;height:100%}
+.kit2{position:absolute;inset:0;margin:auto;width:min(100cqw,calc(100cqh * .8475));height:min(100cqh,calc(100cqw / .8475));border-radius:3px;overflow:hidden;isolation:isolate;opacity:0;--mk:url(img/hero-m-mask.webp);--ph:url(img/hero-m.webp);--ka:-14%;--kb:0%;box-shadow:0 30px 50px -28px rgba(30,35,25,.55)}
+.kit2 .tl.grad{-webkit-mask:var(--mk) 0 0/100% 100% no-repeat,linear-gradient(180deg,#000 var(--ka),transparent var(--kb)) 0 0/100% 100% no-repeat;-webkit-mask-composite:source-in;mask:var(--mk) 0 0/100% 100% no-repeat,linear-gradient(180deg,#000 var(--ka),transparent var(--kb)) 0 0/100% 100% no-repeat;mask-composite:intersect}
+.kit2 .try{bottom:auto;top:10px;right:10px;max-width:80%}
 .sheen{left:-60%;right:auto;width:60%;background:linear-gradient(100deg,transparent 15%,rgba(255,255,255,.5) 50%,transparent 85%);opacity:0;will-change:transform}
 .gv path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .gv .sh{stroke:rgba(0,0,0,.3);stroke-width:6}
@@ -422,14 +437,18 @@ footer p+p{margin-top:6px}
 <main>
 <section class="hero" id="top">
   <div class="hero-ph">
-    <picture>
-      <source media="(min-width:900px)" srcset="img/hero-d.webp" width="1440" height="1031">
-      <img src="img/hero-m.webp" width="900" height="1062" alt="Угловая кухня Интерьера: сливочные фасады с фрезерованной рамкой, встроенный духовой шкаф, подсветка" fetchpriority="high">
-    </picture>
+    <div class="kit" id="kit">
+      <picture>
+        <source media="(min-width:900px)" srcset="img/hero-d.webp" width="1440" height="1031">
+        <img src="img/hero-m.webp" width="900" height="1062" alt="Угловая кухня Интерьера: сливочные фасады с фрезерованной рамкой, встроенный духовой шкаф, подсветка" fetchpriority="high">
+      </picture>
+      <div class="gl"></div>
+    </div>
+    <p class="try" id="try" aria-live="polite">Их кухня из карточки 2ГИС, цвет как есть</p>
   </div>
   <div class="swr">
     <div class="sw6" id="heroSw"></div>
-    <p class="sw-cap">Шесть выкрасов: нажмите, и фасад покрасится в этот цвет</p>
+    <p class="sw-q">«…цвет получился <b>один в один с тумбой</b>». Анастасия Созонова, июль 2026</p>
   </div>
   <div class="hero-card">
     <div class="plate"><svg aria-hidden="true"><use href="#komod"/></svg><h1>Интерьер</h1><p>производство индивидуальной мебели</p></div>
@@ -466,13 +485,14 @@ footer p+p{margin-top:6px}
         </svg>
         <div class="sheen"></div>
       </div>
+      <div class="kit2" id="kit2" aria-hidden="true"><img src="img/hero-m.webp" width="900" height="1062" alt="" loading="lazy"><div class="gl"></div><p class="try">Примерка цвета на фото из карточки 2ГИС</p></div>
     </div>
     <div class="st-bot">
       <div class="cap" id="cap"><p id="capT"><b>Заготовка МДФ</b>Ровная плита без рельефа. Прокрутите дальше: на ней появится фрезеровка, потом краска.</p>
-        <blockquote><span class="full">«Была приятно удивлена, что компания запустила свой покрасочный цех. Выбор образцов с выкрасами просто огромный, не надо заморачиваться с выбором по RAL, все трендовые цвета можно посмотреть сразу на образцах.»</span><span class="short">«Была приятно удивлена, что компания запустила свой покрасочный цех. … все трендовые цвета можно посмотреть сразу на образцах.»</span><cite>Снежана Жихарева, сентябрь 2026</cite></blockquote></div>
+        <blockquote id="capQ"><span class="full">«Была приятно удивлена, что компания запустила свой покрасочный цех. Выбор образцов с выкрасами просто огромный, не надо заморачиваться с выбором по RAL, все трендовые цвета можно посмотреть сразу на образцах.»</span><span class="short">«Была приятно удивлена, что компания запустила свой покрасочный цех. … все трендовые цвета можно посмотреть сразу на образцах.»</span><cite>Снежана Жихарева, сентябрь 2026</cite></blockquote></div>
       <div class="pick" id="pick">
         <div class="pk-row"><div class="pk-c" id="pkC" role="group" aria-label="Цвет"></div></div>
-        <div class="pk-n" id="pkN">Сливочный<small>названия цветов условные, точный выкрас подбирают по образцам</small></div>
+        <div class="pk-n" id="pkN">Шалфей<small>названия цветов условные, точный выкрас подбирают по образцам</small></div>
         <div class="chips pk-m" id="pkM" role="group" aria-label="Фрезеровка"></div>
         <div class="pk-b"><button class="btn btn-a sm" type="button" id="pkGo">Хочу такой фасад</button><button class="btn btn-o sm" type="button" id="pkSee">В работе</button></div>
       </div>
@@ -526,7 +546,7 @@ footer p+p{margin-top:6px}
   <div class="wrap">
     <div class="rv-h"><h2>Отзывы</h2><p class="rv-s"><b>5,0</b>49 оценок в 2ГИС</p></div>
     <div class="rv-g">
-      <blockquote class="big" style="--c:#c3b3a1"><p>«Так же был изготовлен прекрасный вместительный шкаф в санузел, <mark>цвет получился один в один с тумбой</mark>.»</p><cite><b>Анастасия Созонова</b>, июль 2026</cite></blockquote>
+      <blockquote class="big" style="--c:#8f9a8c"><p>«Столешница радует, <mark>фасады крашеные не прихотливые в уходе</mark>, протер и не остается разводов.»</p><cite><b>Юлия Боровик</b>, сентябрь 2025</cite></blockquote>
       <blockquote style="--c:#e6dcc4"><p>«Спасибо за внимательный подход, мебель изготовили в стиль спального гарнитура, максимально похоже сделали всю фрезеровку, подобрали фурнитуру.»</p><cite><b>Elena Zykova</b>, о комоде, июнь 2022</cite></blockquote>
       <blockquote style="--c:#8f9a8c"><p>«Качество материалов и исполнения на высоте: фурнитура надёжная, покраска фасадов отличная, цвет точно соответствует образцу.»</p><cite><b>Юлия Листратова</b>, февраль 2026</cite></blockquote>
       <blockquote style="--c:#33524a"><p>«У родственников увидела новую гардеробную, ванную комнату, детскую и шкафы в спальню… Часто интересуются по поводу контактов производителя, и отмечают качество и „как из Pinterest“.»</p><cite><b>Аленочка Машканцева</b>, март 2026</cite></blockquote>
@@ -639,12 +659,26 @@ const PAINT=[
  {k:'hvoya',n:'Хвоя',c:'#33524a',ph:['k84','k88']}];
 const MILL=[['flat','Гладкий'],['frame','Рамка'],['neo','Неоклассика']];
 const MILLD={flat:[],frame:['M58 58H342V642H58Z'],neo:['M46 46H354V654H46Z','M98 78H302A20 20 0 0 0 322 98V602A20 20 0 0 0 302 622H98A20 20 0 0 0 78 602V98A20 20 0 0 0 98 78Z']};
-const F={paint:'cream',mill:'frame',picked:false};
+const F={paint:'sage',mill:'frame',picked:false};
 const pc=k=>PAINT.find(p=>p.k===k);
 
 /* ================= сцена: заготовка, фрезер, краска, блик ================= */
 const sec=$('#ceh'),stage=$('#stage'),fac=$('#fac'),grv=$('#grv'),bit=$('#bit'),bitR=$('#bitR'),sheen=$('.sheen',fac),wet=$('.wet',fac),prevL=$('.prev',fac);
-const segI=$$('.seg i'),capEl=$('#cap'),pick=$('#pick');
+const segI=$$('.seg i'),capEl=$('#cap'),pick=$('#pick'),kit2=$('#kit2');
+/* примерка цвета на фото: слои под маской фасадов (mix-blend-mode), смена цвета кругом от нажатой планшетки */
+const MUL={capp:.35,sage:.45,rose:.15,hvoya:.75};
+function layersFor(k){const p=pc(k);if(k==='cream')return[{orig:1}];if(k==='white')return[{bg:'#808080',bl:'saturation',op:.8},{bg:'#ffffff',bl:'screen',op:.12}];
+  const L=[{bg:p.c,bl:'color',op:1}];if(MUL[k])L.push({bg:p.c,bl:'multiply',op:MUL[k]});return L}
+function Painter(box,grad){let cur=[];const gl=$('.gl',box);
+  return{paint(k,ox,oy){const els=layersFor(k).map(l=>{const d=document.createElement('div');d.className='tl'+(l.orig?' orig':'')+(grad?' grad':'');
+      if(!l.orig){d.style.background=l.bg;d.style.mixBlendMode=l.bl;d.style.opacity=l.op}box.insertBefore(d,gl);return d});
+    const old=cur;cur=els;
+    if(RM||ox==null){old.forEach(e=>e.remove());return}
+    const r=box.getBoundingClientRect(),x=ox-r.left,y=oy-r.top,R=Math.hypot(Math.max(x,r.width-x),Math.max(y,r.height-y))+4;
+    els.forEach(e=>e.style.clipPath=`circle(0px at ${x.toFixed(0)}px ${y.toFixed(0)}px)`);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>els.forEach(e=>{e.classList.add('rev');e.style.clipPath=`circle(${R.toFixed(0)}px at ${x.toFixed(0)}px ${y.toFixed(0)}px)`})));
+    setTimeout(()=>{old.forEach(e=>e.remove());els.forEach(e=>{e.classList.remove('rev');e.style.clipPath=''});gl.classList.remove('go');void gl.offsetWidth;gl.classList.add('go')},540)}}}
+const heroP=Painter($('#kit'),false),kitP=Painter(kit2,true);
 let G=[];
 function buildMill(kind){grv.innerHTML=MILLD[kind].map(d=>`<g class="gv"><path class="sh" d="${d}" transform="translate(1.8 1.8)" pathLength="1"/><path class="co" d="${d}" pathLength="1"/><path class="hi" d="${d}" transform="translate(-1.3 -1.3)" pathLength="1"/></g>`).join('');
   G=$$('.gv',grv).map(g=>{const ps=$$('path',g);ps.forEach(p=>{p.style.strokeDasharray='1 1'});return{ps,co:ps[1],L:ps[1].getTotalLength()}})}
@@ -654,10 +688,11 @@ function setMillP(m){const tot=G.reduce((a,g)=>a+g.L,0)||1;let d=m*tot,pos=null;
 const STEPS=[
  ['Заготовка МДФ','Ровная плита без рельефа. Прокрутите дальше: на ней появится фрезеровка, потом краска.'],
  ['Фрезеровка','Фрезер проходит по контуру и оставляет рамку. Такие фасады у Интерьера и на кухне с первого экрана.'],
- ['Покраска','Краска ложится сверху вниз. Цвет выбирают в цехе по готовым выкрасам.'],
- ['Готовый фасад','Рельеф ловит свет. Ещё немного вниз, и можно выбрать свой цвет и фрезеровку.']];
+ ['Покраска','Краска ложится сверху вниз, по рельефу проходит блик. Цвет выбирают в цехе по готовым выкрасам.'],
+ ['Примерка на кухне','Тот же выкрас на их кухне с фото из карточки 2ГИС. Это примерка цвета на фото, а не покрашенная кухня.']];
+const QZ=$('#capQ').innerHTML,QS='«Так же был изготовлен прекрасный вместительный шкаф в санузел, цвет получился один в один с тумбой.»<cite>Анастасия Созонова, июль 2026</cite>';
 let P=0,A=null,lastStep=-1;
-function vals(){let m=cl((P-.1)/.3),pp=cl((P-.42)/.34),s=cl((P-.78)/.12),c=cl((P-.9)/.05);
+function vals(){let m=cl((P-.06)/.16),pp=cl((P-.22)/.16),s=cl((P-.38)/.07),c=cl((P-.9)/.05);
   if(A){const k=cl((performance.now()-A.t0)/A.dur),e=ease(k);if(A.type==='paint'){pp=e;s=k<1?0:1}else m=e}
   return{m,pp,s,c}}
 function render(){const v=vals();
@@ -666,9 +701,14 @@ function render(){const v=vals();
   wet.style.opacity=v.pp>0&&v.pp<1?1:0;
   prevL.style.opacity=A&&A.type==='paint'?1:0;
   sheen.style.opacity=v.s>0&&v.s<1?1:0;sheen.style.transform=`translateX(${(v.s*270).toFixed(1)}%)`;
-  const segs=[cl(P/.1),v.m,v.pp,v.s];segI.forEach((x,i)=>x.style.transform=`scaleX(${A?1:segs[i]})`);
-  const st=A?3:P<.1?0:P<.42?1:P<.78?2:3;
-  if(st!==lastStep){lastStep=st;$('#stName').textContent=STEPS[st][0];$('#stNum').textContent=(st+1)+' из 4';$('#capT').innerHTML=`<b>${STEPS[st][0]}</b>${STEPS[st][1]}`}
+  /* дверка уходит в угол образцом, под ней их кухня; краска идёт по фасадам сверху вниз 1 в 1 с прокруткой */
+  const kk=cl((P-.45)/.07),kp=cl((P-.52)/.34);
+  kit2.style.opacity=kk.toFixed(3);const ka=kp*116-14;kit2.style.setProperty('--ka',ka.toFixed(2)+'%');kit2.style.setProperty('--kb',(ka+14).toFixed(2)+'%');
+  if(kk>0){const sc=.3,dw=fac.offsetWidth,dh=fac.offsetHeight,tx=(kit2.offsetLeft+12+dw*sc/2)-(fac.offsetLeft+dw/2),ty=(kit2.offsetTop+kit2.offsetHeight-12-dh*sc/2)-(fac.offsetTop+dh/2);
+    fac.style.transform=`translate(${(tx*kk).toFixed(1)}px,${(ty*kk).toFixed(1)}px) scale(${(1-(1-sc)*kk).toFixed(4)})`}else fac.style.transform='';
+  const segs=[cl(P/.06),v.m,cl(v.pp*.8+v.s*.2),kp];segI.forEach((x,i)=>x.style.transform=`scaleX(${A?1:segs[i]})`);
+  const st=A?3:P<.06?0:P<.22?1:P<.45?2:3;
+  if(st!==lastStep){lastStep=st;$('#stName').textContent=STEPS[st][0];$('#stNum').textContent=(st+1)+' из 4';$('#capT').innerHTML=`<b>${STEPS[st][0]}</b>${STEPS[st][1]}`;$('#capQ').innerHTML=st===3?QS:QZ}
   capEl.style.opacity=(1-v.c).toFixed(3);capEl.style.visibility=v.c>=1?'hidden':'visible';
   pick.style.opacity=v.c.toFixed(3);pick.classList.toggle('on',v.c>.5)}
 function sceneP(){const tot=sec.offsetHeight-stage.offsetHeight;if(tot<=0)return 1;return cl((hh()-sec.getBoundingClientRect().top)/tot)}
@@ -677,19 +717,22 @@ if(RM){sec.classList.add('rm');P=1}
 addEventListener('scroll',onS,{passive:true});addEventListener('resize',onS);
 function anim(type,dur){A={type,t0:performance.now(),dur};if(RM){A=null;render();return}
   const tick=()=>{render();if(A&&performance.now()-A.t0<A.dur)requestAnimationFrame(tick);else{A=null;render()}};requestAnimationFrame(tick)}
-function setPaint(k,animate){const old=pc(F.paint).c;F.paint=k;const p=pc(k);fac.style.setProperty('--prev',old);fac.style.setProperty('--paint',p.c);
+function setPaint(k,animate,ox,oy){const old=pc(F.paint).c;F.paint=k;const p=pc(k);fac.style.setProperty('--prev',old);fac.style.setProperty('--paint',p.c);
   $$('#pkC button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));$('#pkN').innerHTML=`${esc(p.n)}<small>названия цветов условные, точный выкрас подбирают по образцам</small>`;
+  kitP.paint(k,ox,oy);
   if(animate)anim('paint',750);else render()}
 function setMill(k,animate){F.mill=k;buildMill(k);$$('#pkM .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k));if(animate)anim('mill',700);else render()}
 $('#pkC').innerHTML=PAINT.map(p=>`<button type="button" data-k="${p.k}" style="--c:${p.c}" aria-label="${p.n}" aria-pressed="${p.k===F.paint}"></button>`).join('');
-$('#pkC').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.k===F.paint)return;F.picked=true;setPaint(b.dataset.k,true)});
+$('#pkC').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.k===F.paint)return;F.picked=true;const r=b.getBoundingClientRect();setPaint(b.dataset.k,true,r.left+r.width/2,r.top+r.height/2)});
 $('#pkM').innerHTML=MILL.map(([k,n])=>`<button type="button" class="chip" data-v="${k}" aria-pressed="${k===F.mill}">${n}</button>`).join('');
 $('#pkM').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||b.dataset.v===F.mill)return;F.picked=true;setMill(b.dataset.v,true)});
-fac.style.setProperty('--paint',pc(F.paint).c);buildMill(F.mill);P=RM?1:sceneP();render();
-/* планшетки на первом экране: цвет и к концу сцены */
-$('#heroSw').innerHTML=PAINT.map(p=>`<button type="button" class="pl" data-k="${p.k}" style="--c:${p.c}" aria-label="Покрасить фасад: ${p.n}"><i></i><span>${p.n}</span></button>`).join('');
-$('#heroSw').addEventListener('click',e=>{const b=e.target.closest('.pl');if(!b)return;F.picked=true;setPaint(b.dataset.k,false);
-  const y=sec.getBoundingClientRect().top+scrollY-hh()+(RM?0:sec.offsetHeight-stage.offsetHeight);scrollTo({top:y,behavior:RM?'auto':'smooth'})});
+fac.style.setProperty('--paint',pc(F.paint).c);kitP.paint(F.paint);buildMill(F.mill);P=RM?1:sceneP();render();
+/* планшетки на первом экране: примеряют цвет на их кухне прямо здесь */
+let heroK='cream';
+$('#heroSw').innerHTML=PAINT.map(p=>`<button type="button" class="pl" data-k="${p.k}" style="--c:${p.c}" aria-label="Примерить цвет: ${p.n}" aria-pressed="${p.k==='cream'}"><i></i><span>${p.n}</span></button>`).join('');
+$('#heroSw').addEventListener('click',e=>{const b=e.target.closest('.pl');if(!b||b.dataset.k===heroK)return;heroK=b.dataset.k;
+  $$('#heroSw .pl').forEach(x=>x.setAttribute('aria-pressed',x===b));const r=$('i',b).getBoundingClientRect();heroP.paint(heroK,r.left+r.width/2,r.top+r.height/2);
+  $('#try').textContent=heroK==='cream'?'Их кухня из карточки 2ГИС, цвет как есть':'Примерка цвета на фото из карточки: '+pc(heroK).n.toLowerCase()});
 
 /* ================= работы ================= */
 /* подписи: только то, что видно на фото (data.md) */
