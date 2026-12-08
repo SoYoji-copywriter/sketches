@@ -78,29 +78,26 @@ h2 em{font-style:normal;color:var(--oak)}
 /* ================= первый экран: три полосы ================= */
 .hero{position:relative;height:calc(100svh - var(--hh) - 30px);min-height:560px;max-height:1100px;overflow:hidden;background:var(--bg2)}
 .strips{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:#fff}
-.strips img{width:100%;height:100%;object-fit:cover}
-.strips .s1{object-position:58% 50%}.strips .s2{object-position:38% 50%}.strips .s3{object-position:52% 50%}
-.band{position:absolute;left:0;right:0;top:20%;background:rgba(255,255,255,.95);padding:18px var(--side) 18px;box-shadow:0 18px 40px -24px rgba(42,46,51,.45)}
+.strips{overflow:hidden}
+.strips img{width:100%;height:146%;align-self:end;object-fit:cover}
+.strips .s1{object-position:58% 92%}.strips .s2{object-position:40% 92%}.strips .s3{object-position:56% 92%}
+.band{position:absolute;left:0;right:0;top:0;background:rgba(255,255,255,.92);padding:12px var(--side) 13px;box-shadow:0 14px 30px -22px rgba(42,46,51,.45)}
 .band .in{max-width:1240px;margin:0 auto}
-.band h1{font-size:clamp(3.1rem,15.5vw,8.4rem);font-weight:600;line-height:.9;letter-spacing:-.025em;color:var(--gr)}
+.band h1{font-size:clamp(2.6rem,12vw,6.6rem);font-weight:600;line-height:.92;letter-spacing:-.025em;color:var(--gr);white-space:nowrap}
 .band h1 span{color:var(--oak)}
-.band p{font-size:1.05rem;line-height:1.4;color:var(--ink2);max-width:40ch;margin-top:12px;text-wrap:pretty}
+.band p{font-size:.98rem;line-height:1.36;color:var(--ink2);max-width:40ch;margin-top:7px;text-wrap:pretty}
 .hbar{position:absolute;left:0;right:0;bottom:0;padding:14px var(--side) 16px;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.92) 34%)}
 .hbar .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
 .hbar .btn-o{background:rgba(255,255,255,.85)}
 .hr{font-size:.88rem;color:var(--ink2);margin-left:auto}
 .hr b{font:600 1rem var(--head);color:var(--ink)}
-@media(max-width:699px){.hr{display:none}.hbar{padding-top:40px}.hbar .btn{flex:1 1 auto;padding:0 14px}
-  .band{top:0}
-  .strips{overflow:hidden}
-  .strips img{align-self:end;height:132%}
-  .strips .s1{object-position:58% 80%}.strips .s2{object-position:38% 85%}.strips .s3{object-position:52% 75%}}
-@media(min-width:1800px){.band h1{font-size:10rem}.band p{font-size:1.3rem}}
+@media(max-width:699px){.hr{display:none}.hbar{padding-top:40px}.hbar .btn{flex:1 1 auto;padding:0 14px}}
+@media(min-width:1800px){.band h1{font-size:7.6rem}.band p{font-size:1.25rem}}
 @media(min-width:900px){
-  .strips .s1{object-position:58% 72%}.strips .s2{object-position:38% 80%}.strips .s3{object-position:52% 70%}
-  .band{top:24%;padding:28px 40px}
+  .strips img{height:150%}
+  .band{padding:18px 40px 18px}
   .band .in{display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:end}
-  .band p{margin:0 0 8px;font-size:1.15rem}
+  .band p{margin:0 0 6px;font-size:1.12rem}
   .hbar{padding:22px 40px 26px}
 }
 
@@ -158,21 +155,67 @@ h2 em{font-style:normal;color:var(--oak)}
   .vs-foot{margin-top:28px;min-height:150px}
 }
 
-/* ================= калькулятор ================= */
-.calc{background:var(--bg2);padding:72px 0 64px}
-.calc-h .sub b{color:var(--ink)}
-.cg{display:grid;gap:18px;margin-top:24px}
-.k3{position:relative;aspect-ratio:4/3.2;border-radius:var(--r);overflow:hidden;background:#e6e8e7}
+/* ================= «Встало всё» в 3D и калькулятор: один canvas ================= */
+#vstaloSvg{display:none}.no3d #vstaloSvg{display:block}.no3d .vc-steps{display:none}
+.vc{background:var(--bg);position:relative}
+.vc-g{padding-top:0}
+.vc-l{position:sticky;top:var(--hh);z-index:4;height:44svh;margin:0 calc(-1 * var(--side));background:#e9eaea}
+.no3d .vc-l{position:relative;top:auto}
+.k3{position:relative;height:100%;overflow:hidden;background:#e6e8e7}
 .k3 canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s ease;touch-action:pan-y}
 .k3.gl canvas{opacity:1}
 .k3 .fb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .5s ease}
 .k3.gl .fb{opacity:0}
+.k3-top{position:absolute;left:10px;right:10px;top:10px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;pointer-events:none;opacity:0;transition:opacity .4s}
+.k3.gl .k3-top{opacity:1}
+.k3-ic{display:flex;gap:4px;background:rgba(255,255,255,.92);border-radius:6px;padding:6px 7px}
+.k3-ic span{display:grid;place-items:center;width:30px;height:30px}
+.k3-ic svg{height:26px;width:auto;max-width:30px;opacity:.22;filter:grayscale(1);transition:opacity .3s ease,filter .3s ease}
+.k3-ic span.on svg{opacity:1;filter:none}
+.k3-cnt{background:rgba(255,255,255,.92);border-radius:6px;padding:5px 10px 6px;text-align:right;line-height:1.1}
+.k3-cnt b{display:block;font:600 1.55rem/1 var(--head);color:var(--gr);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.k3-cnt>span{font-size:.76rem;color:var(--mute)}
+.k3-cnt b i{font:600 .62em var(--body);font-style:normal;color:var(--mute);margin-left:5px;letter-spacing:0}
+.k3-cnt.all b{color:var(--oak)}
 .k3-h{position:absolute;left:10px;bottom:10px;font-size:.78rem;background:rgba(255,255,255,.9);padding:5px 9px;border-radius:4px;color:var(--ink2);opacity:0;transition:opacity .4s}
 .k3.gl .k3-h{opacity:1}
+.in-scene .k3.gl .k3-h{opacity:0}
 .k3-fbn{position:absolute;left:10px;right:10px;bottom:10px;font-size:.82rem;background:rgba(255,255,255,.93);padding:7px 10px;border-radius:5px}
 .k3.gl .k3-fbn{display:none}
-.k3-warn{position:absolute;left:10px;right:10px;top:10px;font-size:.84rem;background:var(--gr);color:#fff;padding:8px 11px;border-radius:5px;opacity:0;transform:translateY(-6px);transition:opacity .3s ease,transform .3s var(--ease-out);pointer-events:none}
+.k3-warn{position:absolute;left:10px;right:10px;bottom:10px;font-size:.84rem;background:var(--gr);color:#fff;padding:8px 11px;border-radius:5px;opacity:0;transform:translateY(6px);transition:opacity .3s ease,transform .3s var(--ease-out);pointer-events:none}
 .k3-warn.show{opacity:1;transform:none}
+.vc-steps{position:relative}
+.stp{min-height:29svh;padding:22px 0 18px;border-top:1px solid var(--line);opacity:.4;transition:opacity .3s ease}
+.stp:first-child{border-top:0}
+.stp.on,.stp.st0{opacity:1}
+.stp h2{font-size:clamp(2rem,8.6vw,3.6rem)}
+.stp h2+p{margin-top:8px;color:var(--ink2)}
+.stp h3{font-size:1.4rem;display:flex;align-items:baseline;gap:10px}
+.stp .n{font:600 1em/1 var(--head);color:var(--oak)}
+.stp p{color:var(--ink2);margin-top:4px}
+.stE{min-height:46svh}
+.vs-q{border-left:3px solid var(--oak);padding:2px 0 2px 12px;font-size:.98rem;line-height:1.42}
+.vs-q cite{display:block;font-style:normal;font-size:.82rem;color:var(--mute);margin-top:6px}
+.vs-q cite b{color:var(--ink);font-weight:650}
+.snk{display:block;width:100%;max-width:340px;margin:16px 0 6px;overflow:visible}
+.stE>p{font-size:.92rem}
+.calc{background:var(--bg2);margin:24px calc(-1 * var(--side)) 0;padding:34px var(--side) 56px;scroll-margin-top:calc(var(--hh) + 44svh)}
+.calc-h .sub b{color:var(--ink)}
+.calc .ctrl{margin-top:22px}
+@media(min-width:960px){
+  .vc-g{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;align-items:start;padding-top:40px}
+  .vc-l{top:calc(var(--hh) + 20px);height:calc(100vh - var(--hh) - 40px);max-height:860px;margin:0;border-radius:var(--r);overflow:hidden}
+  .k3-top{left:16px;right:16px;top:16px}
+  .k3-ic span{width:40px;height:40px}.k3-ic svg{height:36px;max-width:40px}
+  .k3-cnt{padding:8px 14px 9px}.k3-cnt b{font-size:2.4rem}.k3-cnt>span{font-size:.86rem}
+  .stp{min-height:62vh;padding:36px 0}
+  .stp.st0{padding-top:0;min-height:56vh}
+  .stp h3{font-size:1.9rem}
+  .stp p{font-size:1.08rem;max-width:30em}
+  .stE{min-height:70vh}
+  .calc{margin:40px 0 100px;padding:36px 32px 34px;border-radius:var(--r);scroll-margin-top:calc(var(--hh) + 20px)}
+  .price .btn{width:auto}
+}
 .ctrl{display:grid;gap:18px;align-content:start}
 .len{display:grid;gap:4px}
 .len-r{display:flex;align-items:baseline;justify-content:space-between}
@@ -204,14 +247,6 @@ h2 em{font-style:normal;color:var(--oak)}
 .ruler .ax{position:absolute;top:58px;font-size:.7rem;color:var(--mute)}
 .price-n{font-size:.84rem;color:var(--mute);margin-top:8px}
 .price .btn{margin-top:14px;width:100%}
-@media(min-width:1000px){
-  .calc{padding:110px 0 100px}
-  .calc-h{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:end}
-  .calc-h .sub{margin-top:0}
-  .cg{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;margin-top:34px;align-items:start}
-  .cg-l{position:sticky;top:calc(var(--hh) + 20px);display:grid;gap:16px}
-  .price .btn{width:auto}
-}
 
 /* ================= работы: полки ================= */
 .wk{padding:72px 0 50px}
@@ -353,7 +388,7 @@ footer p+p{margin-top:6px}
 .fab svg{width:22px;height:22px}
 .fab .on{position:absolute;top:10px;left:32px;width:10px;height:10px;border-radius:50%;background:#4fbf7d;border:2px solid var(--gr)}
 .past .fab{opacity:1;pointer-events:auto;transform:none}
-.chat-open .fab,.in-form .fab,.in-calc .fab,.in-vs .fab{opacity:0;pointer-events:none;transform:translateY(16px) scale(.94)}
+.chat-open .fab,.in-form .fab,.in-calc .fab,.in-vs .fab,.in-scene .fab{opacity:0;pointer-events:none;transform:translateY(16px) scale(.94)}
 .chat{position:fixed;z-index:80;left:0;right:0;bottom:0;height:min(88svh,660px);background:var(--bg2);color:var(--ink);border-radius:14px 14px 0 0;box-shadow:0 -12px 40px rgba(24,27,30,.3);display:flex;flex-direction:column;transform:translateY(105%);visibility:hidden;transition:transform .42s cubic-bezier(.32,.72,0,1),visibility 0s .42s}
 .chat.open{transform:none;visibility:visible;transition:transform .42s cubic-bezier(.32,.72,0,1)}
 .ch-head{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 16px;border-bottom:1px solid var(--line);background:#fff;border-radius:14px 14px 0 0}
@@ -477,7 +512,7 @@ addEventListener('load',function(){setTimeout(function(){var seen={};[].forEach.
   </div></div>
 </section>
 
-<section class="vs" id="vstalo">
+<section class="vs" id="vstaloSvg">
   <div class="vs-wrap" id="vsWrap">
     <div class="wrap vs-stick" id="vsStick">
       <div class="vs-l">
@@ -495,16 +530,31 @@ addEventListener('load',function(){setTimeout(function(){var seen={};[].forEach.
   </div>
 </section>
 
-<section class="calc" id="raschet">
-  <div class="wrap">
-    <div class="calc-h">
-      <h2>Кухня в 3D с вашей техникой</h2>
-      <p class="sub">Длина от 1,8 до 3,2 метра, как в небольших квартирах. Отметьте, что встроить, и посмотрите, где ваша кухня рядом с ценами <b>«Slice эко»</b> и <b>«Slice»</b> из карточки Smart Space в 2ГИС.</p>
+<section class="vc" id="vstalo">
+  <div class="wrap vc-g">
+    <div class="vc-l">
+      <div class="k3" id="k3"><img class="fb" src="img/w62.webp" width="1000" height="715" alt="Белая кухня Smart Space с дубовыми шкафами и колонной под технику" loading="lazy"><canvas id="kC" aria-label="3D-модель кухни"></canvas>
+        <div class="k3-top"><div class="k3-ic" id="k3Ic"></div><p class="k3-cnt" id="k3Cnt" aria-live="polite"><b><span id="k3N">0</span><i>из 4</i></b><span id="k3T">встало</span></p></div>
+        <span class="k3-h">крутите пальцем или кружком</span><p class="k3-fbn">3D не запустилось на этом устройстве. Это наша настоящая кухня, цена считается так же.</p><p class="k3-warn" id="kWarn"></p></div>
     </div>
-    <div class="cg">
-      <div class="cg-l">
-        <div class="k3" id="k3"><img class="fb" src="img/w62.webp" width="1000" height="715" alt="Белая кухня Smart Space с дубовыми шкафами и колонной под технику" loading="lazy"><canvas id="kC" aria-label="3D-модель кухни"></canvas><span class="k3-h">крутите пальцем или кружком</span><p class="k3-fbn">3D не запустилось на этом устройстве. Это наша настоящая кухня, цена считается так же.</p><p class="k3-warn" id="kWarn"></p></div>
+    <div class="vc-r">
+      <div class="vc-steps" id="vcSteps">
+        <div class="stp st0"><h2>Встало <em>всё</em></h2><p>Стена три метра, на ней мойка и варочная. Листайте: техника встаёт по одной.</p></div>
+        <div class="stp"><h3><span class="n">1</span>Холодильник</h3><p>В колонну до потолка, над ним ещё шкаф.</p></div>
+        <div class="stp"><h3><span class="n">2</span>Духовка</h3><p>В колонну на уровне глаз. Под варочной освободились ящики.</p></div>
+        <div class="stp"><h3><span class="n">3</span>Стиральная</h3><p>Тоже в колонну, над ней шкаф.</p></div>
+        <div class="stp"><h3><span class="n">4</span>Микроволновка</h3><p>В верхний шкаф над мойкой. Четыре из четырёх.</p></div>
+        <div class="stp stE" id="stE">
+          <blockquote class="vs-q"><p>«В разных фирмах мне говорили это невозможно и предлагали что-то убрать, а здесь мне всё встроили как надо»</p><cite><b>Евгения Кузина</b>, отзыв в 2ГИС, август 2023</cite></blockquote>
+          <svg class="snk" id="snk" viewBox="0 0 240 78" aria-hidden="true"><rect x="0" y="40" width="240" height="7" fill="#d9a96f"/><rect x="0" y="47" width="240" height="7" fill="#b5773e"/><rect x="0" y="54" width="240" height="24" fill="#fff" stroke="#c7ccd0" stroke-width=".8"/><rect x="88" y="41" width="64" height="5" rx="1" fill="#6f4a26" opacity=".55"/><g class="rip" id="snkRip"><ellipse cx="120" cy="42" rx="38" ry="5"/><ellipse cx="120" cy="42" rx="38" ry="5"/><ellipse cx="120" cy="42" rx="38" ry="5"/></g><g id="snkS"><rect x="84" y="38.4" width="72" height="3.6" rx="1.6" fill="#2b2f34"/><path d="M142 38.6 V16 Q142 9 134 9 H127 V13" fill="none" stroke="#2b2f34" stroke-width="3" stroke-linecap="round"/></g></svg>
+          <p>Последней в вырез встаёт мойка. Вырез, как пишут в отзывах, делают на производстве, по месту ничего не подпиливают.</p>
+        </div>
       </div>
+      <div class="calc" id="raschet">
+        <div class="calc-h">
+          <h2>Кухня в 3D с вашей техникой</h2>
+          <p class="sub">Та же кухня, теперь ваша: длина от 1,8 до 3,2 метра, фасады, цвет и техника. Цена ниже встаёт рядом с <b>«Slice эко»</b> и <b>«Slice»</b> из карточки Smart Space в 2ГИС.</p>
+        </div>
       <div class="ctrl">
         <div><span class="lbl">Форма</span><div class="chips" id="kLay"></div></div>
         <div id="kLens"></div>
@@ -519,6 +569,7 @@ addEventListener('load',function(){setTimeout(function(){var seen={};[].forEach.
           <p class="price-n">«Slice эко» и «Slice»: цены из карточки 2ГИС. Остальные цифры условные, точную цену называют после замера.</p>
           <button class="btn btn-a" type="button" id="toZ">Записаться на замер с этим расчётом</button>
         </div>
+      </div>
       </div>
     </div>
   </div>
@@ -652,7 +703,7 @@ const hdr=$('.hdr'),hero=$('#top');
 const onScrollH=()=>{hdr.classList.toggle('solid',scrollY>10);document.body.classList.toggle('past',scrollY>hero.offsetHeight*.6)};
 addEventListener('scroll',onScrollH,{passive:true});onScrollH();
 const zone=(sel,cls,m='-20% 0px -20% 0px',all)=>new IntersectionObserver(es=>document.body.classList.toggle(cls,es[0].isIntersecting&&(all||innerWidth<1000)),{rootMargin:m}).observe($(sel));
-zone('#zForm','in-form');zone('#raschet .ctrl','in-calc','-10% 0px -10% 0px',1);zone('#vsWrap','in-vs','0px 0px -40% 0px',1);
+zone('#zForm','in-form');zone('#raschet .ctrl','in-calc','-10% 0px -10% 0px',1);zone('#vsWrap','in-vs','0px 0px -40% 0px',1);zone('#vcSteps','in-scene','0px 0px -20% 0px',1);
 
 /* ================= техника: рисунки (сцена и калькулятор) ================= */
 const STL='#8d969e',WH='#f5f6f7',GL='#2b2f34',GL2='#1c1f23',ST='#c3c9ce';
@@ -737,7 +788,7 @@ function render(){let n=0;
   const all=n===6;cntN.textContent=n;cntT.textContent=all?'встало всё':'встало';cnt.classList.toggle('all',all);
   $('#vsStick').classList.toggle('end',P>=SINK[1]-.01)}
 const wrapV=$('#vsWrap'),stickV=$('#vsStick');
-function onVS(){const r=wrapV.getBoundingClientRect(),run=wrapV.offsetHeight-stickV.offsetHeight;P=RM?1:cl((hh()-r.top)/Math.max(1,run));render()}
+function onVS(){if(!document.body.classList.contains('no3d'))return;const r=wrapV.getBoundingClientRect(),run=wrapV.offsetHeight-stickV.offsetHeight;P=RM?1:cl((hh()-r.top)/Math.max(1,run));render()}
 let vsRaf=0;addEventListener('scroll',()=>{if(!vsRaf)vsRaf=requestAnimationFrame(()=>{vsRaf=0;onVS()})},{passive:true});addEventListener('resize',onVS);onVS();
 /* убрать или вернуть технику: плавно, отдельно от прокрутки */
 const NOTE={fr:'Без холодильника в колонне: на его месте шкаф до потолка.',ov:'Без духовки: под варочной два ящика.',hb:'Без варочной: столешница целиком.',dw:'Без посудомойки: на её месте шкаф с дверцей.',wm:'Стиральная в ванной: на её месте шкаф на две дверцы.',mw:'Без микроволновки: верхний шкаф закрывается дверцей.'};
@@ -764,12 +815,13 @@ const LAY={straight:{n:'Прямая',k:1,lab:['Длина стены'],lim:[[18
 const KMAT={ldsp:['ЛДСП',62000,'film'],film:['МДФ в плёнке',78000,'film'],enamel:['МДФ эмаль',104000,'enamel']};
 const KCOL=[{n:'белый',c:'#efefec'},{n:'серо-синий',c:'#5f7183'},{n:'мятный',c:'#6fa596'},{n:'графит',c:'#3a3f45'}];
 const KUP={oak:'Под дуб',same:'Как низ'};
-const TECH=[['fr','Холодильник в колонне',28000],['ov','Духовка в колонне',22000],['wm','Стиральная в колонне',24000],['mw','Микроволновка в шкафу',7000],['dw','Посудомойка',9000]];
-const k={lay:'straight',L:{straight:[2400],corner:[2400,1600]},mat:'film',col:'#efefec',up:'oak',tech:new Set(['fr','mw'])};
+const TECH=[['fr','Холодильник в колонне',28000],['ov','Духовка в колонне',22000],['wm','Стиральная в колонне',24000],['mw','Микроволновка в шкафу',7000]];
+const k={lay:'straight',L:{straight:[3000],corner:[2400,1600]},mat:'film',col:'#efefec',up:'oak',tech:new Set()};
 const kM=()=>k.L[k.lay].reduce((a,b)=>a+b,0)/1000;
 function kBase(){let v=kM()*KMAT[k.mat][1]*LAY[k.lay].k;for(const [t,,p] of TECH)if(k.tech.has(t))v+=p;return v}
 const colN=v=>(KCOL.find(x=>x.c===v)||KCOL[0]).n;
 let kNote='';
+let kPut=new Set();
 function kCfg(){const fin=KMAT[k.mat][2],tl=[];kNote='';
   const want=['fr','ov','wm'].filter(t=>k.tech.has(t)),kind={fr:'fridge',ov:'oven',wm:'washer'};
   if(k.lay==='straight'){const cap=Math.floor((k.L.straight[0]-1200)/600+1e-6);want.slice(0,cap).forEach(t=>tl.push({r:0,at:t==='fr'?'s':'e',kind:kind[t]}));
@@ -778,8 +830,9 @@ function kCfg(){const fin=KMAT[k.mat][2],tl=[];kNote='';
     if(rest.includes('fr')&&capB){tl.push({r:1,at:'s',kind:'fridge'});rest=rest.filter(t=>t!=='fr')}
     rest.slice(0,capA).forEach(t=>tl.push({r:0,at:'e',kind:kind[t]}));
     if(tl.length<want.length)kNote='Все колонны тут не встают. Прибавьте длину стен.'}
+  const kk={fridge:'fr',oven:'ov',washer:'wm'};kPut=new Set(tl.map(t=>kk[t.kind]));if(k.tech.has('mw'))kPut.add('mw');
   const up=k.up==='same'?null:{color:'#b98a5a',finish:'wood'};
-  return{layout:k.lay,lengths:k.L[k.lay].map(v=>v/1000),talls:tl,mezz:0,hood:false,micro:k.tech.has('mw')?0:-1,hobOven:!k.tech.has('ov'),uppers:true,fit:k.lay==='straight'?3.3:0,
+  return{layout:k.lay,lengths:k.L[k.lay].map(v=>v/1000),talls:tl,mezz:0,hood:false,micro:k.tech.has('mw')?0:-1,hobOven:!kPut.has('ov'),uppers:true,fit:k.lay==='straight'?3.3:0,
     facade:{color:k.col,finish:fin},upper:up,top:{color:'#b08d67',kind:'oak'},apron:{color:'#b08d67',kind:'oak'},handles:'profile',tall:null}}
 function renderLens(){const D=LAY[k.lay];$('#kLens').innerHTML=k.L[k.lay].map((v,i)=>`<div class="len"><div class="len-r"><span class="lbl" id="kl${i}">${D.lab[i]}</span><b><span id="klv${i}">${(v/1000).toLocaleString('ru-RU',{minimumFractionDigits:1})}</span><small>м</small></b></div><input class="rng" type="range" data-i="${i}" min="${D.lim[i][0]}" max="${D.lim[i][1]}" step="100" value="${v}" aria-labelledby="kl${i}"></div>`).join('')}
 $('#kLens').addEventListener('input',e=>{const r=e.target;if(!r.matches('.rng'))return;const i=+r.dataset.i;k.L[k.lay][i]=+r.value;$('#klv'+i).textContent=(+r.value/1000).toLocaleString('ru-RU',{minimumFractionDigits:1});kSync()});
@@ -803,15 +856,19 @@ function price(){const b=kBase();kLo=Math.round(b*.93/1000)*1000;kHi=Math.round(
   const st=now=>{const q=RM||!from[0]?1:cl((now-t0)/300),e=1-Math.pow(1-q,3);pCur=[from[0]+(kLo-from[0])*e,from[1]+(kHi-from[1])*e];
     $('#pV').innerHTML='<span class="w">от</span> '+num(Math.round(pCur[0]/1000)*1000)+' <span class="w">до</span> '+num(Math.round(pCur[1]/1000)*1000)+RUB;if(q<1)pRaf=requestAnimationFrame(st)};pRaf=requestAnimationFrame(st)}
 let kApi=null,kCtx=null,kT3=0;
-function kSync(lay){$('#kColN').textContent=colN(k.col);price();const cfg=kCfg();const w=$('#kWarn');w.textContent=kNote;w.classList.toggle('show',!!kNote);
-  clearTimeout(kT3);kT3=setTimeout(()=>{if(kApi){kApi.set(kCfg());dress(kCtx);if(lay)kApi.view('corner')}},touch?120:50)}
+const K3I=['fr','ov','wm','mw'];
+$('#k3Ic').innerHTML=K3I.map(t=>`<span data-v="${t}">${icon(t)}</span>`).join('');
+function kCount(){const n=K3I.filter(t=>kPut.has(t)).length;$('#k3N').textContent=n;$('#k3T').textContent=n===4?'встало всё':'встало';$('#k3Cnt').classList.toggle('all',n===4);
+  $$('#k3Ic span').forEach(x=>x.classList.toggle('on',kPut.has(x.dataset.v)))}
+function kSync(lay,now){$('#kColN').textContent=colN(k.col);price();const cfg=kCfg();const w=$('#kWarn');w.textContent=kNote;w.classList.toggle('show',!!kNote);kCount();
+  clearTimeout(kT3);const go3=()=>{if(kApi){kApi.set(kCfg());dress(kCtx);if(lay)kApi.view('corner')}};if(now)go3();else kT3=setTimeout(go3,touch?120:50)}
 kSync();
 
 /* 3D: движок kitchen3d (эталон, не правим). Чайник, доску и цветок прячем, ставим свои банки для круп, как на их фото */
 const gate=()=>{if(RM||!('IntersectionObserver' in window))return false;
   if((navigator.deviceMemory&&navigator.deviceMemory<3)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<4))return false;
   try{return!!document.createElement('canvas').getContext('webgl2')}catch(e){return false}};
-const GLok=gate();
+const GLok=gate();if(!GLok)document.body.classList.add('no3d');
 function isAcc(o){const M=o.material;if(!o.isMesh||!M||Array.isArray(M)||!M.color||M.type!=='MeshStandardMaterial')return false;const hx=M.color.getHexString();
   return(hx==='2c2c2d'&&M.metalness===.5)||(hx==='c69c6d'&&!!M.map)||(hx==='eeeae3'&&M.roughness===.5&&!M.map)||(hx==='4f6b3b'&&M.roughness===.7)}
 let PM=null;
@@ -828,12 +885,32 @@ function dress(ctx){if(!ctx)return;const T=ctx.T,hid=[],B=new T.Box3();let kb=nu
   ctx.kick&&ctx.kick()}
 let kAsked=false;
 function mountK(){if(kAsked||!GLok)return;kAsked=true;const el=$('#k3'),cv=$('#kC');let dead=false,ctxH=null;
-  const fail=()=>{if(dead)return;dead=true;if(kApi){try{kApi.dispose()}catch(e){}}kApi=null;el.classList.remove('gl')};
+  const fail=()=>{if(dead)return;dead=true;if(kApi){try{kApi.dispose()}catch(e){}}kApi=null;el.classList.remove('gl');document.body.classList.add('no3d');onVS()};
   const to=setTimeout(fail,25000);
   import('./kitchen3d.js').then(m=>m.mount(cv,{pad:'auto',cache:true,maxDpr:1.5,onFail:fail,tone:{floor:'#dedfdc',wall:'#f1f2f1'},
     extra:c=>{ctxH=c;const T=c.T;c.scene.add(new T.HemisphereLight(0xf3f6fa,0xdcdcd8,.3));return{late:()=>{if(c._hid)c._hid.forEach(o=>o.visible=false)}}}}))
-  .then(a=>{clearTimeout(to);if(dead){a&&a.dispose();return}if(!a)return fail();kApi=a;kCtx=ctxH;a.set(kCfg(),true);a.view('corner',true);dress(kCtx);el.classList.add('gl')}).catch(()=>{clearTimeout(to);fail()})}
-new IntersectionObserver(es=>{if(es[0].isIntersecting)mountK()},{rootMargin:'300px 0px'}).observe($('#k3'));
+  .then(a=>{clearTimeout(to);if(dead){a&&a.dispose();return}if(!a)return fail();kApi=a;kCtx=ctxH;a.set(kCfg(),true);a.view('corner',true);a.appear(1);dress(kCtx);el.classList.add('gl');onScene()}).catch(()=>{clearTimeout(to);fail()})}
+new IntersectionObserver(es=>{if(es[0].isIntersecting)mountK()},{rootMargin:'600px 0px'}).observe($('#k3'));
+
+/* ================= сцена «Встало всё» на том же 3D: прокрутка включает тумблеры «Встроить» по одному ================= */
+const vcSt=$('#vcSteps'),STP=$$('.stp',vcSt),stE=$('#stE'),snkS=$('#snkS'),snkRip=$('#snkRip');
+const SEQ=['fr','ov','wm','mw'];let scN=0,snkOn=false;
+const scRef=()=>innerHeight*(desk()?.6:.8);
+function scUI(){$$('#kLay .chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===k.lay));renderLens();
+  $$('#kTech button').forEach(b=>b.setAttribute('aria-pressed',k.tech.has(b.dataset.v)))}
+function onScene(){if(document.body.classList.contains('no3d'))return;const ref=scRef(),r=vcSt.getBoundingClientRect();
+  let act=0;STP.forEach((el,i)=>{if(el.getBoundingClientRect().top<ref)act=i});STP.forEach((el,i)=>el.classList.toggle('on',i===act));
+  const n=Math.min(act,4);
+  if(r.bottom>ref*.5&&n!==scN){scN=n;const t=SEQ.slice(0,n);if(k.lay!=='straight'||k.L.straight[0]!==3000||t.join()!==SEQ.filter(x=>k.tech.has(x)).join()){k.lay='straight';k.L.straight=[3000];k.tech=new Set(t);scUI();kSync(false,true)}}
+  if(r.bottom<=ref*.5){if(scN>=0&&scN<4){k.lay='straight';k.L.straight=[3000];k.tech=new Set(SEQ);scUI();kSync(false,true)}scN=-1}
+  /* камера 1 в 1 с прокруткой: от поворота к обычному ракурсу калькулятора */
+  const q=cl((ref-r.top)/Math.max(1,stE.offsetTop+stE.offsetHeight*.4));
+  if(kCtx){const g=kCtx.rig,e=1-q;g.az=-.62*e;g.el=.06*e;g.zm=1+.1*e;kCtx.kick()}
+  /* мойка в конце: опускается в вырез, по воде круги */
+  const se=cl((ref-stE.getBoundingClientRect().top)/(innerHeight*.22)),es=ease(se);snkS.setAttribute('transform',`translate(0 ${(-24*(1-es)).toFixed(2)})`);
+  if(se>=1&&!snkOn){snkOn=true;snkRip.classList.remove('go');void snkRip.getBoundingClientRect();snkRip.classList.add('go')}
+  if(se<.9&&snkOn){snkOn=false;snkRip.classList.remove('go')}}
+let scRaf=0;addEventListener('scroll',()=>{if(!scRaf)scRaf=requestAnimationFrame(()=>{scRaf=0;onScene()})},{passive:true});addEventListener('resize',onScene);onScene();
 
 /* ================= работы: полки ================= */
 /* подписи: только то, что видно на фото (data.md) */
@@ -864,7 +941,7 @@ function kSum(){const L=k.L[k.lay].map(v=>(v/1000).toLocaleString('ru-RU')).join
 function renderProj(){const el=$('#proj');
   if(fromCalc&&what==='Кухня'){const s=kSum();el.innerHTML=`<b>Из калькулятора</b>${esc(s.text)}. Ориентир от ${num(s.lo)} до ${num(s.hi)}${RUB}, условно.<br><button type="button" id="projEdit">изменить в калькуляторе</button>`;el.hidden=false}
   else{el.hidden=true;el.innerHTML=''}}
-$('#proj').addEventListener('click',e=>{if(e.target.closest('#projEdit'))go('#raschet',hh())});
+$('#proj').addEventListener('click',e=>{if(e.target.closest('#projEdit'))go('#raschet',hh()+(desk()?20:$('.vc-l').offsetHeight))});
 mask($('#fPhone'));
 const errZ=t=>{const e=$('#zErr');e.textContent=t;e.hidden=!t};
 const setWhat=v=>{what=v;$$('#zWhat .chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));renderProj()};
