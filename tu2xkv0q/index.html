@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alice&family=Istok+Web:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="img/hero-m.webp">
+<link rel="preload" as="image" href="img/d35.webp">
 <style>
 :root{
   --bg:#f8f7f3;--card:#fff;--ink:#3a3633;--ink2:#6e6863;--line:#e3ded6;
@@ -82,7 +82,7 @@ h2 em{font-style:normal;color:inherit}
 .hero{padding:14px 0 0;overflow:hidden}
 .hero-g{display:grid;gap:0}
 .hero-g>*{min-width:0}
-.n35{display:block;width:fit-content;margin:0 auto;padding:.03em .02em .05em;font:700 min(76vw,360px)/.8 var(--txt);letter-spacing:-.035em;user-select:none;background:#3f7a52 url(img/hero-m.webp) 50% 75%/cover no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent}
+.n35{display:block;width:fit-content;margin:0 auto;padding:.03em .02em .05em;font:700 min(76vw,360px)/.8 var(--txt);letter-spacing:-.035em;user-select:none;background:#8f8a7d url(img/d35.webp) 50% 22%/100% auto no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent}
 .n35-note{text-align:center;font-size:13px;color:var(--ink2);margin-top:8px}
 .days{font:400 clamp(27px,7.6vw,46px)/1.08 var(--dsp);text-align:center;margin-top:14px;text-wrap:balance}
 .days em{font-style:normal;color:inherit}
@@ -125,10 +125,11 @@ h2 em{font-style:normal;color:inherit}
 .sheet .ttl{position:absolute;top:4px;left:12px;right:12px;color:#fff;font-size:12.5px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .grid35{position:relative;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(7,1fr);gap:4px;height:clamp(240px,40svh,370px)}
 .cell{position:relative;border-radius:5px;background:#f3efe9;overflow:hidden}
-.cell i{position:absolute;inset:0;background:var(--ter);transform-origin:50% 100%;transform:scaleY(0)}
+.cell i{position:absolute;inset:0;background:#3f7a52 url(img/hero-m.webp) no-repeat;clip-path:inset(100% 0 0 0)}
 .cell b{position:absolute;left:6px;top:3px;font:400 15px/1.2 var(--dsp);color:var(--ink)}
 .cell small{position:absolute;right:5px;bottom:3px;font-size:10.5px;color:var(--ink2)}
-.cell.on b,.cell.on small{color:#fff}
+.cell.on b,.cell.on small{color:var(--ink);background:rgba(255,255,255,.88);border-radius:3px;padding:0 3px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.cell.on b{left:3px;top:2px}.cell.on small{right:3px;bottom:2px}
 .cell.mile::after{content:"";position:absolute;right:5px;top:6px;width:6px;height:6px;border-radius:50%;background:var(--brass)}
 .ph35{position:absolute;inset:0;border-radius:6px;overflow:hidden;clip-path:inset(100% 0 0 100% round 6px);pointer-events:none}
 .ph35 img{width:100%;height:100%;object-fit:cover;object-position:50% 52%}
@@ -365,6 +366,13 @@ body.chat-open .fab,body.in-calc .fab,body.in-cal .fab,body:not(.scrolled) .fab{
 .toast b{display:block;font-size:14.5px}.toast span{color:#bbb;font-size:13px}
 .toast button{background:var(--ter);color:#fff;border-radius:999px;padding:7px 13px;font-weight:700;font-size:13.5px;flex:none}
 
+/* крупно: их лучшая кухня в край */
+.big{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#cfd8cc}
+.big img{width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+.big figcaption{position:absolute;left:16px;right:16px;bottom:86px;background:rgba(255,255,255,.94);border-radius:12px;padding:14px 16px;max-width:460px}
+.big figcaption b{display:block;font:400 24px/1.15 var(--dsp)}
+.big figcaption span{display:block;font-size:14.5px;color:var(--ink2);margin-top:6px}
+@media(min-width:1000px){.big{height:92vh}.big img{object-position:50% 55%}.big figcaption{left:40px;bottom:36px;padding:18px 22px}.big figcaption b{font-size:30px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.cal{height:auto}.cal-st{position:relative;height:auto;padding:60px 0}}
 </style>
 </head>
@@ -440,6 +448,11 @@ body.chat-open .fab,body.in-calc .fab,body.in-cal .fab,body:not(.scrolled) .fab{
     </div>
   </div>
 </section>
+
+<figure class="big" aria-label="Кухня Master-House крупно">
+  <picture><source media="(min-width:1000px)" srcset="img/big-d.webp" width="1440" height="1114"><img src="img/big-m.webp" width="900" height="1086" alt="Кухня Master-House: фасады цвета шалфей с фрезеровкой, латунные ручки, витрины в переплёт" loading="lazy"></picture>
+  <figcaption><b>Шалфей с фрезеровкой</b><span>Фасады до потолка, латунные ручки, витрины в переплёт, столешница и фартук в тон.</span></figcaption>
+</figure>
 
 <section class="sec" id="raboty">
   <div class="wrap">
@@ -647,7 +660,7 @@ function setQ(i){if(i===qI)return;qI=i;const m=MILE[i];$('#q').innerHTML=`<p cla
 const sec=$('#srok'),st=$('.cal-st');
 function render(p){
   const dayF=cl(p/.8)*35;
-  for(let i=0;i<35;i++){const f=cl(dayF-i);FI[i].style.transform='scaleY('+f+')';cells[i].classList.toggle('on',f>.55)}
+  for(let i=0;i<35;i++){const f=cl(dayF-i);FI[i].style.clipPath='inset('+((1-f)*100).toFixed(2)+'% 0 0 0)';cells[i].classList.toggle('on',f>.55)}
   const n=Math.min(35,Math.ceil(dayF-.001));
   $('#dN').textContent=n;
   $('#dD').textContent=n<1?'Договор подписан '+fD(sign,1):fD(WD[n-1],1)+', если договор подписан '+fD(sign,1);
@@ -663,7 +676,15 @@ let ticking=false;
 function onS(){if(ticking)return;ticking=true;requestAnimationFrame(()=>{ticking=false;
   const r=sec.getBoundingClientRect(),range=sec.offsetHeight-st.offsetHeight;
   render(RM?.82:cl((hh()-r.top)/Math.max(1,range)))})}
+/* мозаика: одно фото на всю сетку, у каждой клетки свой кусок */
+function mosaic(){const W=g35.clientWidth,H=g35.clientHeight,iw=900,ih=1146,k=Math.max(W/iw,H/ih),bw=iw*k,bh=ih*k,ox=(W-bw)/2,oy=(H-bh)*.58;
+  cells.forEach((c,i)=>{FI[i].style.backgroundSize=bw+'px '+bh+'px';FI[i].style.backgroundPosition=(ox-c.offsetLeft)+'px '+(oy-c.offsetTop)+'px'})}
+mosaic();addEventListener('resize',mosaic);
 addEventListener('scroll',onS,{passive:true});addEventListener('resize',onS);onS();
+/* цифры 35: фото внутри едет 1 в 1 с прокруткой первого экрана */
+const n35=$('.n35');let nT=false;
+function n35pos(){nT=false;const k=cl(scrollY/innerHeight);n35.style.backgroundPosition='50% '+(22+k*56).toFixed(2)+'%'}
+if(!RM){addEventListener('scroll',()=>{if(!nT&&scrollY<innerHeight*1.2){nT=true;requestAnimationFrame(n35pos)}},{passive:true});n35pos()}
 new IntersectionObserver(es=>document.body.classList.toggle('in-cal',es[0].isIntersecting),{rootMargin:'-40% 0px -40% 0px'}).observe(sec);
 
 /* свой срок */
@@ -679,7 +700,7 @@ setSign(sign);
 /* ================= работы ================= */
 /* подписи: только то, что видно на фото (data.md) */
 const WK=[
- ['Кухни',[['mh42','Дуб и графит','верх под дуб до потолка, чёрная столешница, фартук под мрамор'],['mh14','Шалфей с фрезеровкой','латунные ручки, витрины в переплёт'],['mh20','Зелёный крашеный МДФ','латунные ручки, колонна до потолка'],['mh11','Пудровый верх, светлый низ','фрезеровка, фартук ёлочкой'],['mh58','Белая классика с фрезеровкой','прямая, микроволновка встроена в верхний ряд'],['mh63','Светлая с дубовым верхом','кухня-столовая, открытая полка'],['mh12','Голубой и дуб','колонна под дуб с духовым шкафом, подсветка'],['mh24','Серая угловая','стеновая панель под дерево, фартук под тёмный камень']]],
+ ['Кухни',[['mh42','Дуб и графит','верх под дуб до потолка, чёрная столешница, фартук под мрамор'],['mh03','Светлая с мраморным фартуком','реечный верх, панель под дерево'],['mh20','Зелёный крашеный МДФ','латунные ручки, колонна до потолка'],['mh11','Пудровый верх, светлый низ','фрезеровка, фартук ёлочкой'],['mh58','Белая классика с фрезеровкой','прямая, микроволновка встроена в верхний ряд'],['mh63','Светлая с дубовым верхом','кухня-столовая, открытая полка'],['mh12','Голубой и дуб','колонна под дуб с духовым шкафом, подсветка'],['mh24','Серая угловая','стеновая панель под дерево, фартук под тёмный камень']]],
  ['Шкафы и гардеробные',[['mh89','Гардеробная под дуб','стеклянные двери, подсветка полок'],['mh128','Ящики и штанги','выдвижные ящики, подсветка по верху'],['mh100','Купе с тонированным стеклом','чёрный профиль, внутри гардеробная'],['mh43','Шкаф и витрина','серые фасады, полки с подсветкой'],['mh132','Шкаф под скат','фасады идут по скату потолка']]],
  ['Прихожие и другое',[['mh107','Прихожая с зеркалом','зеркало с подсветкой, консоль, шкаф без ручек'],['mh112','Зеркало и консоль','тёмная рама, подсветка снизу'],['mh13','Стеллаж на металле','красные полки, чёрный каркас']]]];
 let wkI=0;const strip=$('#strip');
