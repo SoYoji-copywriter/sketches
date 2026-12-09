@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="ru" data-fab="green">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Мастерская мебели на заказ, Красноярск. Набросок сайта</title>
+<meta name="description" content="Мягкая мебель по вашему эскизу и в вашей ткани: кровати, кухонные уголки, диваны, перетяжка.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Мастерская мебели на заказ, Красноярск">
+<meta property="og:description" content="Мягкая мебель по вашему эскизу и в вашей ткани: кровати, кухонные уголки, диваны, перетяжка.">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/qzl5r75j/img/og.jpg">
+<meta property="og:image:secure_url" content="https://soyoji-copywriter.github.io/sketches/qzl5r75j/img/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Зелёный кухонный уголок с каретной стяжкой, Мастерская мебели на заказ">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#23211E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Vollkorn:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F6F1E7;      /* бирка, светлые секции */
+  --linen:#E9E1D3;      /* подложки, второй светлый фон */
+  --ink:#23211E;        /* текст */
+  --brass:#B8924A;      /* латунные ножки пуфа: линии, строчка, кольца */
+  --brass-d:#7E6021;    /* латунь для текста на светлом */
+  --fab:#3A5A4E;        /* цвет обивки, меняется выбором ткани */
+  --fab-d:#2A4239;      /* тень обивки */
+  --fab-on:#FBF6EA;     /* текст на обивке */
+  --msk-top:74px;
+  --f-head:'Vollkorn',Georgia,serif;
+  --f-text:'Golos Text',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-text);font-size:16px;line-height:1.45}
+
+/* ---------- сцена ---------- */
+.msk{position:relative;background:var(--fab);color:var(--fab-on)}
+.msk-stage{position:relative;overflow:hidden}
+.msk-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* запасной рисунок стяжки, если нет WebGL */
+.msk-nogl .msk-cv{display:none}
+.msk-nogl .msk-stage{
+  background:
+    radial-gradient(circle at 50% 50%,rgba(0,0,0,.34) 0 5px,transparent 6px) 0 0/120px 138px,
+    radial-gradient(circle at 50% 50%,rgba(0,0,0,.34) 0 5px,transparent 6px) 60px 69px/120px 138px,
+    repeating-linear-gradient(49deg,transparent 0 88px,rgba(0,0,0,.2) 89px 91px),
+    repeating-linear-gradient(-49deg,transparent 0 88px,rgba(0,0,0,.2) 89px 91px),
+    var(--fab);
+}
+.msk-in{position:relative;padding:calc(var(--msk-top) + 22px) 14px 28px;display:grid;gap:18px}
+
+.msk-count{display:none;font:500 13px/1.2 var(--f-text)}
+.msk-live .msk-count{display:block;background:var(--paper);color:var(--ink);padding:6px 11px;border-radius:14px;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.msk-count b{font-weight:600;font-variant-numeric:tabular-nums}
+.msk h1{font:600 clamp(36px,10.4vw,46px)/1.02 var(--f-head);margin:0;letter-spacing:-.01em;text-wrap:balance;text-shadow:0 1px 14px rgba(0,0,0,.18)}
+.msk-lead{margin:14px 0 0;font-size:16px;line-height:1.42;max-width:34em;text-shadow:0 1px 10px rgba(0,0,0,.22)}
+.msk-btns{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:20px}
+.msk-btn{display:inline-flex;align-items:center;height:48px;padding:0 22px;border-radius:24px;background:var(--paper);color:var(--ink);font:600 16px/1 var(--f-text);text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.msk-btn:active{transform:scale(.97)}
+.msk-link{color:inherit;font:500 16px/1.2 var(--f-text);text-decoration:underline;text-decoration-color:var(--brass);text-decoration-thickness:2px;text-underline-offset:5px}
+
+/* бирка: бумажный ярлык с прошитой кромкой. Повторяется по всему сайту */
+.msk-tag{position:relative;background:var(--paper);color:var(--ink);border-radius:4px;padding:16px 18px 17px;box-shadow:0 10px 28px rgba(0,0,0,.26)}
+.msk-tag::before{content:"";position:absolute;inset:5px;border:1px dashed rgba(126,96,33,.55);border-radius:2px;pointer-events:none}
+.msk-tag h2{font:600 21px/1.1 var(--f-head);margin:0 0 6px}
+.msk-tag p{margin:0;font-size:15px;line-height:1.4}
+.msk-tag .msk-link{display:inline-block;margin-top:9px;font-size:15px}
+
+.msk-win{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:1/1}
+.msk-winimg{display:block;width:100%;height:100%;object-fit:cover}
+
+.msk-fabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.msk-fabs-l{font:500 13px/1.2 var(--f-text);width:100%;opacity:.9}
+.msk-fab{width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.55);padding:0;cursor:pointer;background:var(--c);box-shadow:inset 0 -6px 10px rgba(0,0,0,.22),inset 0 4px 6px rgba(255,255,255,.18),0 2px 8px rgba(0,0,0,.25);position:relative;transition:transform .15s ease-out}
+.msk-fab:active{transform:scale(.94)}
+.msk-fab[aria-pressed="true"]{border-color:var(--paper)}
+.msk-fab[aria-pressed="true"]::after{content:"";position:absolute;inset:-7px;border:2px solid var(--brass);border-radius:50%}
+.msk-fab:focus-visible{outline:2px solid var(--paper);outline-offset:8px}
+.msk-fabname{font:500 14px/1 var(--f-text);margin-left:6px}
+
+/* ---------- живая сцена: липкий экран, всё по прокрутке ---------- */
+.msk-live{height:440vh}
+.msk-live .msk-stage{position:sticky;top:0;height:100vh;height:100svh}
+.msk-live .msk-in{position:absolute;inset:0;padding:0;display:block}
+.msk-live .msk-count{position:absolute;left:14px;top:calc(var(--msk-top) + 8px)}
+.msk-live .msk-hero{position:absolute;left:14px;right:14px;top:calc(var(--msk-top) + 46px);will-change:opacity,transform}
+.msk-live .msk-win{position:absolute;left:14px;right:14px;top:calc(var(--msk-top) + 40px);height:44svh;aspect-ratio:auto;overflow:visible;pointer-events:none}
+.msk-live .msk-winimg{display:none}
+.msk-live .msk-cap{position:absolute;left:14px;right:14px;top:calc(var(--msk-top) + 40px + 44svh + 14px);opacity:0;visibility:hidden;will-change:opacity,transform}
+.msk-live .msk-fabs{position:absolute;left:14px;bottom:14px;background:var(--paper);color:var(--ink);padding:9px 14px 12px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.22);gap:9px 12px;width:226px}
+.msk-live .msk-fab{border-color:rgba(35,33,30,.18)}
+.msk-live .msk-fab[aria-pressed="true"]{border-color:var(--paper)}
+.msk-live .msk-fab[aria-pressed="true"]::after{inset:-5px}
+@media (max-height:700px){
+  .msk-live .msk-win{height:34svh}
+  .msk-live .msk-cap{top:calc(var(--msk-top) + 40px + 34svh + 10px)}
+  .msk-tag h2{font-size:19px}
+  .msk-tag{padding:13px 16px 14px}.msk-tag p{font-size:14px}
+}
+
+@media (min-width:900px){
+  .msk-in{padding:calc(var(--msk-top) + 40px) max(5vw,calc((100vw - 1320px)/2)) 48px;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:56px;align-items:start}
+  .msk-in > *{grid-column:1}
+  .msk-in > .msk-win{grid-column:2;grid-row:1 / span 6;aspect-ratio:4/3}
+  .msk h1{font-size:clamp(46px,4.6vw,78px)}
+  .msk-lead{font-size:19px}
+  .msk-btn{height:54px;font-size:18px;padding:0 28px;border-radius:27px}
+  .msk-link{font-size:18px}
+  .msk-tag{padding:22px 26px 24px}
+  .msk-tag h2{font-size:28px}.msk-tag p{font-size:17px}
+  .msk-tag .msk-link{font-size:17px}
+  .msk-count{font-size:14px}
+
+  .msk-live{height:420vh}
+  .msk-live .msk-in{--gut:max(5vw,calc((100vw - 1680px)/2));--col:min(36vw,480px)}
+  .msk-live .msk-count{left:var(--gut);top:calc(var(--msk-top) + 24px)}
+  .msk-live .msk-hero{left:var(--gut);right:auto;width:min(46vw,640px);top:calc(var(--msk-top) + (100svh - var(--msk-top))*.2)}
+  .msk-live .msk-cap{left:var(--gut);right:auto;width:var(--col);top:calc(var(--msk-top) + (100svh - var(--msk-top))*.3)}
+  .msk-live .msk-win{left:auto;right:var(--gut);width:min(calc(100vw - var(--gut)*2 - var(--col) - 64px),1100px);top:calc(var(--msk-top) + 36px);bottom:36px;height:auto;max-height:825px;margin:auto 0}
+  .msk-live .msk-fabs{left:var(--gut);bottom:34px;width:244px}
+  .msk-fab{width:44px;height:44px}
+}
+
+/* ===================== страница ===================== */
+html{scroll-padding-top:74px}
+img{max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brass-d);outline-offset:3px}
+.wrap{position:relative;max-width:1320px;margin:0 auto;padding:0 16px}
+@media(min-width:900px){.wrap{padding:0 40px}body{font-size:19px}}
+
+/* плашка и шапка: фиксированные, сцена под ними сама отступает на --msk-top */
+.plate{position:fixed;left:0;right:0;top:0;z-index:60;height:30px;display:flex;align-items:center;justify-content:center;padding:0 12px;background:var(--ink);color:var(--paper);font:400 12.5px/1 var(--f-text);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plate a{color:#E2C68C;text-decoration:none;margin-left:.3em}
+@media(max-width:560px){.plate{display:block;white-space:normal;text-align:center;font-size:10.5px;line-height:1.2;padding:3px 10px 0}.plate a{margin-left:.25em;white-space:nowrap}}
+.hdr{position:fixed;left:0;right:0;top:30px;z-index:59;height:44px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 max(16px,calc((100vw - 1320px)/2 + 40px));background:var(--paper);border-bottom:1px solid rgba(35,33,30,.1)}
+@media(max-width:899px){.hdr{padding:0 14px}}
+.logo{font:600 19px/1 var(--f-head);text-decoration:none}
+.nav{display:flex;align-items:center;gap:22px;font-size:15px}
+.nav a{text-decoration:none}
+.nav .d{display:none}
+.nav .cur{width:18px;height:18px;border-radius:50%;background:var(--fab);box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--brass);transition:background-color .3s}
+@media(min-width:900px){.nav .d{display:inline-block}}
+@media(hover:hover){.nav a:hover{text-decoration:underline;text-decoration-color:var(--brass);text-decoration-thickness:2px;text-underline-offset:6px}}
+
+/* общее */
+.sec{position:relative;padding:68px 0;scroll-margin-top:74px}
+@media(min-width:900px){.sec{padding:112px 0}}
+.h2{margin:0;font:600 clamp(30px,8.6vw,34px)/1.06 var(--f-head);letter-spacing:-.005em;text-wrap:balance}
+@media(min-width:900px){.h2{font-size:clamp(48px,3.8vw,56px)}}
+.lead{margin:14px 0 0;max-width:36em}
+.bq{margin:0;font:italic 500 clamp(26px,7.2vw,32px)/1.18 var(--f-head);text-wrap:pretty}
+.bq.xl{font-size:clamp(30px,8vw,40px)}
+@media(min-width:900px){.bq{font-size:clamp(34px,2.9vw,46px)}.bq.xl{font-size:clamp(40px,4.4vw,84px);line-height:1.08}}
+.cap{display:block;margin-top:10px;font:400 13px/1.4 var(--f-text);font-style:normal;opacity:.75}
+@media(min-width:900px){.cap{font-size:14.5px}}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border:0;border-radius:24px;background:var(--ink);color:var(--paper);font:600 16px/1 var(--f-text);text-decoration:none;cursor:pointer;transition:transform .12s ease-out,background-color .3s,color .3s}
+.pill:active{transform:scale(.97)}
+.pill.fab{background:var(--fab);color:var(--fab-on)}
+.pill.pap{background:var(--paper);color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.2)}
+@media(min-width:900px){.pill{min-height:54px;border-radius:27px;font-size:18px;padding:0 30px}}
+.chips{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.chips .msk-fab{border-color:rgba(35,33,30,.18)}
+.chips .msk-fab[aria-pressed="true"]{border-color:var(--paper)}
+.chips .msk-fab[aria-pressed="true"]::after{inset:-6px}
+
+/* фоновая стяжка CSS для экранов на цвете обивки */
+.tuft{background:
+  radial-gradient(circle at 50% 50%,rgba(0,0,0,.34) 0 4px,transparent 5px) 0 0/96px 110px,
+  radial-gradient(circle at 50% 50%,rgba(0,0,0,.34) 0 4px,transparent 5px) 48px 55px/96px 110px,
+  repeating-linear-gradient(49deg,transparent 0 70px,rgba(0,0,0,.18) 71px 73px),
+  repeating-linear-gradient(-49deg,transparent 0 70px,rgba(0,0,0,.18) 71px 73px),
+  var(--fab);color:var(--fab-on);transition:background-color .3s,color .3s}
+@media(min-width:900px){.tuft{background-size:140px 161px,140px 161px,auto,auto;background-position:0 0,70px 80.5px,0 0,0 0}}
+
+/* ---------- ткань ---------- */
+.tkan{background:var(--paper)}
+.tk-g{display:grid;gap:34px}
+.tk-q{margin-top:28px}
+.sws{display:grid;grid-template-columns:1fr 1fr;gap:26px 18px;padding-top:14px}
+.sw{position:relative;border:0;padding:0;background:none;cursor:pointer;text-align:left;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.sw .cl{display:block;filter:drop-shadow(0 8px 14px rgba(35,33,30,.28))}
+.sw img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%}
+.sw b{display:block;margin-top:8px;font:600 17px/1.2 var(--f-head)}
+.sw[aria-pressed="true"]{transform:translateY(-8px)}
+.sw::after{content:"";position:absolute;left:50%;top:-7px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#E9D3A0,var(--brass) 55%,var(--brass-d));box-shadow:0 3px 5px rgba(0,0,0,.3);opacity:0;transform:scale(.6);transition:opacity .2s,transform .2s}
+.sw[aria-pressed="true"]::after{opacity:1;transform:none}
+.rib-h{margin:46px 0 14px;font:600 20px/1.2 var(--f-head)}
+.rib{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 6px;scrollbar-width:none;transition:opacity .18s}
+.rib::-webkit-scrollbar{display:none}
+.rib.fade{opacity:0}
+.rib img{flex:none;height:250px;width:auto;border-radius:4px;scroll-snap-align:start}
+.tk-note{margin:16px 0 0;font-size:13.5px;opacity:.7}
+@media(min-width:900px){
+  .tk-g{grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:56px;align-items:center}
+  .sws{grid-template-columns:repeat(4,1fr);gap:16px}
+  .sw b{font-size:17px}
+  .sw:nth-child(1){rotate:-2deg}.sw:nth-child(2){rotate:1deg}.sw:nth-child(3){rotate:-1deg}.sw:nth-child(4){rotate:2deg}
+  .rib{margin:0;padding:0 0 6px;overflow:visible;flex-wrap:nowrap}
+  .rib img{flex:var(--ar) 1 0;width:0;height:auto}
+  .rib-h{font-size:24px;margin-top:64px}
+}
+
+/* ---------- кровати ---------- */
+.krovati{background:var(--linen)}
+.bed{display:flex;align-items:flex-end;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:34px -16px 0;padding:0 16px 8px;scrollbar-width:none}
+.bed::-webkit-scrollbar{display:none}
+.bed figure{flex:0 0 62vw;margin:0;scroll-snap-align:start}
+.bed img{display:block;width:100%;height:auto;border-radius:4px 4px 0 0;border-bottom:3px solid var(--ink)}
+.bed figcaption{margin-top:10px;font-size:14px;line-height:1.3}
+.pr-g{display:grid;gap:34px;margin-top:40px}
+.prs{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.prs .msk-tag{display:inline-flex;flex-direction:column;gap:2px;padding:13px 18px 14px}
+.prs .msk-tag span{font-size:15px}
+.prs .msk-tag b{font:600 26px/1.1 var(--f-head);font-variant-numeric:lining-nums}
+.prs .msk-tag:nth-child(2){rotate:-1deg}.prs .msk-tag:nth-child(4){rotate:1.2deg}
+.pr-note{margin:18px 0 0;font-size:14px;opacity:.75;max-width:38em}
+.pr-q .pill{margin-top:26px}
+@media(min-width:900px){
+  .bed{overflow:visible;margin:48px 0 0;padding:0;gap:20px}
+  .bed figure{flex:1 1 0}
+  .bed figcaption{font-size:15px}
+  .pr-g{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:64px;margin-top:56px;align-items:start}
+  .prs .msk-tag b{font-size:32px}
+}
+
+/* ---------- по эскизу ---------- */
+.eskiz{padding:22px 0}
+.es-p{background:var(--fab);border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 18px 40px rgba(0,0,0,.25);padding:46px 22px 40px;transition:background-color .3s}
+.es-p .cap{opacity:.85;font-size:14.5px;max-width:40em}
+.stitch{height:4px;margin:30px 0 30px;background:repeating-linear-gradient(90deg,var(--brass) 0 12px,transparent 12px 20px);border-radius:2px;clip-path:inset(0 100% 0 0)}
+.es-p .pill{background:var(--paper);color:var(--ink);border-radius:4px;position:relative}
+.es-p .pill::before{content:"";position:absolute;inset:4px;border:1px dashed rgba(126,96,33,.6);border-radius:2px;pointer-events:none}
+.es-svg{display:block;width:240px;height:150px;margin:26px 0 0;overflow:visible}
+.es-svg .v{fill:none;stroke:var(--brass);stroke-width:2.2;stroke-dasharray:7 5;stroke-linecap:round;stroke-linejoin:round}
+.es-svg .m{fill:none;stroke:#fff;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:900px){.eskiz{padding:48px 0}.es-p{padding:88px 72px 80px;display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:48px;align-items:center}.es-p .bq.xl{font-size:clamp(40px,3.6vw,60px);max-width:16em}.es-p .cap{font-size:16px}.es-svg{width:420px;height:260px;margin:0}}
+
+/* ---------- перетяжка ---------- */
+.peret{background:var(--paper)}
+.pe-line{margin:16px 0 0;font-size:17px;max-width:36em}
+.pe-line b{font-weight:600}
+.pe-chips{margin-top:16px}
+.pe-chips[hidden]{display:none}
+.pe-q{display:grid;gap:34px;margin-top:44px}
+.pe-q .bq{font-size:21px;line-height:1.3}
+.pe-q .q2{font:italic 500 clamp(21px,5.6vw,24px)/1.3 var(--f-head);margin:0;max-width:32em}
+.pe-act{margin-top:40px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center}
+.pe-act p{margin:0;max-width:26em}
+@media(min-width:900px){.pe-q .bq{font-size:clamp(34px,2.9vw,46px);line-height:1.18}.pe-q{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:64px;align-items:end}.pe-q .q2{font-size:26px}.pe-line{font-size:20px}}
+
+/* ---------- ещё делают ---------- */
+.eshche{background:var(--linen)}
+.es-r{display:grid;gap:16px;margin-top:44px}
+.es-r h3{margin:0;font:600 24px/1.1 var(--f-head)}
+.es-r figure{margin:0;display:flex;gap:10px;align-items:flex-end}
+.es-r img{display:block;height:auto;border-radius:4px;min-width:0}
+@media(min-width:900px){
+  .es-r{grid-template-columns:repeat(12,1fr);gap:40px 28px;align-items:end;margin-top:72px}
+  .es-r h3{font-size:clamp(28px,2.4vw,36px);grid-row:1;align-self:end!important;padding-bottom:6px}
+  .es-r figure{grid-row:1}
+  .es-r.r1 figure{grid-column:1/8}.es-r.r1 h3{grid-column:8/13}
+  .es-r.r2 figure{grid-column:8/13}.es-r.r2 h3{grid-column:3/8;text-align:right}
+  .es-r.r3 figure{grid-column:1/7}.es-r.r3 h3{grid-column:7/12}
+  .es-r.r4 figure{grid-column:9/13}.es-r.r4 h3{grid-column:4/9;text-align:right}
+}
+
+/* ---------- отзывы ---------- */
+.otz{background:var(--paper)}
+.oz-top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.oz-q{margin:40px 0 0}
+.oz-q .bq{max-width:17em}
+.oz-q.c .bq{margin:0 auto}.oz-q.r .bq{margin-left:auto}
+.oz-q.c{text-align:center}
+.oz-q.r{margin-left:auto;text-align:right}
+@media(max-width:899px){.oz-q.r{padding-right:64px}}
+.oz-st{height:2px;margin:40px 0 0;background:repeating-linear-gradient(90deg,var(--brass) 0 10px,transparent 10px 17px)}
+.oz-st.s{width:40%}.oz-st.s2{width:40%;margin-left:auto}
+.oz-all{margin-top:44px}
+.lnk{color:inherit;font:500 16px/1.2 var(--f-text);text-decoration:underline;text-decoration-color:var(--brass);text-decoration-thickness:2px;text-underline-offset:5px;background:none;border:0;padding:0;cursor:pointer}
+@media(min-width:900px){.oz-q{margin-top:64px}.oz-st{margin-top:64px}.lnk{font-size:18px}}
+
+/* ---------- расчёт ---------- */
+.calc{background:var(--linen)}
+.c-g{display:grid;grid-template-columns:minmax(0,1fr);gap:30px;margin-top:30px}
+.fld{margin:0 0 22px}
+.fld>b{display:block;font-weight:600;font-size:16px;margin-bottom:10px}
+.sp{display:flex;flex-wrap:wrap;gap:8px}
+.sp button{min-height:42px;padding:0 16px;border-radius:21px;border:1.5px solid rgba(35,33,30,.22);background:var(--paper);cursor:pointer;font-size:15.5px;transition:background-color .15s,color .15s,border-color .15s}
+.sp button[aria-pressed=true]{background:var(--fab);color:var(--fab-on);border-color:var(--fab)}
+.rng{display:flex;align-items:center;gap:14px}
+.rng input{flex:1;accent-color:var(--brass-d);height:30px;margin:0}
+.rng output{min-width:4.2em;font-weight:500;font-variant-numeric:tabular-nums}
+.res{align-self:start}
+.res .sum{font-size:14.5px;opacity:.8}
+.fork{display:block;margin:6px 0 0;font:600 clamp(28px,8vw,36px)/1.08 var(--f-head);white-space:nowrap}
+.res .note{margin:10px 0 0;font-size:13.5px;opacity:.8;line-height:1.35}
+.res>.pill{margin-top:16px;width:100%}
+.zf{display:grid;gap:14px;margin-top:16px}
+.zf[hidden],.zdone[hidden]{display:none}
+.zf label{display:grid;gap:5px;font-size:14.5px}
+.zf input{min-height:48px;padding:0 14px;border:1.5px solid rgba(35,33,30,.3);border-radius:24px;background:#fff;font:inherit;font-size:17px}
+.zf .fld{margin:0}
+.zf .err{color:#9b2a1c;font-size:14.5px;margin:0}
+.zdone{margin-top:16px;font-size:15px}
+.zdone b{display:block;font:600 20px/1.2 var(--f-head);margin-bottom:4px}
+@media(min-width:900px){.c-g{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:64px}.res{position:sticky;top:100px}.fork{font-size:clamp(36px,3vw,44px)}}
+
+/* ---------- CRM ---------- */
+.crm{background:var(--ink);color:var(--paper)}
+.crm .lead{opacity:.8}
+.crm-top{display:grid;gap:18px}
+@media(min-width:900px){.crm-top{grid-template-columns:1fr auto;align-items:end}}
+.kb{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:30px 16px 10px;margin:0 auto;max-width:1320px;scrollbar-width:thin;scrollbar-color:rgba(184,146,74,.5) transparent}
+@media(min-width:900px){.kb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible;padding:40px 40px 10px}}
+.col{flex:0 0 78%;scroll-snap-align:start;border-top:2px dashed rgba(184,146,74,.6);padding-top:12px;min-height:300px}
+.col-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;font:600 18px/1.1 var(--f-head)}
+.col-h span{font:400 14px var(--f-text);opacity:.6}
+.lc{margin-bottom:14px;padding:14px 14px 12px 36px!important;font-size:14px;line-height:1.35;box-shadow:0 8px 20px rgba(0,0,0,.35)!important}
+.lc .dot{position:absolute;left:13px;top:17px;width:14px;height:14px;border-radius:50%;box-shadow:inset 0 -3px 4px rgba(0,0,0,.25),0 0 0 1.5px rgba(35,33,30,.15)}
+.lc .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.lc h4{margin:0;font:600 18px/1.1 var(--f-head)}
+.lc .ago{font-size:12px;opacity:.6;white-space:nowrap}
+.lc p{margin:3px 0 0}
+.lc .fk{display:block;margin-top:6px;font:600 16px/1.2 var(--f-head)}
+.lc .src{display:block;margin-top:6px;font-size:12.5px;opacity:.65}
+.lc .task{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(126,96,33,.45);font-size:13.5px}
+.lc .new{position:absolute;right:10px;top:-10px;background:var(--brass);color:var(--ink);font-size:12px;font-weight:600;line-height:1;padding:4px 9px;border-radius:10px}
+.lc .nx{margin-top:9px;background:none;border:1px solid rgba(35,33,30,.3);border-radius:14px;padding:5px 12px;font-size:13.5px;cursor:pointer}
+.lc.arrive{animation:arrive .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes arrive{from{opacity:0;transform:translateY(-14px) scale(.96)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.lc.arrive{animation:none}}
+.crm-note{max-width:1320px;margin:0 auto;padding:12px 16px 0;font-size:14px;opacity:.6}
+@media(min-width:900px){.crm-note{padding:12px 40px 0}}
+
+/* ---------- контакты ---------- */
+.ct-g{display:grid;gap:30px;align-items:start}
+.ct .msk-tag{padding:26px 22px 26px}
+.ct .msk-tag h2{font:600 clamp(30px,8.6vw,34px)/1.06 var(--f-head);margin:0}
+.ct .msk-tag p{font-size:16px;margin:14px 0 0}
+.ct-b{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.ct-b .pill{min-height:46px;padding:0 20px}
+.pill.o{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.ct-l{margin-top:14px}
+.ct-ph{margin:0;padding:8px 8px 12px!important;rotate:1.5deg;max-width:520px}
+.ct-ph img{display:block;width:100%;height:auto;border-radius:2px}
+.ct-ph figcaption{margin:10px 6px 0;font-size:14px}
+@media(min-width:900px){.ct-g{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px}.ct .msk-tag{padding:44px 44px 44px}.ct .msk-tag h2{font-size:clamp(46px,4vw,64px)}.ct .msk-tag p{font-size:18px}.ct-ph{justify-self:end;margin-top:40px}}
+footer{background:var(--ink);color:rgba(246,241,231,.72);font-size:13.5px;padding:28px 0 96px}
+footer p{margin:0 0 6px;max-width:62em}
+
+/* ---------- бот ---------- */
+.fab-b{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:70;width:56px;height:56px;border-radius:50%;border:0;background:var(--paper);color:var(--ink);box-shadow:0 0 0 3px var(--brass),0 10px 24px -6px rgba(0,0,0,.5);cursor:pointer;display:grid;place-items:center;transition:opacity .2s,transform .16s}
+.fab-b svg{width:25px;height:25px}
+.fab-b:active{transform:scale(.95)}
+body.chat-open .fab-b{opacity:0;pointer-events:none}
+.chat{position:fixed;z-index:80;right:0;bottom:0;left:0;height:min(82svh,640px);background:var(--paper);color:var(--ink);display:flex;flex-direction:column;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);box-shadow:0 -20px 50px -20px rgba(0,0,0,.5);border-radius:14px 14px 0 0;overflow:hidden}
+.chat:not(.open){visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s}
+.chat.open{transform:none}
+@media(min-width:900px){.chat{left:auto;right:24px;bottom:24px;width:400px;height:600px;border-radius:14px}}
+@media(prefers-reduced-motion:reduce){.chat{transition:none}}
+.ch-head{display:flex;align-items:center;gap:12px;padding:12px 10px 12px 16px;background:var(--fab);color:var(--fab-on);transition:background-color .3s}
+.ch-head div{flex:1;line-height:1.2;font-size:15px}
+.ch-head b{font:600 17px/1.1 var(--f-head)}
+.ch-head small{display:block;opacity:.7;font-size:12.5px;margin-top:2px}
+.ch-x{background:none;border:0;color:inherit;font-size:28px;line-height:1;width:44px;height:44px;cursor:pointer}
+.ch-body{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px;background:var(--linen)}
+.bm-b,.bm-u{max-width:86%;padding:9px 12px;border-radius:14px;font-size:15.5px;line-height:1.4;white-space:pre-line}
+.bm-b{background:var(--paper);align-self:flex-start;border-bottom-left-radius:4px}
+.bm-u{background:var(--ink);color:var(--paper);align-self:flex-end;border-bottom-right-radius:4px}
+.typing span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:rgba(35,33,30,.45);animation:dot 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{opacity:.3}30%{opacity:1}}
+.ch-opts{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 12px}
+.ch-opts:empty{display:none}
+.ch-opts button{min-height:40px;padding:0 14px;border:1.5px solid var(--ink);background:transparent;border-radius:20px;cursor:pointer;font-size:14.5px;text-align:left}
+@media(hover:hover){.ch-opts button:hover{background:var(--ink);color:var(--paper)}}
+.ch-in{display:flex;gap:6px;padding:10px 12px 12px}
+.ch-in[hidden]{display:none}
+.ch-in input{flex:1;min-height:44px;padding:0 14px;border:1.5px solid rgba(35,33,30,.3);border-radius:22px;font:inherit;font-size:16px;background:#fff}
+.ch-in button{min-width:56px;border:0;background:var(--ink);color:var(--paper);border-radius:22px;cursor:pointer}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:75;background:var(--ink);color:var(--paper);border-radius:10px;padding:12px 14px;display:flex;gap:12px;align-items:center;transform:translateY(20px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.toast.show{opacity:1;transform:none;pointer-events:auto}
+.toast div{flex:1;font-size:14px;line-height:1.3}
+.toast b{display:block;font-size:16px}
+.toast button{background:var(--paper);border:0;color:var(--ink);font-weight:600;padding:8px 12px;border-radius:16px;cursor:pointer}
+@media(min-width:900px){.toast{left:auto;right:100px;width:380px;bottom:24px}}
+</style>
+</head>
+<body>
+
+<div class="plate">Концепт сайта для «Мастерская мебели на заказ». Подготовил Максим,<a href="tel:+79048221677">+7 904 822-16-77</a></div>
+<header class="hdr">
+  <a class="logo" href="#styazhka">Мастерская мебели</a>
+  <nav class="nav" aria-label="Разделы">
+    <a class="d" href="#tkan">Ткань</a>
+    <a class="d" href="#krovati">Кровати</a>
+    <a class="d" href="#peretyazhka">Перетяжка</a>
+    <a class="d" href="#otzyvy">Отзывы</a>
+    <a href="#calc">Расчёт</a>
+    <a class="d" href="#kontakty">Контакты</a>
+    <a class="d" href="tel:+79333365290">+7 933 336-52-90</a>
+    <a class="d cur" href="#tkan" aria-label="Текущий цвет обивки, выбрать другой"></a>
+  </nav>
+</header>
+
+<main>
+<section class="msk" id="styazhka" aria-label="Каретная стяжка">
+  <div class="msk-stage">
+    <canvas class="msk-cv" aria-hidden="true"></canvas>
+    <div class="msk-in">
+      <div class="msk-count" aria-hidden="true">Затянуто пуговиц: <b data-msk="n">0</b> из <b data-msk="of">0</b></div>
+
+      <div class="msk-hero">
+        <h1>Мягкая мебель на заказ. Ткань и эскиз ваши.</h1>
+        <p class="msk-lead">Кровати, кухонные уголки, диваны и пуфы шьют в мастерской на Грунтовой, 17/7 в Красноярске. Оценка 5,0 в 2ГИС.</p>
+        <div class="msk-btns">
+          <a class="msk-btn" href="#calc">Рассчитать кровать</a>
+          <a class="msk-link" href="#tkan">Выбрать ткань</a>
+        </div>
+      </div>
+
+      <div class="msk-win"><img class="msk-winimg" src="img/f-green.webp" alt="Зелёный кухонный уголок с каретной стяжкой, рядом сидит кошка" width="1280" height="1049"></div>
+
+      <div class="msk-cap msk-tag" data-cap="1">
+        <h2>Стяжка затягивается, пока вы листаете</h2>
+        <p>Каретная стяжка: пуговица за пуговицей. Так в мастерской делают изголовья кроватей и спинки кухонных уголков.</p>
+      </div>
+      <div class="msk-cap msk-tag" data-cap="2">
+        <h2>По обивке прошла кошка</h2>
+        <p>Из отзыва о диване: кошка использует его как трамплин и гоночную трассу, а зацепок нет. Листайте дальше, следы на ворсе разгладятся.</p>
+      </div>
+      <div class="msk-cap msk-tag" data-cap="3">
+        <h2 data-msk="t">Зелёный велюр, кухонный уголок</h2>
+        <p data-msk="d">Та же стяжка, только настоящая. Фото из галереи мастерской, кошка в кадре тоже настоящая.</p>
+        <a class="msk-link" href="#calc">Рассчитать свою мебель</a>
+      </div>
+
+      <div class="msk-fabs" role="group" aria-label="Цвет обивки">
+        <span class="msk-fabs-l">Цвет обивки: <span data-msk="fn">зелёный</span></span>
+        <button class="msk-fab" type="button" data-fab="green" style="--c:#3A5A4E" aria-pressed="true" aria-label="Зелёный"></button>
+        <button class="msk-fab" type="button" data-fab="teal" style="--c:#12808F" aria-pressed="false" aria-label="Бирюзовый"></button>
+        <button class="msk-fab" type="button" data-fab="grey" style="--c:#6B7684" aria-pressed="false" aria-label="Серый"></button>
+        <button class="msk-fab" type="button" data-fab="beige" style="--c:#C4B5A2" aria-pressed="false" aria-label="Бежевый"></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec tkan" id="tkan">
+  <div class="wrap">
+    <div class="tk-g">
+      <div>
+        <h2 class="h2">Перетяните этот сайт</h2>
+        <p class="lead">Выберите цвет, и сайт сменит обивку. В отзывах пишут, что выбор тканей большой, а цвет подбирали даже по телефону.</p>
+        <blockquote class="tk-q"><p class="bq">«Цвет выбирала по телефону, 100% попадание»</p><cite class="cap">из отзыва в 2ГИС</cite></blockquote>
+      </div>
+      <div class="sws" role="group" aria-label="Цвет обивки">
+        <button class="sw" type="button" data-f="green" aria-pressed="true"><span class="cl"><img src="img/s-green.webp" width="360" height="480" alt="" loading="lazy" decoding="async"></span><b>Зелёный</b></button>
+        <button class="sw" type="button" data-f="teal" aria-pressed="false"><span class="cl"><img src="img/s-teal.webp" width="360" height="480" alt="" loading="lazy" decoding="async"></span><b>Бирюзовый</b></button>
+        <button class="sw" type="button" data-f="grey" aria-pressed="false"><span class="cl"><img src="img/s-grey.webp" width="360" height="480" alt="" loading="lazy" decoding="async"></span><b>Серый</b></button>
+        <button class="sw" type="button" data-f="beige" aria-pressed="false"><span class="cl"><img src="img/s-beige.webp" width="360" height="480" alt="" loading="lazy" decoding="async"></span><b>Бежевый</b></button>
+      </div>
+    </div>
+    <h3 class="rib-h">Работы мастерской в этом цвете</h3>
+    <div class="rib" id="rib"></div>
+    <p class="tk-note">Здесь четыре цвета для примера. В мастерской образцов больше, их покажут в выставочном зале.</p>
+  </div>
+</section>
+
+<section class="sec krovati" id="krovati">
+  <div class="wrap">
+    <h2 class="h2">Кровати: цены из магазина мастерской</h2>
+    <p class="lead">Изголовье любой высоты: гладкое, полосами, со стяжкой или с геометрией. Есть парящие и с подъёмным механизмом.</p>
+    <div class="bed">
+      <figure><img src="img/b-vys.webp" width="600" height="744" alt="Кровать с высоким изголовьем вертикальными полосами" loading="lazy" decoding="async"><figcaption>Высокое, вертикальные полосы</figcaption></figure>
+      <figure><img src="img/b-styazh.webp" width="600" height="624" alt="Серая кровать с каретной стяжкой" loading="lazy" decoding="async"><figcaption>Каретная стяжка</figcaption></figure>
+      <figure><img src="img/b-geom.webp" width="600" height="520" alt="Бирюзовая кровать с геометрией на изголовье" loading="lazy" decoding="async"><figcaption>Геометрия</figcaption></figure>
+      <figure><img src="img/b-par.webp" width="600" height="712" alt="Парящая кровать с подсветкой снизу" loading="lazy" decoding="async"><figcaption>Парящая с подсветкой</figcaption></figure>
+      <figure><img src="img/b-pod.webp" width="600" height="584" alt="Кровать с поднятым основанием, подъёмный механизм" loading="lazy" decoding="async"><figcaption>С подъёмным механизмом</figcaption></figure>
+    </div>
+    <div class="pr-g">
+      <div>
+        <div class="prs">
+          <div class="msk-tag"><span>Кровать</span><b>от 20 000 ₽</b></div>
+          <div class="msk-tag"><span>Кровать с подъёмным механизмом</span><b>22 000 ₽</b></div>
+          <div class="msk-tag"><span>Парящая кровать на металлокаркасе</span><b>32 000 ₽</b></div>
+          <div class="msk-tag"><span>Парящая кровать</span><b>42 000 ₽</b></div>
+          <div class="msk-tag"><span>Кровать лофт</span><b>65 000 ₽</b></div>
+        </div>
+        <p class="pr-note">Цены из магазина мастерской во ВКонтакте на 9 декабря 2026. Точную цену под ваш размер и ткань назовёт мастер.</p>
+      </div>
+      <div class="pr-q">
+        <blockquote><p class="bq">«Заказали кровать на заказ, сделали очень быстро, за 4 дня!»</p><cite class="cap">из отзыва в 2ГИС, май 2026</cite></blockquote>
+        <button class="pill" type="button" data-calc="Кровать">Рассчитать кровать</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="eskiz tuft" id="eskiz">
+  <div class="wrap">
+    <div class="es-p">
+      <div>
+      <p class="bq xl">«До этого 2 мастера отказались строить так, как я нарисовала»</p>
+      <span class="cap">из отзыва в 2ГИС, декабрь 2024. Кухня сделана «полностью в соответствии с моими пожеланиями». Потом тот же клиент заказал здесь кухонный стол, тоже по своему эскизу.</span>
+      <div class="stitch" id="stitch" aria-hidden="true"></div>
+      <button class="pill" type="button" id="eskBtn">Показать свой эскиз</button>
+      </div>
+      <svg class="es-svg" viewBox="0 0 420 260" aria-hidden="true"><defs><mask id="esM" maskUnits="userSpaceOnUse" x="-10" y="-10" width="440" height="280"><path class="m" id="esMp" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" d="M24 150 V62 Q24 42 44 42 H286 Q300 42 308 50 L356 24 Q372 16 376 32 V118 M56 70 L86 100 L116 70 L146 100 L176 70 L206 100 L236 70 L266 100 M24 150 H300 L376 118 M24 150 V226 H300 V150 M300 226 L376 192 V118 M250 112 Q246 84 270 78 Q296 74 300 98 Q303 124 278 128 Q252 130 250 112 Z M318 66 L340 84 L362 58"/></mask></defs><path class="v" mask="url(#esM)" d="M24 150 V62 Q24 42 44 42 H286 Q300 42 308 50 L356 24 Q372 16 376 32 V118 M56 70 L86 100 L116 70 L146 100 L176 70 L206 100 L236 70 L266 100 M24 150 H300 L376 118 M24 150 V226 H300 V150 M300 226 L376 192 V118 M250 112 Q246 84 270 78 Q296 74 300 98 Q303 124 278 128 Q252 130 250 112 Z M318 66 L340 84 L362 58"/></svg>
+    </div>
+  </div>
+</section>
+
+<section class="sec peret" id="peretyazhka">
+  <div class="wrap">
+    <h2 class="h2">Перетяжка и ремонт старой мебели</h2>
+    <p class="pe-line" id="peLine">Попробуйте: выберите другой цвет обивки, и сайт перетянется. Со старым диваном так же: вещь остаётся, обивка новая.</p>
+    <div class="chips pe-chips" id="peChips" role="group" aria-label="Цвет обивки">
+      <button class="msk-fab" type="button" data-fab="green" style="--c:#3A5A4E" aria-pressed="true" aria-label="Зелёный"></button>
+      <button class="msk-fab" type="button" data-fab="teal" style="--c:#12808F" aria-pressed="false" aria-label="Бирюзовый"></button>
+      <button class="msk-fab" type="button" data-fab="grey" style="--c:#6B7684" aria-pressed="false" aria-label="Серый"></button>
+      <button class="msk-fab" type="button" data-fab="beige" style="--c:#C4B5A2" aria-pressed="false" aria-label="Бежевый"></button>
+    </div>
+    <div class="pe-q">
+      <blockquote><p class="bq">«Справился со сложным ремонтом дивана (складывающим, раскладывающим механизмом, с которым некоторые не справились)»</p><cite class="cap">из отзыва в 2ГИС, февраль 2025</cite></blockquote>
+      <blockquote><p class="q2">«Знакомые посоветовали данную мастерскую, созвонились, обсудили, договорились, привезли делать, сразу выпилили, и мы довольные уехали уже с готовой деталью»</p><cite class="cap">из отзыва, январь 2025: сломалась кровать, а в компании, где её делали, так и не ответили</cite></blockquote>
+    </div>
+    <div class="pe-act">
+      <p>Пришлите фото мебели в любой мессенджер, мастер скажет, что можно сделать.</p>
+      <button class="pill fab" type="button" id="photoBtn">Отправить фото</button>
+    </div>
+  </div>
+</section>
+
+<section class="sec eshche" id="eshche">
+  <div class="wrap">
+    <h2 class="h2">Ещё в мастерской делают</h2>
+    <div class="es-r r1"><figure><img src="img/e-stol.webp" width="900" height="1111" alt="Стол с каменной столешницей на чёрной X-опоре" style="width:58%" loading="lazy" decoding="async"><img src="img/e-lofttbl.webp" width="700" height="651" alt="Длинный стол лофт на металлическом каркасе" style="width:42%" loading="lazy" decoding="async"></figure><h3>Столы и лофт на металле</h3></div>
+    <div class="es-r r2"><figure><img src="img/e-paneli.webp" width="720" height="894" alt="Стеновые панели-шестигранники с подсветкой вокруг телевизора" loading="lazy" decoding="async"></figure><h3>Стеновые панели</h3></div>
+    <div class="es-r r3"><figure><img src="img/e-kuhnya.webp" width="900" height="626" alt="Угловая кухня в светлых тонах" loading="lazy" decoding="async"></figure><h3>Кухни и шкафы</h3></div>
+    <div class="es-r r4"><figure><img src="img/e-pufy.webp" width="900" height="628" alt="Три пуфа со стяжкой на чёрных ножках" style="width:56%" loading="lazy" decoding="async"><img src="img/e-banketka.webp" width="640" height="793" alt="Синяя банкетка со стяжкой на жёлтом каркасе" style="width:44%" loading="lazy" decoding="async"></figure><h3>Пуфы и банкетки</h3></div>
+  </div>
+</section>
+
+<section class="sec otz" id="otzyvy">
+  <div class="wrap">
+    <div class="oz-top"><h2 class="h2">Отзывы</h2><span>Оценка 5,0 в 2ГИС, 46 оценок</span></div>
+    <blockquote class="oz-q"><p class="bq xl">«Фото новые, а сделано всё 8 лет назад. Сохранилось идеально»</p><cite class="cap">из отзыва в 2ГИС, февраль 2026</cite></blockquote>
+    <div class="oz-st s2" aria-hidden="true"></div>
+    <blockquote class="oz-q c"><p class="bq">«Вчера увидели на сайте мягкий уголок в кухню, а сегодня он уже у нас!»</p><cite class="cap">из отзыва в 2ГИС, июнь 2025</cite></blockquote>
+    <div class="oz-st s" aria-hidden="true"></div>
+    <blockquote class="oz-q r"><p class="bq">«Всех буду отправлять на Грунтовую 17/7»</p><cite class="cap">из отзыва в 2ГИС, апрель 2025</cite></blockquote>
+    <div class="oz-all"><a class="lnk" href="https://2gis.ru/krasnoyarsk/firm/70000001090770001/tab/reviews" target="_blank" rel="noopener">Все отзывы в 2ГИС</a></div>
+  </div>
+</section>
+
+<section class="sec calc" id="calc">
+  <div class="wrap">
+    <h2 class="h2">Примерная цена за минуту</h2>
+    <p class="lead">Точную назовёт мастер, когда увидит размер и ткань.</p>
+    <div class="c-g">
+      <div>
+        <div class="fld"><b>Что шьём</b><div class="sp" data-k="what"></div></div>
+        <div id="cBed">
+          <div class="fld"><b>Спальное место</b><div class="sp" data-k="size"></div></div>
+          <div class="fld"><b>Изголовье</b><div class="sp" data-k="head"></div></div>
+          <div class="fld"><b>Высота изголовья</b><div class="sp" data-k="hh"></div></div>
+          <div class="fld"><b>Подъёмный механизм</b><div class="sp" data-k="lift"></div></div>
+          <div class="fld"><b>Парящая</b><div class="sp" data-k="fly"></div></div>
+        </div>
+        <div id="cUg" hidden>
+          <div class="fld"><b>Длинная сторона</b><div class="rng"><input type="range" id="uA" min="1" max="2.6" step="0.1" value="1.8" aria-label="Длинная сторона уголка, метры"><output id="uAO">1,8 м</output></div></div>
+          <div class="fld"><b>Короткая сторона</b><div class="rng"><input type="range" id="uB" min="1" max="2.6" step="0.1" value="1.2" aria-label="Короткая сторона уголка, метры"><output id="uBO">1,2 м</output></div></div>
+          <div class="fld"><b>Со стяжкой</b><div class="sp" data-k="ust"></div></div>
+          <div class="fld"><b>С ящиком</b><div class="sp" data-k="ubox"></div></div>
+        </div>
+        <div id="cDiv" hidden>
+          <div class="fld"><b>Длина</b><div class="rng"><input type="range" id="dL" min="1.4" max="3" step="0.1" value="2.2" aria-label="Длина дивана, метры"><output id="dLO">2,2 м</output></div></div>
+          <div class="fld"><b>Угловой</b><div class="sp" data-k="dug"></div></div>
+          <div class="fld"><b>Раскладной</b><div class="sp" data-k="drs"></div></div>
+        </div>
+        <div id="cPuf" hidden>
+          <div class="fld"><b>Что именно</b><div class="sp" data-k="pk"></div></div>
+          <div class="fld"><b>Сколько</b><div class="sp" data-k="pn"></div></div>
+        </div>
+        <div id="cPer" hidden>
+          <div class="fld"><b>Что перетягиваем</b><div class="sp" data-k="pw"></div></div>
+          <div class="fld"><b>Ремонт механизма</b><div class="sp" data-k="pm"></div></div>
+        </div>
+        <div class="fld"><b>Цвет обивки: <span id="cFn">зелёный</span></b><div class="chips" id="cChips" role="group" aria-label="Цвет обивки">
+          <button class="msk-fab" type="button" data-fab="green" style="--c:#3A5A4E" aria-pressed="true" aria-label="Зелёный"></button>
+          <button class="msk-fab" type="button" data-fab="teal" style="--c:#12808F" aria-pressed="false" aria-label="Бирюзовый"></button>
+          <button class="msk-fab" type="button" data-fab="grey" style="--c:#6B7684" aria-pressed="false" aria-label="Серый"></button>
+          <button class="msk-fab" type="button" data-fab="beige" style="--c:#C4B5A2" aria-pressed="false" aria-label="Бежевый"></button>
+        </div></div>
+      </div>
+      <aside class="res msk-tag" aria-label="Примерная стоимость">
+        <span class="sum" id="cSum"></span>
+        <b class="fork" id="fork" aria-live="polite"></b>
+        <p class="note">Цены кроватей по магазину мастерской во ВКонтакте, остальные цифры условные. Бесплатная доставка: по данным магазина во ВКонтакте.</p>
+        <button class="pill fab" type="button" id="toZ">Отправить мастеру</button>
+        <form class="zf" id="zf" hidden novalidate>
+          <label>Как к вам обращаться<input id="fName" autocomplete="name"></label>
+          <label>Телефон<input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__"></label>
+          <div class="fld"><b>Как удобнее</b><div class="sp" data-k="how"></div></div>
+          <p class="err" id="zErr" hidden></p>
+          <button class="pill" type="submit">Отправить заявку</button>
+        </form>
+        <div class="zdone" id="zDone" hidden><b>Заявка у мастера</b>Это демо: здесь заявка ушла бы мастеру в Telegram и в CRM.<br><button class="lnk" type="button" id="zGo">Посмотреть, как её видит мастер</button></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="sec crm" id="crm">
+  <div class="wrap crm-top">
+    <div>
+      <h2 class="h2">Как это видит мастер</h2>
+      <p class="lead">Так заявки выглядят в вашей amoCRM или Битрикс24. Расчёт с сайта, бот, Telegram, ВК и Max падают в одну колонку, у каждой заявки цвет обивки и задача.</p>
+    </div>
+    <button class="pill pap" type="button" id="demoLead">Показать, как придёт заявка</button>
+  </div>
+  <div class="kb" id="kb"></div>
+  <p class="crm-note">Карточку можно двигать кнопкой «Дальше». Имена и суммы в карточках выдуманные.</p>
+</section>
+
+<section class="sec ct tuft" id="kontakty">
+  <div class="wrap ct-g">
+    <div class="msk-tag">
+      <h2>Приезжайте потрогать ткань</h2>
+      <p>Выставочный зал при производстве: Красноярск, Грунтовая, 17/7. Ежедневно с 8:00 до 22:00, перед приездом позвоните.</p>
+      <p>Отвечает Михаил. Можно написать в Telegram, ВКонтакте или Max.</p>
+      <div class="ct-b">
+        <a class="pill fab" href="tel:+79333365290">Позвонить</a>
+        <a class="pill o" href="https://t.me/+79333365290" target="_blank" rel="noopener">Telegram</a>
+        <a class="pill o" href="https://vk.ru/zakazmebel124" target="_blank" rel="noopener">ВКонтакте</a>
+      </div>
+      <div class="ct-l"><a class="lnk" href="https://2gis.ru/krasnoyarsk/firm/70000001090770001" target="_blank" rel="noopener">Открыть в 2ГИС</a></div>
+    </div>
+    <figure class="msk-tag ct-ph"><img src="img/k-zal.webp" width="1000" height="697" alt="Выставочный зал мастерской: кровать с зелёной обивкой у окон" loading="lazy" decoding="async"><figcaption>Выставочный зал на Грунтовой. Фото из галереи мастерской в 2ГИС.</figcaption></figure>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><p>Мастерская по изготовлению мебели на заказ, Красноярск. Цитаты из отзывов в карточке 2ГИС, фото из галереи мастерской там же, цены кроватей из магазина во ВКонтакте.</p><p>Это концепт: расчёт, заявка и бот работают в браузере и никуда не отправляют данные.</p></div></footer>
+
+<button class="fab-b" id="fabB" type="button" aria-label="Открыть чат с помощником"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4.5 3.5V16.5H6a2 2 0 0 1-2-2z"/></svg></button>
+<div class="chat" id="chat" role="dialog" aria-label="Помощник мастерской">
+  <div class="ch-head"><div><b>Помощник мастерской</b><small>онлайн</small></div><button class="ch-x" id="chX" type="button" aria-label="Закрыть чат">×</button></div>
+  <div class="ch-body" id="chBody"></div>
+  <div class="ch-opts" id="chOpts"></div>
+  <form class="ch-in" id="chIn" hidden><input id="chInput" autocomplete="off" aria-label="Ваш ответ"><button type="submit">Ок</button></form>
+</div>
+<div class="toast" id="toast" role="status"><div><b id="toastT"></b><span id="toastS"></span></div><button type="button" id="toastGo">Смотреть</button></div>
+
+<script id="msk-js">
+(function(){
+  'use strict';
+  var root = document.querySelector('.msk'); if(!root) return;
+  var html = document.documentElement;
+  var stage = root.querySelector('.msk-stage'), cv = root.querySelector('.msk-cv');
+  var win = root.querySelector('.msk-win'), winImg = root.querySelector('.msk-winimg');
+  var hero = root.querySelector('.msk-hero'), caps = [].slice.call(root.querySelectorAll('.msk-cap'));
+  var elN = root.querySelector('[data-msk="n"]'), elOf = root.querySelector('[data-msk="of"]');
+  var elT = root.querySelector('[data-msk="t"]'), elD = root.querySelector('[data-msk="d"]'), elFn = root.querySelector('[data-msk="fn"]');
+  var chips = [].slice.call(root.querySelectorAll('.msk-fab'));
+
+  /* Ткани. col: цвет в сцене и на сайте, on: текст поверх, focus: что держать в кадре при обрезке фото */
+  var FABS = {
+    green:{name:'зелёный', col:'#3A5A4E', dark:'#2A4239', on:'#FBF6EA', src:'img/f-green.webp', asp:1280/1049, focus:[.60,.62],
+      t:'Зелёный велюр, кухонный уголок', d:'Та же стяжка, только настоящая. Фото из галереи мастерской, кошка в кадре тоже настоящая.',
+      alt:'Зелёный кухонный уголок с каретной стяжкой, рядом сидит кошка'},
+    teal:{name:'бирюзовый', col:'#12808F', dark:'#0C5E6A', on:'#FBF6EA', src:'img/f-teal.webp', asp:960/1190, focus:[.45,.42],
+      t:'Бирюзовый велюр, кухонный уголок', d:'Та же стяжка, только настоящая. Фото из галереи мастерской.',
+      alt:'Бирюзовый кухонный уголок с каретной стяжкой'},
+    grey:{name:'серый', col:'#6B7684', dark:'#4E5763', on:'#FBF6EA', src:'img/f-grey.webp', asp:1280/1190, focus:[.5,.4],
+      t:'Серый диван на кухню', d:'Та же стяжка, только настоящая. Фото из галереи мастерской.',
+      alt:'Серый прямой диван с каретной стяжкой на спинке'},
+    beige:{name:'бежевый', col:'#C4B5A2', dark:'#9C8D7A', on:'#23211E', src:'img/f-beige.webp', asp:1280/892, focus:[.5,.5],
+      t:'Бежевый угловой диван', d:'Та же стяжка, только настоящая. Снято в цеху мастерской.',
+      alt:'Бежевый угловой диван с каретной стяжкой в цеху'}
+  };
+  var cur = 'green';
+  function hex(h){ return [parseInt(h.slice(1,3),16)/255, parseInt(h.slice(3,5),16)/255, parseInt(h.slice(5,7),16)/255]; }
+  var colNow = hex(FABS.green.col), colFrom = colNow, colTo = colNow, colT0 = 0, colRaf = 0;
+
+  var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var clamp = function(x,a,b){ return x<a?a:(x>b?b:x); };
+  var seg = function(x,a,b){ return clamp((x-a)/(b-a),0,1); };
+  var sst = function(a,b,x){ var t = seg(x,a,b); return t*t*(3-2*t); };
+
+  /* ---------- WebGL ---------- */
+  var gl = null, prog = null, U = {}, tex = null, texOk = 0, texCache = {};
+  var VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+  var FS = [
+  'precision highp float;',
+  'uniform vec2 uRes;uniform float uPx;uniform vec2 uView;uniform vec2 uCell;',
+  'uniform float uPull;uniform float uP;uniform float uRev;',
+  'uniform vec4 uWin;uniform vec3 uCol;uniform sampler2D uTex;uniform float uTexOk;uniform vec4 uUV;',
+  'uniform vec4 uPaw;uniform float uPawS;',
+  'const vec3 L=vec3(-.42,-.58,.697);',
+  'float hash(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}',
+  'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);',
+  ' return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}',
+  'vec2 bpos(vec2 g){return uView*.5+vec2((g.x+g.y)*.5*uCell.x,(g.x-g.y)*.5*uCell.y);}',
+  /* насколько затянута пуговица g: волна идёт снизу вверх. Та же формула в JS (счётчик) */
+  'float pull(vec2 g){vec2 b=bpos(g);float j=fract(g.x*.37+g.y*.61+.13);',
+  ' float t0=(1.-clamp(b.y/uView.y,0.,1.))*.72+j*.1;return smoothstep(t0,t0+.18,uPull);}',
+  'vec2 hgt(vec2 c){vec2 q=c-uView*.5;float u=q.x/uCell.x+q.y/uCell.y,v=q.x/uCell.x-q.y/uCell.y;',
+  ' vec2 g=floor(vec2(u,v)),f=fract(vec2(u,v));',
+  ' float a00=pull(g),a10=pull(g+vec2(1,0)),a01=pull(g+vec2(0,1)),a11=pull(g+vec2(1,1));',
+  ' vec2 w=f*f*(3.-2.*f);float A=mix(mix(a00,a10,w.x),mix(a01,a11,w.x),w.y);',
+  ' float pil=pow(max(16.*f.x*(1.-f.x)*f.y*(1.-f.y),0.),.42);',
+  ' float h=A*pil*uCell.x*.17;',
+  ' vec2 f1=1.-f;float k=1./.014;',
+  ' h-=uCell.x*.05*(a00*exp(-dot(f,f)*k)+a10*exp(-(f1.x*f1.x+f.y*f.y)*k)+a01*exp(-(f.x*f.x+f1.y*f1.y)*k)+a11*exp(-dot(f1,f1)*k));',
+  ' return vec2(h,A*(1.-pil));}',
+  'float sdRR(vec2 p,vec2 b,float r){vec2 d=abs(p)-b+r;return length(max(d,0.))+min(max(d.x,d.y),0.)-r;}',
+  'float paw(vec2 c){float m=0.;vec2 d=normalize(uPaw.zw-uPaw.xy),n=vec2(-d.y,d.x);',
+  ' for(int i=0;i<8;i++){float fi=float(i);float sd=mod(fi,2.)*2.-1.;',
+  '  vec2 o=mix(uPaw.xy,uPaw.zw,(fi+.5)/8.)+n*sd*uPawS*1.5;',
+  '  float on=smoothstep(.37+.016*fi,.385+.016*fi,uP)*(1.-smoothstep(.505+.011*fi,.54+.011*fi,uP));',
+  '  if(on<=0.)continue;',
+  '  vec2 r=(c-o)/uPawS;vec2 l=vec2(dot(r,n),-dot(r,d));', /* l.y<0: вперёд по ходу */
+  '  float s=1.-smoothstep(.75,1.,length((l-vec2(0.,.3))/vec2(.95,.78)));',
+  '  s=max(s,1.-smoothstep(.26,.4,length(l-vec2(-.8,-.5))));',
+  '  s=max(s,1.-smoothstep(.26,.4,length(l-vec2(-.3,-.95))));',
+  '  s=max(s,1.-smoothstep(.26,.4,length(l-vec2(.3,-.95))));',
+  '  s=max(s,1.-smoothstep(.26,.4,length(l-vec2(.8,-.5))));',
+  '  m=max(m,s*on);}',
+  ' return m;}',
+  'void main(){',
+  ' vec2 c=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uPx;',
+  ' vec2 h0=hgt(c);',
+  ' float hx=hgt(c+vec2(1.,0.)).x-hgt(c-vec2(1.,0.)).x;',
+  ' float hy=hgt(c+vec2(0.,1.)).x-hgt(c-vec2(0.,1.)).x;',
+  ' vec3 n=normalize(vec3(-hx*.8,-hy*.8,1.));',
+  ' float lit=.86+.95*(dot(n,L)-L.z);',
+  ' float ao=1.-.42*h0.y*h0.y;',
+  ' float sheen=pow(1.-n.z,1.25);',
+  ' float pile=.94+.07*vn(c*vec2(1.1,.16))+.05*vn(c*vec2(.35,.07)+7.);',
+  ' float cloud=.9+.2*vn(c*.011+3.);',
+  ' vec3 col=uCol*lit*ao*pile*cloud;',
+  ' col+=(uCol*.55+.06)*sheen*.9;',
+  ' if(uP>.36&&uP<.64){float pw=paw(c);col*=1.+.26*pw;col+=.04*pw;}',
+  /* пуговица */
+  ' vec2 q=c-uView*.5;vec2 gr=floor(vec2(q.x/uCell.x+q.y/uCell.y,q.x/uCell.x-q.y/uCell.y)+.5);',
+  ' vec2 bp=bpos(gr);float ab=pull(gr);float rb=uCell.x*.062;float dp=length(c-bp);',
+  ' float show=smoothstep(.04,.4,ab);',
+  ' col*=1.-.4*show*(1.-smoothstep(rb,rb*2.6,dp));',
+  ' float bm=(1.-smoothstep(rb-1.2,rb+.3,dp))*show;',
+  ' vec2 bn=(c-bp)/rb;vec3 nb=normalize(vec3(bn*.9,sqrt(max(1.-dot(bn,bn),.02))));',
+  ' vec3 bc=uCol*(.74+.6*max(dot(nb,L),0.))*pile+.05*pow(max(dot(nb,L),0.),8.);',
+  ' col=mix(col,bc,bm);',
+  /* виньетка */
+  ' vec2 vv=c/uView-.5;col*=1.-.2*dot(vv,vv);',
+  /* окно с фото: ромбы стяжки по очереди становятся фотографией */
+  ' if(uRev>0.&&uTexOk>.5){',
+  '  vec2 wc=uWin.xy+uWin.zw*.5;float sd=sdRR(c-wc,uWin.zw*.5,10.);',
+  '  if(sd<3.){',
+  '   vec2 g=floor(vec2(q.x/uCell.x+q.y/uCell.y,q.x/uCell.x-q.y/uCell.y));vec2 cp=bpos(g+.5);',
+  '   float tx=clamp((cp.x-uWin.x)/uWin.z,0.,1.)*.62+fract(g.x*.53+g.y*.29)*.16;',
+  '   float m=smoothstep(tx,tx+.22,uRev);',
+  '   vec2 rel=(c-uWin.xy)/uWin.zw;vec3 ph=texture2D(uTex,uUV.xy+rel*uUV.zw).rgb;',
+  '   ph*=mix(lit*ao*1.25,1.,smoothstep(.3,1.,m));',
+  '   ph*=mix(.72,1.,smoothstep(0.,-16.,sd));',
+  '   float inside=1.-smoothstep(-.6,.6,sd);',
+  '   col=mix(col,ph,m*inside);',
+  '   float pip=(1.-smoothstep(1.2,2.8,abs(sd)))*smoothstep(0.,.25,uRev);',
+  '   col=mix(col,uCol*.55,pip*.85);',
+  '  }',
+  ' }',
+  ' gl_FragColor=vec4(col,1.);',
+  '}'].join('\n');
+
+  function initGL(){
+    try{ gl = cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'}) || cv.getContext('experimental-webgl'); }catch(e){ gl = null; }
+    if(!gl) return false;
+    function sh(t,s){ var o = gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o);
+      if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){ if(window.console) console.warn('msk shader', gl.getShaderInfoLog(o)); return null; } return o; }
+    var v = sh(gl.VERTEX_SHADER,VS), f = sh(gl.FRAGMENT_SHADER,FS); if(!v||!f){ gl = null; return false; }
+    prog = gl.createProgram(); gl.attachShader(prog,v); gl.attachShader(prog,f); gl.linkProgram(prog);
+    if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){ gl = null; return false; }
+    gl.useProgram(prog);
+    var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    var a = gl.getAttribLocation(prog,'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+    ['uRes','uPx','uView','uCell','uPull','uP','uRev','uWin','uCol','uTex','uTexOk','uUV','uPaw','uPawS'].forEach(function(n){ U[n] = gl.getUniformLocation(prog,n); });
+    tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,tex);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));
+    cv.addEventListener('webglcontextlost',function(e){ e.preventDefault(); });
+    cv.addEventListener('webglcontextrestored',function(){ texOk = 0; texCache = {}; initGL(); loadTex(cur); measure(); });
+    return true;
+  }
+  function loadTex(name){
+    var F = FABS[name];
+    function put(img){ if(!gl || name!==cur) return; gl.bindTexture(gl.TEXTURE_2D,tex);
+      try{ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img); texOk = 1; }catch(e){ texOk = 0; } draw(); }
+    if(texCache[name] && texCache[name].complete && texCache[name].naturalWidth){ put(texCache[name]); return; }
+    texOk = 0;
+    var im = new Image(); im.decoding = 'async'; im.onload = function(){ put(im); }; im.src = F.src; texCache[name] = im;
+  }
+
+  /* ---------- размеры ---------- */
+  var live = false, vw = 0, vh = 0, px = 1, cellW = 120, cellH = 138, total = 0, btns = [], winR = [0,0,1,1], p = 0, lastN = -1;
+  function measure(){
+    var r = stage.getBoundingClientRect();
+    vw = Math.round(r.width); vh = Math.round(r.height);
+    var wide = vw >= 900;
+    cellW = wide ? clamp(vw/9, 150, 230) : clamp(vw/3.1, 104, 150);
+    cellH = cellW*1.15;
+    var dpr = Math.min(window.devicePixelRatio||1, 1.5);
+    px = Math.min(dpr, 1920/vw, 2400/vh);           /* не больше 1920 px по ширине: бережём видеокарту */
+    var W = Math.max(2, Math.round(vw*px)), H = Math.max(2, Math.round(vh*px));
+    if(cv.width!==W || cv.height!==H){ cv.width = W; cv.height = H; }
+    px = W/vw;
+    var wr = win.getBoundingClientRect();
+    winR = [wr.left - r.left, wr.top - r.top, wr.width, wr.height];
+    /* пуговицы в кадре, для счётчика */
+    btns = [];
+    var sMax = Math.ceil(vw/cellW)+2, dMax = Math.ceil(vh/cellH)+2;
+    for(var s=-sMax; s<=sMax; s++) for(var d=-dMax; d<=dMax; d++){
+      if((s+d)%2!==0) continue;
+      var gx = (s+d)/2, gy = (s-d)/2, x = vw/2 + s*.5*cellW, y = vh/2 + d*.5*cellH;
+      if(x<6 || x>vw-6 || y<6 || y>vh-6) continue;
+      var j = gx*.37 + gy*.61 + .13; j = j - Math.floor(j);
+      btns.push((1 - clamp(y/vh,0,1))*.72 + j*.1);
+    }
+    total = btns.length; if(elOf) elOf.textContent = total;
+    lastN = -1;
+    draw();
+  }
+  function uvRect(){
+    var F = FABS[cur], ra = winR[2]/Math.max(winR[3],1), sx = 1, sy = 1;
+    if(F.asp > ra) sx = ra/F.asp; else sy = F.asp/ra;
+    var ox = clamp(F.focus[0]-sx/2, 0, 1-sx), oy = clamp(F.focus[1]-sy/2, 0, 1-sy);
+    return [ox,oy,sx,sy];
+  }
+
+  /* ---------- кадр ---------- */
+  function draw(){
+    if(!gl) return;
+    var pull = live ? seg(p,.05,.46) : 1, rev = live ? seg(p,.60,.84) : 0;
+    gl.viewport(0,0,cv.width,cv.height);
+    gl.uniform2f(U.uRes,cv.width,cv.height); gl.uniform1f(U.uPx,px); gl.uniform2f(U.uView,vw,vh);
+    gl.uniform2f(U.uCell,cellW,cellH);
+    gl.uniform1f(U.uPull,pull); gl.uniform1f(U.uP,live?p:0); gl.uniform1f(U.uRev,rev);
+    gl.uniform4f(U.uWin,winR[0],winR[1],winR[2],winR[3]);
+    gl.uniform3f(U.uCol,colNow[0],colNow[1],colNow[2]);
+    gl.uniform1i(U.uTex,0); gl.uniform1f(U.uTexOk,texOk);
+    var uv = uvRect(); gl.uniform4f(U.uUV,uv[0],uv[1],uv[2],uv[3]);
+    /* дорожка следов: по диагонали окна, снизу слева вверх направо */
+    gl.uniform4f(U.uPaw, winR[0]+winR[2]*.10, winR[1]+winR[3]*.84, winR[0]+winR[2]*.92, winR[1]+winR[3]*.20);
+    gl.uniform1f(U.uPawS, vw>=900 ? 21 : 14);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  }
+  function show(el,o,dy){
+    if(o<=.001){ if(el.style.visibility!=='hidden'){ el.style.visibility='hidden'; el.style.opacity='0'; } return; }
+    el.style.visibility='visible'; el.style.opacity=o.toFixed(3);
+    el.style.transform='translate3d(0,'+(dy||0).toFixed(1)+'px,0)';
+  }
+  function win2(x,a,b,c,d){ return sst(a,b,x)*(1-sst(c,d,x)); }
+  function update(){
+    var r = root.getBoundingClientRect(), range = r.height - vh;
+    p = range>0 ? clamp(-r.top/range,0,1) : 0;
+    /* тексты */
+    var oh = 1 - sst(.07,.14,p); show(hero, oh, -40*sst(.07,.14,p));
+    hero.style.pointerEvents = oh>.5 ? '' : 'none';
+    var o1 = win2(p,.14,.18,.32,.36), o2 = win2(p,.37,.41,.56,.60), o3 = sst(.70,.76,p);
+    show(caps[0], o1, 24*(1-sst(.14,.18,p)) - 24*sst(.32,.36,p));
+    show(caps[1], o2, 24*(1-sst(.37,.41,p)) - 24*sst(.56,.60,p));
+    show(caps[2], o3, 24*(1-o3));
+    /* счётчик пуговиц */
+    var pull = seg(p,.05,.46), n = 0;
+    for(var i=0;i<btns.length;i++) if(sst(btns[i],btns[i]+.18,pull) >= .5) n++;
+    if(n!==lastN){ lastN = n; if(elN) elN.textContent = n; }
+    draw();
+  }
+  var tick = false;
+  function onScroll(){ if(tick) return; tick = true; requestAnimationFrame(function(){ tick = false; update(); }); }
+
+  /* ---------- выбор ткани: перетягивает сцену и весь сайт ---------- */
+  function setFabric(name, instant){
+    var F = FABS[name]; if(!F) return;
+    cur = name;
+    html.setAttribute('data-fab',name);
+    html.style.setProperty('--fab',F.col); html.style.setProperty('--fab-d',F.dark); html.style.setProperty('--fab-on',F.on);
+    chips.forEach(function(c){ c.setAttribute('aria-pressed', c.getAttribute('data-fab')===name ? 'true':'false'); });
+    if(elT) elT.textContent = F.t; if(elD) elD.textContent = F.d; if(elFn) elFn.textContent = F.name;
+    if(winImg){ winImg.src = F.src; winImg.alt = F.alt; }
+    if(gl){
+      loadTex(name);
+      colFrom = colNow.slice(); colTo = hex(F.col);
+      cancelAnimationFrame(colRaf);
+      if(instant || reduced){ colNow = colTo; draw(); }
+      else { colT0 = performance.now(); (function step(){           /* ответ на нажатие, 320 мс */
+        var t = clamp((performance.now()-colT0)/320,0,1), e = 1-Math.pow(1-t,3);
+        colNow = [0,1,2].map(function(i){ return colFrom[i]+(colTo[i]-colFrom[i])*e; });
+        draw(); if(t<1) colRaf = requestAnimationFrame(step); })(); }
+    }
+    try{ document.dispatchEvent(new CustomEvent('msk:fabric',{detail:{name:name,title:F.name,col:F.col}})); }catch(e){}
+  }
+  chips.forEach(function(c){ c.addEventListener('click',function(){ setFabric(c.getAttribute('data-fab')); }); });
+  window.mskFabric = setFabric;
+
+  /* ---------- запуск ---------- */
+  var ok = initGL();
+  if(!ok) root.classList.add('msk-nogl');
+  live = ok && !reduced;
+  if(live) root.classList.add('msk-live');
+  if(ok) loadTex(cur);
+  var rz = 0;
+  function onResize(){ clearTimeout(rz); rz = setTimeout(function(){ measure(); if(live) update(); }, 120); }
+  measure();
+  if(live){ update(); window.addEventListener('scroll',onScroll,{passive:true}); }
+  window.addEventListener('resize',onResize);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ measure(); if(live) update(); });
+})();
+</script>
+
+<script>
+(function(){
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+var RM=matchMedia('(prefers-reduced-motion: reduce)').matches,touch=matchMedia('(hover: none)').matches;
+var wait=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+var num=function(n){return Math.round(n).toLocaleString('ru-RU').replace(/\s/g,' ')};
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var cl=function(v){return v<0?0:v>1?1:v};
+function go(sel){var t=$(sel);if(!t)return;scrollTo({top:t.getBoundingClientRect().top+scrollY-74,behavior:RM?'auto':'smooth'})}
+var NAME={green:'зелёный',teal:'бирюзовый',grey:'серый',beige:'бежевый'},NAMEV={green:'зелёный',teal:'бирюзовый',grey:'серый',beige:'бежевый'},COL={green:'#3A5A4E',teal:'#12808F',grey:'#6B7684',beige:'#C4B5A2'};
+var FABN='green',changed=false;
+var setF=function(n){if(window.mskFabric)window.mskFabric(n);else onFab(n)};
+
+/* ===== ткань: лоскуты, лента работ, кружки вне сцены ===== */
+var RIB={green:[['r-green0',355,'Зелёный кухонный уголок со стяжкой'],['r-green1',318,'Зелёный диван'],['r-green2',631,'Кровать в зелёном велюре'],['r-green3',631,'Кровать в зелёном велюре, вид сбоку']],
+ teal:[['r-teal0',355,'Бирюзовый кухонный уголок со стяжкой'],['r-teal1',355,'Бирюзовая кровать с геометрией'],['r-teal2',318,'Бирюзовый диванчик и табуреты'],['r-teal3',631,'Пуфы со стяжкой']],
+ grey:[['r-grey0',355,'Серая кровать со стяжкой'],['r-grey1',355,'Серое изголовье со стяжкой'],['r-grey2',355,'Серые пуфы'],['r-grey3',631,'Угловой диван']],
+ beige:[['r-beige0',355,'Бежевая спинка со стяжкой'],['r-beige1',355,'Высокое изголовье полосами'],['r-beige2',355,'Парящая кровать'],['r-beige3',311,'Пуф на латунных ножках']]};
+var rib=$('#rib');
+function drawRib(n){rib.innerHTML=RIB[n].map(function(x){return '<img style="--ar:'+(x[1]/440).toFixed(3)+'" src="img/'+x[0]+'.webp" width="'+x[1]+'" height="440" alt="'+x[2]+'" loading="lazy" decoding="async">'}).join('')}
+drawRib('green');
+$$('.sw').forEach(function(b){b.addEventListener('click',function(){setF(b.dataset.f)})});
+$$('#peChips .msk-fab,#cChips .msk-fab').forEach(function(b){b.addEventListener('click',function(){setF(b.dataset.fab)})});
+function onFab(n){var first=FABN;FABN=n;if(n!==first)changed=true;
+ $$('.sw').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.f===n)});
+ $$('#peChips .msk-fab,#cChips .msk-fab').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.fab===n)});
+ if(n!==first){if(RM)drawRib(n);else{rib.classList.add('fade');setTimeout(function(){drawRib(n);rib.classList.remove('fade')},180)}}
+ $('#cFn').textContent=NAME[n];
+ if(changed){$('#peLine').innerHTML='Вы только что перетянули этот сайт в <b>'+NAMEV[n]+'</b>. Со старым диваном так же: вещь остаётся, обивка новая.';$('#peChips').hidden=true}
+ calc()}
+document.addEventListener('msk:fabric',function(e){onFab(e.detail.name)});
+
+/* ===== строчка на экране эскиза: прошивается прокруткой 1 в 1 ===== */
+var st=$('#stitch');
+var esP=$('.es-p'),esM=$('#esMp');
+function upd(){var vh=innerHeight,r=esP.getBoundingClientRect(),q=RM?1:cl((vh*.95-r.top)/(r.height*.9));
+ st.style.clipPath='inset(0 '+((1-cl(q/.4))*100).toFixed(2)+'% 0 0)';esM.setAttribute('stroke-dashoffset',(1-cl((q-.4)/.6)).toFixed(4))}
+var tk=false;addEventListener('scroll',function(){if(tk)return;tk=true;requestAnimationFrame(function(){tk=false;upd()})},{passive:true});addEventListener('resize',upd);upd();
+
+/* ===== расчёт (кровати по ценам магазина ВК, остальное условно, data.md) ===== */
+var S={what:'Кровать',size:'1600×2000',head:'Каретная стяжка',hh:'Обычное',lift:'Нет',fly:'Нет',ua:1.8,ub:1.2,ust:'Да',ubox:'Да',dl:2.2,dug:'Нет',drs:'Да',pk:'Пуф',pn:'1',pw:'Диван',pm:'Нет',how:'Позвонить'};
+var OPT={what:['Кровать','Кухонный уголок','Диван','Пуф или банкетка','Перетяжка'],size:['800×2000','1400×2000','1600×2000','1800×2000'],head:['Гладкое','Полосами','Каретная стяжка','Геометрия'],hh:['Обычное','Высокое'],lift:['Да','Нет'],fly:['Да','Нет'],ust:['Да','Нет'],ubox:['Да','Нет'],dug:['Да','Нет'],drs:['Да','Нет'],pk:['Пуф','Банкетка'],pn:['1','2','3','4'],pw:['Диван','Кровать','Уголок','Стулья'],pm:['Да','Нет'],how:['Позвонить','Telegram','Max']};
+var SIZE={'800×2000':19000,'1400×2000':24000,'1600×2000':27000,'1800×2000':30000},HEAD={'Гладкое':0,'Полосами':3000,'Каретная стяжка':6000,'Геометрия':5000};
+function drawSp(el){var k=el.dataset.k;el.innerHTML=OPT[k].map(function(v){return '<button type="button" aria-pressed="'+(S[k]===v)+'">'+v+'</button>'}).join('')}
+$$('.sp[data-k]').forEach(function(el){drawSp(el);el.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;S[el.dataset.k]=b.textContent;$$('button',el).forEach(function(x){x.setAttribute('aria-pressed',x===b)});calc()})});
+var fmtM=function(v){return String(Math.round(v*10)/10).replace('.',',')+' м'};
+[['#uA','#uAO','ua'],['#uB','#uBO','ub'],['#dL','#dLO','dl']].forEach(function(a){var i=$(a[0]),o=$(a[1]);i.addEventListener('input',function(){S[a[2]]=+i.value;o.textContent=fmtM(S[a[2]]);calc()})});
+var R5=function(v){return Math.round(v/500)*500};
+function val(){var b,lo=.92,hi=1.1;
+ if(S.what==='Кровать'){b=SIZE[S.size]+HEAD[S.head]+(S.hh==='Высокое'?5000:0)+(S.lift==='Да'?5000:0)+(S.fly==='Да'?11000:0);return [Math.max(20000,R5(b*lo)),Math.min(65000,R5(b*hi))]}
+ lo=.9;hi=1.15;
+ if(S.what==='Кухонный уголок')b=(S.ua+S.ub)*13000*(S.ust==='Да'?1.2:1)+(S.ubox==='Да'?5000:0);
+ else if(S.what==='Диван')b=S.dl*21000*(S.dug==='Да'?1.35:1)+(S.drs==='Да'?9000:0);
+ else if(S.what==='Пуф или банкетка')b=(S.pk==='Пуф'?4500:9000)*(+S.pn);
+ else b={'Диван':12000,'Кровать':9000,'Уголок':10000,'Стулья':6000}[S.pw]+(S.pm==='Да'?4000:0);
+ return [R5(b*lo),R5(b*hi)]}
+function summary(){var w=S.what;
+ if(w==='Кровать')return 'Кровать '+S.size+', изголовье: '+S.head.toLowerCase()+(S.hh==='Высокое'?', высокое':'')+(S.lift==='Да'?', с подъёмным механизмом':'')+(S.fly==='Да'?', парящая':'');
+ if(w==='Кухонный уголок')return 'Кухонный уголок '+fmtM(S.ua)+' + '+fmtM(S.ub)+(S.ust==='Да'?', со стяжкой':'');
+ if(w==='Диван')return 'Диван '+fmtM(S.dl)+(S.dug==='Да'?', угловой':'')+(S.drs==='Да'?', раскладной':'');
+ if(w==='Пуф или банкетка')return S.pk+(S.pn!=='1'?' ×'+S.pn:'');
+ return 'Перетяжка: '+S.pw.toLowerCase()+(S.pm==='Да'?', ремонт механизма':'')}
+function forkTxt(v){return 'от '+num(v[0])+' до '+num(v[1])+' ₽'}
+function calc(){$('#cBed').hidden=S.what!=='Кровать';$('#cUg').hidden=S.what!=='Кухонный уголок';$('#cDiv').hidden=S.what!=='Диван';$('#cPuf').hidden=S.what!=='Пуф или банкетка';$('#cPer').hidden=S.what!=='Перетяжка';
+ $('#cSum').textContent=summary()+', '+NAME[FABN];$('#fork').textContent=forkTxt(val())}
+calc();
+$$('[data-calc]').forEach(function(b){b.addEventListener('click',function(){S.what=b.dataset.calc;drawSp($('.sp[data-k=what]'));calc();go('#calc')})});
+var digits=function(v){var d=v.replace(/\D/g,'');if(d[0]==='8'||d[0]==='7')d=d.slice(1);return d.slice(0,10)};
+function mask(inp){inp.addEventListener('input',function(){if(inp.dataset.tel==='0')return;var d=digits(inp.value),s='+7';if(d.length)s+=' ('+d.slice(0,3);if(d.length>=3)s+=') '+d.slice(3,6);if(d.length>=6)s+='-'+d.slice(6,8);if(d.length>=8)s+='-'+d.slice(8,10);inp.value=d.length?s:''})}
+mask($('#fPhone'));
+$('#toZ').addEventListener('click',function(){$('#zf').hidden=false;$('#toZ').hidden=true;$('#zDone').hidden=true;if(!touch)$('#fName').focus()});
+$('#zf').addEventListener('submit',function(e){e.preventDefault();var n=$('#fName').value.trim(),ph=digits($('#fPhone').value),er=$('#zErr');
+ if(!n){er.textContent='Напишите, как к вам обращаться.';er.hidden=false;$('#fName').focus();return}
+ if(ph.length!==10){er.textContent='Нужен телефон целиком: 10 цифр после +7.';er.hidden=false;$('#fPhone').focus();return}
+ er.hidden=true;
+ add({name:n,what:summary(),fork:forkTxt(val()),fab:FABN,src:'Сайт, расчёт',task:'Перезвонить до 15:00, связь: '+S.how},'Новая заявка с сайта',n+', '+summary().toLowerCase());
+ $('#zf').hidden=true;$('#zDone').hidden=false;$('#toZ').hidden=false;$('#zf').reset()});
+$('#zGo').addEventListener('click',function(){go('#crm')});
+
+/* ===== CRM ===== */
+var STG=['Заявка','Эскиз и ткань','Расчёт','В работе','Доставка'],TASK=[null,'Согласовать эскиз и ткань','Отправить расчёт','Шьём: фото клиенту в пятницу','Доставка: созвониться накануне'];
+var L=[
+ {id:1,st:0,name:'Оксана',what:'Кровать 1600×2000, каретная стяжка',fork:'от 30 500 до 36 500 ₽',fab:'teal',src:'Telegram',task:'Перезвонить до 15:00',ago:'20 мин назад'},
+ {id:2,st:0,name:'Тимур',what:'Кухонный уголок 1,8 + 1,2 м, с ящиком',fab:'green',src:'ВКонтакте',task:'Перезвонить до 15:00',ago:'1 ч назад'},
+ {id:3,st:1,name:'Лилия',what:'Диван угловой по своему эскизу',fab:'grey',src:'Сайт',task:'Согласовать эскиз и ткань',ago:'вчера'},
+ {id:4,st:2,name:'Григорий',what:'Перетяжка дивана, ремонт механизма',fork:'от 14 500 до 18 500 ₽',fab:'beige',src:'Max',task:'Отправить расчёт',ago:'2 дня назад'},
+ {id:5,st:3,name:'Алина',what:'Два пуфа и банкетка в прихожую',fork:'договор на 17 000 ₽',fab:'teal',src:'Бот',task:'Шьём: фото клиенту в пятницу',ago:'4 дня назад'},
+ {id:6,st:4,name:'Станислав',what:'Парящая кровать 1800×2000',fork:'договор на 42 000 ₽',fab:'green',src:'Telegram',task:'Доставка в субботу, 11:00',ago:'неделю назад'}];
+var kb=$('#kb'),uid=100,kbVis=false,pend=null;
+function card(l){return '<article class="lc msk-tag'+(l.fx?' '+l.fx:'')+'"><span class="dot" style="background:'+COL[l.fab]+'"></span>'+(l.isNew?'<span class="new">Новая</span>':'')+'<div class="hd"><h4>'+esc(l.name)+'</h4><span class="ago">'+l.ago+'</span></div><p>'+esc(l.what)+', '+NAME[l.fab]+'</p>'+(l.fork?'<span class="fk">'+esc(l.fork)+'</span>':'')+'<span class="src">Откуда: '+l.src+'</span><div class="task">'+esc(l.task)+'</div>'+(l.st<4?'<button class="nx" type="button" data-id="'+l.id+'">Дальше</button>':'')+'</article>'}
+function draw(){kb.innerHTML=STG.map(function(s,i){var ls=L.filter(function(l){return l.st===i});return '<div class="col"><div class="col-h">'+s+'<span>'+ls.length+'</span></div>'+ls.map(card).join('')+'</div>'}).join('');L.forEach(function(l){if(l.fx==='arrive')l.fx=''})}
+kb.addEventListener('click',function(e){var b=e.target.closest('.nx');if(!b)return;var l=L.filter(function(x){return String(x.id)===b.dataset.id})[0];l.st++;l.task=TASK[l.st];l.isNew=false;l.ago='только что';draw();
+ if(getComputedStyle(kb).display==='flex'){var c=kb.children[l.st];kb.scrollTo({left:c.offsetLeft-16,behavior:RM?'auto':'smooth'})}});
+var tT;function toast(t,s){$('#toastT').textContent=t;$('#toastS').textContent=s;$('#toast').classList.add('show');clearTimeout(tT);tT=setTimeout(function(){$('#toast').classList.remove('show')},4500)}
+$('#toastGo').onclick=function(){$('#toast').classList.remove('show');go('#crm')};
+function add(p,t,s){var l=Object.assign({id:++uid,st:0,ago:'только что',isNew:true},p);L.unshift(l);
+ if(kbVis){l.fx='arrive';draw();kb.scrollTo({left:0,behavior:RM?'auto':'smooth'})}else{pend=l;draw();toast(t,s)}}
+new IntersectionObserver(function(es){kbVis=es[0].isIntersecting;if(kbVis){$('#toast').classList.remove('show');if(pend){pend.fx='arrive';pend=null;kb.scrollTo({left:0});setTimeout(draw,200)}}},{threshold:.25}).observe(kb);
+var EX=[{name:'Кирилл',what:'Кровать 1400×2000 с подъёмным механизмом',src:'ВКонтакте',task:'Перезвонить до 15:00'},{name:'Эльвира',what:'Перетяжка кухонного уголка',src:'Telegram',task:'Перезвонить до 15:00'},{name:'Роман',what:'Банкетка в прихожую',src:'Max',task:'Перезвонить до 15:00'}],exI=0;
+$('#demoLead').onclick=function(){var x=Object.assign({fab:FABN},EX[exI++%EX.length]);add(x,'Новая заявка: '+x.src,x.name);this.textContent='Показать ещё одну'};
+draw();
+
+/* ===== бот ===== */
+var chat=$('#chat'),body=$('#chBody'),opts=$('#chOpts'),inF=$('#chIn'),inp=$('#chInput'),started=false,run=0;mask(inp);
+function openChat(start){chat.classList.add('open');document.body.classList.add('chat-open');if(start){started=true;flow(start)}else if(!started){started=true;flow()}}
+function closeChat(){chat.classList.remove('open');document.body.classList.remove('chat-open')}
+$('#fabB').onclick=function(){openChat()};$('#chX').onclick=closeChat;
+$('#eskBtn').onclick=function(){openChat(ESK)};$('#photoBtn').onclick=function(){openChat(PER)};
+addEventListener('keydown',function(e){if(e.key==='Escape')closeChat()});
+function down(){body.scrollTop=body.scrollHeight}
+function msg(t,w){var m=document.createElement('div');m.className='bm-'+w;m.textContent=t;body.appendChild(m);down()}
+function say(t){var id=run,ty=document.createElement('div');ty.className='bm-b typing';ty.innerHTML='<span></span><span></span><span></span>';body.appendChild(ty);down();
+ return wait(RM?120:Math.min(450+t.length*10,1500)).then(function(){ty.remove();if(id!==run)throw 0;msg(t,'b')})}
+function ask(list){return new Promise(function(res){opts.innerHTML='';list.forEach(function(o){var b=document.createElement('button');b.type='button';b.textContent=o;b.onclick=function(){opts.innerHTML='';msg(o,'u');res(o)};opts.appendChild(b)});down()})}
+function askText(ph,tel){return new Promise(function(res){inF.hidden=false;inp.value='';inp.placeholder=ph;inp.type=tel?'tel':'text';inp.dataset.tel=tel?'1':'0';if(!touch)setTimeout(function(){inp.focus()},60);
+ inF.onsubmit=function(e){e.preventDefault();var v=inp.value.trim();if(!v)return;inF.hidden=true;msg(v,'u');res(v)}})}
+var ESK='Сделаете по моему эскизу?',PER='Перетянете старый диван?',PRICE='Сколько стоит кровать?';
+var QA={'Выдержит кошку?':'В отзыве о диване пишут: кошка использует его как трамплин и гоночную трассу, зацепок нет. Ткань подберём вместе, расскажите, кто у вас живёт.',
+ 'Как быстро сделаете?':'Срок зависит от вещи и ткани. Пример из отзыва: кровать сделали за 4 дня. Точный срок назовёт мастер.',
+ 'Можно посмотреть вживую?':'Да, на Грунтовой, 17/7 есть выставочный зал при производстве. Ежедневно с 8:00 до 22:00, перед приездом позвоните.'};
+function collect(B){
+ return (B.what?Promise.resolve():say('Что это будет?').then(function(){return ask(['Кровать','Диван','Кухонный уголок','Пуф или банкетка'])}).then(function(w){B.what=w}))
+ .then(function(){if(B.sz)return;return say('Какие примерно размеры?').then(function(){return askText('Например, 1600×2000 или 2,2 м')}).then(function(v){B.sz=v})})
+ .then(function(){return say('Вижу, вы выбрали '+NAME[FABN]+' цвет обивки. Оставить?')}).then(function(){return ask(['Оставить','Зелёный','Бирюзовый','Серый','Бежевый'])}).then(function(a){var m={'Зелёный':'green','Бирюзовый':'teal','Серый':'grey','Бежевый':'beige'};if(m[a])setF(m[a]);B.fab=FABN})
+ .then(function(){return say('Как удобнее связаться?')}).then(function(){return ask(['Позвонить','Telegram','Max'])}).then(function(a){B.how=a})
+ .then(function(){return say('Как к вам обращаться?')}).then(function(){return askText('Ваше имя')}).then(function(n){B.name=n;return say(n+', оставьте телефон для связи.')})
+ .then(function loop(){return askText('+7 (___) ___-__-__',true).then(function(p){if(digits(p).length!==10)return say('В номере не хватает цифр. Нужно 10 цифр после +7.').then(loop)})})
+ .then(function(){add({name:B.name,what:(B.pre||'')+B.what+', '+B.sz,fab:B.fab,src:'Бот',task:'Перезвонить до 15:00, связь: '+B.how},'Новая заявка от бота',B.name+', '+B.what.toLowerCase());
+   return say('Готово, заявка у мастера. Он свяжется с вами в рабочее время, с 8:00 до 22:00.')})
+ .then(function(){return say('Показываю, как заявку видит мастер.')}).then(function(){return wait(RM?200:1100)}).then(function(){closeChat();setTimeout(function(){go('#crm')},300)})}
+function branch(a){
+ if(a===ESK)return say('Да. В отзывах есть случай: двое мастеров отказались, а здесь сделали так, как нарисовал клиент. Что это будет: кровать, диван, уголок?').then(function(){return ask(['Кровать','Диван','Кухонный уголок','Стол'])}).then(function(w){return collect({what:w,pre:'По эскизу: '})});
+ if(a===PER)return say('Да, перетяжка и ремонт мягкой мебели. Пришлите фото, мастер скажет, что можно сделать. Что перетягиваем?').then(function(){return ask(['Диван','Кровать','Уголок','Стулья'])}).then(function(w){return collect({what:'Перетяжка: '+w.toLowerCase(),sz:'по фото'})});
+ if(a===PRICE)return say('Цены из магазина мастерской во ВКонтакте:\nКровать от 20 000 ₽\nС подъёмным механизмом 22 000 ₽\nПарящая на металлокаркасе 32 000 ₽\nПарящая 42 000 ₽\nКровать лофт 65 000 ₽\nТочную цену назовёт мастер под ваш размер и ткань.').then(function(){return say('Оставить заявку на кровать?')}).then(function(){return ask(['Да, оставить','Другой вопрос'])}).then(function(x){return x==='Другой вопрос'?menu():collect({what:'Кровать'})});
+ return say(QA[a]).then(function(){return say('Что ещё подсказать?')}).then(menu)}
+function menu(){return ask([ESK,PRICE,PER].concat(Object.keys(QA))).then(branch)}
+function flow(start){var id=++run;body.innerHTML='';opts.innerHTML='';inF.hidden=true;
+ say('Здравствуйте! Я помощник мастерской. Расскажите, что нужно сшить или перетянуть, можно прислать эскиз или фото.').then(function(){if(id!==run)throw 0;if(start){msg(start,'u');return branch(start)}return menu()}).catch(function(){})}
+})();
+</script>
+</body>
+</html>
