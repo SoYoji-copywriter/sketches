@@ -704,7 +704,7 @@ function render(){const v=vals();
   /* дверка уходит в угол образцом, под ней их кухня; краска идёт по фасадам сверху вниз 1 в 1 с прокруткой */
   const kk=cl((P-.45)/.07),kp=cl((P-.52)/.34);
   kit2.style.opacity=kk.toFixed(3);const ka=kp*116-14;kit2.style.setProperty('--ka',ka.toFixed(2)+'%');kit2.style.setProperty('--kb',(ka+14).toFixed(2)+'%');
-  if(kk>0){const sc=.3,dw=fac.offsetWidth,dh=fac.offsetHeight,tx=(kit2.offsetLeft+12+dw*sc/2)-(fac.offsetLeft+dw/2),ty=(kit2.offsetTop+kit2.offsetHeight-12-dh*sc/2)-(fac.offsetTop+dh/2);
+  if(kk>0){const sc=.2,dw=fac.offsetWidth,dh=fac.offsetHeight,tx=(kit2.offsetLeft+12+dw*sc/2)-(fac.offsetLeft+dw/2),ty=(kit2.offsetTop+kit2.offsetHeight-12-dh*sc/2)-(fac.offsetTop+dh/2);
     fac.style.transform=`translate(${(tx*kk).toFixed(1)}px,${(ty*kk).toFixed(1)}px) scale(${(1-(1-sc)*kk).toFixed(4)})`}else fac.style.transform='';
   const segs=[cl(P/.06),v.m,cl(v.pp*.8+v.s*.2),kp];segI.forEach((x,i)=>x.style.transform=`scaleX(${A?1:segs[i]})`);
   const st=A?3:P<.06?0:P<.22?1:P<.45?2:3;
