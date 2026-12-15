@@ -12,9 +12,9 @@ const Y_TOP=K.lowH+K.topT,Y_UP=Y_TOP+K.gap,Y_MAX=Y_UP+K.upH,UPD=K.upC+K.door,FZ=
 /* отделки: r шероховатость, c лак, cr шероховатость лака */
 const FIN={film:{r:.62,c:0,cr:.4},plastic:{r:.16,c:1,cr:.05},enamel:{r:.36,c:.55,cr:.28},wood:{r:.55,c:.12,cr:.5}};
 const TOPK={ldsp:{r:.72,c:0},oak:{r:.58,c:.06},compact:{r:.5,c:0},stone:{r:.32,c:.25},quartz:{r:.22,c:.5}};
-const COL={carcass:'#efe9de',plinth:'#35322f',metal:'#c2beb6',steel:'#d0d2d2',glass:'#0b0b0d',apron:'#f3efe7',wall:'#efeae1',floor:'#e3ddd2',seat:'#4c4036',shade:0x2a1d14};
+const COL={carcass:'#cebfa9',plinth:'#35322f',metal:'#d6a35c',steel:'#d0d2d2',glass:'#0b0b0d',apron:'#f3efe7',wall:'#867560',floor:'#83634e',seat:'#4c4036',shade:0x2a1d14};
 /* свет и кадр */
-const EXPOSURE=.8,ENV=.72,KEY=3,FILL=.3,HERO=14,FOV=30,FIT=1.06,ZM=[.5,1.35],EL=[.1,1.42],SHADE=.2,HALO=.2;
+const EXPOSURE=.84,ENV=.54,KEY=1.62,FILL=.24,HERO=6,FOV=36,FIT=1.01,ZM=[.5,1.35],EL=[.1,1.42],SHADE=.2,HALO=.2;
 const VIEW_ORDER=['corner','front','top'];
 /* портрет (экран выше, чем шире): предмет по плотному силуэту, h доля высоты кадра, w сколько ширины кадра он может занять (больше 1: края чуть срезаются) */
 const PORTRAIT={h:.62,w:1.1};
@@ -23,15 +23,15 @@ const SHOTS={wide:{fov:34},macro:{at:'edge',az:.62,el:.2,d:.95,fov:22},eye:{at:'
 /* зазор между фасадами (м) и свет окна днём */
 const GAP=.003,WIN={floor:.16,wall:.08};
 /* вечер: во сколько раз гаснет общий свет; вид «встать на кухне»: рост глаз и угол обзора */
-const NIGHT={env:.12,key:.06,fill:.1,lamp:.45,hero:.05},EYE_H=1.58,EYE_FOV=64;
+const NIGHT={env:.66,key:.18,fill:.32,lamp:.69,hero:.3},EYE_H=1.58,EYE_FOV=64;
 /* студийная картинка: радиус кромки фасада, мягкая контактная тень, швы между фасадами */
-const EDGE=.0018,EDGE_TOP=.003,CS_OP=.9,SEAM=.55,UNDER=.5,REFL_K=.26,KEY_DIR=[.3,.72,.62];
+const EDGE=.0018,EDGE_TOP=.003,CS_OP=.9,SEAM=.55,UNDER=.5,REFL_K=.045,KEY_DIR=[.84,.49,.42];
 /* A2: запечённое затенение. Таблицы в ao.png посчитаны лучами офлайн по эталонной угловой кухне (scratchpad ptrace/ao/bake.mjs):
    строки 0..5 высотные профили (низ, верх, стык двух плоскостей), ниже четыре блока 64×64 (угол низа, угол верха, фартук, столешница).
    В шейдере берутся по мировым координатам, поэтому не зависят от цвета фасада и работают при любых размерах из калькулятора */
 const AO_K={dir:.35,dirLow:.7,spec:.75},RF_L=1.45; /* RF_L: яркость фасада в запечённом отражении пола */
 const AO_FP=`
-uniform sampler2D uAOT;uniform float uAOk,uAODir,uK,uOpen;uniform vec2 uCL[3],uCU[3];uniform vec4 uWr,uWm;
+uniform sampler2D uAOT,uBranches;uniform float uDay;uniform float uAOk,uAODir,uK,uOpen;uniform vec2 uCL[3],uCU[3];uniform vec4 uWr,uWm;
 uniform vec3 uFP,uFC;
 
 float aoL1(float r,float x){return texture2D(uAOT,vec2((clamp(x,0.,1.)*255.+.5)/256.,r/72.)).r;}
@@ -127,7 +127,7 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
   const pm=new T.PMREMGenerator(renderer),env=pm.fromScene(envS,.02).texture;pm.dispose();
   envS.traverse(o=>o.material&&o.material.dispose());bx.dispose();
   scene.environment=env;scene.environmentIntensity=ENV;
-  const key=new T.DirectionalLight(0xffe6cc,KEY);key.position.set(KD[0]*9,KD[1]*9,KD[2]*9);scene.add(key);scene.add(key.target);
+  const key=new T.DirectionalLight(0xffe6bc,KEY);key.position.set(KD[0]*9,KD[1]*9,KD[2]*9);scene.add(key);scene.add(key.target);
   if(SHADOWS){key.castShadow=true;const s=key.shadow;s.mapSize.set(phone?1024:2048,phone?1024:2048);s.radius=phone?3:4;s.bias=-.0004;s.normalBias=.006}
   const fill=new T.DirectionalLight(0xd6e2f4,FILL);fill.position.set(-4,3,3);scene.add(fill);
   /* вечер: тёплая лампа под верхними шкафами, днём выключена (число источников не меняется, шейдеры не пересобираются) */
@@ -202,20 +202,22 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
   let vrN=0; /* счётчик вариантов шпона, сбрасывается на каждую сборку */
 
   /* материалы. clearcoat и map всегда заданы, чтобы смена отделки не пересобирала шейдер */
-  const mFac=new T.MeshPhysicalMaterial({color:'#e9e4da',map:tWhite,roughness:.6,clearcoat:LOW?0:.001,clearcoatRoughness:.3});
+  tWood.repeat.set(2.1,1.15);const mFac=new T.MeshPhysicalMaterial({color:'#e9e4da',map:tWhite,roughness:.6,clearcoat:LOW?0:.001,clearcoatRoughness:.3});
   const mUp=new T.MeshPhysicalMaterial({color:'#e9e4da',map:tWhite,roughness:.6,clearcoat:LOW?0:.001,clearcoatRoughness:.3});
   const mTop=new T.MeshPhysicalMaterial({color:'#d9d4cb',map:tWhite,roughness:.5,clearcoat:LOW?0:.001,clearcoatRoughness:.2});
   const mCarc=new T.MeshStandardMaterial({color:COL.carcass,roughness:.85,side:T.DoubleSide});
   const mPlinth=new T.MeshStandardMaterial({color:COL.plinth,roughness:.8});
   const mMetal=new T.MeshStandardMaterial({color:COL.metal,metalness:1,roughness:.32});
   const mSteel=new T.MeshStandardMaterial({color:COL.steel,metalness:1,roughness:.3,side:T.DoubleSide});
+  const ovenTrim=new T.MeshStandardMaterial({color:'#3e3935',metalness:.55,roughness:.27})
+  const ovenWindow=new T.MeshStandardMaterial({color:'#272220',metalness:.19,roughness:.17})
   const mGlass=new T.MeshStandardMaterial({color:COL.glass,roughness:.05});
   const mRing=new T.MeshBasicMaterial({color:'#4a4a4c',polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
   const mApron=new T.MeshStandardMaterial({color:COL.apron,map:tWhite,roughness:.3});
   /* техника в колоннах: стиральная машина, холодильник, корпус микроволновки */
   const mApp=new T.MeshStandardMaterial({color:'#f2f2f0',roughness:.22});
-  const mWall=new T.MeshStandardMaterial({color:COL.wall,roughness:.95,alphaMap:tBlob,transparent:true});
-  const mFloor=new T.MeshStandardMaterial({color:COL.floor,map:tFloor,roughnessMap:tFloor,roughness:.5,envMapIntensity:.9,alphaMap:tBlob,transparent:true});
+  const mWall=new T.MeshStandardMaterial({color:COL.wall,roughness:.95,alphaMap:null,transparent:false});
+  const mFloor=new T.MeshStandardMaterial({color:COL.floor,map:tFloor,roughnessMap:tFloor,roughness:.5,envMapIntensity:.9,alphaMap:null,transparent:false});
   if(tone){if(tone.wall)mWall.color.set(tone.wall);if(tone.floor)mFloor.color.set(tone.floor)}
   const mSeat=new T.MeshStandardMaterial({color:COL.seat,roughness:.6});
   const blobM=op=>new T.MeshBasicMaterial({color:COL.shade,alphaMap:tBlob,transparent:true,opacity:op,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -240,8 +242,8 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
   const cStrip=[new T.Color('#cfcac0'),new T.Color('#fff2d8')],cBulb=[new T.Color('#e6dfd2'),new T.Color('#fff4dc')];
   const mLamp=new T.MeshStandardMaterial({color:'#24211e',roughness:.45,metalness:.35,side:T.DoubleSide});
   /* мелочи, чтобы кухня была жилой */
-  const mPot=new T.MeshStandardMaterial({color:'#eeeae3',roughness:.5}),mLeaf=new T.MeshStandardMaterial({color:'#4f6b3b',roughness:.7});
-  const mBoard=new T.MeshStandardMaterial({color:'#c69c6d',map:tWood,roughness:.6}),mKettle=new T.MeshStandardMaterial({color:'#2c2c2d',metalness:.5,roughness:.35});
+  const mPot=new T.MeshStandardMaterial({color:'#483427',roughness:.78}),mLeaf=new T.MeshStandardMaterial({color:'#72663c',roughness:.7});
+  const mBoard=new T.MeshStandardMaterial({color:'#996736',map:tWood,roughness:.6}),mKettle=new T.MeshStandardMaterial({color:'#2c2c2d',metalness:.5,roughness:.35});
   const mFruit=new T.MeshStandardMaterial({color:'#e58a2c',roughness:.45});
   /* пенал: та же отделка, что у фасадов, но без тени от свеса столешницы (над ним столешницы нет) */
   const mFacT=mFac.clone();
@@ -255,12 +257,56 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
     uRK:{value:0},uRN:{value:0},uRB:{value:[0,1,2,3].map(()=>new T.Vector4())},uRS:{value:[0,1,2,3].map(()=>new T.Vector4())},uRO:{value:[0,1,2,3].map(()=>new T.Vector4(99,99,0,0))},
     uRC:{value:new T.Vector4(0,0,1,1)},uRF:{value:V3()},uRP:{value:V3()},uRT:{value:V3()}};
   /* kind: 0 низ (фасады, цоколь), 1 верхние фасады, 2 столешница, 3 фартук, 4 стены, 5 пол, 6 пенал */
-  const aoMat=(m,kind)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,AOU);s.uniforms.uK={value:kind};
+    // Light projected through the window, in room coordinates.
+  const twigs=new T.CanvasTexture(cv(1024,768,(g,w,h)=>{
+    g.fillStyle='white';g.fillRect(0,0,w,h)
+    const r=rng(182),stem=(x,y,a,l,d)=>{
+      const u=x+Math.cos(a)*l,v=y+Math.sin(a)*l
+      g.strokeStyle='rgba(8,3,0,.81)';g.lineWidth=.85+d*1.1;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo((x+u)*.5+r()*14,(y+v)*.5,u,v);g.stroke()
+      if(d>0){stem(u,v,a+(r()-.53)*.48,l*.86,d-1);stem(u,v,a+(r()>.5?1:-1)*(.35+r()*.68),l*(.52+.28*r()),d-1)}
+      else{g.fillStyle='rgba(16,6,0,.68)';g.beginPath();g.ellipse(u,v,4+r()*4,11+r()*8,a+1.4,0,TAU);g.fill()}
+    }
+    stem(60,592,-.95,122,7);stem(-70,475,-.53,125,6);stem(989,-46,2.1,95,5)
+    g.filter='blur(3px)';g.drawImage(g.canvas,0,0);g.filter='none'
+  }))
+  const daylight={value:1}
+  const litSurface=`
+    vec3 wp=(-vViewPosition)*mat3(viewMatrix)+cameraPosition;
+    float x=wp.x-1.42*wp.z;
+    float y=wp.y-.32*wp.x-.08*wp.z;
+    float sun=smoothstep(-.58,-.38,y)*(1.-smoothstep(1.16,1.29,y))*smoothstep(-1.6,-1.47,x)*(1.-smoothstep(3.28,3.44,x));
+    sun*=.33+.67*smoothstep(.012,.061,abs(x-1.07));
+    vec2 leafUV=vec2((x+.62)/4.3,(wp.y-.14*wp.z)/3.);
+    sun*=.23+.77*texture2D(uBranches,clamp(leafUV,.0,1.)).r;
+    float led=exp(-5.*abs(wp.y-1.45))*smoothstep(.0,.13,wp.x)*(1.-smoothstep(.05,.62,wp.z));
+    vec3 base=diffuseColor.rgb;
+    outgoingLight*=mix(vec3(1.,.94,.91),vec3(.68,.615,.54),uDay);
+    outgoingLight+=base*vec3(1.,.67,.33)*sun*.89*uDay;
+    if(uK==3.||uK==2.)outgoingLight+=vec3(1.,.52,.23)*(.07+base)*led*(.95-.61*uDay);
+    if(uK==0.||uK==1.||uK==6.||uK==7.){
+      float bounce=.58+.44*smoothstep(-.25,2.6,wp.x)+.11*sin(5.*wp.x+wp.y);
+      float satin=.075*exp(-2.*abs(wp.x+wp.y*.29-2.53));
+      float tooth=fract(sin(dot(floor(wp.xy*560.),vec2(12.989,78.233)))*4375.5);
+      outgoingLight*=bounce*(.946+.106*tooth);
+      outgoingLight+=satin*(base+.055)*vec3(1.,.84,.65)*(.6+.4*uDay);
+      outgoingLight*=.88+.12*smoothstep(.04,.31,wp.y);
+      if(uK==7.)outgoingLight*=.47+.48*smoothstep(.03,.61,wp.z);
+    }
+    if(uK==4.)outgoingLight*=.64+.24*smoothstep(0.,3.2,wp.x);
+    if(uK==5.){
+      float board=wp.x*6.;
+      float grain=sin(wp.x*560.+1.8*sin(wp.z*2.+wp.x*32.));
+      outgoingLight*=.95+.026*grain+.07*sin(floor(board)*83.);
+      outgoingLight*=.76+.24*smoothstep(0.,.012,fract(board));
+    }
+  `;
+
+  const aoMat=(m,kind)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,AOU);s.uniforms.uK={value:kind};s.uniforms.uBranches={value:twigs};s.uniforms.uDay=daylight;
       s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+AO_FP+(kind===5?RF_FP:'')).replace('#include <aomap_fragment>',AO_F)
-        .replace('#include <opaque_fragment>',kind===5?'if(uRK>0.){vec4 rf=aRefl((-vViewPosition)*mat3(viewMatrix)+cameraPosition);outgoingLight=mix(outgoingLight,rf.rgb,rf.a);}\n#include <opaque_fragment>':'#include <opaque_fragment>')};
+        .replace('#include <opaque_fragment>',litSurface+(kind===5?'if(uRK>0.){vec4 rf=aRefl((-vViewPosition)*mat3(viewMatrix)+cameraPosition);outgoingLight=mix(outgoingLight,rf.rgb,rf.a);}\n#include <opaque_fragment>':'#include <opaque_fragment>'))};
     m.customProgramCacheKey=()=>'a2ao'+(kind===5?'f':'')};
-  aoMat(mFac,0);aoMat(mPlinth,0);aoMat(mUp,1);aoMat(mTop,2);aoMat(mApron,3);aoMat(mWall,4);aoMat(mFloor,5);aoMat(mFacT,6);
-  const mats=[mFac,mFacT,mUp,mTop,mCarc,mPlinth,mMetal,mSteel,mGlass,mRing,mApron,mApp,mWall,mFloor,mSeat,mShade,mHalo,mGlowA,mGlowT,mPool,mSprite,mStrip,mBulb,mLamp,mPot,mLeaf,mBoard,mKettle,mFruit,mSeam,mAO,mUnder,mToe,mWinF,mWinW,mLedH,mLampH];
+  aoMat(mFac,0);aoMat(mPlinth,0);aoMat(mUp,1);aoMat(mTop,2);aoMat(mApron,3);aoMat(mWall,4);aoMat(mFloor,5);aoMat(mFacT,6);aoMat(mCarc,7);
+  const mats=[ovenTrim,ovenWindow,mFac,mFacT,mUp,mTop,mCarc,mPlinth,mMetal,mSteel,mGlass,mRing,mApron,mApp,mWall,mFloor,mSeat,mShade,mHalo,mGlowA,mGlowT,mPool,mSprite,mStrip,mBulb,mLamp,mPot,mLeaf,mBoard,mKettle,mFruit,mSeam,mAO,mUnder,mToe,mWinF,mWinW,mLedH,mLampH];
   /* что не отбрасывает и не принимает тень и не попадает в запечённую контактную тень */
   const FLAT=new Set([mUnder,mShade,mHalo,mGlowA,mGlowT,mPool,mSprite,mStrip,mBulb,mRing,mSeam,mAO,mWall,mFloor,mToe,mWinF,mWinW,mLedH,mLampH]);
 
@@ -342,6 +388,51 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
     while(out.length<NB)out.push(out[0]);tbox=out.slice(0,NB).flat()}
   let kbox=[0,0,0,3,2.2,.6],fbox=null,lbox=null,mz=0;
   let cfg=null,sKey='',kit=null,kitCS=null,tmp=[],doors=[],slides=[],items=[],glows=[],eye={p:[1.5,EYE_H,1.8],yaw:0};
+    function lathe(parent,mat,x,y,z,profile){
+    const geo=new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),32)
+    tmp.push(geo);return put(parent,geo,mat,1,1,1,x,y,z)
+  }
+  function tap(parent,x){
+    const y=Y_TOP,z=.078
+    const curve=new T.CatmullRomCurve3([new T.Vector3(0,0,0),new T.Vector3(0,.24,0),
+      new T.Vector3(0,.322,.03),new T.Vector3(0,.35,.091),new T.Vector3(0,.32,.153),new T.Vector3(0,.235,.18)])
+    const arch=new T.TubeGeometry(curve,36,.012,12,false)
+    tmp.push(arch);put(parent,arch,mMetal,1,1,1,x,y,z)
+    put(parent,gCyl,mMetal,.023,.009,.023,x,y+.005,z)
+    put(parent,gCyl,mMetal,.016,.096,.016,x,y+.05,z)
+    put(parent,gCyl,mMetal,.014,.026,.014,x,y+.229,z+.18)
+    put(parent,gCyl,mMetal,.012,.075,.012,x+.034,y+.056,z).rotation.z=Math.PI/2
+    put(parent,gCyl,mMetal,.004,.094,.004,x+.067,y+.1,z)
+  }
+  function objects(parent,free){
+    if(!free.length)return
+    const x=free[0].x+free[0].w*.39,y=Y_TOP,z=.285
+    lathe(parent,mPot,x,y,z,[[0,0],[.07,0],[.087,.015],[.106,.075],[.111,.14],[.098,.193],[.048,.23],[.04,.257],[.04,.28],[.033,.28],[.03,.22],[0,.17]])
+    const r=rng(83)
+    const twig=(a,b,width)=>{
+      const mid=a.clone().lerp(b,.5),v=b.clone().sub(a)
+      const obj=put(parent,gCyl,mBoard,width,v.length(),width,mid.x,mid.y,mid.z)
+      obj.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize())
+    }
+    for(let i=0;i<5;i++){
+      const origin=new T.Vector3(x,y+.22,z),end=new T.Vector3(x+(i-2)*.103,y+.453+r()*.104,z+(r()-.5)*.24)
+      twig(origin,end,.0029)
+      for(let j=0;j<5;j++){
+        const a=origin.clone().lerp(end,.42+r()*.55),b=a.clone().add(new T.Vector3((r()-.5)*.19,.04+r()*.052,(r()-.5)*.1))
+        twig(a,b,.0016)
+        put(parent,gSph,mLeaf,.009,.025,.006,b.x,b.y,b.z).rotation.set(.3,r()*3,(r()-.5)*2)
+      }
+    }
+    const bowl=(x,z)=>lathe(parent,mPot,x,y,z,[[0,0],[.047,0],[.055,.006],[.085,.042],[.1,.084],[.093,.084],[.079,.042],[.045,.014],[0,.014]])
+    bowl(x+.203,.42)
+    if(free.length>1){
+      const last=free.at(-1),q=last.x+last.w*.58
+      put(parent,gBox,mBoard,.26,.34,.024,q,y+.17,.058).rotation.x=.12
+      put(parent,gCyl,mBoard,.105,.028,.105,q-.089,y+.11,.126).rotation.x=Math.PI/2
+      lathe(parent,mKettle,q+.06,y,.315,[[0,0],[.066,0],[.068,.15],[.066,.159],[.057,.16],[.056,.017],[0,.017]])
+    }
+  }
+
   const put=(p,g,m,sx,sy,sz,x,y,z)=>{const o=new T.Mesh(g,m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);p.add(o);return o};
 
   /* плоскость 9-slice под блоб: середина плотная, края тают на ширину полей */
@@ -371,7 +462,7 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
   /* ручки: side показывает, где свободный край двери */
   function handle(p,cx,cy,w,h,hp,side){const H=cfg.handles,zf=K.door;
     if(H==='bar'){ /* скоба: пруток на двух ножках, с тенью-зазором до фасада */
-      if(hp==='h'){const L=Math.min(.18,w*.45),y=cy+Math.min(.04,h*.2);put(p,gCyl,mMetal,.006,L,.006,cx,y,zf+.024).rotation.z=Math.PI/2;
+      if(hp==='bottom')return; if(hp==='h'||hp==='top'){const L=Math.min(.2,w*.56),y=cy+h/2-.043;put(p,gCyl,mMetal,.008,L,.008,cx,y,zf+.024).rotation.z=Math.PI/2;
         for(const s of[-1,1])put(p,gCyl,mMetal,.0045,.022,.0045,cx+s*(L/2-.012),y,zf+.012).rotation.x=Math.PI/2}
       else{const x=cx+side*(w/2-.045),y=hp==='top'?cy+h/2-.13:hp==='bottom'?cy-h/2+.13:cy+.3;put(p,gCyl,mMetal,.006,.16,.006,x,y,zf+.024);
         for(const s of[-1,1])put(p,gCyl,mMetal,.0045,.022,.0045,x,y+s*.068,zf+.012).rotation.x=Math.PI/2}}
@@ -423,9 +514,27 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
     if(type==='drawers')drawers(g,w,K.plinth,[.15,.3,.3],K.depth,o.k||1);
     else if(type==='oven'){ /* духовка под варочной: стекло, ручка, планка снизу */
       put(g,gBox,mGlass,w-.004,.596,K.door,w/2,K.lowH-.3,K.depth+K.door/2);
-      put(g,gBox,mMetal,w-.14,.014,.03,w/2,K.lowH-.075,K.depth+K.door+.015);
+      const front=K.depth+K.door
+      put(g,gBox,ovenTrim,w-.012,.1,.005,w/2,K.lowH-.053,front+.003)
+      for(const side of [-1,1]){
+        const dx=w/2+side*(w*.333)
+        put(g,gCyl,mSteel,.029,.024,.029,dx,K.lowH-.053,front+.015).rotation.x=Math.PI/2
+        put(g,gCyl,ovenTrim,.024,.025,.024,dx,K.lowH-.053,front+.017).rotation.x=Math.PI/2
+        put(g,gBox,mSteel,.002,.013,.002,dx,K.lowH-.04,front+.031)
+        put(g,gBox,mSteel,.016,.018,.042,dx,K.lowH-.14,front+.022)
+      }
+      put(g,gBox,mGlass,.136,.05,.005,w/2,K.lowH-.052,front+.006)
+      put(g,gBox,mSteel,w-.08,.018,.024,w/2,K.lowH-.14,front+.043)
+      put(g,gBox,ovenWindow,w-.119,.307,.003,w/2,K.lowH-.377,front+.002)
+      for(let j=0;j<3;j++)put(g,gBox,ovenTrim,w-.14,.003,.002,w/2,K.lowH-.32-.065*j,front+.004)
+      put(g,gBox,mSteel,w-.01,.007,.004,w/2,K.lowH-.59,front+.003)
       put(g,gBox,mFac,w-.004,.146,K.door,w/2,K.plinth+.075,K.depth+K.door/2)}
-    else{put(g,gBox,mCarc,w-.03,.016,cz-.04,w/2,yc,zc-.02);
+    else{
+      put(g,gBox,mCarc,w-.03,.016,cz-.04,w/2,K.plinth+.016,zc-.02)
+      put(g,gBox,mCarc,w-.03,.016,cz-.04,w/2,yc,zc-.02);
+      if(w>.43){
+        for(let i=0;i<4;i++)lathe(g,mPot,w*.5,K.plinth+.024+i*.019,.285,[[0,0],[.09,0],[.125,.027],[.12,.031],[.085,.009],[0,.009]])
+      }
       if(w>.66&&!o.single){door(g,0,K.plinth,w/2,h,K.depth,'l','top');door(g,w/2,K.plinth,w/2,h,K.depth,'r','top')}
       else door(g,0,K.plinth,w,h,K.depth,o.hinge||'l','top',o.ang)}}
 
@@ -505,8 +614,8 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
       lower(g,m.x,m.w,m.type,o);if(cfg.uppers)upper(g,m.x,m.w,{...o,hood:m.hob&&cfg.hood,micro:!d0&&i===cfg.micro&&!m.hob});
       if(m.sink){const hw=Math.min(.23,m.w/2-.04);hole=[cx-hw,cx+hw];
         put(tg,gBowl,mSteel,2*hw-.004,.17,.396,cx,Y_TOP-.083,.32);
-        put(tg,gCyl,mMetal,.02,.012,.02,cx,Y_TOP+.006,.07);put(tg,gCyl,mMetal,.013,.27,.013,cx,Y_TOP+.135,.07);
-        put(tg,gCyl,mMetal,.011,.19,.011,cx,Y_TOP+.262,.155).rotation.x=Math.PI/2}
+        tap(tg,cx)}
+
       if(m.hob){const hw=Math.min(.28,m.w/2-.03),k=hw/.28;put(tg,gBox,mGlass,2*hw,.008,.5,cx,Y_TOP+.004,.32);
         for(const[dx,dz,r]of[[-.13,-.11,.085],[.13,-.11,.065],[-.13,.12,.065],[.13,.12,.085]])put(tg,gRing,mRing,r*k,1,r*k,cx+dx*k,Y_TOP+.0086,.32+dz)}});
     for(const t of P.talls)tall(g,t.x,t.at==='e'?'r':'l',d0,t.kind,t.tone);
@@ -541,12 +650,7 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
       const gt=put(tg,gPlane,mGlowT,t1-t0,K.topD-.02,1,(t0+t1)/2,Y_TOP+.003,K.topD/2);gt.rotation.x=-Math.PI/2;glows.push(gt)}
     /* жилые мелочи на главной стороне: чайник, доска у фартука, цветок в горшке */
     if(!d0){const free=P.mods.filter(m=>!m.sink&&!m.hob&&!m.cor&&m.w>=.45);
-      if(free.length){const k=free[0],kx=k.x+k.w/2;
-        put(tg,gCyl,mKettle,.085,.2,.085,kx-.1,Y_TOP+.1,.3);put(tg,gSph,mKettle,.022,.022,.022,kx-.1,Y_TOP+.21,.3);
-        put(tg,gCyl,mKettle,.012,.1,.012,kx-.02,Y_TOP+.12,.3).rotation.z=-.9;
-        put(tg,gBox,mBoard,.28,.4,.018,kx+.14,Y_TOP+.2,.05).rotation.x=-.12}
-      if(free.length>1){const q=free[free.length-1],qx=q.x+q.w/2;put(tg,gCyl,mPot,.075,.15,.075,qx,Y_TOP+.075,.32);
-        for(let i=0;i<8;i++){const a=i/8*TAU;put(tg,gSph,mLeaf,.045,.11,.045,qx+Math.cos(a)*.06,Y_TOP+.2+(i%3)*.04,.32+Math.sin(a)*.06).rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5)}}}
+      objects(tg,free)}
     /* тень на полу */
     const f0=P.s==='free'?-.3:P.s==='skip'?K.depth:0,f1=P.e==='free'?len+.3:P.e==='skip'?len-K.depth:len;
     const sh=new T.Mesh(slice9(f0,f1,-(K.depth+.45),0,P.s==='free'?.4:0,P.e==='free'?.4:0,.5,0),mShade);
@@ -601,14 +705,48 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
   let aoCur=null;
 
   /* комната: пол и стены тают к краям, стены односторонние и не закрывают кухню сзади */
-  function room(W,Dz,u){const H=2.7,xr=u?0:1,add=(geo,mat,rx,ry,x)=>{const m=new T.Mesh(geo,mat);m.rotation.set(rx,ry,0);m.position.x=x;kit.add(m)};
-    if(floorOn)add(slice9(0,W+xr,-Dz,0,0,xr,1,0),mFloor,-Math.PI/2,0,0);
+    const linen=new T.MeshStandardMaterial({color:'#dbc3a6',roughness:1,side:T.DoubleSide})
+  const pane=new T.MeshBasicMaterial({color:'#ffe5ba',toneMapped:false})
+  const mullion=new T.MeshStandardMaterial({color:'#493a2d',roughness:.65})
+  const paper=new T.MeshStandardMaterial({color:'#ffddae',emissive:'#ffbc6a',emissiveIntensity:.42,roughness:.87,side:T.DoubleSide})
+  const rib=new T.MeshStandardMaterial({color:'#916438',roughness:.8})
+  mats.push(linen,pane,mullion,paper,rib)
+  const dusk=new T.Color('#24334b'),afternoon=new T.Color('#fff1cc')
+  let pend
+  function dressRoom(width){
+    const l=width+.105,span=1.48
+    put(kit,gPlane,pane,span,3.8,1,l+span/2,1.91,.025)
+    for(const x of [l,l+.82,l+span])put(kit,gBox,mullion,.041,3.8,.05,x,1.91,.055)
+    put(kit,gBox,mullion,span,.06,.12,l+span/2,.12,.08)
+    for(const [off,wid] of [[-.078,.36],[1.08,.54]]){
+      const geo=new T.PlaneGeometry(wid,3.9,84,12),pos=geo.attributes.position
+      for(let i=0;i<pos.count;i++){
+        const x=pos.getX(i),y=pos.getY(i)
+        pos.setZ(i,.036*Math.sin(x*92+.14*Math.sin(y*3+x*13))+.014*Math.sin(x*47))
+        pos.setX(i,x*(1-.055*y))
+      }
+      geo.computeVertexNormals();tmp.push(geo)
+      put(kit,geo,linen,1,1,1,l+off+wid*.5,1.96,.192)
+    }
+    pend=new T.Group();kit.add(pend);pend.position.set(width+.02,2.17,1.03)
+    put(pend,gCyl,mullion,.004,1.8,.004,0,.98,0)
+    const lampProfile=[]
+    for(let i=0;i<=22;i++){
+      const y=(i/22-.5)*.303,r=.223*Math.sqrt(1-(y/.164)**2)
+      lampProfile.push([r,y])
+      if(i%2===0){const ring=new T.TorusGeometry(r,.0017,5,44);tmp.push(ring);put(pend,ring,rib,1,1,1,0,y,0).rotation.x=Math.PI/2}
+    }
+    lathe(pend,paper,0,0,0,lampProfile)
+  }
+
+  function room(W,Dz,u){dressRoom(W);const H=2.7,xr=u?0:1,add=(geo,mat,rx,ry,x)=>{const m=new T.Mesh(geo,mat);m.rotation.set(rx,ry,0);m.position.x=x;kit.add(m)};
+    if(floorOn)add(slice9(-8,W+8,-12,0,0,1,1,0),mFloor,-Math.PI/2,0,0);
     /* свет из окна справа спереди: перекошенный проём на полу перед кухней и мягкий прямоугольник на стене за краем кухни */
     if(winOn&&floorOn){const g=new T.PlaneGeometry(1.5,1.05),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setX(i,p.getX(i)-p.getY(i)*.55);tmp.push(g);
       const m=new T.Mesh(g,mWinF);m.rotation.x=-Math.PI/2;m.position.set(Math.min(W,3.2)*.58,.005,(u?Dz*.55:K.depth+1.05));m.renderOrder=2;m.layers.set(1);kit.add(m)}
     if(!roomOn)return; /* room:false оставляет только пол, стены не загораживают мир страницы */
-    add(slice9(0,W+xr,0,H,0,xr,0,.7),mWall,0,0,0);
-    add(slice9(-Dz,0,0,H,1,0,0,.7),mWall,0,Math.PI/2,0);
+    add(slice9(-8,W+8,0,7,0,1,0,.7),mWall,0,0,0);
+    
     if(u)add(slice9(0,Dz,0,H,0,1,0,.7),mWall,0,-Math.PI/2,W);
     if(winOn&&!u){const m=new T.Mesh(gPlane,mWinW);m.scale.set(.62,1.05,1);m.position.set(W+.42,1.35,.006);m.renderOrder=2;kit.add(m)}}
 
@@ -616,7 +754,7 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
   const cur={az:.62,el:.36,zm:1,ev:0,yw:0,pt:-.26,b:[0,0,0,3,2.2,.6],bx:null},goal={az:.62,el:.36,zm:1,ev:0,yw:0,pt:-.26,b:[0,0,0,3,2.2,.6],bx:null};
   let lim=[-1.25,1.25],vName='corner';
   const viewOf=n=>{const u=cfg.layout==='u',c=cfg.layout==='corner';
-    return n==='top'?{az:0,el:1.38}:n==='front'?{az:0,el:u?.34:.17}:{az:u?.24:c?.56:.62,el:u?.52:.36}};
+    return n==='top'?{az:0,el:1.38}:n==='front'?{az:0,el:u?.34:.06}:{az:u?.24:c?.56:-.38,el:u?.52:.112}};
   /* rig: добавки от страницы. az, el прибавляются к орбите, zm умножает отъезд, sx, sy сдвигают кадр в долях экрана (вправо, вниз). В виде «изнутри» гаснут */
   const rig={az:0,el:0,zm:1,sx:0,sy:0};let vo=[0,0,0];
   const DEG=Math.PI/180,_P=new Float32Array(NB*24),_R=new Float32Array(NB*8),_U=new Float32Array(NB*8),_F=new Float32Array(NB*8);
@@ -668,7 +806,7 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
   const cpy=(a,o)=>{o.az=a.az;o.el=a.el;o.fov=a.fov;o.sx=a.sx;o.sy=a.sy;o.d=a.d;o.c[0]=a.c[0];o.c[1]=a.c[1];o.c[2]=a.c[2];return o};
   function place(){const s=sm(cl(cur.ev)),k=1-s;
     cB.az=cur.az+rig.az*k;cB.el=cl(cur.el+rig.el*k,.04,1.45);cB.fov=FOV;cB.sx=rig.sx*k;cB.sy=rig.sy*k;zmB=cur.zm*mix(1,rig.zm,k);
-    fitCam(cB.az,cB.el,FOV,cB);cB.d*=zmB;
+    fitCam(cB.az,cB.el,FOV,cB);cB.d*=zmB*(1+.14*sm(openCur));if(pend)pend.visible=cB.el<.67&&cB.az<.15;
     let P=cB;
     if(shW>0&&shA&&s<1e-3){const e=shDur>0||shEase?sm(shE):shE;resShot(shA,cS[0]);resShot(shB,cS[1]);lerpCam(cS[0],cS[1],e,cS[2]);P=shW<1?lerpCam(cB,cS[2],sm(shW),cS[2]):cS[2]}
     cpy(P,cNow);
@@ -748,9 +886,9 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
 
   /* анимации: появление, двери, материалы */
   let man=-1,tA=0,aEnd=0,openCur=0,openGoal=0,matBusy=false,lastLayout='',nightCur=0,nightGoal=0;
-  function applyNight(){const e=sm(nightCur);scene.environmentIntensity=mix(ENV,ENV*NIGHT.env,e);
+  function applyNight(){const e=sm(nightCur);daylight.value=1-e;pane.color.copy(afternoon).lerp(dusk,e);paper.emissiveIntensity=.24+e*.72;scene.environmentIntensity=mix(ENV,ENV*NIGHT.env,e);
     key.intensity=mix(KEY,KEY*NIGHT.key,e);fill.intensity=mix(FILL,FILL*NIGHT.fill,e);lamp.intensity=NIGHT.lamp*e*(cfg&&cfg.uppers?1:0);hero.intensity=mix(HERO,HERO*NIGHT.hero,e);
-    mGlowA.opacity=.6*e;mGlowT.opacity=.45*e;mPool.opacity=.55*e;mSprite.opacity=.95*e;mLedH.opacity=.34*e;mLampH.opacity=.3*e;winL();
+    mGlowA.opacity=.37*e;mGlowT.opacity=.45*e;mPool.opacity=.55*e;mSprite.opacity=.95*e;mLedH.opacity=.34*e;mLampH.opacity=.3*e;winL();
     mStrip.color.copy(cStrip[0]).lerp(cStrip[1],e);mBulb.color.copy(cBulb[0]).lerp(cBulb[1],e);for(const o of glows)o.visible=e>.002;
     nightK=mix(1,.15,e);fakeL()}
   /* на слабом уровне верхний студийный свет живёт в шейдере без бликов: свет тот же, а цена почти нулевая */
@@ -798,7 +936,7 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
     if(shE<1&&shDur>0){shE=Math.min(1,shE+dt/shDur);busy=true}
     if(shW!==shWG){const st=dt/shWT,df=shWG-shW;shW=Math.abs(df)<=st?shWG:shW+Math.sign(df)*st;if(!shW&&!shWG)shA=shB=null;busy=true}
     if(nightCur!==nightGoal){const st=dt/1.1,df=nightGoal-nightCur;nightCur=Math.abs(df)<=st?nightGoal:cl(nightCur+Math.sign(df)*st);applyNight();busy=true}
-    if(man<0&&tA<aEnd){tA+=dt;applyAppear();busy=true}
+    if(man<0&&tA<aEnd){tA+=dt*3.1;applyAppear();busy=true}
     if(openCur!==openGoal){openCur=cl(openCur+Math.sign(openGoal-openCur)*dt/.75);applyOpen();busy=true}
     if(matBusy){const k=1-Math.exp(-dt*7),a=matStep(mFac,facT,k),b=matStep(mTop,topT,k),u2=matStep(mUp,upT,k),t2=cfg.tall?matStep(mFacT,talT,k):false;matBusy=a||b||u2||t2;syncT();busy=true}
     if(ex&&ex.tick&&ex.tick(dt))busy=true;
@@ -841,6 +979,10 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
         renderer.setPixelRatio(Math.min(renderer.getPixelRatio(),1.25));if(ex&&ex.degrade)ex.degrade(2);renderer.render(scene,cam)}}catch(e){} /* сразу собрать шейдеры без теней */
     for(const o of hid)o.visible=false;resize()}
   function open(on){openGoal=(on===undefined?openGoal<.5:!!on)?1:0;kick()}
+  function detail(close,instant){
+    vName='corner';goal.ev=0;goal.az=close?-.33:-.38;goal.el=close?.092:.112;goal.zm=close?.748:1
+    if(instant)snap();else kick()
+  }
   function view(name,instant){if(!cfg||dead)return;vName=VIEW_ORDER.includes(name)||name==='eye'?name:'corner';
     if(vName==='eye'){goal.ev=1;goal.yw=eye.yaw;goal.pt=eye.pt}
     else{const v=viewOf(vName);goal.ev=0;goal.az=cl(v.az,lim[0],lim[1]);goal.el=v.el;goal.zm=1}
@@ -919,7 +1061,7 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
   function restage(fn){if(!kit||dead)return 0;for(const it of items)it.d=fn(it);aEnd=items.reduce((m,it)=>Math.max(m,it.d),0)+.55;if(man>=0){tA=man*aEnd;applyAppear()}kick();return aEnd}
   /* win(k): яркость пятна от окна 0..1 (1 по умолчанию) */
   function win(k){winK=cl(+k);winL();kick()}
-  return{picture(){draw();return canvas.toDataURL("image/webp",.88)},set,open,view,night,frame,resize,replay,appear,restage,prewarm,shot,blend,win,tone:setTone,kick:()=>kick(),
+  return{detail,picture(){draw();return canvas.toDataURL("image/webp",.88)},set,open,view,night,frame,resize,replay,appear,restage,prewarm,shot,blend,win,tone:setTone,kick:()=>kick(),
     cam:()=>({...cNow,c:cNow.c.slice(),shots:Object.keys(SHOTS)}),anchor:n=>anchor(n).slice(),
     quality:()=>({low:LOW,shadows:renderer.shadowMap.enabled&&key.castShadow,dpr:renderer.getPixelRatio()}),
     dispose(){dead=true;cancelAnimationFrame(raf);ro.disconnect();if(padEl){if(padEl._io)padEl._io.disconnect();padEl.remove();padEl=null}
@@ -928,5 +1070,5 @@ export async function mount(canvas,{onFail,maxDpr=1.75,wheel='active',extra=null
       for(const g of tmp)g.dispose();for(const g of kept)g.dispose();for(const g of shared)g.dispose();for(const m of mats)m.dispose();
       for(const g of rbs.values())g.dispose();for(const m of csMats){m.userData.rt.dispose();m.dispose()}
       for(const o of[csA,csB,csC,quadG,blurM,mixM,bakeS.overrideMaterial,rfRT,rfM,rfP.geometry])o.dispose();
-      for(const t of[tWhite,tWood,tVein,tSpeck,tBlob,tGlow,tRad,tAO,tUnder,tFloor,tWin,env])t.dispose();if(tAOL)tAOL.dispose();renderer.dispose()}}
+      for(const t of[tWhite,tWood,tVein,tSpeck,tBlob,tGlow,tRad,tAO,tUnder,tFloor,tWin,env])t.dispose();if(tAOL)tAOL.dispose();twigs.dispose();renderer.dispose()}}
 }

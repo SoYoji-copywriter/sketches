@@ -267,6 +267,11 @@ article h3{margin-top:14px}
 #lineup article{animation:comeIn linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
 @keyframes comeIn{from{opacity:.55;transform:translateY(30px)}}
 }}
+#technical{background:#241c16}#technical canvas{height:100%}#technical .bar{background:none}#technical button{box-shadow:0 2px 12px #160e0945}#technical canvas{touch-action:pan-y}#technical{overflow:visible;margin-bottom:58px}#technical .bar{bottom:-53px;gap:8px}#technical .bar button{font-size:13px;border:1px solid #fff5;background:none;color:var(--linen);padding:10px 15px;box-shadow:none}
+#technical .bar button:hover{background:#fffa;color:#211f16}
+#techInfo{margin:0;padding:6px 0}
+@media(max-width:760px){#technical .bar{bottom:-46px;gap:5px}#technical{margin-bottom:48px}#technical .bar button{font-size:clamp(10px,2.97vw,13px);padding:10px 2.45vw}#techInfo{margin-inline:var(--pad)}}
+@media(min-width:761px) and (max-width:1000px){#technical .bar button{font-size:11px;padding:10px 7px}}
 </style></head>
 <body><aside>Концепт «Опт Мебель» · 3D и ИИ-визуализации. <span>Подготовил Максим · <a href="tel:+79048221677">+7 904 822-16-77</a></span></aside>
 <main><section class="hero">
@@ -286,7 +291,7 @@ article h3{margin-top:14px}
 <div class="split"><div class="live">
 <div class="switch"><div><button id="showRoom" aria-pressed="true">Интерьер</button><button id="showLive" aria-pressed="false">Размеры и 3D</button></div><button id="zoom">Увеличить ↗</button></div>
 <div id="scene"><img src="img/scene1.webp" alt="Оливковая кухня"><small></small></div>
-<div id="technical" hidden><canvas aria-label="Кухня в 3D, вращайте пальцем"></canvas><img id="still" alt="Базовый эскиз"><div class="bar"><button id="turn">Вид сверху</button><button id="open">Открыть шкафы</button></div><span id="loading">Собираем кухню…</span></div>
+<div id="technical" hidden><canvas aria-label="Кухня в 3D, вращайте пальцем"></canvas><img id="still" alt="Базовый эскиз"><div class="bar"><button id="detail">Целиком</button><button id="turn">Вид сверху</button><button id="open">Открыть шкафы</button></div><span id="loading">Собираем кухню…</span></div>
 <p id="decorInfo"></p><p id="techInfo" hidden>Технический эскиз. Измените длину стены, чтобы увидеть расстановку секций.</p></div>
 <div id="pick"><div id="samples"></div><label>Длина стены для расчёта <output></output><input type="range" min="260" max="480" step="10" value="360"></label>
 <button id="save">♡ Сохранить на устройстве</button><a class="cta" href="#order">Взять на расчёт <span>↘</span></a></div></div></section>
@@ -297,4 +302,4 @@ article h3{margin-top:14px}
 </main><footer id="contacts"><a class="brand" href="#"><b></b>Опт Мебель</a><h2>Встретимся<br><em>в Якутске.</em></h2><a href="https://2gis.ru/yakutsk/firm/70000001046343257">Жорницкого, 29/2 · ТГК «Созвездие» ↗</a><p>3 этаж, офис 307 · По записи</p><div class="links"><a href="https://wa.me/79142329446">WhatsApp ↗</a><a href="tel:+79142329446">+7 914 232-94-46</a><a href="mailto:opt_mebel_ykt@mail.ru">opt_mebel_ykt@mail.ru</a></div></footer>
 <button id="chat" aria-label="Чат о проекте">•••</button>
 <dialog><button id="close" aria-label="Закрыть">×</button><small>Помощник · Демо</small><p>Ответы останутся в браузере.</p><form id="talk"><label><strong id="question"></strong><input required maxlength="100" id="reply"></label><button class="cta">Далее →</button></form></dialog>
-<dialog id="gallery"><div class="row"><strong id="caption"></strong><button id="switchScale">Увеличить</button><button id="closeGallery" aria-label="Закрыть фото">×</button></div><div><img id="large" alt=""></div></dialog><script type="module" src="app.js?v=3"></script></body></html>
+<dialog id="gallery"><div class="row"><strong id="caption"></strong><button id="switchScale">Увеличить</button><button id="closeGallery" aria-label="Закрыть фото">×</button></div><div><img id="large" alt=""></div></dialog><script type="module" src="app.js?v=4"></script></body></html>

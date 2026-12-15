@@ -1,4 +1,4 @@
-import {options as o,make} from './set.js'
+import {options as o,make} from './set.js?v=4'
 let technical=false,lamp=0
 const lighting=['День','Вечер']
 const photo=(f,t,l)=>{const key=''+f+t+l;return ({'000':'img/scene0.webp','110':'img/scene1.webp','221':'img/scene2.webp'})[key]||'img/finish/'+key+'.webp'}
@@ -146,18 +146,27 @@ async function setMode(v){
  if(started)return
  started=true
  try{
- const {mount}=await import('./kitchen3d.js')
- api=await mount($('canvas'),{maxDpr:1.55,onFail:fallback,wheel:'off'})
+ const {mount}=await import('./kitchen3d.js?v=4')
+ api=await mount($('canvas'),{window:false,maxDpr:1.85,onFail:fallback,wheel:'off'})
  api.set(make(...cfg,length/100),true);api.night(lamp)
- if(reduce)api.appear(1);else api.replay()
+ api.detail(true,true);api.appear(1)
  $('#loading').hidden=true;$('#still').hidden=true
  }catch{fallback()}
 }
 $('#showLive').onclick=()=>setMode(true)
 $('#showRoom').onclick=()=>setMode(false)
-let angle=0,opened=false
-$('#turn').onclick=()=>{angle=(angle+1)%3;api?.view(['corner','top','front'][angle]);$('#turn').textContent=['Вид сверху','Спереди','Под углом'][angle]}
-$('#open').onclick=()=>{opened=!opened;api?.open(opened);$('#open').textContent=opened?'Закрыть шкафы':'Открыть шкафы'}
+let angle=0,opened=false,closeUp=true
+function detailLabel(v){
+ closeUp=v;$('#detail').textContent=v?'Целиком':'Крупно'
+}
+$('#detail').onclick=()=>{
+ if(!api)return
+ angle=0;$('#turn').textContent='Вид сверху'
+ if(opened){api.open(false);opened=false;$('#open').textContent='Открыть шкафы'}
+ detailLabel(!closeUp);api.detail(closeUp,reduce)
+}
+$('#turn').onclick=()=>{if(!api)return;detailLabel(false);angle=(angle+1)%3;api?.view(['corner','top','front'][angle]);$('#turn').textContent=['Вид сверху','Спереди','Под углом'][angle]}
+$('#open').onclick=()=>{if(!api)return;if(closeUp){detailLabel(false);api.detail(false,reduce)}opened=!opened;api?.open(opened);$('#open').textContent=opened?'Закрыть шкафы':'Открыть шкафы'}
 setMode(false)
 refresh()
 
@@ -258,3 +267,12 @@ all('#materials button').forEach((b,i)=>b.onclick=()=>{
  if(!reduce)all('.choices')[index].animate([{opacity:.4,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:650,delay:480})
 })
 syncRoom()
+
+function openModelLink(){
+ if(location.hash!=='#studio-3d')return
+ setMode(true)
+ const target=matchMedia('(max-width:760px)').matches?$('.live'):$('#studio .split')
+ target.scrollIntoView({behavior:'instant',block:'start'})
+}
+addEventListener('hashchange',openModelLink)
+if(location.hash==='#studio-3d')document.fonts.ready.then(openModelLink)
