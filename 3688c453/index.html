@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#183f36">
+<title>Odeg_off · Ремонт мебели в Красноярске</title>
+<meta property="og:title" content="Odeg_off · Ремонт мебели">
+<meta property="og:description" content="Примерьте обивку на диване в 3D и отметьте повреждение на своём фото.">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/3688c453/img/og.jpg">
+<link rel="icon" href="img/mark.svg"><style>@font-face{font-family:Manrope;src:url(img/manrope.ttf);font-weight:200 800;font-display:swap}
+:root{--fir:#183f36;--paper:#f8efdc;--sun:#ffbf4a;--ink:#172e28;--p:clamp(20px,5vw,150px);--stroke:#203a3133}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--fir);color:var(--paper);font:500 clamp(16px,1.15vw,24px)/1.52 Manrope,Arial,sans-serif}
+[hidden]{display:none!important}h1,h2,h3,p{margin:0}a,button,input,textarea,select{font:inherit;color:inherit}a,button{padding:0;cursor:pointer;background:none;border:0;text-decoration:none;transition:color .25s,background .25s,transform .25s}button:active,a:active{transform:scale(.97)}
+h1,h2,h3{font:500 clamp(48px,6.45vw,163px)/.98 Georgia,serif;letter-spacing:-.055em}h3{font-size:clamp(30px,3vw,72px)}
+aside{text-align:center;background:#102e27;font-size:12px;padding:7px 10px}aside a{white-space:nowrap;text-decoration:underline}
+header,nav,.headLink,.cta,.swatches,#legend,#hint,.steps,#photoActions,.pair,footer,.contact,#types,.photoHead{display:flex;align-items:center}
+header{height:clamp(72px,6vw,152px);justify-content:space-between;margin:0 var(--p);border-bottom:1px dashed #ffedc659}
+.brand{font-size:clamp(26px,2.4vw,60px);font-weight:800;letter-spacing:-.073em;line-height:1}.brand span{color:var(--sun)}
+nav{gap:2.6vw;font-size:.92em}nav a:hover,.more:hover,#hint a:hover{color:var(--sun)}
+.headLink{gap:12px;color:var(--sun);font-weight:700}
+#tour{height:475svh;position:relative}#sticky{height:100svh;position:sticky;top:0;overflow:hidden;background:radial-gradient(ellipse at 75% 41%,#36625677,transparent 58%),var(--fir);isolation:isolate;transition:background-color .45s}
+#intro,#palette,#story,#issue{position:absolute;z-index:2;left:var(--p)}
+#intro{top:12%;pointer-events:none}
+.label{font-size:.87em;margin-bottom:1.55em;color:var(--sun)}
+.introText{max-width:23em;line-height:1.55;margin-top:1.25em;color:#e0e7dc}
+#palette{top:57%}#palette .cta{margin-top:2em}
+.swatches{gap:18px}.swatches button{width:clamp(41px,3.55vw,86px);aspect-ratio:1;border-radius:50%;border:0;outline-offset:4px;background-color:var(--color);background-image:repeating-linear-gradient(45deg,#fff1 0 1px,transparent 1px 3px),repeating-linear-gradient(-45deg,#0002 0 1px,transparent 1px 3px);box-shadow:inset 0 0 0 1px #0001}
+.swatches button:hover{transform:translateY(-3px)}.swatches [aria-pressed=true]{outline:2px solid currentColor}
+.cta{border-radius:100px;padding:1.05em 1.65em;justify-content:center;gap:1.25em;width:max-content;background:var(--sun);color:#182c22;font-size:.96em;font-weight:700}
+.cta:hover{background:#ffcf77}
+#product{position:absolute;top:5%;left:37%;width:63%;height:72%;transform:translateX(calc(-57% * var(--pan,0)));will-change:transform;--cut:60%}
+#sofa,.under,#split{position:absolute;inset:0;width:100%;height:100%;display:block}
+.under{background-position:center;background-size:contain;background-repeat:no-repeat;display:none}
+.simple .under{display:block}.simple #sofa{display:none}#old{background-image:url('img/old.webp')}#fresh{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#split{appearance:none;opacity:0;cursor:ew-resize;touch-action:pan-y;margin:0;z-index:3}
+#seam{position:absolute;top:9%;bottom:14%;left:var(--cut);height:auto;transform:translateX(-50%);pointer-events:none;z-index:2}
+#seam i,#seam:before{content:'';position:absolute;top:0;bottom:0;left:-3px;border-left:2px dashed #ffce6d;filter:drop-shadow(0 1px 2px #24140899)}
+#seam i{left:2px}
+#seam b{position:absolute;top:88%;left:0;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;width:clamp(47px,4vw,96px);aspect-ratio:1;background:var(--sun);font-size:1.55em;color:var(--ink);box-shadow:0 6px 25px #27120646}
+#product:has(:focus-visible) #seam b{outline:3px solid white;outline-offset:4px}
+#legend{position:absolute;bottom:3%;left:12%;right:12%;justify-content:space-between;font-size:.9em}#legend small{opacity:.7}
+#hint{position:absolute;left:var(--p);right:calc(var(--p) + 60px);bottom:calc(5% + var(--offset,0px));justify-content:space-between;font-size:.85em}#hint span{opacity:.72}
+#repair,#problem{position:absolute;left:0;top:24%}#problem{top:78.5%}
+#story,#issue{left:62%;right:var(--p);top:50%;transform:translateY(-50%)}
+#story h2,#issue h2{font-size:5.2vw}
+#storyText,#tip{margin:1.35em 0;max-width:24em}.steps{gap:10px;margin-bottom:2em}
+.steps button{border-radius:50%;width:3.1em;aspect-ratio:1;border:1px dashed currentColor}
+.steps button[aria-pressed=true]{color:var(--ink);background:var(--sun);border:0}
+.more{border-bottom:1px solid;padding:4px 0}
+#sticky.work{background-color:#f0e2c7;color:var(--ink)}
+#sticky.work #product{top:13%;height:74%}
+#sticky.work #legend,.work #hint,.work #seam,.work #split{display:none}
+#types{flex-wrap:wrap;gap:9px;margin-top:1.6em}
+#types button,#photoActions button{font-size:.94em}
+#types button{padding:.75em 1em;border-radius:50px;border:1px solid #183f3688}
+#types button[aria-pressed=true],.work .cta,.submit,dialog .cta{background:var(--fir);color:var(--paper)}
+#photo{background:var(--paper);color:var(--ink);padding:6vw var(--p)}
+.photoHead{justify-content:space-between;margin-bottom:4vw}.photoHead p{width:38%;max-width:25em}
+#request,#ticket{display:grid;grid-template-columns:1.24fr 1fr;gap:6.5vw;align-items:start}
+.work{position:sticky;top:5vh}#pad{background:#e8ddc6;min-height:min(39vw,64svh);display:grid;place-items:center;position:relative}
+.upload{position:absolute;inset:15px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;border:2px dashed #94816a80;gap:8px}.upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.upload:focus-within{outline:3px solid}.plus{display:grid;place-items:center;width:64px;aspect-ratio:1;background:var(--fir);color:var(--paper);border-radius:50%;font-size:32px;margin-bottom:8px}.upload strong{font-size:1.35em}.upload small{opacity:.7}
+#picture,.marked{position:relative;display:block;width:fit-content;max-width:100%}#picture{touch-action:manipulation;cursor:crosshair}
+#picture img,.marked img{display:block;width:auto;max-width:100%;height:auto;max-height:62svh;user-select:none;object-fit:contain}
+#marker,.spot{display:grid;place-items:center;position:absolute;color:#ffcb54;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;width:clamp(38px,5vw,78px);aspect-ratio:1;border:3px dashed currentColor;box-shadow:0 0 0 2px #27231d55,inset 0 0 0 2px #27231d55;background:#382d2226;text-shadow:0 1px 4px #000;font-weight:700;font-size:24px;cursor:move;touch-action:none}
+#photoActions{margin-top:16px;justify-content:space-between;flex-wrap:wrap;gap:12px}#photoActions button{border-bottom:1px solid #87765e}
+#photoActions button:hover{color:#955329}#warn{margin-top:10px;font-size:.9em}
+label{display:block;font-size:.92em;font-weight:600;min-width:0}
+input:not([type=range],[type=file]),select,textarea{display:block;width:100%;border:1px solid #183f3644;background:#fffaf0;border-radius:8px;margin-top:8px;padding:.84em .9em;font-weight:500;resize:vertical}
+.fields>*+*{margin-top:1.1em}.pair{gap:18px}.pair label{flex:1}
+#fabric{padding:.3em 0}#fabric p{font-size:.9em}#fabric .swatches{margin-top:14px}#fabric button{width:33px}
+.note{font-size:.84em;opacity:.76}.submit{width:100%}.submit:hover,.work .cta:hover,dialog .cta:hover{background:#285e50}
+#ticket{padding:6vw var(--p);align-items:center}.ticketImg{min-width:0;display:grid;place-items:center}.tag{color:var(--ink);background:var(--paper);padding:3vw;outline:2px dashed #a9773f;outline-offset:-10px;overflow-wrap:anywhere;transform:rotate(1.3deg)}.tag .brand{margin-bottom:1em}.tag .brand span{color:#c15828}.tag p{font-size:.83em;margin-bottom:1em}.tag a{text-decoration:underline}
+#summary{margin:1em 0;white-space:pre-line}
+#crm{background:#ecdfc8;color:var(--ink);padding:2em var(--p)}summary{cursor:pointer}#board{display:grid;grid-template-columns:repeat(5,minmax(182px,1fr));gap:10px;overflow:auto;padding:20px 0}.col{border-radius:10px;background:#dfd3bc;padding:12px;font-size:.9em}.card{padding:14px;background:#fffcf5;margin-top:12px;white-space:pre-line;font-size:.91em;overflow-wrap:anywhere;border-radius:8px}.card .marked{margin:10px auto 0}.card img{max-height:160px}.card .spot{width:25px;border-width:2px;font-size:13px}.new{border:2px solid var(--fir)}
+footer{padding:6vw var(--p) 4vw;justify-content:space-between;flex-wrap:wrap;gap:3em}footer h2{margin-bottom:.55em}.contact{flex-direction:column;align-items:flex-start;gap:1em;font-size:1.3em}footer a{border-bottom:1px solid #fff8}footer>.brand{width:100%;font-size:21vw;text-align:center;line-height:1.15;color:var(--sun)}
+#helper{width:56px;height:56px;display:grid;place-items:center;position:fixed;right:1.8vw;bottom:21px;border-radius:50%;background:#102e27;color:#fff;box-shadow:0 4px 24px #17263833;border:1px solid #ffffff70;z-index:10}
+dialog{background:var(--paper);color:var(--ink);border:0;width:min(92vw,460px);padding:28px;border-radius:16px}dialog::backdrop{background:#101f31ac}dialog .note,#bot button{margin-top:18px}#ask{font-weight:700;margin:1.4em 0}#close{float:right;width:30px;height:30px;font-size:26px}
+@media(min-width:851px) and (max-height:760px){#intro{top:6%}#palette{top:54%}#palette .cta{margin-top:1.35em}.introText{max-width:21em}h1{font-size:min(6.6vw,12vh)}}
+@media(max-width:850px){
+aside{font-size:11px;padding:6px}header{height:58px}.headLink{font-size:13px;gap:5px}nav{display:none}
+#intro{top:3%;width:90%}.label{font-size:12px;margin-bottom:.75em}h1{font-size:min(11.9vw,6.7svh)}.introText{display:none}
+#product{width:108%;height:40%;left:-4%;top:22%;transform:none}
+#legend{font-size:12px;left:10%;right:10%;bottom:1%}#seam{top:10%;bottom:13%}#seam b{font-size:21px;width:40px}
+#palette{top:65%;left:0;width:100%;display:grid;justify-items:center}#palette .cta{margin-top:1.4em;font-size:14px}
+.swatches{gap:18px}.swatches button{width:min(10vw,5svh)}
+#hint{bottom:calc(2% + var(--offset,0px));right:68px;font-size:13px}#hint span{display:none}
+#sticky.work #product{top:1%;height:45%}#story,#issue{top:47%;transform:none;left:var(--p);right:var(--p)}
+#story h2,#issue h2{font-size:min(10vw,5.6svh)}
+.steps{margin-bottom:1.25em}.steps button{width:42px}
+#storyText,#tip{margin:1em 0;font-size:15px}#types{margin-top:1.2em;gap:7px}#types button{font-size:13px;padding:.72em .95em}
+#issue .cta{font-size:14px}
+#photo{padding:50px var(--p)}.photoHead,#request,#ticket{display:block}.photoHead p{margin:1.1em 0 1.6em;width:auto}
+h2{font-size:11.2vw}.work{position:static;margin-bottom:2em}#pad{min-height:275px}#picture img,.marked img{max-height:50svh}#photoActions{font-size:14px}
+.pair{gap:10px}input:not([type=range],[type=file]),select,textarea{padding:12px 9px;font-size:16px}
+#ticket{padding:52px var(--p)}.tag{padding:32px;margin-top:1.2em;transform:none}#crm{padding:24px 66px 24px var(--p)}footer{padding:48px var(--p) 30px}.contact{font-size:18px}
+#helper{width:46px;height:46px;right:12px;bottom:12px}.submit{margin-bottom:15px}
+}
+@media(max-width:850px) and (max-height:740px){#product{top:21%;height:37%}#palette{top:61%}#palette .cta{margin-top:1.05em;padding:.84em 1.2em}#hint{bottom:calc(1.5% + var(--offset,0px))}#issue{top:40%}#sticky.work #product{height:39%}#story{top:43%}#storyText,#tip{margin:.75em 0;font-size:14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.touch{display:none}
+#sticky.work{background-image:none}
+#sticky[data-page="2"]{background-color:#e0e6dd}
+#sticky[data-page="3"]{background-color:#f2d9c2}
+#sticky[data-page="4"]{background-color:#f6e8cd}
+#processLine{position:relative;width:min(95%,23em);margin:1.55em 0;border-bottom:2px dashed #23392944}
+#processLine span{position:absolute;inset:0 auto auto 0;width:var(--line);border-top:2px dashed var(--fir)}
+#processLine span:after{content:'';position:absolute;right:-4px;top:-6px;background:var(--fir);width:10px;height:10px;border-radius:50%}
+#defect{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);font-size:clamp(22px,2.4vw,48px);font-weight:700;color:var(--sun);text-shadow:0 1px 5px #311b10;width:1.9em;aspect-ratio:1;border:3px dashed var(--sun);border-radius:100%;background:#0002;box-shadow:0 0 0 1px #0004;pointer-events:none}
+#defect[hidden]{display:none}
+#sticky.work #sofa{touch-action:pan-y}
+.marked,.work #picture{overflow:hidden}
+#picture:has(:focus-visible){outline:2px solid}
+#photoActions{padding-right:30px}
+#helper.small{width:37px;height:37px;right:9px}
+@media(min-width:851px){
+h1{font-size:min(6vw,11.4svh)}
+#intro{top:10%}.introText{max-width:min(23em,32vw)}
+#palette{top:58%}
+#story,#issue{left:63%;right:4%}
+#legend{bottom:1.5%}
+#sticky.work #product{width:61%;left:36%}
+}
+@media(min-width:851px) and (max-height:740px){#intro{top:5%}#palette{top:54%}.introText{line-height:1.3}.label{margin-bottom:1em}}
+@media(max-width:850px){
+.touch{display:block;font-size:13px;margin-top:12px}
+#sticky.work #product{top:1%;height:43%}
+#story,#issue{top:45%}#issue .cta{margin-right:42px}
+#photoActions{padding-right:25px}#legend{bottom:2%}
+}
+@media(max-height:740px) and (max-width:850px){.touch{margin-top:7px;font-size:12px}#sticky.work #product{height:36%}#story,#issue{top:38%}.steps{margin-bottom:.8em}#processLine{margin:1em 0}}
+@media(prefers-reduced-motion:reduce){#sticky{transition:none}}
+
+@media(min-width:851px) and (max-width:1180px){.introText{max-width:29vw;font-size:15px}#storyText,#tip{font-size:15px}}
+@media(min-width:851px) and (max-aspect-ratio:3/2){#palette{top:55%}}
+@media(max-width:850px) and (min-height:741px){#issue{top:48%}#story{top:48%}}
+@media(max-width:850px){.submit{width:calc(100% - 35px)}}
+#helper.small{right:6px;bottom:9px}
+</style>
+</head>
+<body>
+<aside>Концепт сайта для Odeg_off. Подготовил Максим · <a href="tel:+79048221677">+7 904 822-16-77</a></aside>
+<header><a class="brand" href="#start">Odeg<span>_</span>off</a>
+<nav><a href="#start">Примерка</a><a href="#repair">Этапы ремонта</a><a href="#contacts">Контакты</a></nav>
+<a class="headLink" href="#photo">Оценка по фото <span>↗</span></a></header>
+<main id="start">
+<section id="tour"><div id="sticky">
+<div id="intro"><p class="label">Мебельная мастерская · Красноярск</p><h1>Диван тот же.<br>Ткань другая.</h1><p class="touch">Потяните за шов, чтобы сравнить ткани.</p>
+<p class="introText">Выберите оттенок и потяните за шов. Так можно сравнить две обивки на одном диване.</p></div>
+<div id="product">
+<div class="under" id="old"></div><div class="under" id="fresh"></div>
+<canvas id="sofa" aria-label="Объёмный пример дивана"></canvas>
+<span id="defect" hidden aria-hidden="true">+</span><div id="seam"><i></i><b>↔</b></div>
+<input type="range" min="0" max="100" value="60" aria-label="Доля новой обивки" id="split">
+<div id="legend"><span id="current">Терракота</span><small>3D-примерка</small><span>Песочный</span></div>
+</div>
+<div id="palette"><div class="swatches"></div><a class="cta" href="#photo">Показать свой диван <span>↗</span></a></div>
+<div id="hint"><a href="#repair">Как проходит ремонт ↓</a><span>Визуализация · Оттенки для примера</span></div>
+<div id="story" hidden><div class="steps"><button data-step="1">01</button><button data-step="2">02</button><button data-step="3">03</button></div><h2 id="storyTitle"></h2><p id="storyText"></p><div id="processLine"><span></span></div><button class="more" id="nextStep">Дальше ↓</button></div>
+<div id="issue" hidden><h2>Что случилось?</h2><div id="types"></div><p id="tip"></p><a href="#photo" class="cta">Приложить фото ↗</a></div>
+</div><div id="repair"></div><div id="problem"></div></section>
+<section id="photo"><div class="photoHead"><h2>Покажите, где.</h2><p>Загрузите снимок и коснитесь места, которое нужно отремонтировать. Метку можно передвинуть.</p></div>
+<form id="request">
+<div class="work">
+<div id="pad">
+<label class="upload" id="drop"><input id="file" type="file" accept="image/*"><span class="plus">＋</span><strong>Выбрать фото</strong><small>или перетащить сюда</small></label>
+<div id="picture" hidden><img id="preview" alt="Ваша мебель" draggable="false"><button type="button" id="marker" aria-label="Место повреждения, для перемещения используйте стрелки" hidden>+</button></div>
+</div>
+<div id="photoActions"><button type="button" id="sample">Взять учебный снимок</button><button type="button" id="unmark" hidden>Убрать метку</button><button type="button" id="remove" hidden>Заменить фото</button></div><p role="status" id="warn"></p>
+</div>
+<div class="fields">
+<label>Что нужно сделать?<select id="job"></select></label>
+<div class="pair"><label>Мебель<select id="kind"><option>Диван</option><option>Кресло</option><option>Стул</option><option>Другое</option></select></label><label>Ширина, см<input type="number" id="width" placeholder="Например, 210" min="10" max="1500"></label></div>
+<div id="fabric"><p>Цвет для примера · <b id="chosen"></b></p><div class="swatches"></div></div>
+<label>Комментарий<textarea rows="2" id="comment" placeholder="Например, разошёлся шов на подлокотнике"></textarea></label>
+<div class="pair"><label>Имя<input id="client" required pattern=".*\S.*" placeholder="Анна"></label><label>Телефон<input id="phone" type="tel" required placeholder="+7 999 000-00-00" pattern="(?:[^0-9]*[0-9]){10,11}[^0-9]*"></label></div>
+<p class="note">Это демо. Укажите вымышленные контакты. Снимок и заявка останутся в этой вкладке.</p>
+<button class="cta submit">Собрать заявку ↗</button>
+</div></form></section>
+<section id="ticket" hidden><div class="ticketImg"></div><div class="tag"><div class="brand">Odeg<span>_</span>off</div><h3>Заявка собрана</h3><div id="summary"></div><p>Демо. В мастерскую ничего не отправлено.</p><a href="#photo">Изменить заявку ↑</a></div></section>
+<details id="crm"><summary>Для мастерской · Как выглядят заявки в CRM</summary><div id="board"></div></details>
+</main>
+<footer id="contacts"><div><p class="label">Красноярск</p><h2>60 лет Октября,<br>134/1</h2><a href="https://2gis.ru/krasnoyarsk/firm/70000001104014636">Показать на карте ↗</a></div>
+<div class="contact"><a href="tel:+79233719676">+7 923 371-96-76</a><a href="https://wa.me/79233719676">WhatsApp ↗</a><a href="https://t.me/+79233719676">Telegram ↗</a></div>
+<div class="brand">Odeg<span>_</span>off</div></footer>
+<button id="helper" aria-label="Открыть чат с помощником"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M21 11a9 9 0 0 1-12 8.5L3 21l1.5-5A9 9 0 1 1 21 11Z M8 10h8m-8 4h5"/></svg></button>
+<dialog id="chat"><button id="close" aria-label="Закрыть">×</button><h3>Помощник мастерской</h3><p class="note">Демо без отправки. Используйте вымышленные данные.</p><form id="bot"><p id="ask"></p><input id="answer" required aria-labelledby="ask"><button class="cta" id="continue">Продолжить</button></form></dialog>
+<script src="app.js"></script></body></html>
