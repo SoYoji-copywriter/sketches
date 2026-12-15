@@ -2,14 +2,14 @@
 <html lang="ru"><head><link rel="icon" href="img/3.jpg">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>НИКА Мебель · Кухни на заказ в Якутске</title>
-<meta name="description" content="Поверните остров, откройте ящик и примерьте цвет кухни.">
+<meta name="description" content="Рассмотрите кухню при разном свете, выберите планировку и узнайте примерную стоимость.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:title" content="НИКА Мебель · Якутск">
-<meta property="og:description" content="Поверните остров, откройте ящик и примерьте цвет кухни.">
+<meta property="og:description" content="Рассмотрите кухню при разном свете, выберите планировку и узнайте примерную стоимость.">
 <meta property="og:url" content="https://soyoji-copywriter.github.io/sketches/38084624/">
-<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/38084624/img/og.jpg">
-<meta property="og:image:secure_url" content="https://soyoji-copywriter.github.io/sketches/38084624/img/og.jpg">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/38084624/img/og3.jpg">
+<meta property="og:image:secure_url" content="https://soyoji-copywriter.github.io/sketches/38084624/img/og3.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -126,32 +126,191 @@ nav .logo{width:52px}nav{padding:3px 5vw}nav .outline{font-size:13px}
 
 @media(max-width:800px){.stage[data-step="0"] #goNext{right:7%;bottom:28%}}
 @media(max-width:800px) and (max-height:740px){.stage[data-step="0"] #goNext{bottom:29%;font-size:0}.stage[data-step="0"] #goNext b{width:44px;height:44px}}
+</style><style>@font-face{font-family:Manrope;src:url('img/manrope.ttf') format('truetype');font-weight:200 800;font-display:swap}
+:root{--dark:#242320;--gold:#e4b580;--page:#f4f1ea;--pad:clamp(20px,5vw,160px)}
+body{font-family:Manrope,Arial,sans-serif;background:var(--page);--ink:#282621;--rust:#492b20}
+h1,h2,h3,#calc h2,.chapter h1,.chapter h2,#works h2,legend{font-family:Manrope,Arial,sans-serif;font-weight:600;letter-spacing:-.069em;line-height:1.04}
+h2,#calc h2,#works h2{font-size:clamp(46px,7vw,185px)}
+[hidden]{display:none!important}
+nav .logo{width:clamp(56px,4.7vw,110px)}
+.btn{font-weight:600}.stage[data-step="0"] .stageNote{bottom:14%}.stageNote{max-width:max-content}
+#story{height:470svh;position:relative}#stage{height:100svh}
+#room{position:absolute;top:76%;left:0;width:1px;height:1px;pointer-events:none}
+#space{position:absolute;inset:0;z-index:5;opacity:0;pointer-events:none;background:#f1f0eb;overflow:hidden}
+#space.live{pointer-events:auto}
+#roomCanvas,#designCanvas{width:100%;height:100%;display:block}
+#roomCanvas{position:absolute;inset:0}
+.roomTitle,.roomTools{position:absolute;z-index:2;left:var(--pad);color:var(--ink)}
+.roomTitle{top:6%;pointer-events:none}.roomTitle h2{font-size:clamp(52px,6.6vw,180px);margin-top:.1em}
+.roomTools{bottom:6%;display:flex;gap:12px;align-items:center;right:var(--pad)}
+.roomTools button,.controls button,.roomTools a{background:#ffffffe3;color:#26231f;padding:.85em 1.35em;border-radius:33px;box-shadow:0 2px 14px #0001;font-size:.88em;font-weight:600}
+.roomTools a{margin-left:auto;background:#292722;color:white;margin-right:45px}
+.roomTools button:hover,.controls button:hover,.controls button[aria-pressed=true],.roomTools button[aria-pressed=true]{background:var(--gold);color:#271e19}
+.night{background:#1b1916!important;color:#fff}.night .roomTitle,.night #ruler,.night .stickyPrice{color:white}
+#space,.roomTitle,#viewer{transition:background .55s,color .55s}
+#works{background:#211e1a;color:#fffaf0;padding:5vw var(--pad) 4vw;overflow:hidden}
+.journalTop,.journalTabs,#contents,#captionRow,.controls,#ruler,.stickyPrice,.lenTop,.finish{display:flex;justify-content:space-between;align-items:center}
+.journalTabs{gap:1em}.journalTabs button,#light button{color:inherit;border:1px solid #ffffff66;border-radius:50%;width:2.6em;height:2.6em;font-size:1.22em}
+.journalTabs button:hover,#contents button:hover,#like:hover{color:var(--gold)}
+#spread{display:grid;grid-template-columns:42fr 44fr 10fr;gap:2vw;position:relative;margin:3vw 0}
+#frame{align-self:center;position:relative;min-width:0;touch-action:pan-y}
+#article{display:flex;flex-direction:column;justify-content:space-between;gap:28px;align-self:stretch}
+#number{font-size:clamp(100px,12vw,280px);font-weight:300;letter-spacing:-.095em;line-height:.9;color:var(--gold);font-variant-numeric:tabular-nums}
+#article h3{font-size:clamp(35px,4vw,108px);max-width:12em;text-wrap:balance}
+#article p{max-width:25em;color:#d4cec3;line-height:1.55;margin:1.2em 0}
+#like{padding-bottom:.24em;border-bottom:1px solid currentColor}
+#zoom{width:100%;display:block;position:relative;overflow:hidden;background:#352e27;cursor:zoom-in}
+#mainShot{width:100%;height:clamp(380px,40vw,70svh);display:block;object-fit:cover;transition:scale .7s}
+#zoom:hover img{scale:1.05}#zoom span{position:absolute;right:18px;bottom:18px;border-radius:50%;background:#fffcf3;color:#28221c;font-size:24px;width:44px;height:44px;line-height:44px}
+#captionRow{padding-top:12px;font-size:.85em;color:#dfd3c3}
+#strip{display:flex;flex-direction:column;gap:1vw;align-self:center}
+#strip img{width:100%;height:100%;object-fit:cover}#strip button{height:clamp(58px,7vw,13svh);opacity:.56}
+#strip button[aria-pressed=true]{outline:1px solid var(--gold);outline-offset:4px;opacity:1}
+#contents{gap:2vw}
+#contents button{justify-content:flex-start;flex:1;white-space:nowrap;padding-top:14px;color:#c0b9ad;border-top:2px solid #ffffff40;font-size:.9em}
+#contents button[aria-pressed=true]{color:var(--gold);border-color:currentColor}
+#detail{height:clamp(380px,40vw,70svh);background:radial-gradient(ellipse at center,#f0e2c9,#c4b099);position:relative;padding:0 6%;display:grid;align-content:center;color:#342617}
+#detail .counter{margin:0}.door{transition:transform .65s cubic-bezier(.2,.65,.25,1);border-width:clamp(7px,.86vw,21px)}
+#toggleDoor{justify-self:center;position:absolute;bottom:7%}
+#toggleDoor:hover{color:white}
+#calc{display:block;background:var(--page);padding:6vw var(--pad) 0}
+#studio{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(335px,1fr);gap:4vw;align-items:start;margin-top:3vw}
+#viewer{position:sticky;top:2svh;background:#efede7;height:min(94svh,62vw);overflow:hidden}
+#model{position:absolute;inset:7% 0 11%}#plan{position:absolute;inset:4% 1%;pointer-events:none}
+#plan svg,#finalPlan svg{width:100%;height:100%;display:block}
+.controls,#ruler,.stickyPrice{position:absolute;left:4%;right:4%}.controls{top:4%}.controls>div{display:flex;gap:6px}
+#ruler{bottom:12%;font-size:.84em;border-bottom:1px solid #92806c70;padding-bottom:.6em}
+.stickyPrice{bottom:3%;font-size:1.05em}.stickyPrice span{font-size:clamp(20px,2vw,56px);font-weight:600;letter-spacing:-.05em}
+.stickyPrice a{font-size:.88em}fieldset{margin:0 0 2em;padding:0 0 2em;border:0;border-bottom:1px solid #52403044;min-width:0}
+legend{font-size:clamp(26px,2.1vw,54px);margin:0 0 .7em;padding:0}
+.layouts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1.5em}
+.layouts button,.choices button{padding:.8em .65em;gap:.65em;border:1px solid #4d3e2e4d;border-radius:10px;font-size:.88em;line-height:1.3}
+.layouts svg{width:34px;height:28px;flex-shrink:0}
+.layouts button[aria-pressed=true],.choices button[aria-pressed=true]{background:#35291f;color:#fff}
+.choices{display:flex;gap:7px;flex-wrap:wrap}
+.layouts button:hover,.choices button:hover{border-color:var(--ink)}
+.choices i{display:block;width:1.3em;height:1.3em;border-radius:50%;border:1px solid #7777}
+#lengths label{display:flex;gap:.55em;align-items:center}#lengths input[type=number]{width:5.2em;margin:0;font:inherit;padding:.45em;text-align:center}
+#lengths input[type=range]{margin:12px 0 22px}
+#islandNote,.demoNote{font-size:.84em;opacity:.78}
+.finish{background:var(--ink);color:white;width:100%;border-radius:100px;padding:1.15em 1.7em;margin-bottom:6vw}
+#result{background:#252422;color:#fff9ed;display:grid;grid-template-columns:1.2fr 1fr;gap:5vw;padding:6vw var(--pad);align-items:center}
+#finalPic{margin-top:2.7vw;background:#eeeae2;position:relative;height:min(35vw,62svh)}
+#snapshot,#finalPlan{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#snapshot:not([src]),#snapshot[src]+#finalPlan{display:none}
+#selection{font-size:clamp(25px,2.8vw,64px);letter-spacing:-.045em;line-height:1.15}
+#resultTags{margin:1em 0 2.8em;max-width:32em;color:#dacec2}
+#cost{font-size:clamp(32px,3.8vw,92px);margin:.23em 0 .7em;letter-spacing:-.05em}
+.quote .row{flex-wrap:wrap;justify-content:flex-start}.quote .btn{background:var(--gold);color:#231d18}.quote .attach{margin:0;border-color:currentColor}.demoNote{margin:1.8em 0 1em}.quote a{border-bottom:1px solid}
+#leadView{width:100%;height:18svh;object-fit:contain;background:#efede7;margin-top:8px}
+#leadView:not([src]){display:none}
+#crm{padding:2em var(--pad)}#crm summary{font-weight:600}footer{background:#201c18}
+#bot{background:#25211d;color:#fff}dialog{border-radius:12px}#light{background:#211e1a;color:white}
+@media(min-width:801px) and (max-width:1120px){#studio{gap:22px;grid-template-columns:1.3fr 1fr}.controls button{font-size:14px;padding:.7em 1em}#viewer{height:72svh}.layouts button{font-size:13px}}
+@media(max-width:800px){
+#story{height:430svh}#room{top:74%}#stage .first h1{font-size:clamp(32px,5.3svh,50px)}
+#stage .third h2{font-size:clamp(26px,7vw,42px)}.stage .third{bottom:11%}
+#stage .third .swatches{margin:1.3em 0}
+#stage .second{bottom:9%}#stage .second h2{font-size:clamp(30px,8vw,42px)}
+.roomTitle{top:6%}.roomTitle h2{font-size:12vw}.roomTitle span{font-size:13px}
+.roomTools{gap:8px;flex-wrap:wrap;bottom:5%}.roomTools button,.roomTools a{font-size:12px;padding:.84em 1em}.roomTools a{margin:0}
+#works{padding:42px var(--pad) 32px}.journalTop{align-items:flex-end;gap:8px}.journalTabs{gap:7px;margin-bottom:4px}.journalTabs button{width:39px;height:39px}#folio{display:none}
+#works h2{font-size:clamp(36px,10.4vw,59px);max-width:6em}
+#spread{display:flex;flex-direction:column;gap:16px;margin:24px 0}
+#article{order:3;display:grid;grid-template-columns:auto 1fr;gap:16px}
+#number{font-size:clamp(50px,14vw,76px)}#article h3{font-size:clamp(26px,7.3vw,40px)}
+#article p{font-size:14px;margin:.7em 0}#article button{font-size:14px}
+#mainShot,#detail{height:clamp(260px,84vw,48svh)}#captionRow{font-size:12px;padding-top:9px}
+#strip{flex-direction:row;gap:10px;justify-content:start;align-self:stretch}#strip button{width:18%;height:55px}
+#contents{overflow:auto;gap:18px;padding-bottom:8px}#contents button{font-size:13px}
+#calc{padding:46px 0 0}#calc h2{margin:0 var(--pad);font-size:11.5vw}
+#studio{display:block;margin-top:24px}#viewer{z-index:2;top:0;height:clamp(245px,42svh,430px);width:100%;box-shadow:0 4px 14px #3126170d}
+#model{inset:9% 0 16%}.controls{top:2%}.controls button{font-size:12px;padding:.58em .9em}
+#ruler{font-size:11px;bottom:14%;padding-bottom:2px}.stickyPrice{bottom:3%;font-size:14px}.stickyPrice span{font-size:19px}
+#options{padding:25px var(--pad)}fieldset{margin-bottom:24px;padding-bottom:24px}
+.layouts button{font-size:13px;padding:12px 4px}.layouts svg{width:27px}
+#result{display:block;padding:48px var(--pad)}#finalPic{height:64vw;margin:22px 0}#resultTags{font-size:14px;margin-bottom:1.6em}#cost{font-size:8vw}#result .row{gap:14px}.quote>span{font-size:13px}
+#crm{padding:28px 65px 28px var(--pad)}#contacts h2{font-size:10vw}
+}
+@media(prefers-reduced-motion:reduce){.door,#mainShot{transition:none}}
+@media(min-width:801px){.sketch #frame{grid-column:2/4}.sketch .door{border-width:1vw}.roomTitle h2{font-size:clamp(50px,5.5vw,150px)}}
+#works h2,#result h2,#article h3,#calc h2,.roomTitle h2,.chapter h2,.chapter h1,#number,#selection,#cost,#contacts h2{letter-spacing:-.047em;word-spacing:.06em}
+#plan.mini{inset:auto 2% 20% auto;width:26%;height:24%;background:#faf7efdb;padding:6px;border-radius:8px;box-shadow:0 6px 26px #2c201511}
+#plan:not(.mini){padding:8%}
+#space.still{background:#eeeae2 url('img/interior.webp') center / cover no-repeat}
+#space.still .roomTitle{text-shadow:0 0 20px #ffffff90}
+#space.night .roomTitle{text-shadow:0 1px 14px #0008}
+#space:not(.night) .roomTitle{color:#2c231e}
+#roomCanvas:not(.started){background:url(img/interior.webp) center/cover}
+#resultTags{line-height:1.75}#roomCanvas{pointer-events:none}
+#number{font-weight:400}
+@media(max-width:800px){
+#frame{align-self:stretch;width:100%}#contents{display:none}#works{padding-bottom:38px}#spread{margin-bottom:0}#article{gap:12px}
+#works h2{font-size:clamp(34px,10.4vw,48px)}
+#number{font-size:clamp(44px,13vw,74px)}
+#like{margin-right:38px}
+#roomCanvas:not(.started),#space.still{background-size:190% auto}
+#stage .third{bottom:12%}
+#detail{height:clamp(310px,95vw,62svh)}
+#calc #studio .stickyPrice{right:15%}
+}
+@media(max-width:360px){#options .layouts button{font-size:12px;gap:4px}#options .layouts svg{width:24px}.roomTools{right:50px}.roomTitle h2{font-size:36px}#contacts .row{padding-right:30px}}
+
+#space:before{content:'';position:absolute;top:var(--cut,100%);height:3px;left:0;right:0;background:#d6ae77;z-index:3}
+#space.live:before{display:none}
+#frame #zoom{display:block}
+#number{font-variant-numeric:normal}
+#contacts h2{word-spacing:.06em}
+@media(min-width:801px){.roomTitle h2{font-size:clamp(42px,4.75vw,115px)}}
+@media(max-width:800px){#stage .third{bottom:15%}.stage[data-step="2"] #island{top:18%}.controls{top:3%}#viewer{min-height:265px}#stage .second h2{font-size:clamp(26px,7vw,42px)}}
+@media(max-width:800px) and (max-height:740px){#stage .third{bottom:5%}.stage[data-step="2"] #island{top:10%}#stage .third .swatches{margin:.8em 0}}
+
+.swatches button[data-tone="3"]:before{background:#e2dac7}
+@media(min-width:801px) and (max-width:1120px){.third .swatches{gap:.65em}.third .swatches button:before{width:37px}}
+@media(max-width:375px){.swatches{gap:1em}.swatches button:before{width:38px}}
 </style></head>
 <body><aside>Концепт сайта для «Ника Мебель». Подготовил Максим · <a href="tel:+79048221677">+7 904 822-16-77</a></aside>
-<nav><img class="logo" src="img/3.jpg" alt="Ника Мебель"><div class="row"><a href="#detail">Детали</a><a href="#works">Наши работы</a><a href="#calc">Калькулятор</a><a href="#contacts">Контакты</a></div><a class="outline" href="#calc">Рассчитать ↘</a></nav>
+<nav><img class="logo" src="img/3.jpg" alt="Ника Мебель"><div class="row"><a href="#room">Интерьер</a><a href="#works">Проекты</a><a href="#calc">Конструктор</a><a href="#contacts">Контакты</a></div><a class="outline" href="#calc">Рассчитать ↘</a></nav>
 <main><section id="story"><div id="stage" class="stage" data-step="0">
 <div class="bigword" aria-hidden="true"><svg viewBox="0 0 973 240" preserveAspectRatio="none" fill="currentColor"><path fill-rule="evenodd" d="M0 0h62v91h99V0h62v240h-62v-96H62v96H0zM246 0h60v148L402 0h64v240h-61V92l-96 148h-63zM490 0h62v94L635 0h75L606 111l109 129h-79l-84-108v108h-62zM710 240L800 0h83l90 240h-68l-15-47h-98l-16 47zM808 144h66l-33-97z"/></svg></div>
 <div id="island" aria-label="Трёхмерная визуализация кухонного острова"><img id="poster" src="img/view0.webp" alt="Кухонный остров с реечными фасадами"></div>
 <div class="chapter first"><div class="tag">Якутск</div><h1>Кухни<br>на заказ</h1><a class="btn" href="#calc">Собрать свою ↘</a></div>
 <div class="chapter second"><div class="tag">Внутри</div><h2>Всё под рукой</h2><p>Для приборов свой ящик. Для крышек и досок подберём размер отделений.</p></div>
-<div class="chapter third"><h2>Примерьте цвет</h2><div class="swatches"><button data-tone="0">Дуб</button><button data-tone="1">Орех</button><button data-tone="2">Шалфей</button></div><p>Пример расчёта кухни без техники</p><strong id="estimate"></strong><a class="btn" href="#calc">Уточнить размеры ↘</a></div>
-<button id="goNext"><b>↓</b>Листайте</button><div class="stageNote"><span>Визуализация острова</span></div></div></section>
-<section class="hero"><div class="copy"><div class="tag">Дзержинского, 27/2</div><h2>А так выглядит <em>готовая кухня</em></h2><p>Фасады с рамкой, стекло и мозаика. Листайте фото, чтобы рассмотреть кухню с четырёх сторон.</p><button class="attach" id="photoBtn">＋ Прикрепить фото моей кухни</button></div><figure><img id="slide" class="cover" src="img/29.jpg" alt="Светлая угловая кухня с фрезерованными фасадами"><figcaption class="row"><span>Якутск, Дзержинского, 27/2<br><span id="count">01 / 04</span></span><div class="arrows"><button class="circle" aria-label="Предыдущий кадр" id="prev">←</button><button class="circle" id="next" aria-label="Следующий кадр">→</button></div></figcaption></figure></section>
-<div class="ribs"></div>
-<section id="detail"><div class="pin"><div><div class="tag">Эскиз по отзыву клиента</div><h2>Как добраться <br>до <em>батареи?</em></h2><p>В одной из кухонь мы спрятали её за решётчатыми дверцами. Воздух проходит между рейками, а к вентилю можно подойти в любой момент.</p><button class="outline" id="toggleDoor">Открыть дверцы</button></div>
-<div><div class="counter"><i class="side"></i><i class="side right"></i><div class="niche"><i class="valve"></i><div class="door"></div><div class="door"></div></div></div><div class="dimension"><small>Секция под столешницей</small></div></div></div></section>
-<section class="block" id="works"><div class="tag">Сделано в Якутске</div><h2>Наши <em>работы</em></h2><div class="gallery" id="gallery"></div><div class="row"><p>Нажмите на фото, чтобы рассмотреть детали.</p><a href="https://t.me/nika_mebel_ykt" class="outline">Канал мастерской ↗</a></div></section>
-<section class="block" id="calc"><div><div class="tag">Пример расчёта</div><h2>Сколько стоит<br><em>ваша кухня?</em></h2><p style="margin-top:1.4em;max-width:27em">Укажите общую длину всех сторон гарнитура. Цены для примера, без техники и мойки.</p><br>Цвет фасадов · <b class="toneName">Дуб</b><div class="swatches"><button data-tone="0">Дуб</button><button data-tone="1">Орех</button><button data-tone="2">Шалфей</button></div><img id="finishView" loading="lazy" src="img/view0.webp" alt="Визуализация выбранного цвета"></div>
-<div id="options"><label for="length">Длина кухни</label><output id="meters"></output><input type="range" id="length" min="1.5" max="9" value="3.6" step=".1">
-<div class="fields"><label>Форма<select id="shape"><option value="1">Прямая</option><option value="1.12">Угловая</option><option value="1.23">П-образная</option></select></label>
-<label>Фасады<select id="facade"><option value="0">ЛДСП</option><option value="12000" selected>МДФ в плёнке</option><option value="22000">МДФ с эмалью</option><option value="44000">Массив</option></select></label>
-<label>Столешница<select id="top"><option value="0">Пластик</option><option value="19000">Акрил</option><option value="31000">Кварц</option></select></label>
-<label>Фурнитура<select id="hardware"><option value="0">Стандарт</option><option value="6800">С доводчиками</option></select></label></div>
-<div class="price"><small>Ориентировочная стоимость</small><h3 id="cost"></h3><button class="btn" id="request">Записаться на замер ↗</button></div></div></section>
-<section id="crm"><details id="manager"><summary style="cursor:pointer">Как это видит менеджер · Демо CRM</summary><br><h3>От заявки до монтажа</h3><p>Так заявки выглядят в вашей amoCRM или Битрикс24. Демо работает только в этой вкладке.</p><div class="board" id="board"></div></details></section></main>
-<div class="ribs"></div><footer class="block" id="contacts"><h2>Якутск,<br>Чусовского, 79</h2><div class="row"><a href="https://2gis.ru/yakutsk/firm/70000001032549523">На карте ↗</a><a href="https://vk.me/nikamebelykt">ВКонтакте ↗</a><a href="https://t.me/nika_mebel_ykt">Telegram ↗</a><a href="#calc">К расчёту ↑</a></div></footer>
+<div class="chapter third"><h2>Выберите оттенок</h2><div class="swatches"><button data-tone="0">Дуб</button><button data-tone="1">Орех</button><button data-tone="2">Шалфей</button><button data-tone="3">Лён</button></div><a class="btn" href="#room">Посмотреть в интерьере</a></div>
+<button id="goNext"><b>↓</b>Листайте</button><div class="stageNote">Визуализация острова</div>
+<div id="space"><canvas id="roomCanvas" aria-label="Интерьер с островом"></canvas>
+<div class="roomTitle"><span>3D-визуализация</span><h2>Остров<br>в интерьере</h2></div>
+<div class="roomTools"><button class="lamp">Включить вечерний свет</button><button id="roomOpen">Открыть шкафы</button><a href="#works">Смотреть проекты ↓</a></div></div></div>
+<div id="room"></div></section>
+<section id="works">
+<div class="journalTop"><h2>Кухни Якутска</h2><div class="journalTabs"><button id="prev" aria-label="Предыдущий проект">←</button><span id="folio"></span><button id="next" aria-label="Следующий проект">→</button></div></div>
+<div id="spread">
+<div id="article"><div id="number"></div><div><h3 id="title"></h3><p id="text"></p><button id="like">Рассчитать похожую</button></div></div>
+<div id="frame"><button id="zoom" aria-label="Увеличить фотографию"><img id="mainShot" alt="" src="img/29.jpg"><span>＋</span></button>
+<div id="detail" hidden><div class="counter"><i class="side"></i><i class="side right"></i><div class="niche"><i class="valve"></i><div class="door"></div><div class="door"></div></div></div><button class="outline" id="toggleDoor">Открыть дверцы</button></div>
+<div id="captionRow"><span id="legend"></span><span id="shotIndex"></span></div></div>
+<div id="strip"></div></div>
+<div id="contents"></div>
+</section>
+<section id="calc"><h2>Теперь ваша</h2>
+<div id="studio">
+<div id="viewer"><div id="model"><canvas id="designCanvas" aria-label="Ваша модель кухни"></canvas><div id="plan"></div></div>
+<div class="controls"><div><button id="angle">Сверху</button><button class="lamp">Вечер</button><button id="open">Открыть</button></div><button id="reset" aria-label="Вернуть исходный ракурс">↺</button></div>
+<div id="ruler"><span id="description"></span><span id="meters"></span></div>
+<div class="stickyPrice"><span id="estimate"></span><a href="#result">К итогу ↓</a></div>
+</div>
+<div id="options">
+<fieldset><legend>Планировка</legend><div class="layouts" id="layouts"></div><div id="lengths"></div><p id="islandNote">В расчёте остров длиной 180 см. Для прохода между рядами оставьте место.</p></fieldset>
+<fieldset><legend>Фасады</legend><p>Цвет · <strong class="toneName">Дуб</strong></p><div class="swatches"><button data-tone="0">Дуб</button><button data-tone="1">Орех</button><button data-tone="2">Шалфей</button><button data-tone="3">Лён</button></div><div id="facade" class="choices"></div></fieldset>
+<fieldset><legend>Столешница</legend><div id="top" class="choices"></div></fieldset>
+<fieldset><legend>Фурнитура</legend><div id="hardware" class="choices"></div></fieldset>
+<button class="finish" id="finish">Посмотреть расчёт <b>↓</b></button></div></div></section>
+<section id="result"><div><h2>Ваш проект</h2><div id="finalPic"><img id="snapshot" alt="Выбранная кухня"><div id="finalPlan"></div></div></div>
+<div class="quote"><p id="selection"></p><div id="resultTags"></div><span>Примерная стоимость без техники и мойки</span><h3 id="cost"></h3><div class="row"><button id="request" class="btn">Записаться на замер</button><button id="photoBtn" class="attach">＋ Прикрепить фото моей кухни</button></div><p class="demoNote">Демонстрационный расчёт. Точную цену мастер определит после замера.</p><a href="#calc">Изменить проект ↑</a></div></section>
+<section id="crm"><details id="manager"><summary style="cursor:pointer">Демо для мастерской · Заявки и замеры</summary><br><h3>От заявки до монтажа</h3><p>Так заявки выглядят в вашей amoCRM или Битрикс24. Демо работает только в этой вкладке.</p><div class="board" id="board"></div></details></section></main>
+<div class="ribs"></div><footer class="block" id="contacts"><h2>Якутск,<br>Чусовского, 79</h2><div class="row"><a href="https://2gis.ru/yakutsk/firm/70000001032549523">На карте ↗</a><a href="https://vk.me/nikamebelykt">ВКонтакте ↗</a><a href="https://t.me/nika_mebel_ykt">Telegram ↗</a><a href="#calc">Моя кухня</a></div></footer>
 <button id="bot" aria-label="Чат с помощником"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11a9 9 0 0 1-12 8.5L3 21l1.5-5A9 9 0 1 1 21 11Z"/><path d="M8 10h8m-8 4h5"/></svg></button>
-<dialog id="lead"><button class="circle" aria-label="Закрыть" data-close>×</button><h3>Заявка на замер</h3><p id="summary"></p><form id="form"><label>Фото кухни, по желанию<input type="file" id="file" accept="image/*"></label><img hidden id="preview" alt="Выбранное фото"><label>Что учесть?<input id="note" placeholder="Например, доступ к батарее"></label><label>Имя<input required id="client" pattern=".*\S.*"></label><label>Телефон<input type="tel" id="phone" required pattern="(?:[^0-9]*[0-9]){10,11}[^0-9]*" placeholder="+7 999 000-00-00"></label><p>Демо. Используйте вымышленные данные. Фото и заявка останутся в этой вкладке.</p><button class="btn">Показать заявку менеджеру</button></form></dialog>
+<dialog id="lead"><button class="circle" aria-label="Закрыть" data-close>×</button><h3>Заявка на замер</h3><img id="leadView" alt="Проект кухни"><p id="summary"></p><form id="form"><label>Фото кухни, по желанию<input type="file" id="file" accept="image/*"></label><img hidden id="preview" alt="Выбранное фото"><label>Что учесть?<input id="note" placeholder="Например, доступ к батарее"></label><label>Имя<input required id="client" pattern=".*\S.*"></label><label>Телефон<input type="tel" id="phone" required pattern="(?:[^0-9]*[0-9]){10,11}[^0-9]*" placeholder="+7 999 000-00-00"></label><p>Демо. Используйте вымышленные данные. Фото и заявка останутся в этой вкладке.</p><button class="btn">Посмотреть заявку в демо-CRM</button></form></dialog>
 <dialog id="chat"><button class="circle" data-close aria-label="Закрыть">×</button><h3>Помощник Ники</h3><p>Демо без отправки. Можно указать вымышленные данные.</p><form id="chatForm"><p class="chatline" id="ask"></p><input required aria-labelledby="ask" id="answer"><p id="step"></p><button class="btn" id="forward">Дальше</button></form></dialog>
 <dialog id="light"><button class="circle" aria-label="Закрыть" data-close>×</button><img id="enlarge" alt=""><div class="row"><button id="back" class="circle" aria-label="Назад">←</button><p id="caption"></p><button class="circle" id="ahead" aria-label="Вперёд">→</button></div></dialog>
-<script src="site.js?v=2"></script><script src="show.js?v=2"></script></body></html>
+<script src="site.js?v=3"></script><script src="show.js?v=3"></script></body></html>
