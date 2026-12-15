@@ -256,7 +256,7 @@ export async function mount(canvas,{onFail,overlay=null,scene:isScene=false,pad=
         q={x:bx+photo.x0*bwp,y:by+photo.y0*bhp,w:(photo.x1-photo.x0)*bwp,h:(photo.y1-photo.y0)*bhp};
       r={x:mix(r.x,q.x,fin),y:mix(r.y,q.y,fin),w:mix(r.w,q.w,fin),h:mix(r.h,q.h,fin)}}
     const azA=Math.abs(st.az),ew=bw*Math.cos(azA)+bd*Math.sin(azA)*1.6,eh=bh*mix(1.04,1,fin);
-    const dist=Math.max(eh/r.h,ew/r.w)*H/(2*tn)*(isScene?mix(1.02,1,fin):1.16)/st.zm+bd;
+    const dist=Math.max(eh/r.h,ew/r.w)*H/(2*tn)*(isScene?mix(1.02,1,fin):1.025)/st.zm+bd;
     const tx=0,ty=bh/2,tz=bd/2;
     cam.position.set(tx+dist*Math.sin(st.az)*Math.cos(st.el),ty+dist*Math.sin(st.el),tz+dist*Math.cos(st.az)*Math.cos(st.el));
     cam.lookAt(tx,ty,tz);cam.updateMatrixWorld();const cx=r.x+r.w/2,cy=r.y+r.h/2;cam.setViewOffset(W,H,W/2-cx,H/2-cy,W,H);cam.updateProjectionMatrix()}
@@ -266,7 +266,7 @@ export async function mount(canvas,{onFail,overlay=null,scene:isScene=false,pad=
   /* рисование линий чертежа */
   function drawLines(pr,alpha,lab){if(!octx)return;const c=octx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);if(alpha<=0)return;
     c.globalAlpha=alpha;c.lineCap='round';c.lineJoin='round';
-    const ink=['rgba(60,56,50,.55)','rgba(38,36,33,.92)','rgba(38,36,33,.85)','rgba(52,48,43,.72)'],lw=[1,1.5,1.2,1];
+    const ink=['#ffffff50','#ff9269','#ffffff','#fff7db'],lw=[1,1.5,1.2,1];
     for(let k=0;k<4;k++){const q=pr[k];if(q<=0)continue;const lim=q*segTot[k];c.strokeStyle=ink[k];c.lineWidth=lw[k];c.setLineDash(k===0?[]:[]);c.beginPath();
       for(let i=0;i<segs[k].length;i++){const s0=i?segCum[k][i-1]:0;if(s0>=lim)break;const[a,b]=segs[k][i],t=Math.min(1,(lim-s0)/(segCum[k][i]-s0||1));
         const A=pj(a),Bp=pj([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]);c.moveTo(A[0],A[1]);c.lineTo(Bp[0],Bp[1])}
@@ -299,13 +299,13 @@ export async function mount(canvas,{onFail,overlay=null,scene:isScene=false,pad=
 
   function resize(){const w=canvas.clientWidth|0,h=canvas.clientHeight|0;if(!w||!h||dead)return;W=w;H=h;dpr=Math.min(devicePixelRatio||1,maxDpr);
     renderer.setSize(w,h,false);cam.aspect=w/h;if(overlay){overlay.width=Math.round(w*dpr);overlay.height=Math.round(h*dpr)}place();draw()}
-  let prog=0;
+  let prog=0,wireframe=false;
   function draw(){if(dead)return;place();
     if(isScene){const p=prog,pr=[seg(p,...TL.wall),seg(p,...TL.outline),seg(p,...TL.div),seg(p,...TL.fill)],m=seg(p,...TL.mat);
       const la=1-sm(seg(p,TL.mat[0]+.02,TL.mat[1]-.02)),lab=seg(p,TL.div[0]+.05,TL.div[1]+.04);
       drawLines(pr,la,lab*la);canvas.style.opacity=sm(m).toFixed(3);
       if(m>0)renderer.render(scene,cam)}
-    else renderer.render(scene,cam)}
+    else if(wireframe)drawLines([1,1,1,1],1,0);else renderer.render(scene,cam)}
   /* сцена: всё от p, без таймеров */
   function progress(p){prog=cl(p);const m=sm(seg(prog,...TL.mat)),dd=seg(prog,...TL.doors),back=seg(prog,TL.doors[0],TL.quote);
     const fr=sm(seg(prog,.88,.97));fin=photo?fr:0;st.az=(mix(0,.42,m)-.22*sm(back))*(1-fr);st.el=mix(mix(.0,.13,m)-.05*sm(back),.04,fr);st.zm=mix(1,1.05,m)*(1-fin)+fin;
@@ -343,7 +343,7 @@ export async function mount(canvas,{onFail,overlay=null,scene:isScene=false,pad=
   function view(az,el){goal.az=az;goal.el=el;kick()}
   if(!isScene){st.az=goal.az=.5;st.el=goal.el=.16}
   resize();if(isScene)renderer.render(scene,cam);
-  return{set,progress,frame,open,view,resize,kick,TL,
+  return{wire(v){wireframe=v;overlay.hidden=!v;draw()},snapshot(){place();renderer.render(scene,cam);return canvas.toDataURL()},set,progress,frame,open,view,resize,kick,TL,
     dispose(){dead=true;cancelAnimationFrame(raf);ro.disconnect();canvas.removeEventListener('webglcontextlost',lost);canvas.removeEventListener('pointerdown',onDown);
       removeEventListener('pointermove',onMove);removeEventListener('pointerup',onUp);if(padEl)padEl.remove();
       for(const g of gCache.values())g.dispose();foldG.dispose();shoeG.dispose();for(const x of[tBlob,tVig,tUnder,tGlow,scene.environment])x&&x.dispose();renderer.dispose()}}

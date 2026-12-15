@@ -1,4 +1,4 @@
-import {mount} from './wardrobe3d.js'
+import {mount} from './wardrobe3d.js?v=2'
 const $=s=>document.querySelector(s), el=t=>document.createElement(t)
 const obs=new IntersectionObserver(entries=>entries.forEach(e=>e.target.classList.toggle('seen',e.isIntersecting)))
 document.querySelectorAll('.rule').forEach(r=>obs.observe(r.parentElement))
@@ -32,19 +32,19 @@ function update(){
  record='Шкаф по мотивам проекта на Свердлова, 16/1.\n'+$('#mm').textContent+'\n'+finish.value+'. '+layout.value+'.\nПример расчёта\n'+$('#cost').textContent.replaceAll(' ','\u00a0')
  if(custom)choose()
 }
-inputs.concat(finish,layout).forEach(i=>i.oninput=()=>{custom=true;update()})
-$('#take').onclick=choose
+inputs.concat(finish,layout).forEach(i=>i.oninput=()=>{custom=true;update();swatches();if(i===layout){switchMode(false);opened=true;doors()}})
+$('#take').onclick=()=>{choose();preview()}
 function doors(){api?.open(opened);$('#door').textContent=opened?'Закрыть двери':'Открыть двери'}
 $('#door').onclick=()=>{opened=!opened;doors()}
 $('#left').onclick=()=>api?.view(angle=Math.max(-1,angle-.38),.13)
 $('#right').onclick=()=>api?.view(angle=Math.min(1,angle+.38),.13)
-$('#reset').onclick=()=>{inputs.forEach(i=>i.value=i.defaultValue);finish.selectedIndex=layout.selectedIndex=0;opened=custom=true;api?.view(angle=.32,.13);update();doors()}
+$('#reset').onclick=()=>{inputs.forEach(i=>i.value=i.defaultValue);finish.selectedIndex=layout.selectedIndex=0;opened=custom=true;api?.view(angle=.32,.13);update();doors();swatches();switchMode(false)}
 update()
 function fail(){$('.stage').classList.add('failed');$('#fallback').hidden=false}
 const loadModel=new IntersectionObserver(async([e])=>{
  if(!e.isIntersecting)return
  loadModel.disconnect()
- try{api=await mount($('canvas'),{onFail:fail});api.view(angle,.13);api.set(config,true);doors()}catch{fail()}
+ try{api=await mount($('canvas'),{onFail:fail,overlay:$('#blueprint')});api.view(angle,.13);api.set(config,true);doors();switchMode(plan);entrance()}catch{fail()}
 },{rootMargin:'700px'})
 loadModel.observe($('.stage'))
 const projects=[
@@ -60,7 +60,7 @@ projects.forEach(([name,addr,dims,copy,pics],idx)=>{
  const img=art.querySelector('img'), [prev,next]=art.querySelectorAll('button')
  function show(delta){i=(i+delta+pics.length)%pics.length;img.src='img/'+pics[i]+'.jpg';img.alt=name+', ракурс '+(i+1);next.textContent='Ракурс '+(i+1)+' / '+pics.length+' →'}
  prev.onclick=()=>show(-1);next.onclick=()=>show(1);show(0)
- art.querySelector('a').onclick=()=>{custom=false;$('#edit').hidden=true;$('#selected').textContent=name+' · '+addr+'. Ракурс '+(i+1)+'. Размеры образца\n'+dims+' мм.';$('#selected').dataset.pic=pics[i]}
+ art.querySelector('a').onclick=()=>{custom=false;$('#edit').hidden=true;$('#selected').textContent=name+' · '+addr+'. Ракурс '+(i+1)+'. Размеры образца\n'+dims+' мм.';$('#selected').dataset.pic=pics[i];preview()}
 })
 const board=$('#board')
 ;['Заявка','Замер','Расчёт','Договор','Монтаж'].forEach((title,i)=>{
@@ -77,7 +77,7 @@ function valid(i){i.setCustomValidity(/^[+\d ()-]+$/.test(i.value)&&/^[78]?\d{10
 const form=$('#request')
 form.onsubmit=e=>{
  e.preventDefault();const f=form.elements;if(!valid(f.phone))return
- add(f.person.value+' · Сайт\n'+f.phone.value+'\n'+$('#selected').textContent+'\n'+f.note.value,custom?null:'img/'+$('#selected').dataset.pic+'.jpg',f.photo.files[0]);form.reset()
+ add(f.person.value+' · Сайт\n'+f.phone.value+'\n'+$('#selected').textContent+'\n'+f.note.value,custom?api?.snapshot():'img/'+$('#selected').dataset.pic+'.jpg',f.photo.files[0]);form.reset()
 }
 const dlg=$('dialog'),reply=$('#reply'),qs=['Что хотите заказать?','Какие примерно размеры?','На какой бюджет рассчитываете?','Когда нужна мебель?','Когда удобен замер?','Как вас зовут?','Ваш телефон для связи?']
 let answers=[]
@@ -115,3 +115,68 @@ addEventListener('scroll',positionChat,{passive:true})
 addEventListener('resize',positionChat)
 new ResizeObserver(positionChat).observe(document.body)
 positionChat()
+
+
+const draft=$('#draft'),stage=$('.stage')
+let plan=false
+function switchMode(value){
+ plan=value
+ stage.classList.toggle('plan',plan)
+ draft.setAttribute('aria-pressed',plan)
+ draft.textContent=plan?'К 3D':'Чертёж'
+ $('#door').hidden=plan
+ api?.wire(plan)
+}
+draft.onclick=()=>switchMode(!plan)
+const palette=$('.palette')
+;['#837d76','#fcfaf2','#383737'].forEach((tone,i)=>{
+ const btn=el('button')
+ btn.style.setProperty('--tone',tone)
+ btn.title=finish.options[i].text
+ btn.setAttribute('aria-label',btn.title)
+ btn.onclick=()=>{finish.selectedIndex=i;finish.oninput();switchMode(false);opened=false;doors()}
+ palette.append(btn)
+})
+function swatches(){
+ $('#tone').textContent=finish.value
+ ;[...palette.children].forEach((btn,i)=>btn.setAttribute('aria-pressed',i===finish.selectedIndex))
+}
+swatches()
+const viewer=$('#viewer'),big=viewer.querySelector('img')
+let active
+function zoomPhoto(){
+ const img=active.querySelector('img')
+ big.src=img.src;big.alt=img.alt
+ $('#caption').textContent=img.alt
+}
+document.querySelectorAll('.shot').forEach(shot=>{
+ const plus=el('button');plus.className='zoom';plus.textContent='⤢';plus.setAttribute('aria-label','Развернуть фото');shot.append(plus)
+ plus.onclick=shot.querySelector('img').onclick=()=>{active=shot;zoomPhoto();viewer.showModal();document.body.style.overflow='hidden'}
+})
+function stepPhoto(dir){active.querySelectorAll('.opts button')[dir].click();zoomPhoto()}
+$('#back').onclick=()=>stepPhoto(0);$('#forth').onclick=()=>stepPhoto(1)
+$('#exit').onclick=()=>viewer.close()
+viewer.onclose=()=>document.body.style.overflow=''
+viewer.onkeydown=e=>{if(e.key==='ArrowRight')stepPhoto(1);if(e.key==='ArrowLeft')stepPhoto(0)}
+let start
+big.ontouchstart=e=>start=e.touches[0].clientX
+big.ontouchend=e=>{const diff=e.changedTouches[0].clientX-start;if(Math.abs(diff)>45)stepPhoto(diff<0?1:0)}
+function preview(){
+ const img=$('#preview')
+ if(custom&&!api){img.hidden=true;return}
+ img.hidden=false
+ img.src=custom?api.snapshot():'img/'+$('#selected').dataset.pic+'.jpg'
+ img.alt=custom?'Эскиз для замера':'Выбранный ракурс'
+}
+new IntersectionObserver(([e])=>{if(e.isIntersecting)preview()}).observe($('#paper'))
+
+let entered=reduce
+function entrance(){
+ if(entered||!api)return
+ const r=stage.getBoundingClientRect()
+ if(touched||r.top<innerHeight*.48){entered=true;if(!touched)switchMode(false);return}
+ if(r.top<innerHeight*.94&&!plan)switchMode(true)
+}
+addEventListener('scroll',entrance,{passive:true})
+stage.addEventListener('keydown',()=>{entered=true})
+document.querySelector('.panel').addEventListener('pointerdown',()=>{entered=true})
