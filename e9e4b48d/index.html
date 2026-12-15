@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#382735">
+<title>Опт Мебель · Кухни на заказ в Якутске</title><meta property="og:title" content="Опт Мебель · А если иначе?"><meta property="og:description" content="Три кухни для одной комнаты. Сравните их и соберите свой вариант в 3D."><meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/e9e4b48d/img/og.jpg">
+<link rel="icon" href="data:,"><link rel="preload" href="img/manrope.ttf" as="font" crossorigin><style>@font-face{font-family:M;src:url(img/manrope.ttf);font-display:swap}
+*{box-sizing:border-box}html{--pad:max(5.3vw,(100vw - 1640px)/2);--wine:#3b2737;--linen:#f5f0e7;--gold:#ffcd83;scroll-behavior:smooth}
+body{margin:0;background:var(--linen);color:var(--wine);font:560 16px/1.5 M,sans-serif}
+a,button,input,textarea{font:inherit;color:inherit;text-decoration:none;background:none;border:0;padding:0}
+button,a{cursor:pointer;transition:opacity .2s,transform .25s,background .25s}button:active,a:active{transform:scale(.97)}button:hover,a:hover{opacity:.83}img{display:block;width:100%}aside{text-align:center;background:var(--wine);color:white;font-size:12px;padding:7px}aside span{white-space:nowrap}aside a,.hint a,#save,.receipt a,#restore{text-decoration:underline;text-underline-offset:4px}
+section,footer{padding:clamp(72px,8vw,146px) var(--pad)}
+.hero{display:flex;flex-direction:column;justify-content:space-between;isolation:isolate;position:relative;padding-block:0 4vh;min-height:clamp(710px,100svh - 32px,1120px);background:#403430;color:white}
+#room,#room img,#room:after{position:absolute;inset:0;height:100%;object-fit:cover}#room{z-index:-1;overflow:hidden}#room:after{content:'';background:linear-gradient(90deg,#1d1313ad,transparent 71%),linear-gradient(#1b111767,transparent 25%,transparent 55%,#140d11da)}
+#wipe{clip-path:inset(0 100% 0 0)}#room i{position:absolute;top:0;bottom:0;width:8%;background:linear-gradient(90deg,transparent,#fff0cf99);left:-9%}
+header,.row,.rail,nav,.brand,.links,.bar,.cta,#variants,.filters>div,.choices,#pair{display:flex;align-items:center;justify-content:space-between}
+header{height:92px;border-bottom:1px solid #fff5;font-size:14px;font-weight:700}
+.brand{font:normal 30px Georgia,serif;letter-spacing:-.05em;gap:14px;justify-content:start}
+.brand b{display:block;width:22px;height:32px;border-radius:100%;border:1.5px solid;position:relative;margin:0 7px}
+.brand b:before,.brand b:after{content:'';position:absolute;inset:-1.5px;border:inherit;border-radius:inherit;transform:translateX(-7px)}.brand b:after{transform:translateX(7px)}
+nav,.links{gap:3vw}small{font-size:12px;text-transform:uppercase;letter-spacing:.13em;font-weight:750}
+h1,h2,h3{font:normal clamp(78px,8.3vw,157px)/.93 Georgia,'Times New Roman',serif;letter-spacing:-.064em;margin:.22em 0 .45em}
+h1{font-size:clamp(100px,min(11.6vw,18svh),210px);margin:.14em 0 .2em}em{font-weight:400}h1 em,footer em,#studio em{color:var(--gold)}
+#lead p{font-size:clamp(16px,1.3vw,22px);margin:0}#lead{padding:34px 0;align-self:start;pointer-events:none}
+#undo{font-size:13px}.rail{gap:4vw;margin-top:18px}#variants{gap:2vw;flex:1}
+#variants button{display:flex;gap:13px;align-items:center;flex:1;border-top:1px solid #fff6;padding-top:14px;font:normal clamp(24px,2.1vw,36px) Georgia,serif;letter-spacing:-.04em}
+#variants img{width:min(6.7vw,125px);height:clamp(46px,4.2vw,80px);object-fit:cover;border-radius:4px}
+#variants button[aria-pressed=true]{color:var(--gold);border-top:2px solid}
+.cta{gap:24px;padding:16px 27px;background:var(--wine);color:white;border-radius:70px;font-weight:750}
+.cta span{font-size:22px}.hero .cta,#studio .cta,dialog .cta{color:var(--wine);background:var(--gold)}
+.filters{margin:36px 0;gap:18px}.filters p{max-width:37ch;margin:0}.filters>div,.bar,#pair{gap:8px}
+.filters button,.bar button,#pair button{border:1px solid #39213647;padding:12px 19px;border-radius:50px;font-size:14px}
+.filters button[aria-pressed=true],#pair button[aria-pressed=true],.bar button[aria-pressed=true]{background:var(--wine);color:white}
+#lineup{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vw}
+article img{aspect-ratio:1.43;object-fit:cover;border-radius:4px}
+h3{font-size:clamp(42px,4.2vw,80px);margin:24px 0}
+article p{border-top:1px solid #42273c30;padding:12px 0;margin:0}
+article p span{display:block;font-size:12px;opacity:.72;margin-bottom:3px}
+article button{font-weight:800;border-bottom:1px solid;padding:8px 0;margin-top:10px}
+#pair{display:none}.foot{margin-top:42px;justify-content:end;gap:28px}
+#studio,#crm,dialog{background:var(--wine);color:var(--linen)}
+.split{display:grid;grid-template-columns:59% 35%;justify-content:space-between;align-items:start}
+.live{height:clamp(490px,44vw,850px);position:sticky;top:6vh;overflow:hidden;background:var(--linen);border-radius:8px;color:var(--wine)}
+.live canvas,.live img{position:absolute;inset:0;height:93%;width:100%;object-fit:cover}
+.live canvas{touch-action:pan-y}.bar{position:absolute;bottom:14px;left:0;right:0;justify-content:center}.bar button{background:var(--linen)}#loading{position:absolute;top:14px;left:12px;padding:5px 10px;background:var(--linen);font-size:13px}
+#pick .row{margin-bottom:13px}.choices{gap:10px;margin-bottom:28px}
+.choices button{flex:1;min-width:0;font-size:13px}.choices i{display:block;height:52px;margin-bottom:8px;border-radius:4px}
+.choices button[aria-pressed=true] i{outline:2px solid var(--gold);outline-offset:3px}
+.choices button[aria-pressed=true]{color:var(--gold)}.plans button{border:1px solid #fff6;border-radius:4px;padding:12px 0}.plans button[aria-pressed=true]{background:#ffcd8322;border-color:var(--gold)}
+output{float:right}input,textarea{display:block;width:100%;padding:12px 0;border-bottom:1px solid #836779;accent-color:var(--gold);border-radius:0}
+input[type=range]{cursor:pointer;margin:8px 0}#save{margin:14px 0 24px;font-size:14px}
+.receipt{max-width:740px}.receipt img{background:#f4efe6;max-height:490px;object-fit:contain;mix-blend-mode:multiply}.receipt p{white-space:pre-line;font-size:clamp(17px,1.4vw,25px)}
+form label{display:block;margin-bottom:24px;font-size:15px}.upload{position:relative;padding:16px;border:1px dashed #836779;overflow-wrap:anywhere;cursor:pointer}.upload input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}.upload:focus-within{outline:2px solid}form .cta{width:100%}.hint{font-size:13px}
+#crm{padding-block:32px}summary{cursor:pointer;font-size:19px}#board{display:grid;grid-template-columns:repeat(5,minmax(210px,1fr));gap:10px;overflow:auto}#board div{padding:12px;background:#ffffff16}#board p{padding:14px;background:var(--linen);color:var(--wine);white-space:pre-line;font-size:14px;overflow-wrap:anywhere}
+footer{color:white;background:linear-gradient(90deg,#251921f5,#20131c88,transparent),url(img/2-1.webp) 50% 49%/145% auto no-repeat,#23191c}footer h2{margin:.5em 0}.links{margin-top:38px;justify-content:start;flex-wrap:wrap}
+#chat{position:fixed;bottom:12px;right:14px;background:var(--wine);color:white;width:48px;height:48px;border-radius:50%;border:1px solid #fff7;box-shadow:0 6px 25px #0002;z-index:5}
+#chat.away{visibility:hidden}dialog{border:none;border-radius:12px;padding:30px;width:min(410px,94%)}dialog::backdrop{background:#181118ad}#close{position:absolute;right:18px;top:9px;font-size:30px}
+[hidden]{display:none!important}
+@media(max-width:1050px){nav{display:none}#variants img{display:none}.split{grid-template-columns:53% 42%}.filters{align-items:start;flex-direction:column}.live{height:430px}.bar button{font-size:12px;padding:10px}.choices button{font-size:12px}}
+@media(max-width:760px){
+aside{padding:5px;font-size:11px}.hero{min-height:clamp(640px,100svh - 43px,920px);padding-bottom:22px}
+header{height:65px;font-size:13px}.brand{font-size:23px;gap:11px}.brand b{width:17px;height:24px}
+#room img{object-position:58% center}#room:after{background:linear-gradient(180deg,#10091495,#15071028 46%,#12091726 54%,#180d16ed),linear-gradient(90deg,#241a204f,transparent)}
+#lead{margin-bottom:auto;padding:5svh 0 26px}#lead p{font-size:14px}
+h1{font-size:clamp(72px,min(22vw,11.8svh),120px);margin:.18em 0 .24em}small{font-size:10px}#undo{font-size:11px}
+.rail{display:block;margin-top:12px}#variants{gap:10px;margin-bottom:22px}#variants button{font-size:clamp(20px,6.1vw,30px);justify-content:center;padding-top:10px}
+.cta{font-size:14px;padding:12px 18px}.filters{margin:20px 0}.filters p{font-size:14px}
+h2{font-size:13.6vw;margin:.34em 0 .54em}.filters>div,#pair{width:100%}.filters button,#pair button{flex:auto;font-size:12px;padding:11px 5px}
+#pair{display:flex;margin-bottom:18px}#lineup{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+article img{aspect-ratio:.96;object-fit:cover}article p{font-size:13px;padding:10px 0;min-height:66px}article button{font-size:13px}
+h3{font-size:9.1vw;margin:14px 0}.foot{gap:16px;margin-top:26px;font-size:12px;justify-content:space-between}.foot .cta{flex:auto}
+.split{display:block}.live{height:40svh;min-height:260px;max-height:450px;top:0;z-index:2;margin:0 calc(-1 * var(--pad)) 26px;border-radius:0}
+.bar{bottom:8px}.bar button{font-size:12px;padding:8px 13px}.choices{gap:12px}.choices i{height:43px}
+.receipt{margin-bottom:40px}.receipt img{max-height:260px}footer{background-size:cover,auto 120%;font-size:14px}.links{flex-direction:column;align-items:start}
+#chat{width:40px;height:40px;bottom:7px;right:7px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+h1,h2,h3{letter-spacing:-.045em;word-spacing:.04em}
+#recent{display:block;font-size:14px;text-decoration:underline;margin:-10px 0 24px}
+#room img{pointer-events:none}
+#room:after{background:linear-gradient(90deg,#1d1313ad,transparent 71%),linear-gradient(#1b111795,transparent 25%,transparent 55%,#140d11da)}
+@media(max-width:760px){article img{aspect-ratio:1.15}#room:after{background:linear-gradient(180deg,#100914a8,#15071033 46%,#12091711 54%,#180d16ed),linear-gradient(90deg,#241a2066,transparent)}.choices button{font-size:11px}.plans button{min-height:54px}.choices i{height:42px}}
+@media(max-width:365px){.choices{gap:7px}.choices button{font-size:10px}.filters button{font-size:11px}}
+</style></head>
+<body><aside>Концепт сайта для «Опт Мебель». <span>Подготовил Максим · <a href="tel:+79048221677">+7 904 822-16-77</a></span></aside>
+<main><section class="hero">
+<div id="room"><img src="img/1-4.webp" alt="Оливковая кухня с кварцевой столешницей, 3D-эскиз" fetchpriority="high"><img id="wipe" alt=""><i></i></div>
+<header><a class="brand" href="#"><b></b>Опт Мебель</a><nav><a href="#compare">Сравнение</a><a href="#studio">Конструктор 3D</a><a href="#contacts">Контакты</a></nav><a href="#order">На расчёт ↗</a></header>
+<div id="lead"><small>Кухни на заказ &nbsp; / &nbsp; Якутск</small><h1>А если<br><em>иначе?</em></h1><p>Три кухни для одной комнаты.<br>Выберите, что взять от каждой.</p></div>
+<div class="desk"><div class="row"><small id="counter">02 / 03 · 3D-эскизы</small><button id="undo" hidden>↶ Вернуть предыдущую</button></div><div class="rail"><div id="variants"></div><a class="cta" href="#compare">Поставить рядом <span>↓</span></a></div></div></section>
+<section id="compare"><small>01 &nbsp; / &nbsp; Сравнение</small><h2>Одна стена.<br><em>Три характера.</em></h2>
+<div class="row filters"><p>Ширина каждой кухни 3,6 м. Это демонстрационные эскизы.</p><div><button id="light" aria-pressed="false">☼ &nbsp; Вечерний свет</button><button id="doors" aria-pressed="false">Открыть шкафы</button></div></div>
+<div id="pair"></div><div id="lineup"></div>
+<div class="row foot"><button id="restore" hidden>Мой вариант ↗</button><a href="#studio" class="cta">Собрать из трёх <span>↓</span></a></div></section>
+<section id="studio"><small>02 &nbsp; / &nbsp; Конструктор 3D</small><h2>Возьмём <em>лучшее.</em></h2>
+<div class="split"><div class="live"><canvas aria-label="Кухня в 3D, вращайте пальцем"></canvas><img id="still" src="img/1-0.webp" alt="Базовый эскиз"><div class="bar"><button id="turn">Вид сверху</button><button id="open">Открыть</button><button id="night">Вечер</button></div><span id="loading">Собираем кухню…</span></div>
+<div id="pick"><div id="samples"></div><label>Длина стены <output></output><input type="range" min="260" max="480" step="10" value="360"></label>
+<button id="save">♡ Сохранить на устройстве</button><a class="cta" href="#order">Взять на расчёт <span>↘</span></a></div></div></section>
+<section id="order"><small>03 &nbsp; / &nbsp; Запрос в мастерскую</small><h2>Ваша <em>кухня.</em></h2>
+<div class="split"><div class="receipt"><img id="preview" alt="Выбранная кухня"><p id="selected"></p><a href="#studio">Изменить выбор ↗</a></div>
+<form id="request"><label>Имя<input name="person" required maxlength="60" pattern=".*\S.*" placeholder="Как к вам обращаться" autocomplete="name"></label><label>Телефон<input type="tel" name="phone" required autocomplete="tel" placeholder="+7 (___) ___-__-__"></label><label>Что ещё учесть?<textarea name="note" rows="2" placeholder="Например, посудомойка у окна"></textarea></label><label class="upload"><span id="attach">＋ Прикрепить план или фото</span><input type="file" accept="image/*,application/pdf" name="photo"></label><button class="cta">Запросить расчёт <span>↗</span></button><p class="hint">Демо. Данные и файлы остаются в браузере. Для связи с мастерской откройте <a href="https://wa.me/79142329446">WhatsApp</a>.</p></form></div></section>
+<section id="crm"><details><summary>Как это видит менеджер · Демо CRM</summary><p id="status" role="status">Так может выглядеть воронка в amoCRM или Битрикс24.</p><div id="board"></div></details></section>
+</main><footer id="contacts"><a class="brand" href="#"><b></b>Опт Мебель</a><h2>Встретимся<br><em>в Якутске.</em></h2><a href="https://2gis.ru/yakutsk/firm/70000001046343257">Жорницкого, 29/2 · ТГК «Созвездие» ↗</a><p>3 этаж, офис 307 · По записи</p><div class="links"><a href="https://wa.me/79142329446">WhatsApp ↗</a><a href="tel:+79142329446">+7 914 232-94-46</a><a href="mailto:opt_mebel_ykt@mail.ru">opt_mebel_ykt@mail.ru</a></div></footer>
+<button id="chat" aria-label="Чат о проекте">•••</button>
+<dialog><button id="close" aria-label="Закрыть">×</button><small>Помощник · Демо</small><p>Ответы останутся в браузере.</p><form id="talk"><label><strong id="question"></strong><input required maxlength="100" id="reply"></label><button class="cta">Далее →</button></form></dialog>
+<script type="module" src="app.js"></script></body></html>
