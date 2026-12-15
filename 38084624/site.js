@@ -42,7 +42,8 @@ function calculate(){
  const total=+$('length').value*+$('shape').value*(45000+Number($('facade').value)+Number($('top').value)+Number($('hardware').value))
  $('meters').textContent=$('length').value.replace('.',',')+' м'
  $('cost').textContent=money(total*.92)+' – '+money(total*1.14)+' ₽'
- $('summary').textContent='Кухня, '+$('meters').textContent+', '+['shape','facade','top','hardware'].map(id=>$(id).selectedOptions[0].textContent).join(', ')+'. Пример расчёта '+$('cost').textContent
+ $('estimate').textContent=$('cost').textContent
+ $('summary').textContent='Кухня, '+document.querySelector('.toneName').textContent+', '+$('meters').textContent+', '+['shape','facade','top','hardware'].map(id=>$(id).selectedOptions[0].textContent).join(', ')+'. Пример расчёта '+$('cost').textContent
 }
 $('options').oninput=calculate;calculate()
 $('request').onclick=()=>$('lead').showModal()
