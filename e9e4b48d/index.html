@@ -78,26 +78,135 @@ h1,h2,h3{letter-spacing:-.045em;word-spacing:.04em}
 #room:after{background:linear-gradient(90deg,#1d1313ad,transparent 71%),linear-gradient(#1b111795,transparent 25%,transparent 55%,#140d11da)}
 @media(max-width:760px){article img{aspect-ratio:1.15}#room:after{background:linear-gradient(180deg,#100914a8,#15071033 46%,#12091711 54%,#180d16ed),linear-gradient(90deg,#241a2066,transparent)}.choices button{font-size:11px}.plans button{min-height:54px}.choices i{height:42px}}
 @media(max-width:365px){.choices{gap:7px}.choices button{font-size:10px}.filters button{font-size:11px}}
+
+html{--wine:#29261f;--gold:#ffdfab;--linen:#f4efe5}
+aside{background:#211e18;color:#eee9df}
+.brand{font-family:M;font-size:23px;font-weight:730}
+.brand b,.brand b:before,.brand b:after{border-radius:24px 24px 0 0}
+#room:after{background:linear-gradient(90deg,rgba(17,12,8,.64),transparent 68%),linear-gradient(#130f0980,transparent 28%,transparent 60%,#0d0a06ed)}
+header{height:80px}
+header>a:last-child{padding:10px 20px;border:1px solid #fff9;border-radius:60px}
+#lead{pointer-events:auto}
+#lead h1{font-size:clamp(110px,min(14.5vw,20svh),250px);font-weight:400;line-height:1;margin:.09em 0 .11em;letter-spacing:-.08em}
+#lead p{font-size:clamp(16px,1.35vw,22px);font-weight:540}
+#lead small{display:flex;align-items:center;gap:12px}
+#lead small:before{content:'';width:38px;height:1px;background:var(--gold)}
+#inspect{display:inline-flex;align-items:center;gap:10px;margin-top:30px;font-size:14px;font-weight:700;border-bottom:1px solid currentColor;padding-bottom:7px}
+#inspect:before{content:'◐';font-size:22px;line-height:1}
+#variants button{border:0;position:relative;padding-top:0;font:650 clamp(15px,1.24vw,22px) M;letter-spacing:-.025em}
+#variants button[aria-pressed=true]{border:0}
+#variants button[aria-pressed=true] img{outline:2px solid var(--gold);outline-offset:3px}
+#variants img{width:min(7vw,114px);height:min(4.5vw,74px);border-radius:2px}
+.rail{margin-top:22px}.desk>.row{padding-bottom:14px;border-bottom:1px solid #fff5}
+.hero .cta{background:var(--linen)}
+#variants,header,.desk{position:relative;z-index:2}
+#reveal{position:absolute;inset:0;z-index:1;--x:50%;touch-action:pan-y;cursor:ew-resize}
+#reveal img{position:absolute;inset:0;height:100%;object-fit:cover;pointer-events:none;clip-path:inset(0 0 0 var(--x))}
+#reveal:after{content:'';position:absolute;inset:0;background:linear-gradient(#0009,transparent 32%,transparent 62%,#100e0bea);pointer-events:none}
+#reveal input{position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;opacity:0;cursor:ew-resize}
+#reveal b{position:absolute;top:0;bottom:0;left:var(--x);width:2px;background:#fffc;z-index:1;pointer-events:none}
+#reveal b:before{content:'↔';font:26px M;width:56px;height:56px;display:grid;place-items:center;position:absolute;top:48%;background:var(--linen);color:#211d18;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 6px 24px #0003}
+#reveal:focus-within b:before{outline:2px solid #342a1b}
+#reveal .row{position:absolute;top:110px;left:var(--pad);right:var(--pad);z-index:2;gap:10px}
+#reveal button{padding:10px 16px;border-radius:45px;color:white;background:#211e18ca;font-size:14px}
+.inspecting #lead,.inspecting #undo{visibility:hidden}
+.inspecting #room:after{opacity:0}
+.inspecting #variants button[aria-pressed=true]:after{content:'слева';font:12px M}
+#room img,#reveal img{object-position:center}
+#compare{padding-block:6vw}
+#compare h2,#studio h2,#order h2{font-size:clamp(68px,7vw,134px);line-height:1;letter-spacing:-.055em}
+#compare h2 br{display:none}
+#compare h2 em:before{content:' '}
+#compare h2 em{color:#78734d}
+article{position:relative}
+article h3{display:flex;justify-content:space-between;align-items:center;font-size:clamp(42px,4.2vw,80px)}
+article h3:after{content:'';background:var(--swatch);width:35px;height:35px;border-radius:50%;border:1px solid #0001}
+article:nth-child(1){--swatch:linear-gradient(120deg,#eee4cf 50%,#b07b48 50%)}
+article:nth-child(2){--swatch:linear-gradient(120deg,#767857 50%,#e6dfcf 50%)}
+article:nth-child(3){--swatch:linear-gradient(120deg,#714527 50%,#373330 50%)}
+article p{display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:15px}
+article p span{margin:0}
+article img{aspect-ratio:1.28;border-radius:0}
+article button{display:flex;justify-content:space-between;width:100%;border:1px solid #29261f52;padding:14px 18px;font-size:14px;border-radius:40px}
+article button:hover{background:var(--wine);color:white;opacity:1}
+#materials{position:relative;isolation:isolate;padding:0;display:grid;grid-template-columns:repeat(3,1fr);height:45vw;max-height:740px;background:#251c15}
+#materials button{position:relative;overflow:hidden;text-align:left;isolation:isolate;color:white;display:flex;flex-direction:column;justify-content:end;align-items:start;padding:3vw}
+#materials button:after{position:absolute;inset:0;content:'';background:linear-gradient(transparent 30%,#110f0bca);z-index:-1}
+#materials button:hover{opacity:1}
+#materials img{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;object-position:72% 60%;z-index:-2;transform:scale(1.38);transition:transform 1.1s cubic-bezier(.15,.64,.26,1)}
+#materials button:nth-child(2) img{object-position:41% 50%}
+#materials button:nth-child(3) img{object-position:90% 40%}
+#materials button:hover img{transform:scale(1.12)}
+#materials strong{font:normal clamp(36px,4.3vw,90px)/1 Georgia,serif;letter-spacing:-.05em;margin:12px 0 26px}
+#materials span{font-size:14px;border-bottom:1px solid;padding-bottom:5px}
+#materials small{color:#ffe2ae}
+#studio{padding-top:6vw}.live{border-radius:2px}.choices i{height:68px}
+#order{background:#ebe5d8}.receipt{border-top:1px solid #29261f44;padding-top:10px}
+footer{background:linear-gradient(90deg,#0d0906de,transparent),url(img/scene2.webp) center/cover}
+#crm{background:#201c16}
+@media(min-width:761px) and (max-width:1050px){article p{flex-direction:column;align-items:start}article button{padding:12px;font-size:12px}.inspecting #variants button[aria-pressed=true]:after{display:none}}
+@media(max-width:760px){
+#room img,#reveal img{object-position:55% 50%}
+#room:after{background:linear-gradient(180deg,#100d0bc7,transparent 57%,#0c0905e8),linear-gradient(90deg,#21130636,transparent)}
+header{height:65px}.brand{font-size:18px}header>a:last-child{padding:8px 12px;font-size:12px}
+#lead{padding-top:7svh}#lead h1{font-size:min(24vw,13svh);margin:.1em 0 .15em}#lead p{font-size:14px}
+#inspect{font-size:12px;margin-top:18px}
+#variants img{display:block;width:100%;height:12vw;max-height:78px}
+#variants button{flex-direction:column;gap:8px;font-size:13px;min-width:0}
+#variants{gap:16px;margin:0 0 16px}.rail{margin-top:12px}.desk>.row{padding-bottom:9px}
+#undo{font-size:10px}#counter{font-size:9px;letter-spacing:.085em}
+.inspecting #variants button[aria-pressed=true]:after{display:none}
+#reveal .row{top:85px;gap:6px}#reveal button{font-size:12px;padding:8px 11px}#reveal b:before{width:46px;height:46px}
+#compare,#studio{padding-block:50px}
+#compare h2,#studio h2,#order h2{font-size:12.8vw}
+#compare h2 br{display:block}#compare h2 em:before{content:''}
+article img{aspect-ratio:1.22}
+article h3{font-size:8.6vw}article h3:after{width:21px;height:21px}
+article p{flex-direction:column;align-items:start;justify-content:start;min-height:64px;font-size:13px}
+article button{padding:10px 8px;font-size:11px}
+#materials{grid-template-columns:1fr;height:auto;max-height:none}
+#materials button{height:57vw;padding:6vw}
+#materials strong{font-size:10vw;margin:6px 0 14px}#materials span{font-size:12px}
+#materials button:after{background:linear-gradient(90deg,#100c08bd,transparent)}
+.choices i{height:44px}
+}
+@media(max-height:705px) and (max-width:760px){#lead{padding-top:24px}#variants img{height:38px}}
+@media(prefers-reduced-motion:no-preference){
+#lead{animation:rise .75s both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@supports(animation-timeline:view()){
+#materials img{animation:detail linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
+@keyframes detail{from{object-position:28% 42%}to{object-position:78% 72%}}
+}}
+#reveal b{top:85px;bottom:158px}
+#reveal b:before{top:53%}
+#reveal:after{background:linear-gradient(#000a,transparent 34%,transparent 55%,#100e0bfa)}
+@media(max-width:760px){#reveal b{top:127px;bottom:190px}#reveal b:before{top:56%}}
+@media(max-width:360px){#counter{font-size:8px}#undo{font-size:9px}}
 </style></head>
-<body><aside>Концепт сайта для «Опт Мебель». <span>Подготовил Максим · <a href="tel:+79048221677">+7 904 822-16-77</a></span></aside>
+<body><aside>Концепт «Опт Мебель» · 3D и ИИ-визуализации. <span>Подготовил Максим · <a href="tel:+79048221677">+7 904 822-16-77</a></span></aside>
 <main><section class="hero">
-<div id="room"><img src="img/1-4.webp" alt="Оливковая кухня с кварцевой столешницей, 3D-эскиз" fetchpriority="high"><img id="wipe" alt=""><i></i></div>
+<div id="room"><img src="img/scene1.webp" alt="Оливковая кухня с кварцевой столешницей, 3D-эскиз" fetchpriority="high"><img id="wipe" alt=""><i></i></div>
 <header><a class="brand" href="#"><b></b>Опт Мебель</a><nav><a href="#compare">Сравнение</a><a href="#studio">Конструктор 3D</a><a href="#contacts">Контакты</a></nav><a href="#order">На расчёт ↗</a></header>
-<div id="lead"><small>Кухни на заказ &nbsp; / &nbsp; Якутск</small><h1>А если<br><em>иначе?</em></h1><p>Три кухни для одной комнаты.<br>Выберите, что взять от каждой.</p></div>
-<div class="desk"><div class="row"><small id="counter">02 / 03 · 3D-эскизы</small><button id="undo" hidden>↶ Вернуть предыдущую</button></div><div class="rail"><div id="variants"></div><a class="cta" href="#compare">Поставить рядом <span>↓</span></a></div></div></section>
+<div id="lead"><small>Кухни на заказ &nbsp; / &nbsp; Якутск</small><h1>Тишина</h1><p>Олива и светлый кварц</p><button id="inspect">Сравнить в интерьере</button></div>
+<div id="reveal" hidden><img id="side" alt=""><b></b><input type="range" min="5" max="95" id="divider" aria-label="Граница между двумя кухнями"><div class="row"><button id="leftName"></button><button id="exit">Закрыть ×</button><button id="rightName"></button></div></div><div class="desk"><div class="row"><small id="counter">02 / 03 · Визуализации</small><button id="undo" hidden>↶ Вернуть предыдущую</button></div><div class="rail"><div id="variants"></div><a class="cta" href="#compare">Сравнить в 3D <span>↓</span></a></div></div></section>
 <section id="compare"><small>01 &nbsp; / &nbsp; Сравнение</small><h2>Одна стена.<br><em>Три характера.</em></h2>
-<div class="row filters"><p>Ширина каждой кухни 3,6 м. Это демонстрационные эскизы.</p><div><button id="light" aria-pressed="false">☼ &nbsp; Вечерний свет</button><button id="doors" aria-pressed="false">Открыть шкафы</button></div></div>
+<div class="row filters"><p>Три эскиза на 3,6 м. Сравните их при одном свете и загляните внутрь.</p><div><button id="light" aria-pressed="false">☼ &nbsp; Вечерний свет</button><button id="doors" aria-pressed="false">Открыть шкафы</button></div></div>
 <div id="pair"></div><div id="lineup"></div>
 <div class="row foot"><button id="restore" hidden>Мой вариант ↗</button><a href="#studio" class="cta">Собрать из трёх <span>↓</span></a></div></section>
-<section id="studio"><small>02 &nbsp; / &nbsp; Конструктор 3D</small><h2>Возьмём <em>лучшее.</em></h2>
+<section id="materials" aria-label="Выбрать деталь для своей кухни">
+<button><img src="img/scene0.webp" loading="lazy" alt=""><small>Столешница</small><strong>Дуб</strong><span>Взять в свой проект ↘</span></button>
+<button><img src="img/scene1.webp" loading="lazy" alt=""><small>Фасады</small><strong>Олива</strong><span>Взять в свой проект ↘</span></button>
+<button><img src="img/scene2.webp" loading="lazy" alt=""><small>Верхний ряд</small><strong>Тёмный верх</strong><span>Взять в свой проект ↘</span></button>
+</section><section id="studio"><small>02 &nbsp; / &nbsp; Конструктор 3D</small><h2>Возьмём <em>лучшее.</em></h2>
 <div class="split"><div class="live"><canvas aria-label="Кухня в 3D, вращайте пальцем"></canvas><img id="still" src="img/1-0.webp" alt="Базовый эскиз"><div class="bar"><button id="turn">Вид сверху</button><button id="open">Открыть</button><button id="night">Вечер</button></div><span id="loading">Собираем кухню…</span></div>
 <div id="pick"><div id="samples"></div><label>Длина стены <output></output><input type="range" min="260" max="480" step="10" value="360"></label>
 <button id="save">♡ Сохранить на устройстве</button><a class="cta" href="#order">Взять на расчёт <span>↘</span></a></div></div></section>
-<section id="order"><small>03 &nbsp; / &nbsp; Запрос в мастерскую</small><h2>Ваша <em>кухня.</em></h2>
+<section id="order"><small>03 &nbsp; / &nbsp; Запрос в мастерскую</small><h2>Ваш <em>проект.</em></h2>
 <div class="split"><div class="receipt"><img id="preview" alt="Выбранная кухня"><p id="selected"></p><a href="#studio">Изменить выбор ↗</a></div>
 <form id="request"><label>Имя<input name="person" required maxlength="60" pattern=".*\S.*" placeholder="Как к вам обращаться" autocomplete="name"></label><label>Телефон<input type="tel" name="phone" required autocomplete="tel" placeholder="+7 (___) ___-__-__"></label><label>Что ещё учесть?<textarea name="note" rows="2" placeholder="Например, посудомойка у окна"></textarea></label><label class="upload"><span id="attach">＋ Прикрепить план или фото</span><input type="file" accept="image/*,application/pdf" name="photo"></label><button class="cta">Запросить расчёт <span>↗</span></button><p class="hint">Демо. Данные и файлы остаются в браузере. Для связи с мастерской откройте <a href="https://wa.me/79142329446">WhatsApp</a>.</p></form></div></section>
 <section id="crm"><details><summary>Как это видит менеджер · Демо CRM</summary><p id="status" role="status">Так может выглядеть воронка в amoCRM или Битрикс24.</p><div id="board"></div></details></section>
 </main><footer id="contacts"><a class="brand" href="#"><b></b>Опт Мебель</a><h2>Встретимся<br><em>в Якутске.</em></h2><a href="https://2gis.ru/yakutsk/firm/70000001046343257">Жорницкого, 29/2 · ТГК «Созвездие» ↗</a><p>3 этаж, офис 307 · По записи</p><div class="links"><a href="https://wa.me/79142329446">WhatsApp ↗</a><a href="tel:+79142329446">+7 914 232-94-46</a><a href="mailto:opt_mebel_ykt@mail.ru">opt_mebel_ykt@mail.ru</a></div></footer>
 <button id="chat" aria-label="Чат о проекте">•••</button>
 <dialog><button id="close" aria-label="Закрыть">×</button><small>Помощник · Демо</small><p>Ответы останутся в браузере.</p><form id="talk"><label><strong id="question"></strong><input required maxlength="100" id="reply"></label><button class="cta">Далее →</button></form></dialog>
-<script type="module" src="app.js"></script></body></html>
+<script type="module" src="app.js?v=2"></script></body></html>

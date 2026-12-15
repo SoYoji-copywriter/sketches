@@ -4,29 +4,30 @@ const $=s=>document.querySelector(s),el=t=>document.createElement(t),all=s=>[...
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 const img=(i,j)=>'img/'+i+'-'+j+'.webp',active=(b,v)=>b.setAttribute('aria-pressed',v)
 let pick=1,last=1,slide=0,mode=0,pair=[1,0],cfg=[1,1,1],length=360,api,started=false,save,changed=false
-const range=$('input[type=range]'),small=matchMedia('(max-width:760px)')
+const range=$('#pick input[type=range]'),small=matchMedia('(max-width:760px)')
 const plans=['Вытяжка на виду','Антресоли','Тёмный верх']
 function button(parent,contents,run){
  const b=el('button');b.innerHTML=contents;b.onclick=run;parent.append(b);return b
 }
 const base=$('#room img'),wipe=$('#wipe')
 const portrait=matchMedia('(max-aspect-ratio: 4/5)')
-const hero=i=>portrait.matches?'img/m'+i+'.webp':img(i,4)
+const hero=i=>'img/scene'+i+'.webp'
 base.src=hero(1)
 portrait.onchange=()=>base.src=hero(pick)
 async function choose(i){
  if(pick===i)return
+ wipe.getAnimations().forEach(a=>a.finish())
  last=pick;pick=i;pair=[i,last];$('#undo').hidden=false
  const stamp=++slide
- $('#counter').textContent='0'+(i+1)+' / 03 · 3D-эскизы'
+ $('#counter').textContent='0'+(i+1)+' / 03 · Визуализации'
  all('#variants button').forEach((b,j)=>active(b,i===j))
- wipe.src=hero(i)
+ syncRoom();wipe.src=hero(i)
  if(!changed){cfg=[i,i,i];refresh()}
  compare()
  try{await wipe.decode()}catch{return}
  if(stamp!==slide)return
  if(!reduce){
- const settings={duration:780,easing:'cubic-bezier(.22,.7,.21,1)',fill:'forwards'}
+ const settings={duration:920,easing:'cubic-bezier(.22,.7,.21,1)',fill:'forwards'}
  const motion=wipe.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],settings)
  $('#room i').animate([{left:'-9%'},{left:'104%'}],{...settings,fill:'none'})
  await motion.finished
@@ -39,19 +40,19 @@ $('#undo').onclick=()=>choose(last)
 let point
 $('.hero').addEventListener('pointerdown',e=>point=[e.clientX,e.clientY])
 $('.hero').addEventListener('pointerup',e=>{
- if(!point)return
+ if(!point||!reveal.hidden)return
  const dx=e.clientX-point[0]
  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(e.clientY-point[1]))choose((pick+(dx<0?1:2))%3)
  point=null
 })
 $('.hero').style.touchAction='pan-y pinch-zoom'
-$('.hero').onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))choose((pick+(e.key==='ArrowRight'?1:2))%3)}
+$('.hero').onkeydown=e=>{if(!reveal.hidden)return;if(['ArrowLeft','ArrowRight'].includes(e.key))choose((pick+(e.key==='ArrowRight'?1:2))%3)}
 o.forEach(([name,face,top],i)=>{
- active(button($('#variants'),'<img draggable="false" alt="" src="'+img(i,4)+'">'+name,()=>choose(i)),i===1)
+ active(button($('#variants'),'<img draggable="false" alt="" src="'+hero(i)+'">'+name,()=>choose(i)),i===1)
  button($('#pair'),name,()=>{if(!pair.includes(i)){pair=[i,pair[0]];compare()}else{pair=[i,3-pair[0]-pair[1]];compare()}})
  const a=el('article')
  a.innerHTML='<img alt="Эскиз кухни '+name+'"><h3>'+name+'</h3><p><span>Фасады</span>'+face+'</p><p><span>Столешница</span>'+top+'</p><p><span>Верхний ряд</span>'+plans[i]+'</p>'
- button(a,'Выбрать ↗',()=>{cfg=[i,i,i];changed=true;refresh();$('#studio').scrollIntoView()})
+ button(a,'В конструктор <span>↗</span>',()=>{cfg=[i,i,i];changed=true;refresh();$('#studio').scrollIntoView()})
  $('#lineup').append(a)
 })
 function compare(){
@@ -173,3 +174,41 @@ addEventListener('scroll',positionChat,{passive:true})
 addEventListener('resize',positionChat)
 new ResizeObserver(positionChat).observe(document.body)
 positionChat()
+
+const reveal=$('#reveal'),divider=$('#divider'),title=$('h1'),lead=$('#lead p')
+let other=0
+function syncRoom(){
+ title.textContent=o[pick][0]
+ lead.textContent=['Молочные фасады и тёплый дуб','Олива и светлый кварц','Орех и графитовая столешница'][pick]
+ if(!reduce)title.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:570,easing:'ease-out'})
+ if(other===pick)other=last
+ $('#side').src=hero(other)
+ $('#side').alt='Визуализация «'+o[other][0]+'»'
+ $('#rightName').textContent=o[other][0]+' ↻'
+ divider.oninput?.()
+ $('#leftName').textContent='↻ '+o[pick][0]
+}
+function focusMode(value){
+ $('.hero').classList.toggle('inspecting',value)
+ reveal.hidden=!value
+ if(value){
+ other=last===pick?(pick+2)%3:last
+ syncRoom()
+ divider.value=50;divider.oninput()
+ divider.focus({preventScroll:true})
+ }else $('#inspect').focus({preventScroll:true})
+}
+$('#inspect').onclick=()=>focusMode(true)
+$('#exit').onclick=()=>focusMode(false)
+$('#leftName').onclick=()=>choose(3-pick-other)
+$('#rightName').onclick=()=>{other=3-pick-other;syncRoom()}
+divider.oninput=()=>{reveal.style.setProperty('--x',divider.value+'%');divider.setAttribute('aria-valuetext',o[pick][0]+' '+divider.value+'%, '+o[other][0]+' '+(100-divider.value)+'%')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!reveal.hidden)focusMode(false)})
+$('.rail a').onclick=()=>{if(!reveal.hidden){pair=[pick,other];compare()}}
+all('#materials button').forEach((b,i)=>b.onclick=()=>{
+ const index=[1,0,2][i]
+ cfg[index]=i;changed=true;refresh()
+ $('#studio').scrollIntoView()
+ if(!reduce)all('.choices')[index].animate([{opacity:.4,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:650,delay:480})
+})
+syncRoom()
