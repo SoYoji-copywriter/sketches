@@ -183,24 +183,112 @@ article button{padding:10px 8px;font-size:11px}
 #reveal:after{background:linear-gradient(#000a,transparent 34%,transparent 55%,#100e0bfa)}
 @media(max-width:760px){#reveal b{top:127px;bottom:190px}#reveal b:before{top:56%}}
 @media(max-width:360px){#counter{font-size:8px}#undo{font-size:9px}}
+
+#compare h2,#studio h2{margin-bottom:.38em}
+#materials img{object-position:center;transform:scale(1.05);animation:none}
+#materials button:hover img{transform:scale(1.15)}
+#materials button{padding:3vw}
+#materials button:after{background:linear-gradient(transparent 40%,#140d06db)}
+#materials strong{font-size:clamp(34px,4.15vw,80px)}
+article img{aspect-ratio:1.13;object-fit:cover;cursor:zoom-in}
+article h3{margin-top:19px}
+#studio{background:#24231d}
+#studio .split{grid-template-columns:63% 32%}
+.live{height:auto;top:3svh;border-radius:0;overflow:visible;background:none;color:var(--linen)}
+.switch{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;gap:8px}
+.switch>div{display:flex;border:1px solid #fff4;padding:4px;border-radius:44px}
+.switch button{font-size:14px;padding:10px 18px;border-radius:44px}
+.switch button[aria-pressed=true]{color:var(--wine);background:var(--linen)}
+#zoom{border:1px solid #fff5}
+#scene,#technical{aspect-ratio:1.45;position:relative;isolation:isolate;overflow:hidden}
+#scene{background:#17140f;cursor:zoom-in}
+#scene img{height:100%;width:100%;object-fit:cover;position:absolute;inset:0}
+#scene:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 77%,#100c0799);pointer-events:none}
+#scene small{position:absolute;left:22px;bottom:19px;z-index:2;letter-spacing:.07em;color:white;text-shadow:0 1px 5px #000}
+#technical{background:var(--linen);color:var(--wine)}
+#technical canvas{height:90%}
+#techInfo,#decorInfo{font-size:13px;color:#d9d4c7;margin:12px 0}
+#pick{padding-top:2px}
+#samples .row{margin:0 0 15px;color:#ded9cc;font-size:15px}
+#samples .row span{color:white;font-weight:780}
+#samples .choices{gap:15px;margin-bottom:29px}
+#samples .choices button{font-size:13px}
+#samples i{height:clamp(50px,5vw,97px);border-radius:1px;box-shadow:inset 0 0 0 1px #fff3}
+#samples .choices button[aria-pressed=true] i{outline-offset:4px}
+#samples .plans button{padding:13px 0}
+#pick label{font-size:15px}
+#pick input{margin-bottom:0}
+#save{margin:8px 0 20px}
+#pick .cta{font-size:15px}
+#preview{width:100%;aspect-ratio:1.6;object-fit:cover;mix-blend-mode:normal;max-height:none}
+#gallery{padding:0;background:#14120f;max-width:none;max-height:none;width:100vw;height:100dvh;border-radius:0;overflow:hidden;color:var(--linen)}
+#gallery .row{padding:12px 4vw;height:74px;gap:14px}
+#closeGallery{font-size:31px;line-height:1;width:44px;height:44px}
+#gallery div:last-child{height:calc(100% - 74px);overflow:auto;display:flex}
+#gallery img{width:100%;height:100%;object-fit:contain;cursor:zoom-in;margin:auto}
+#gallery img.full{flex:none;width:max(170%,1000px);height:auto;cursor:zoom-out}
+#gallery strong{font-size:15px}
+#gallery button{flex-shrink:0}
+#switchScale{margin-left:auto;font-size:13px;border:1px solid #fffa;border-radius:44px;padding:8px 14px}
+@media(min-width:761px) and (max-width:1050px){
+#studio .split{grid-template-columns:54% 42%}
+#technical,#scene{aspect-ratio:1}
+#samples .choices{gap:9px}
+#samples .choices button{font-size:12px}
+.switch button{padding:9px 13px}
+}
+@media(max-width:760px){
+#studio{padding-top:48px}
+.live{margin:0 calc(-1 * var(--pad)) 20px;background:#24231d;max-height:none;min-height:0;top:0;padding:9px 0 10px}
+.switch{margin:0 var(--pad) 10px}
+.switch button{font-size:12px;padding:7px 12px}
+#scene,#technical{height:clamp(175px,31svh,68vw);aspect-ratio:auto}
+#technical canvas{height:87%}
+#scene small{left:5vw;bottom:10px;font-size:10px}
+#techInfo,#decorInfo{font-size:11px;margin:9px var(--pad) 0}
+#samples .choices{gap:11px;margin-bottom:21px}
+#samples .choices button{font-size:11px}
+#samples .row{font-size:13px;margin-bottom:10px}
+#samples i{height:43px}#pick .cta{font-size:14px}
+#gallery strong{font-size:12px}#gallery .row{gap:4px}
+#switchScale{font-size:11px;padding:8px 10px}
+#materials button{padding:6vw;height:65vw}
+#materials button:after{background:linear-gradient(90deg,#120f0ab3,transparent)}
+#materials strong{font-size:10vw}
+article img{aspect-ratio:.86}
+article h3{margin-top:14px}
+#preview{max-height:none}
+}
+@media(max-height:600px){.live{position:relative}}
+@media(prefers-reduced-motion:no-preference){
+@supports(animation-timeline:view()){
+#materials button img{animation:moveDetail linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
+@keyframes moveDetail{from{transform:scale(1.22) translateY(-6%)}to{transform:scale(1.22) translateY(6%)}}
+#lineup article{animation:comeIn linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
+@keyframes comeIn{from{opacity:.55;transform:translateY(30px)}}
+}}
 </style></head>
 <body><aside>Концепт «Опт Мебель» · 3D и ИИ-визуализации. <span>Подготовил Максим · <a href="tel:+79048221677">+7 904 822-16-77</a></span></aside>
 <main><section class="hero">
 <div id="room"><img src="img/scene1.webp" alt="Оливковая кухня с кварцевой столешницей, 3D-эскиз" fetchpriority="high"><img id="wipe" alt=""><i></i></div>
-<header><a class="brand" href="#"><b></b>Опт Мебель</a><nav><a href="#compare">Сравнение</a><a href="#studio">Конструктор 3D</a><a href="#contacts">Контакты</a></nav><a href="#order">На расчёт ↗</a></header>
+<header><a class="brand" href="#"><b></b>Опт Мебель</a><nav><a href="#compare">Сравнение</a><a href="#studio">Конструктор</a><a href="#contacts">Контакты</a></nav><a href="#order">На расчёт ↗</a></header>
 <div id="lead"><small>Кухни на заказ &nbsp; / &nbsp; Якутск</small><h1>Тишина</h1><p>Олива и светлый кварц</p><button id="inspect">Сравнить в интерьере</button></div>
-<div id="reveal" hidden><img id="side" alt=""><b></b><input type="range" min="5" max="95" id="divider" aria-label="Граница между двумя кухнями"><div class="row"><button id="leftName"></button><button id="exit">Закрыть ×</button><button id="rightName"></button></div></div><div class="desk"><div class="row"><small id="counter">02 / 03 · Визуализации</small><button id="undo" hidden>↶ Вернуть предыдущую</button></div><div class="rail"><div id="variants"></div><a class="cta" href="#compare">Сравнить в 3D <span>↓</span></a></div></div></section>
+<div id="reveal" hidden><img id="side" alt=""><b></b><input type="range" min="5" max="95" id="divider" aria-label="Граница между двумя кухнями"><div class="row"><button id="leftName"></button><button id="exit">Закрыть ×</button><button id="rightName"></button></div></div><div class="desk"><div class="row"><small id="counter">02 / 03 · Визуализации</small><button id="undo" hidden>↶ Вернуть предыдущую</button></div><div class="rail"><div id="variants"></div><a class="cta" href="#compare">Сравнить отделку <span>↓</span></a></div></div></section>
 <section id="compare"><small>01 &nbsp; / &nbsp; Сравнение</small><h2>Одна стена.<br><em>Три характера.</em></h2>
-<div class="row filters"><p>Три эскиза на 3,6 м. Сравните их при одном свете и загляните внутрь.</p><div><button id="light" aria-pressed="false">☼ &nbsp; Вечерний свет</button><button id="doors" aria-pressed="false">Открыть шкафы</button></div></div>
+<div class="row filters"><p>Посмотрите, как меняется цвет фасадов при разном освещении.</p><div><button id="day" aria-pressed="true">День</button><button id="light" aria-pressed="false">Вечер</button></div></div>
 <div id="pair"></div><div id="lineup"></div>
 <div class="row foot"><button id="restore" hidden>Мой вариант ↗</button><a href="#studio" class="cta">Собрать из трёх <span>↓</span></a></div></section>
 <section id="materials" aria-label="Выбрать деталь для своей кухни">
-<button><img src="img/scene0.webp" loading="lazy" alt=""><small>Столешница</small><strong>Дуб</strong><span>Взять в свой проект ↘</span></button>
-<button><img src="img/scene1.webp" loading="lazy" alt=""><small>Фасады</small><strong>Олива</strong><span>Взять в свой проект ↘</span></button>
-<button><img src="img/scene2.webp" loading="lazy" alt=""><small>Верхний ряд</small><strong>Тёмный верх</strong><span>Взять в свой проект ↘</span></button>
-</section><section id="studio"><small>02 &nbsp; / &nbsp; Конструктор 3D</small><h2>Возьмём <em>лучшее.</em></h2>
-<div class="split"><div class="live"><canvas aria-label="Кухня в 3D, вращайте пальцем"></canvas><img id="still" src="img/1-0.webp" alt="Базовый эскиз"><div class="bar"><button id="turn">Вид сверху</button><button id="open">Открыть</button><button id="night">Вечер</button></div><span id="loading">Собираем кухню…</span></div>
-<div id="pick"><div id="samples"></div><label>Длина стены <output></output><input type="range" min="260" max="480" step="10" value="360"></label>
+<button><img src="img/finish/detail0.webp" loading="lazy" alt=""><small>Столешница</small><strong>Дуб</strong><span>Взять в свой проект ↘</span></button>
+<button><img src="img/finish/detail1.webp" loading="lazy" alt=""><small>Фасады</small><strong>Олива</strong><span>Взять в свой проект ↘</span></button>
+<button><img src="img/finish/detail2.webp" loading="lazy" alt=""><small>Фасады</small><strong>Орех</strong><span>Взять в свой проект ↘</span></button>
+</section><section id="studio"><small>02 &nbsp; / &nbsp; Конструктор</small><h2>Своя <em>палитра.</em></h2>
+<div class="split"><div class="live">
+<div class="switch"><div><button id="showRoom" aria-pressed="true">Интерьер</button><button id="showLive" aria-pressed="false">Размеры и 3D</button></div><button id="zoom">Увеличить ↗</button></div>
+<div id="scene"><img src="img/scene1.webp" alt="Оливковая кухня"><small></small></div>
+<div id="technical" hidden><canvas aria-label="Кухня в 3D, вращайте пальцем"></canvas><img id="still" alt="Базовый эскиз"><div class="bar"><button id="turn">Вид сверху</button><button id="open">Открыть шкафы</button></div><span id="loading">Собираем кухню…</span></div>
+<p id="decorInfo"></p><p id="techInfo" hidden>Технический эскиз. Измените длину стены, чтобы увидеть расстановку секций.</p></div>
+<div id="pick"><div id="samples"></div><label>Длина стены для расчёта <output></output><input type="range" min="260" max="480" step="10" value="360"></label>
 <button id="save">♡ Сохранить на устройстве</button><a class="cta" href="#order">Взять на расчёт <span>↘</span></a></div></div></section>
 <section id="order"><small>03 &nbsp; / &nbsp; Запрос в мастерскую</small><h2>Ваш <em>проект.</em></h2>
 <div class="split"><div class="receipt"><img id="preview" alt="Выбранная кухня"><p id="selected"></p><a href="#studio">Изменить выбор ↗</a></div>
@@ -209,4 +297,4 @@ article button{padding:10px 8px;font-size:11px}
 </main><footer id="contacts"><a class="brand" href="#"><b></b>Опт Мебель</a><h2>Встретимся<br><em>в Якутске.</em></h2><a href="https://2gis.ru/yakutsk/firm/70000001046343257">Жорницкого, 29/2 · ТГК «Созвездие» ↗</a><p>3 этаж, офис 307 · По записи</p><div class="links"><a href="https://wa.me/79142329446">WhatsApp ↗</a><a href="tel:+79142329446">+7 914 232-94-46</a><a href="mailto:opt_mebel_ykt@mail.ru">opt_mebel_ykt@mail.ru</a></div></footer>
 <button id="chat" aria-label="Чат о проекте">•••</button>
 <dialog><button id="close" aria-label="Закрыть">×</button><small>Помощник · Демо</small><p>Ответы останутся в браузере.</p><form id="talk"><label><strong id="question"></strong><input required maxlength="100" id="reply"></label><button class="cta">Далее →</button></form></dialog>
-<script type="module" src="app.js?v=2"></script></body></html>
+<dialog id="gallery"><div class="row"><strong id="caption"></strong><button id="switchScale">Увеличить</button><button id="closeGallery" aria-label="Закрыть фото">×</button></div><div><img id="large" alt=""></div></dialog><script type="module" src="app.js?v=3"></script></body></html>

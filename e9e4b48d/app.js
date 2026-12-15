@@ -1,5 +1,7 @@
 import {options as o,make} from './set.js'
-import {mount} from './kitchen3d.js'
+let technical=false,lamp=0
+const lighting=['День','Вечер']
+const photo=(f,t,l)=>{const key=''+f+t+l;return ({'000':'img/scene0.webp','110':'img/scene1.webp','221':'img/scene2.webp'})[key]||'img/finish/'+key+'.webp'}
 const $=s=>document.querySelector(s),el=t=>document.createElement(t),all=s=>[...document.querySelectorAll(s)]
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 const img=(i,j)=>'img/'+i+'-'+j+'.webp',active=(b,v)=>b.setAttribute('aria-pressed',v)
@@ -22,7 +24,7 @@ async function choose(i){
  $('#counter').textContent='0'+(i+1)+' / 03 · Визуализации'
  all('#variants button').forEach((b,j)=>active(b,i===j))
  syncRoom();wipe.src=hero(i)
- if(!changed){cfg=[i,i,i];refresh()}
+ if(!changed){cfg=[i,i,i];lamp=+(i===2);refresh()}
  compare()
  try{await wipe.decode()}catch{return}
  if(stamp!==slide)return
@@ -52,75 +54,119 @@ o.forEach(([name,face,top],i)=>{
  button($('#pair'),name,()=>{if(!pair.includes(i)){pair=[i,pair[0]];compare()}else{pair=[i,3-pair[0]-pair[1]];compare()}})
  const a=el('article')
  a.innerHTML='<img alt="Эскиз кухни '+name+'"><h3>'+name+'</h3><p><span>Фасады</span>'+face+'</p><p><span>Столешница</span>'+top+'</p><p><span>Верхний ряд</span>'+plans[i]+'</p>'
- button(a,'В конструктор <span>↗</span>',()=>{cfg=[i,i,i];changed=true;refresh();$('#studio').scrollIntoView()})
+ button(a,'В конструктор <span>↗</span>',()=>{cfg=[i,i,i];lamp=mode;changed=true;setMode(false);refresh();$('#studio').scrollIntoView()})
  $('#lineup').append(a)
 })
 function compare(){
- all('article').forEach((a,i)=>{a.hidden=small.matches&&!pair.includes(i);a.querySelector('img').src=img(i,mode)})
+ all('article').forEach((a,i)=>{a.hidden=small.matches&&!pair.includes(i);a.querySelector('img').src=photo(i,i,mode)})
  all('#pair button').forEach((b,i)=>active(b,pair.includes(i)))
 }
 small.onchange=compare
 compare()
-;['#light','#doors'].forEach((s,i)=>$(s).onclick=()=>{mode^=i+1;active($(s),!!(mode&(i+1)));if(i)$(s).textContent=mode&2?'Закрыть шкафы':'Открыть шкафы';compare()})
-;['Фасады','Столешница','Верхний ряд'].forEach((name,j)=>{
- const row=el('div');row.innerHTML='<div class="row">'+name+'<span></span></div><div class="choices'+(j===2?' plans':'')+'"></div>'
- o.forEach((v,i)=>button(row.lastChild,(j===2?'':'<i style="background:'+v[3+j]+'"></i>')+(j===2?['Вытяжка','Антресоли','Тёмный верх'][i]:v[j+1]),()=>{
- cfg[j]=i;changed=true;refresh()
+;['#day','#light'].forEach((id,i)=>$(id).onclick=()=>{mode=i;active($('#day'),i===0);active($('#light'),i===1);compare()})
+const gallery=$('#gallery'),large=$('#large')
+function expand(src,caption){
+ large.src=src;large.alt=caption;$('#caption').textContent=caption
+ large.classList.remove('full');$('#switchScale').textContent='Увеличить'
+ gallery.showModal();document.body.style.overflow='hidden'
+}
+$('#closeGallery').onclick=()=>gallery.close()
+gallery.onclose=()=>document.body.style.overflow=''
+large.onclick=$('#switchScale').onclick=()=>{
+ const full=large.classList.toggle('full')
+ $('#switchScale').textContent=full?'Целиком':'Увеличить'
+ if(full)large.parentElement.scrollLeft=(large.offsetWidth-large.parentElement.clientWidth)*.5
+}
+all('article img').forEach((a,i)=>{
+ a.tabIndex=0;a.setAttribute('role','button');a.setAttribute('aria-label','Увеличить · '+o[i][0])
+ a.onclick=()=>expand(a.src,o[i][0]+' · '+lighting[mode])
+ a.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();a.click()}}
+})
+$('#scene').onclick=$('#zoom').onclick=()=>expand(current(),label())
+function label(){return o[cfg[0]][1]+' · '+o[cfg[1]][2]+' · '+lighting[lamp]}
+function current(){return photo(cfg[0],cfg[1],lamp)}
+let serial=0,displayed=''
+async function paint(){
+ const url=current()
+ $('#preview').src=url;$('#preview').alt=label()
+ const seq=++serial
+ if(displayed===url)return
+ const next=new Image()
+ next.src=url;next.alt=label()
+ try{await next.decode()}catch{if(seq===serial)$('#scene small').textContent='Не удалось загрузить интерьер';return}
+ if(seq!==serial)return
+ const old=$('#scene img:last-of-type')
+ displayed=url
+ $('#scene small').textContent=label()
+ old.after(next)
+ if(!reduce&&old.getAttribute('src')!==url){
+  const anim=next.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'})
+  await anim.finished
+ }
+ old.remove()
+}
+function swatch(j,i){
+ if(j===0)return ['linear-gradient(130deg,#fff9ee,#d4cbb9)','linear-gradient(135deg,#959675,#52573f)','url(img/finish/detail2.webp) center 84%/150% auto'][i]
+ return ['url(img/finish/detail0.webp) 50% 45%/145% auto','linear-gradient(145deg,#fffdf4,#ddd8cb 45%,#f7f5ec 47%,#dad5c8)','url(img/finish/detail2.webp) 35% 20%/180% auto'][i]
+}
+;['Фасады','Столешница','Освещение','Верхний ряд'].forEach((name,j)=>{
+ const row=el('div');row.innerHTML='<div class="row">'+name+'<span></span></div><div class="choices'+(j>=2?' plans':'')+'"></div>'
+ if(j===3)row.id='uppers'
+ const names=[o.map(v=>v[1]),o.map(v=>v[2]),lighting,['Вытяжка','Антресоли','Тёмный верх']][j]
+ names.forEach((v,i)=>button(row.lastChild,(j>=2?'':'<i style="background:'+swatch(j,i)+'"></i>')+v,()=>{
+ if(j===2)lamp=i
+ else{cfg[j===3?2:j]=i;if(j===0&&!technical)cfg[2]=i}
+ changed=true;refresh()
  }))
  $('#samples').append(row)
 })
 function refresh(){
- all('#samples .row span').forEach((s,j)=>s.textContent=j===2?plans[cfg[j]]:o[cfg[j]][j+1])
- all('.choices').forEach((row,j)=>[...row.children].forEach((b,i)=>active(b,i===cfg[j])))
  const [f,t,h]=cfg
+ const opts=[f,t,lamp,h]
+ all('#samples .row span').forEach((s,j)=>s.textContent=[o[f][1],o[t][2],lighting[lamp],plans[h]][j])
+ all('.choices').forEach((row,j)=>[...row.children].forEach((b,i)=>active(b,i===opts[j])))
  const size=(length/100).toFixed(1).replace('.',',')+' м'
  $('output').textContent=size
- $('#selected').textContent=(f===t&&f===h?'«'+o[f][0]+'»':'Свой вариант')+' · '+size+'\nФасады · '+o[f][1]+'\nСтолешница · '+o[t][2]+'\n'+plans[h]
- $('#still').src=img(f,0)
- $('#preview').src=img(f,0)
+ $('#selected').textContent=(f===t&&f===h?'«'+o[f][0]+'»':'Свой вариант')+' · '+size+'\nФасады · '+o[f][1]+'\nСтолешница · '+o[t][2]+'\nСвет · '+lighting[lamp]+'\nВерхний ряд · '+plans[h]
+ $('#still').src=img(f,lamp)
  $('#save').textContent='♡ Сохранить на устройстве'
- api?.set(make(f,t,h,length/100))
+ $('#decorInfo').textContent='Визуализация отделки. '+(h!==f?'Выбранный верхний ряд виден в 3D.':'Проверить размеры и открывание можно в 3D.')
+ if(api&&technical){api.set(make(f,t,h,length/100));api.night(lamp)}
+ paint()
 }
 range.oninput=()=>{length=+range.value;changed=true;refresh()}
-refresh()
-function fallback(){api=null;$('#still').hidden=false;$('.bar').hidden=true;$('#loading').hidden=false;$('#loading').textContent='Без 3D показан базовый вариант.'}
-let built=false
-function assemble(){
- if(!api||built)return
- const progress=reduce?1:Math.max(0,Math.min(1,(innerHeight*.97-$('.live').getBoundingClientRect().top)/(innerHeight*.54)))
- api.appear(progress)
- if(progress===1)built=true
-}
-addEventListener('scroll',assemble,{passive:true})
-function finishBuild(){if(api&&!built){api.appear(1);built=true}}
-$('#studio').addEventListener('pointerdown',finishBuild)
-$('#studio').addEventListener('keydown',finishBuild)
-const ready=new IntersectionObserver(async([e])=>{
- if(!e.isIntersecting||started)return
- started=true;ready.disconnect()
- try{api=await mount($('canvas'),{maxDpr:1.55,onFail:fallback,wheel:'off'})
- api.set(make(...cfg,length/100),true)
- assemble()
+function fallback(){api=null;$('#still').hidden=false;$('.bar').hidden=true;$('#loading').hidden=false;$('#loading').textContent='3D недоступно. Базовый эскиз.'}
+async function setMode(v){
+ technical=v
+ active($('#showLive'),v);active($('#showRoom'),!v)
+ for(const id of ['technical','uppers','techInfo'])$('#'+id).hidden=!v
+ for(const id of ['scene','zoom','decorInfo'])$('#'+id).hidden=v
+ if(!v)return
+ if(api){api.resize();api.set(make(...cfg,length/100),true);api.night(lamp);return}
+ if(started)return
+ started=true
+ try{
+ const {mount}=await import('./kitchen3d.js')
+ api=await mount($('canvas'),{maxDpr:1.55,onFail:fallback,wheel:'off'})
+ api.set(make(...cfg,length/100),true);api.night(lamp)
+ if(reduce)api.appear(1);else api.replay()
  $('#loading').hidden=true;$('#still').hidden=true
- capture()
  }catch{fallback()}
-},{rootMargin:'500px'})
-ready.observe($('.live'))
-function capture(){if(api&&$('.receipt').getBoundingClientRect().top<innerHeight){finishBuild();$('#preview').src=api.picture()}}
-new IntersectionObserver(([e])=>{if(e.isIntersecting)capture()}).observe($('.receipt'))
-$('#pick a').onclick=()=>{finishBuild();if(api)$('#preview').src=api.picture()}
-let angle=0
-$('#turn').onclick=()=>{angle=(angle+1)%3;api?.view(['corner','top','front'][angle]);$('#turn').textContent=['Вид сверху','Спереди','Под углом'][angle]}
-for(const [id,fn,titles] of [['open','open',['Открыть','Закрыть']],['night','night',['Вечер','День']]]){
- const b=$('#'+id);let on=false
- b.onclick=()=>{on=!on;api?.[fn](on);b.textContent=titles[+on];active(b,on)}
 }
+$('#showLive').onclick=()=>setMode(true)
+$('#showRoom').onclick=()=>setMode(false)
+let angle=0,opened=false
+$('#turn').onclick=()=>{angle=(angle+1)%3;api?.view(['corner','top','front'][angle]);$('#turn').textContent=['Вид сверху','Спереди','Под углом'][angle]}
+$('#open').onclick=()=>{opened=!opened;api?.open(opened);$('#open').textContent=opened?'Закрыть шкафы':'Открыть шкафы'}
+setMode(false)
+refresh()
+
 try{save=JSON.parse(localStorage.getItem('opt-kitchen-v1'));if(save)$('#restore').hidden=false}catch{}
 $('#save').onclick=()=>{
- save={cfg:[...cfg],length};$('#restore').hidden=false
+ save={cfg:[...cfg],length,lamp};$('#restore').hidden=false
  try{localStorage.setItem('opt-kitchen-v1',JSON.stringify(save));$('#save').textContent='♥ Сохранено на устройстве'}catch{$('#save').textContent='♥ Сохранено до перезагрузки'}
 }
-$('#restore').onclick=()=>{cfg=[...save.cfg];length=save.length;range.value=length;changed=true;refresh();$('#studio').scrollIntoView()}
+$('#restore').onclick=()=>{cfg=[...save.cfg];lamp=save.lamp??0;length=save.length;range.value=length;changed=true;refresh();$('#studio').scrollIntoView()}
 
 $('#save').insertAdjacentHTML('afterend','<button id="recent" hidden>Вернуть сохранённый</button>')
 $('#recent').hidden=!save
@@ -206,8 +252,8 @@ divider.oninput=()=>{reveal.style.setProperty('--x',divider.value+'%');divider.s
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!reveal.hidden)focusMode(false)})
 $('.rail a').onclick=()=>{if(!reveal.hidden){pair=[pick,other];compare()}}
 all('#materials button').forEach((b,i)=>b.onclick=()=>{
- const index=[1,0,2][i]
- cfg[index]=i;changed=true;refresh()
+ const index=[1,0,0][i]
+ cfg[index]=i;if(!index)cfg[2]=i;setMode(false);changed=true;refresh()
  $('#studio').scrollIntoView()
  if(!reduce)all('.choices')[index].animate([{opacity:.4,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:650,delay:480})
 })
