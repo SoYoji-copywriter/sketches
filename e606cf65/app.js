@@ -1,4 +1,4 @@
-let wish=''
+let wish='',reference=''
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],el=t=>document.createElement(t),form=$('#send'),kind=document.body.className
 const sample=()=>null,A=$('#a'),B=$('#b'),shape=$('#shape'),eco=kind==='eco',pro=kind==='pro'
 let api,opened=false,dark=false,topView=pro
@@ -13,12 +13,15 @@ function update(){
  $('#lenA').textContent=fmt(x);$('#lenB').textContent=fmt(y);$('#second').hidden=!turn
  let dims='Стена А '+fmt(x)+(turn?', стена Б '+fmt(y):'')
  $('#dims').textContent=dims
- $('#message').value=(eco?'Евгений, здравствуйте! Хочу обсудить кухню.':pro?'Здравствуйте! Хочу узнать предварительную стоимость кухни.':'Здравствуйте! Хочу 3D-проект кухни.')+'\n'+(turn?'Угловая':'Прямая')+' кухня. '+dims+'.\n'+wish+form.elements.note.value
+ $('#layoutName').textContent=turn?'Угловая кухня':'Прямая кухня'
+ $('#selected').textContent=wish+reference
+ $('#message').value=(eco?'Евгений, здравствуйте! Хочу обсудить кухню.':pro?'Здравствуйте! Хочу узнать предварительную стоимость кухни.':'Здравствуйте! Хочу 3D-проект кухни.')+'\n'+(turn?'Угловая':'Прямая')+' кухня. '+dims+'.\n'+wish+reference+form.elements.note.value
  $('#copy').textContent='Скопировать запрос ↗';if($('#sheet'))$('#sheet').textContent=dims
  if(pro){
  const w=x*.55,h=y*.55
  $('#plan').innerHTML=`<rect width="360" height="276" fill="#183bc6"/><defs><pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#fff" opacity=".19"/></pattern><pattern id="s" width="33" height="33" patternUnits="userSpaceOnUse" x="48" y="46"><rect width="33" height="33" fill="#597aff" stroke="white"/></pattern></defs><rect width="360" height="276" fill="url(#grid)"/><g stroke="white" fill="url(#s)"><path d="M48 46h${w}v33H81V${46+(turn?h:33)}H48Z"/><path d="M48 38V28h${w}v10${turn?' M40 46H30v'+h+'h10':''}" fill="none"/><rect x="88" y="50" width="21" height="24" rx="4" fill="#183bc6"/><g fill="#183bc6">${[0,1,2,3].map(i=>'<circle r="5" cx="'+(w+24+12*(i%2))+'" cy="'+(56+13*(i>>1))+'"/>').join('')}</g></g><g fill="white" font-family="Arial" font-weight="bold" font-size="14" text-anchor="middle"><text x="${48+w/2}" y="21">А · ${x} см</text>${turn?'<text transform="translate(22 '+(46+h/2)+') rotate(-90)">Б · '+y+' см</text>':''}</g><g fill="#dbff54" stroke="#183bc6" stroke-width="2">${[[48+w,62,'a','↔'],...(turn?[[64,46+h,'b','↕']]:[])].map(([x,y,id,arrow])=>'<g data-axis="'+id+'" transform="translate('+x+' '+y+')"><circle r="19"/><text y="6" text-anchor="middle" stroke="none" fill="#183bc6" font-size="21">'+arrow+'</text></g>').join('')}</g><text x="340" y="262" text-anchor="end" fill="white" font-size="11" font-family="Arial">PRO Кухни   /   Эскиз</text>`
  }
+ if(pro)$('#mini').innerHTML=$('#plan').innerHTML.replaceAll('grid','smallgrid').replaceAll('id="s"','id="patternMini"').replaceAll('url(#s)','url(#patternMini)')
  model()
 }
 if(pro){
@@ -35,7 +38,7 @@ for(const i of [shape,A,B,form.elements.note])i.oninput=update
 update()
 const fail=()=>{$('#viewer').innerHTML='<p>3D недоступно на этом устройстве. Размеры можно указать выше.</p>'}
 new IntersectionObserver(async([e],o)=>{if(!e.isIntersecting)return;o.disconnect()
- try{const {mount}=await import('./kitchen3d.js');api=await mount($('canvas'),{extra:kitchenExtras,maxDpr:1.55,window:false,wheel:'off',onFail:fail});if(!api)return fail();model();all('#viewer button').forEach(b=>b.disabled=false)}catch(err){console.error(err);fail()}
+ try{const {mount}=await import('./kitchen3d.js');api=await mount($('canvas'),{extra:kitchenExtras,maxDpr:1.55,window:false,wheel:'off',onFail:fail});if(!api)return fail();model();window.dispatchEvent(new Event("modelready"));all('#viewer button').forEach(b=>b.disabled=false)}catch(err){console.error(err);fail()}
 },{rootMargin:'320px'}).observe($('#viewer'))
 if(pro)$('#top').textContent='Под углом'
 $('#lamp').onclick=e=>{api.night(dark=!dark);e.target.textContent=dark?'День':'Вечер'}
@@ -85,7 +88,7 @@ $('#talk').onsubmit=e=>{
  if(answers.length<7)return ask()
  dlg.close();add(answers[5]+' · Чат\n'+answers[6]+'\n'+answers.slice(0,3).join(', ')+'\nСроки '+answers[3]+'\nЗамер '+answers[4]+'\n'+$('#message').value,sample());answers=[]
 }
-const chat=$('#chat'),controls=[...document.querySelectorAll('a,button:not(#chat),select,input,textarea,.upload,summary,canvas')]
+const chat=$('#chat'),controls=[...document.querySelectorAll('a,button:not(#chat),select,input,textarea,.upload,summary,canvas,.piece p,.legendText p,.ticket p,.story p,.foliohead h2,.tools p,.pick p')]
 let pending=false
 function positionChat(){
  if(pending)return
@@ -171,4 +174,119 @@ if(pro){
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
  const sync=()=>{const t=Math.min(1,scrollY/Math.max(1,lead.offsetHeight));lead.style.setProperty('--scale',1+t*.055)}
  addEventListener('scroll',sync,{passive:true});sync()
+}
+const sheets=all('[data-idx]'),like=$('#like'),book=$('.book')
+let page=0,selection=-1,fromX,fromY,swiped=false
+function stateLike(){
+ like.setAttribute('aria-pressed',String(page===selection))
+ like.textContent=selection===page?'В запросе ✓  Убрать':selection<0?'Добавить в запрос ＋':'Заменить пример ↗'
+}
+function showPage(n){
+ page=(n+sheets.length)%sheets.length
+ for(const s of sheets)s.setAttribute('aria-pressed',String(+s.dataset.idx===page))
+ for(const el of all('[data-page]'))el.hidden=+el.dataset.page!==page
+ $('#number').value='0'+(page+1)+' / 0'+sheets.length
+ stateLike()
+}
+sheets.forEach((s,i)=>s.onclick=()=>showPage(i))
+all('.arrows button').forEach((el,i)=>el.onclick=()=>showPage(page+(i?1:-1)))
+book.ontouchstart=e=>{fromX=e.touches[0].clientX;fromY=e.touches[0].clientY;swiped=false}
+book.ontouchend=e=>{
+ const x=e.changedTouches[0].clientX-fromX,y=e.changedTouches[0].clientY-fromY
+ if(Math.abs(x)>45&&Math.abs(x)>Math.abs(y)*1.5){swiped=true;showPage(page+(x<0?1:-1))}
+}
+book.addEventListener('click',e=>{if(swiped&&e.detail){swiped=false;e.stopImmediatePropagation()}},true)
+like.onclick=()=>{
+ selection=selection===page?-1:page
+ reference=selection<0?'':'Нравится пример «'+all('.book img')[selection].alt+'».\n'
+ stateLike();update()
+}
+$('#prepare').onclick=e=>{
+ const button=e.currentTarget
+ form.hidden=!form.hidden;button.setAttribute('aria-expanded',String(!form.hidden))
+ button.innerHTML=form.hidden?button.dataset.original:'Свернуть запрос <span>↑</span>'
+ if(!form.hidden)button.scrollIntoView({block:'start'})
+}
+$('#prepare').dataset.original=$('#prepare').innerHTML
+if(pro){
+ const stage=$('#model')
+ function mode(solid){
+  stage.classList.toggle('solid',solid)
+  $('#paper').inert=solid;$('#viewer').inert=!solid
+  $('#drawMode').setAttribute('aria-pressed',String(!solid));$('#solidMode').setAttribute('aria-pressed',String(solid))
+  $('#swap').innerHTML=solid?'Вернуться к плану <span>↖</span>':'Собрать в 3D <span>↗</span>'
+  $('#guide').textContent=solid?'Вращайте модель пальцем. Длины стен можно менять здесь же.':'Тяните за круглые метки на плане или двигайте ползунки.'
+  if(solid){topView=false;api?.resize();api?.view('corner',matchMedia('(prefers-reduced-motion: reduce)').matches);if($('#top'))$('#top').textContent='Сверху'}
+ }
+ $('#drawMode').onclick=()=>mode(false);$('#solidMode').onclick=()=>mode(true)
+ $('#swap').onclick=()=>{mode(!stage.classList.contains('solid'));$('.instrument').scrollIntoView({block:'nearest'})}
+ $('#savePlan').onclick=()=>$('#download').click();mode(false)
+}
+if(eco){
+ function setNight(){document.body.classList.toggle('night',dark);lead.classList.toggle('dusk',dark);knob.setAttribute('aria-pressed',String(dark))}
+ knob.addEventListener('click',setNight);$('#lamp').addEventListener('click',setNight)
+}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const photos=all('.depth'),targets=all('.foliohead,.ticket,.pick,.signature,.endTitle,.workshop,.measureTitle')
+ const watch=new IntersectionObserver(entries=>{for(const t of entries)if(t.isIntersecting){t.target.classList.add('arrived');watch.unobserve(t.target)}},{threshold:.08})
+ targets.forEach(el=>watch.observe(el))
+ let queued=false
+ function paint(){queued=false;for(const image of photos){
+ const r=image.getBoundingClientRect()
+ const t=Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight+r.height)))
+ image.style.setProperty('--drift',(t*13-6.5)+'%')
+ image.style.setProperty('--grow',1.18+(1-t)*.12)
+ }}
+ addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(paint)}},{passive:true});paint()
+}
+if(eco){
+ const atlas=el('div')
+ atlas.className='atlas'
+ atlas.innerHTML='<img loading="lazy" src="img/1.webp" alt="Кухня в квартире, общий вид">'
+ const info=$('.legendText')
+ $('.foliohead').after(atlas)
+ const text=el('h3')
+ info.prepend(text)
+ function reveal(n){
+  text.textContent=all('.book img')[n].alt
+  if(n>0)info.prepend(book)
+  book.hidden=n===0
+ }
+ sheets.forEach((s,i)=>{
+  s.setAttribute('aria-label',all('.book img')[i].alt)
+  s.innerHTML='<span>0'+(i+1)+'</span>'
+  atlas.append(s);s.onclick=()=>{showPage(i);reveal(i)}
+ })
+ $('.index').remove()
+ book.ontouchstart=book.ontouchend=null
+ info.prepend(book);reveal(0)
+}else if(pro){
+ const figs=all('.book figure')
+ sheets.forEach((s,i)=>{
+  const panel=el('div')
+  panel.className='piece'
+  const note=$('.legendText [data-page="'+i+'"]')
+  const pick=el('button')
+  pick.className='ref'
+  pick.textContent='Выбрать деталь ＋'
+  panel.append(figs[i],s,note,pick)
+  book.append(panel)
+  pick.onclick=s.onclick=()=>{
+   page=i;like.click()
+   all('.ref').forEach((b,k)=>{b.textContent=k===selection?'В запросе ✓  Убрать':'Выбрать деталь ＋'})
+   sheets.forEach((button,k)=>button.setAttribute('aria-pressed',String(k===selection)))
+  }
+  figs[i].hidden=note.hidden=false
+  s.setAttribute('aria-pressed','false')
+ })
+ book.ontouchstart=book.ontouchend=null
+}else{
+ let visible=false
+ function preview(){
+  if(!api||!visible)return
+  const image=$('.notePic')
+  try{const src=api.picture();if(src.length>300){image.src=src;image.alt='Ваш вариант кухни в 3D'}}catch{}
+ }
+ new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible){preview();setTimeout(preview,750)}}).observe($('#request'))
+ window.addEventListener('modelready',preview)
 }
