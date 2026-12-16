@@ -1,3 +1,4 @@
+let wish=''
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],el=t=>document.createElement(t),form=$('#send'),kind=document.body.className
 const sample=()=>null,A=$('#a'),B=$('#b'),shape=$('#shape'),eco=kind==='eco',pro=kind==='pro'
 let api,opened=false,dark=false,topView=pro
@@ -12,8 +13,8 @@ function update(){
  $('#lenA').textContent=fmt(x);$('#lenB').textContent=fmt(y);$('#second').hidden=!turn
  let dims='Стена А '+fmt(x)+(turn?', стена Б '+fmt(y):'')
  $('#dims').textContent=dims
- $('#message').value=(eco?'Евгений, здравствуйте! Хочу обсудить кухню.':pro?'Здравствуйте! Хочу узнать предварительную стоимость кухни.':'Здравствуйте! Хочу 3D-проект кухни.')+'\n'+(turn?'Угловая':'Прямая')+' кухня. '+dims+'.\n'+form.elements.note.value
- $('#copy').textContent='Скопировать запрос ↗'
+ $('#message').value=(eco?'Евгений, здравствуйте! Хочу обсудить кухню.':pro?'Здравствуйте! Хочу узнать предварительную стоимость кухни.':'Здравствуйте! Хочу 3D-проект кухни.')+'\n'+(turn?'Угловая':'Прямая')+' кухня. '+dims+'.\n'+wish+form.elements.note.value
+ $('#copy').textContent='Скопировать запрос ↗';if($('#sheet'))$('#sheet').textContent=dims
  if(pro){
  const w=x*.55,h=y*.55
  $('#plan').innerHTML=`<rect width="360" height="276" fill="#183bc6"/><defs><pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#fff" opacity=".19"/></pattern><pattern id="s" width="33" height="33" patternUnits="userSpaceOnUse" x="48" y="46"><rect width="33" height="33" fill="#597aff" stroke="white"/></pattern></defs><rect width="360" height="276" fill="url(#grid)"/><g stroke="white" fill="url(#s)"><path d="M48 46h${w}v33H81V${46+(turn?h:33)}H48Z"/><path d="M48 38V28h${w}v10${turn?' M40 46H30v'+h+'h10':''}" fill="none"/><rect x="88" y="50" width="21" height="24" rx="4" fill="#183bc6"/><g fill="#183bc6">${[0,1,2,3].map(i=>'<circle r="5" cx="'+(w+24+12*(i%2))+'" cy="'+(56+13*(i>>1))+'"/>').join('')}</g></g><g fill="white" font-family="Arial" font-weight="bold" font-size="14" text-anchor="middle"><text x="${48+w/2}" y="21">А · ${x} см</text>${turn?'<text transform="translate(22 '+(46+h/2)+') rotate(-90)">Б · '+y+' см</text>':''}</g><g fill="#dbff54" stroke="#183bc6" stroke-width="2">${[[48+w,62,'a','↔'],...(turn?[[64,46+h,'b','↕']]:[])].map(([x,y,id,arrow])=>'<g data-axis="'+id+'" transform="translate('+x+' '+y+')"><circle r="19"/><text y="6" text-anchor="middle" stroke="none" fill="#183bc6" font-size="21">'+arrow+'</text></g>').join('')}</g><text x="340" y="262" text-anchor="end" fill="white" font-size="11" font-family="Arial">PRO Кухни   /   Эскиз</text>`
@@ -34,7 +35,7 @@ for(const i of [shape,A,B,form.elements.note])i.oninput=update
 update()
 const fail=()=>{$('#viewer').innerHTML='<p>3D недоступно на этом устройстве. Размеры можно указать выше.</p>'}
 new IntersectionObserver(async([e],o)=>{if(!e.isIntersecting)return;o.disconnect()
- try{const {mount}=await import('./kitchen3d.js');api=await mount($('canvas'),{maxDpr:1.55,window:false,wheel:'off',onFail:fail});if(!api)return fail();model();all('#viewer button').forEach(b=>b.disabled=false)}catch(err){console.error(err);fail()}
+ try{const {mount}=await import('./kitchen3d.js');api=await mount($('canvas'),{extra:kitchenExtras,maxDpr:1.55,window:false,wheel:'off',onFail:fail});if(!api)return fail();model();all('#viewer button').forEach(b=>b.disabled=false)}catch(err){console.error(err);fail()}
 },{rootMargin:'320px'}).observe($('#viewer'))
 if(pro)$('#top').textContent='Под углом'
 $('#lamp').onclick=e=>{api.night(dark=!dark);e.target.textContent=dark?'День':'Вечер'}
@@ -103,3 +104,71 @@ addEventListener('resize',positionChat)
 new ResizeObserver(positionChat).observe(document.body)
 positionChat()
 
+
+function kitchenExtras({T,cam,info}){
+ if(pro)return {late(){const z=topView?1.12:1;if(cam.zoom!==z){cam.zoom=z;cam.updateProjectionMatrix()}}}
+ if(eco)return
+ const lathe=p=>new T.LatheGeometry(p.map(([x,y])=>new T.Vector2(x,y)),24)
+ const dish=lathe([[0,0],[.069,0],[.108,.018],[.107,.023],[.068,.006],[0,.006]])
+ const bowl=lathe([[0,0],[.05,0],[.076,.023],[.09,.075],[.084,.075],[.068,.026],[.047,.008],[0,.008]])
+ const pot=lathe([[0,0],[.102,0],[.112,.01],[.112,.112],[.116,.116],[.112,.119],[.106,.116],[.106,.011],[0,.011]])
+ const mug=lathe([[0,0],[.04,0],[.046,.10],[.041,.10],[.035,.007],[0,.007]])
+ const loop=new T.TorusGeometry(.026,.005,8,18)
+ const mat=(color,metalness=0)=>new T.MeshStandardMaterial({color,metalness,roughness:.36,side:T.DoubleSide})
+ const cream=mat('#fff2d6'),fern=mat('#738872'),clay=mat('#bb7552'),steel=mat('#bcb7b1',.84)
+ function put(g,geo,m,x,y,z){const obj=new T.Mesh(geo,m);obj.position.set(x,y,z);g.add(obj);return obj}
+ let previous
+ return {late(){
+  const {kit,items,slides}=info()
+  if(!kit||kit===previous)return
+  previous=kit
+  for(const {o} of items){
+   const box=o.children[0]
+   if(!box?.isMesh||Math.abs(box.scale.z-.288)>.001||Math.abs(box.scale.y-.72)>.001)continue
+   const x=box.position.x
+   if(x<.145)continue
+   const off=x>.249?.115:0
+   for(let j=0;j<6;j++)put(o,dish,j===0?fern:cream,x-off,.009+j*.018,.165)
+   if(off)for(let j=0;j<3;j++)put(o,bowl,j===2?clay:cream,x+off,.01+j*.029,.165)
+   const count=Math.floor((x*2-.05)/.16)
+   for(let j=0;j<count;j++){
+    const u=x+(j-(count-1)/2)*.156-.012,m=[cream,fern,clay][j%3]
+    put(o,mug,m,u,.37,.19);put(o,loop,m,u+.043,.421,.19)
+   }
+  }
+  for(const {g} of slides){
+   const box=g.children.find(c=>c.isMesh&&Math.abs(c.scale.z-.48)<.001)
+   if(!box||box.scale.x<.34||box.scale.y<.15)continue
+   const y=-.009-box.scale.y/2
+   put(g,pot,steel,0,y,-.15)
+   for(const side of [-1,1])put(g,loop,steel,side*.114,y+.095,-.15).rotation.x=Math.PI/2
+  }
+ }}
+}
+const lead=$('.lead'),knob=$('#switch')
+if(pro){
+ const input=$('#reveal')
+ input.oninput=()=>lead.style.setProperty('--pos',input.value+'%')
+}else if(eco){
+ knob.onclick=()=>{const dusk=lead.classList.toggle('dusk');knob.setAttribute('aria-pressed',String(dusk));dark=dusk;if(api)api.night(dark);$('#lamp').textContent=dark?'День':'Вечер'}
+ $('#film').onclick=e=>{e.target.textContent=$('.film').classList.toggle('next')?'02 / 02 →':'01 / 02 →'}
+}else{
+ const choices=all('.choices button'),pins=all('.hot')
+ knob.onclick=()=>{const closed=lead.classList.toggle('shut');knob.setAttribute('aria-pressed',String(!closed));knob.innerHTML=closed?'Открыть шкафы <span>+</span>':'Закрыть шкафы <span>−</span>';pins.forEach(b=>b.disabled=closed)}
+ choices.forEach((b,i)=>{
+  pins[i].onclick=b.onclick=()=>{
+   const on=b.getAttribute('aria-pressed')!=='true'
+   for(const node of [b,pins[i]])node.setAttribute('aria-pressed',String(on))
+   b.querySelector('i').textContent=pins[i].textContent=on?'✓':'+'
+   const list=choices.filter(t=>t.getAttribute('aria-pressed')==='true').map(t=>t.querySelector('small').textContent.toLowerCase())
+   wish=list.length?'Для хранения нужны '+list.join(', ')+'.\n':''
+   $('#selection').textContent=list.length?'В запросе '+list.length+' из 2 · Перейти ↗':'К запросу ↗'
+   $('#picked').textContent=list.length?'Для проекта выбрано '+list.length+' из 2':''
+   update()
+  }
+ })
+}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const sync=()=>{const t=Math.min(1,scrollY/Math.max(1,lead.offsetHeight));lead.style.setProperty('--scale',1+t*.055)}
+ addEventListener('scroll',sync,{passive:true});sync()
+}
