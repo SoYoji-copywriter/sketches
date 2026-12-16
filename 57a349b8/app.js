@@ -1,0 +1,105 @@
+const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],el=t=>document.createElement(t),form=$('#send'),kind=document.body.className
+const sample=()=>null,A=$('#a'),B=$('#b'),shape=$('#shape'),eco=kind==='eco',pro=kind==='pro'
+let api,opened=false,dark=false,topView=pro
+const fmt=x=>(x/100).toFixed(2).replace('.',',')+' м'
+function model(){
+ if(!api)return
+ api.set({layout:shape.value,lengths:[A,B].slice(0,shape.value==='corner'?2:1).map(a=>a.value/100),talls:eco&&+A.value>=240?[{r:0,at:'e',kind:'oven'}]:[],hobOven:!eco||+A.value<240,facade:eco?{color:'#b48e66',finish:'wood'}:{color:pro?'#faf5ea':'#ddd6c9',finish:'film'},upper:{color:pro?'#faf5ea':'#e3ddd2',finish:'film'},handles:kind==='studio'?'bar':'profile',apron:eco?{kind:'stone',color:'#bfbab1'}:{kind:'oak',color:'#b48150'},top:eco?{kind:'stone',color:'#fffdf8'}:{kind:'oak',color:'#c89262'}})
+ api.view(topView?'top':eco?'front':'corner',true);api.appear(1);api.open(opened);api.night(dark)
+}
+function update(){
+ const turn=shape.value==='corner',x=+A.value,y=+B.value
+ $('#lenA').textContent=fmt(x);$('#lenB').textContent=fmt(y);$('#second').hidden=!turn
+ let dims='Стена А '+fmt(x)+(turn?', стена Б '+fmt(y):'')
+ $('#dims').textContent=dims
+ $('#message').value=(eco?'Евгений, здравствуйте! Хочу обсудить кухню.':pro?'Здравствуйте! Хочу узнать предварительную стоимость кухни.':'Здравствуйте! Хочу 3D-проект кухни.')+'\n'+(turn?'Угловая':'Прямая')+' кухня. '+dims+'.\n'+form.elements.note.value
+ $('#copy').textContent='Скопировать запрос ↗'
+ if(pro){
+ const w=x*.55,h=y*.55
+ $('#plan').innerHTML=`<rect width="360" height="276" fill="#183bc6"/><defs><pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#fff" opacity=".19"/></pattern><pattern id="s" width="33" height="33" patternUnits="userSpaceOnUse" x="48" y="46"><rect width="33" height="33" fill="#597aff" stroke="white"/></pattern></defs><rect width="360" height="276" fill="url(#grid)"/><g stroke="white" fill="url(#s)"><path d="M48 46h${w}v33H81V${46+(turn?h:33)}H48Z"/><path d="M48 38V28h${w}v10${turn?' M40 46H30v'+h+'h10':''}" fill="none"/><rect x="88" y="50" width="21" height="24" rx="4" fill="#183bc6"/><g fill="#183bc6">${[0,1,2,3].map(i=>'<circle r="5" cx="'+(w+24+12*(i%2))+'" cy="'+(56+13*(i>>1))+'"/>').join('')}</g></g><g fill="white" font-family="Arial" font-weight="bold" font-size="14" text-anchor="middle"><text x="${48+w/2}" y="21">А · ${x} см</text>${turn?'<text transform="translate(22 '+(46+h/2)+') rotate(-90)">Б · '+y+' см</text>':''}</g><g fill="#dbff54" stroke="#183bc6" stroke-width="2">${[[48+w,62,'a','↔'],...(turn?[[64,46+h,'b','↕']]:[])].map(([x,y,id,arrow])=>'<g data-axis="'+id+'" transform="translate('+x+' '+y+')"><circle r="19"/><text y="6" text-anchor="middle" stroke="none" fill="#183bc6" font-size="21">'+arrow+'</text></g>').join('')}</g><text x="340" y="262" text-anchor="end" fill="white" font-size="11" font-family="Arial">PRO Кухни   /   Эскиз</text>`
+ }
+ model()
+}
+if(pro){
+ const svg=$('#plan');let axis
+ svg.onpointerdown=e=>{axis=e.target.closest('[data-axis]')?.dataset.axis;if(axis)svg.setPointerCapture(e.pointerId)}
+ svg.onpointermove=e=>{if(!axis)return;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());$('#'+axis).value=Math.round((axis==='a'?p.x-48:p.y-46)/2.75)*5;update()}
+ svg.onlostpointercapture=svg.onpointercancel=svg.onpointerup=()=>axis=null
+ $('#download').onclick=()=>{
+ const pic=new Image();pic.onload=()=>{const c=el('canvas');c.width=1440;c.height=1104;c.getContext('2d').drawImage(pic,0,0,c.width,c.height);const link=el('a');link.download='pro-kuhni.png';link.href=c.toDataURL();link.click()}
+ pic.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg))
+ }
+}
+for(const i of [shape,A,B,form.elements.note])i.oninput=update
+update()
+const fail=()=>{$('#viewer').innerHTML='<p>3D недоступно на этом устройстве. Размеры можно указать выше.</p>'}
+new IntersectionObserver(async([e],o)=>{if(!e.isIntersecting)return;o.disconnect()
+ try{const {mount}=await import('./kitchen3d.js');api=await mount($('canvas'),{maxDpr:1.55,window:false,wheel:'off',onFail:fail});if(!api)return fail();model();all('#viewer button').forEach(b=>b.disabled=false)}catch(err){console.error(err);fail()}
+},{rootMargin:'320px'}).observe($('#viewer'))
+if(pro)$('#top').textContent='Под углом'
+$('#lamp').onclick=e=>{api.night(dark=!dark);e.target.textContent=dark?'День':'Вечер'}
+$('#open').onclick=e=>{api.open(opened=!opened);e.target.textContent=opened?'Закрыть шкафы':'Открыть шкафы'}
+$('#top').onclick=e=>{topView=!topView;api.view(topView?'top':eco?'front':'corner',matchMedia('(prefers-reduced-motion: reduce)').matches);e.target.textContent=topView?(eco?'Спереди':'Под углом'):'Сверху'}
+const gallery=$('#gallery')
+all('figure button').forEach(b=>b.onclick=()=>{const pic=b.querySelector('img');gallery.querySelector('img').src=pic.src;gallery.querySelector('img').alt=pic.alt;gallery.showModal()})
+gallery.onclick=()=>gallery.close()
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const ob=new IntersectionObserver(items=>items.forEach(item=>{if(item.isIntersecting)item.target.classList.add('seen')}))
+ all('figure,.intro').forEach(i=>ob.observe(i))
+ addEventListener('scroll',()=>document.body.style.setProperty('--shift',Math.min(scrollY,900)*.08+'px'),{passive:true})
+}
+$('#copy').onclick=async()=>{
+ const field=$('#message');let ok=false
+ try{await navigator.clipboard.writeText(field.value);ok=true}catch{field.select();ok=document.execCommand('copy')}
+ $('#copy').textContent=ok?'Запрос скопирован ✓':'Скопируйте выделенный текст'
+}
+
+
+const board=$('#board')
+;['Заявка','Замер','Расчёт','Договор','Монтаж'].forEach((title,i)=>{
+ const col=el('div'),card=el('p');col.textContent=title
+ card.textContent=['Анна · Сайт\nКухня, 3 м\nПерезвонить','Павел · ВК\nШкаф, 2 м\nУточнить адрес','Мария · Чат\nГардеробная, 4 м²\nСогласовать фасад','Иван · WhatsApp\nПрихожая, 1,6 м\nПроверить чертёж','Юлия · Сайт\nКухня, 4 м\nНазначить дату'][i];col.append(card);board.append(col)
+})
+function add(text,ref,file){
+ const card=el('p');card.textContent=text+'\nЗадача · перезвонить'
+ for(const src of [ref,file?.size&&file.type.startsWith('image/')?URL.createObjectURL(file):null])if(src){const img=el('img');img.src=src;img.alt='Фото к заявке';img.style='height:auto;margin-top:8px';card.append(img)}
+ board.firstChild.insertBefore(card,board.querySelector('p'))
+ $('#crm').hidden=false;$('#status').textContent='Заявка добавлена в демо. В мастерскую ничего не отправлено.';board.scrollLeft=0;$('#crm').scrollIntoView()
+}
+function valid(i){i.setCustomValidity(/^[+\d ()-]+$/.test(i.value)&&/^[78]?\d{10}$/.test(i.value.replace(/\D/g,''))?'':'Введите номер из 10 цифр или 11 с 7 или 8');i.oninput=()=>i.setCustomValidity('');return i.reportValidity()}
+
+form.onsubmit=e=>{
+ e.preventDefault();const f=form.elements
+ if(!form.querySelector('details').open){form.querySelector('details').open=true;return}
+ if(!valid(f.phone))return
+ add((f.person.value.trim()||'Гость')+' · Сайт\n'+f.phone.value+'\n'+$('#message').value,sample())
+}
+const dlg=$('dialog'),reply=$('#reply'),qs=['Что хотите заказать?','Какие примерно размеры?','На какой бюджет рассчитываете?','Когда нужна мебель?','Когда удобен замер?','Как вас зовут?','Ваш телефон для связи?']
+let answers=[]
+function ask(){reply.type=answers.length===6?'tel':'text';$('#question').textContent=qs[answers.length];reply.value='';reply.setCustomValidity('');$('#talk button').textContent=answers.length===6?'Добавить в демо':'Далее →';reply.focus()}
+$('#chat').onclick=()=>{dlg.showModal();ask()};$('#close').onclick=()=>dlg.close()
+$('#talk').onsubmit=e=>{
+ e.preventDefault();if(!reply.value.trim()||answers.length===6&&!valid(reply))return
+ answers.push(reply.value.trim())
+ if(answers.length<7)return ask()
+ dlg.close();add(answers[5]+' · Чат\n'+answers[6]+'\n'+answers.slice(0,3).join(', ')+'\nСроки '+answers[3]+'\nЗамер '+answers[4]+'\n'+$('#message').value,sample());answers=[]
+}
+const chat=$('#chat'),controls=[...document.querySelectorAll('a,button:not(#chat),select,input,textarea,.upload,summary,canvas')]
+let pending=false
+function positionChat(){
+ if(pending)return
+ pending=true
+ requestAnimationFrame(()=>{
+  pending=false
+  const b=chat.getBoundingClientRect()
+  chat.classList.toggle('away',controls.some(c=>{
+   const r=c.getBoundingClientRect()
+   return r.right>b.left-5&&r.left<b.right&&r.bottom>b.top-5&&r.top<b.bottom+5
+  }))
+ })
+}
+addEventListener('scroll',positionChat,{passive:true})
+addEventListener('resize',positionChat)
+new ResizeObserver(positionChat).observe(document.body)
+positionChat()
+
