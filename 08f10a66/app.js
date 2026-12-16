@@ -5,7 +5,7 @@ let api,opened=false,dark=false,topView=pro
 const fmt=x=>(x/100).toFixed(2).replace('.',',')+' м'
 function model(){
  if(!api)return
- api.set({layout:shape.value,lengths:[A,B].slice(0,shape.value==='corner'?2:1).map(a=>a.value/100),talls:eco&&+A.value>=240?[{r:0,at:'e',kind:'oven'}]:[],hobOven:!eco||+A.value<240,facade:eco?{color:'#b48e66',finish:'wood'}:{color:pro?'#faf5ea':'#ddd6c9',finish:'film'},upper:{color:pro?'#faf5ea':'#e3ddd2',finish:'film'},handles:kind==='studio'?'bar':'profile',apron:eco?{kind:'stone',color:'#bfbab1'}:{kind:'oak',color:'#b48150'},top:eco?{kind:'stone',color:'#fffdf8'}:{kind:'oak',color:'#c89262'}})
+ api.set({layout:shape.value,lengths:[A,B].slice(0,shape.value==='corner'?2:1).map(a=>a.value/100),talls:eco&&+A.value>=240?[{r:0,at:'e',kind:'oven'}]:[],hobOven:!eco||+A.value<240,facade:eco?{color:'#b48e66',finish:'wood'}:{color:pro?'#faf5ea':'#ddd6c9',finish:'film'},upper:{color:pro?'#faf5ea':'#e3ddd2',finish:'film'},handles:'bar',apron:eco?{kind:'stone',color:'#bfbab1'}:{kind:'oak',color:'#b48150'},top:eco?{kind:'stone',color:'#fffdf8'}:{kind:'oak',color:'#c89262'}})
  api.view(topView?'top':eco?'front':'corner',true);api.appear(1);api.open(opened);api.night(dark)
 }
 function update(){
@@ -36,10 +36,11 @@ if(pro){
 }
 for(const i of [shape,A,B,form.elements.note])i.oninput=update
 update()
-const fail=()=>{$('#viewer').innerHTML='<p>3D недоступно на этом устройстве. Размеры можно указать выше.</p>'}
-new IntersectionObserver(async([e],o)=>{if(!e.isIntersecting)return;o.disconnect()
- try{const {mount}=await import('./kitchen3d.js');api=await mount($('canvas'),{extra:kitchenExtras,maxDpr:1.55,window:false,wheel:'off',onFail:fail});if(!api)return fail();model();window.dispatchEvent(new Event("modelready"));all('#viewer button').forEach(b=>b.disabled=false)}catch(err){console.error(err);fail()}
-},{rootMargin:'320px'}).observe($('#viewer'))
+const fail=()=>{filmFailed();$('#viewer').innerHTML='<p>3D недоступно на этом устройстве. Размеры можно указать выше.</p>'}
+let starting=false;async function initKitchen(){if(starting)return;starting=true
+ try{const {mount}=await import('./kitchen3d.js');api=await mount($('canvas'),{extra:kitchenExtras,maxDpr:1.55,window:false,fitPortrait:{h:.61,w:1.01},wheel:'off',onFail:fail});if(!api)return fail();model();window.dispatchEvent(new Event("modelready"));all('#viewer button').forEach(b=>b.disabled=false)}catch(err){console.error(err);fail()}
+}
+new IntersectionObserver(([e],o)=>{if(e.isIntersecting){o.disconnect();initKitchen()}},{rootMargin:'320px'}).observe($('#viewer'))
 if(pro)$('#top').textContent='Под углом'
 $('#lamp').onclick=e=>{api.night(dark=!dark);e.target.textContent=dark?'День':'Вечер'}
 $('#open').onclick=e=>{api.open(opened=!opened);e.target.textContent=opened?'Закрыть шкафы':'Открыть шкафы'}
@@ -109,7 +110,7 @@ positionChat()
 
 
 function kitchenExtras({T,cam,info}){
- if(pro)return {late(){const z=topView?1.12:1;if(cam.zoom!==z){cam.zoom=z;cam.updateProjectionMatrix()}}}
+ if(pro)return dressKitchen(T,cam,info)
  if(eco)return
  const lathe=p=>new T.LatheGeometry(p.map(([x,y])=>new T.Vector2(x,y)),24)
  const dish=lathe([[0,0],[.069,0],[.108,.018],[.107,.023],[.068,.006],[0,.006]])
@@ -289,4 +290,188 @@ if(eco){
  }
  new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible){preview();setTimeout(preview,750)}}).observe($('#request'))
  window.addEventListener('modelready',preview)
+}
+// Съёмка идёт в той же сцене, которую посетитель редактирует.
+const movie=$('#movie'),frame=$('#frame'),viewer=$('#viewer'),seek=$('#seekFilm'),play=$('#pauseFilm')
+let pot=null,broken=false,runId=0,position=0,last=0,paused=true,ready=false,shotIndex=-1,previousNight=false,previousOpen=false
+function dressKitchen(T,cam,info){
+ const enamel=new T.MeshStandardMaterial({color:0x0b36ce,roughness:.2,metalness:.28})
+ const knob=new T.MeshStandardMaterial({color:0x20232b,roughness:.28,metalness:.45})
+ const lip=new T.MeshStandardMaterial({color:0x99a3ae,roughness:.28,metalness:.8})
+ const lathe=coords=>new T.LatheGeometry(coords.map(([r,y])=>new T.Vector2(r,y)),56)
+ const body=lathe([[0,0],[.09,0],[.107,.003],[.114,.01],[.119,.025],[.12,.093],[.123,.096],[.12,.1],[0,.1]])
+ const lid=lathe([[0,.1],[.122,.1],[.123,.105],[.119,.109],[.106,.11],[.078,.124],[.043,.132],[0,.134]])
+ const handle=lathe([[0,.133],[.015,.133],[.014,.143],[.024,.15],[.024,.156],[.021,.158],[0,.158]])
+ const ring=new T.TorusGeometry(.121,.0019,8,56)
+ const ear=new T.TorusGeometry(.027,.006,10,28)
+ const strips=new T.BoxGeometry(1,1,1)
+ const groove=new T.MeshStandardMaterial({color:0xb8a991,roughness:.7})
+ const paint=new T.MeshStandardMaterial({color:0xfaf5ea,roughness:.35})
+ function trim(group){
+  const front=group.children[0]
+  if(!front?.geometry)return
+  front.geometry.computeBoundingBox()
+  const size=front.geometry.boundingBox.getSize(new T.Vector3())
+  const w=size.x,h=size.y,x=front.position.x
+  if(w<.18||h<.1)return
+  function bar(x,y,width,height,material,depth){
+   const b=put(group,strips,material);b.scale.set(width,height,depth);b.position.set(x,y,.0178+depth/2)
+  }
+  for(const a of [-1,1]){
+   bar(x+a*(w/2-.022),0,.004,h-.043,groove,.001)
+   bar(x,a*(h/2-.022),w-.044,.004,groove,.001)
+   bar(x+a*(w/2-.011),0,.02,h-.003,paint,.003)
+   bar(x,a*(h/2-.011),w-.041,.02,paint,.003)
+  }
+ }
+ const grain=new T.TextureLoader().load('./img/grain.webp',()=>api?.kick())
+ grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.colorSpace=T.SRGBColorSpace;grain.anisotropy=4
+ let loaded,modules=[],stripsLED=[],woods=[]
+ function put(g,geo,mat){const m=new T.Mesh(geo,mat);g.add(m);return m}
+ return {late(){
+  const z=topView&&!movie.open?1.12:1
+  if(cam.zoom!==z){cam.zoom=z;cam.updateProjectionMatrix()}
+  const {kit,items}=info()
+  if(!kit)return
+  if(loaded===kit){
+   for(const m of woods)m.map=grain
+   for(const strip of stripsLED)strip.visible=!movie.open||position>3.32
+   for(const {o,y,z,at,up} of modules){
+    const t=movie.open&&ready?clamp((position-at)/.86):1
+    const left=(1-t)**3
+    o.visible=t>0;o.scale.y=1-(1-clamp(t*2.35))**3
+    o.position.y=y+(up?.47:0)*left
+    o.position.z=z+(up?.16:.53)*left
+   }
+   return
+  }
+  const {doors,slides}=info()
+  for(const {piv} of doors)trim(piv.children[0])
+  for(const {g} of slides)trim(g)
+  stripsLED=[]
+  kit.traverse(o=>{
+   if(o.material?.map?.image?.src?.includes('oak.webp')){if(!woods.includes(o.material))woods.push(o.material);o.material.map=grain}
+   if(o.isMesh&&Math.abs(o.scale.y-.008)<.0001&&Math.abs(o.scale.z-.014)<.0001)stripsLED.push(o)
+  })
+  const base=items.filter(it=>!it.m&&it.o.position.y<1)
+  const wall=items.filter(it=>!it.m&&it.o.position.y>=1)
+  const group=(list,start,duration,up)=>list.map(({o},i)=>({o,y:o.position.y,z:o.position.z,at:start+duration*i/list.length,up}))
+  modules=[...group(base,-.37,1.58,false),...group(wall,1.58,1.2,true)]
+
+  loaded=kit;pot=null
+  for(const item of items){
+   if(!item.m)continue
+   const plate=item.o.children.find(n=>n.isMesh&&Math.abs(n.scale.y-.008)<.0001&&Math.abs(n.scale.z-.5)<.0001)
+   if(!plate)continue
+   pot=new T.Group();pot.position.copy(plate.position);pot.position.y+=.005;pot.position.x+=plate.scale.x*.232;pot.position.z+=.12
+   item.o.add(pot);put(pot,body,enamel);put(pot,lid,enamel);put(pot,handle,knob)
+   const rim=put(pot,ring,lip);rim.rotation.x=Math.PI/2;rim.position.y=.1
+   for(const side of [-1,1]){const e=put(pot,ear,enamel);e.rotation.x=Math.PI/2;e.position.set(.13*side,.082,0);e.scale.y=1.38}
+   pot.updateWorldMatrix(true,false)
+   break
+  }
+ }}
+}
+function filmFailed(){
+ broken=true;cancelAnimationFrame(runId)
+ if(movie.open)movie.close()
+ for(const b of all('.watch')){b.disabled=true;b.textContent='Для просмотра нужен WebGL'}
+}
+const clamp=v=>Math.max(0,Math.min(v,1))
+function filmFrame(t){
+ const phase=t<3.8?0:t<6.45?1:2
+ const turn=shape.value==='corner',slim=viewer.offsetWidth<viewer.offsetHeight
+ const series=['Сборка кухни','На уровне столешницы','Вечерний свет']
+ let start,end,f
+ if(phase===0){
+  start={az:turn?.18:-.26,el:1.26,zm:.96,fov:32}
+  end={az:turn?.75:.27,el:.29,zm:.9,fov:36}
+  f=t/4.15
+ }else if(phase===1){
+  const pt=pot?pot.getWorldPosition(pot.position.clone()).toArray():api.anchor('top')
+  pt[1]=.992
+  const side=pot&&turn&&pt[0]<.5
+  const az=side?Math.PI/2:0
+  start={target:pt,d:slim?1.38:1.16,fov:28,el:.39,az:az+(side?-.64:.68)}
+  end={target:pt,d:slim?1.04:.88,fov:29,el:.16,az:az+(side?-.12:.12)}
+  f=(t-3.8)/2.65
+ }else{
+  start={az:turn?.78:-.28,el:.19,zm:.82,fov:34}
+  end={az:turn?.56:-.03,el:.115,zm:1,fov:34}
+  f=(t-6.45)/3.55
+ }
+ api.appear(clamp((t-1.11)/1.67))
+ if(phase!==1){
+  for(const cam of [start,end]){
+   if(+A.value<230&&phase===2){
+    cam.az=turn?.62:-.08
+    cam.sx=turn?.04:0
+    cam.zm*=.9
+   }
+   cam.sy=slim?-.065:-.04
+   cam.zm*=slim?(+A.value>300?1.18:1.04):1.06
+  }
+  if(phase===2&&slim)start.zm*=1.08
+ }
+ if(phase!==shotIndex){api.shot(start,0);shotIndex=phase;api.night(phase===2);movie.classList.toggle('evening',phase===2);$('#caption').textContent=phase===1&&!pot?'Рабочая зона':series[phase]}
+ api.blend(start,end,clamp(f),phase!==1)
+ seek.value=t;$('#timeFilm').value='0:'+String(Math.floor(t)).padStart(2,'0')
+}
+function tick(now){
+ if(!movie.open||paused)return
+ position=Math.min(10,position+Math.min(.1,(now-last)/1000))
+ last=now;filmFrame(position)
+ if(position>=10){setPaused(true);$('#caption').textContent='Кухня собрана';return}
+ runId=requestAnimationFrame(tick)
+}
+function setPaused(value){
+ paused=value;cancelAnimationFrame(runId);play.textContent=position>=10?'↻':paused?'▶':'Ⅱ'
+ play.setAttribute('aria-label',position>=10?'Повторить':paused?'Продолжить':'Пауза')
+ if(!paused){last=performance.now();runId=requestAnimationFrame(tick)}
+}
+function project(){
+ if(!movie.open||!api||ready)return
+ position=0;ready=true;play.disabled=seek.disabled=false;api.resize();api.open(false);api.night(false)
+ position=0;shotIndex=-1;filmFrame(0);setPaused(false)
+}
+function showFilm(){
+ if(broken||movie.open)return;movie.classList.remove('evening')
+ previousNight=dark;previousOpen=opened
+ ready=false;play.disabled=seek.disabled=true
+ $('#caption').textContent='Готовим модель'
+ $('#meter').textContent='3D  /  '+$('#dims').textContent
+ viewer.inert=false;frame.append(viewer);movie.showModal()
+ if(api)project();else initKitchen()
+}
+window.addEventListener('modelready',project)
+all('.watch').forEach(button=>button.onclick=showFilm)
+play.onclick=()=>{if(position>=10){position=0;shotIndex=-1}setPaused(!paused)}
+seek.oninput=()=>{position=+seek.value;filmFrame(position);setPaused(true)}
+$('#dismiss').onclick=()=>movie.close('cancel')
+$('#finishFilm').onclick=()=>movie.close('edit')
+movie.onclose=()=>{
+ cancelAnimationFrame(runId);paused=true;ready=false
+ $('#model').append(viewer)
+ const edit=movie.returnValue==='edit'
+ movie.returnValue=''
+ if(edit){$('#solidMode').click();$('.instrument').scrollIntoView({block:'center'})}
+ else viewer.inert=!$('#model').classList.contains('solid')
+ if(api&&!broken){
+  api.shot(null,.12);api.appear(1);api.open(previousOpen);api.night(previousNight);api.resize()
+ }
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&movie.open&&ready)setPaused(true)})
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const slider=$('#reveal')
+ let touched=false
+ for(const event of ['pointerdown','keydown','input'])slider.addEventListener(event,()=>touched=true,{once:true})
+ const began=performance.now()
+ function reveal(now){
+  if(touched||movie.open)return
+  const p=clamp((now-began)/1650)
+  slider.value=Math.round(38+47*Math.pow(1-p,3))
+  lead.style.setProperty('--pos',slider.value+'%')
+  if(p<1)requestAnimationFrame(reveal)
+ }
+ requestAnimationFrame(reveal)
 }
