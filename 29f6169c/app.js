@@ -5,8 +5,8 @@ const press=(b,v)=>b.setAttribute('aria-pressed',String(v)),active=b=>b.getAttri
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 function refresh(){
  all('[data-unit]').forEach(x=>$('#'+x.id+'Out').value=x.value+' '+x.dataset.unit)
- const text=summary();if(typeof drawResult==='function')drawResult()
- $('#summary').textContent=text
+ const text=summary()+extras();if(typeof drawResult==='function')drawResult()
+ $('#summary').textContent=(active(finish)?sets[plan][0]:'Фасады на выбор')+' · '+(active(wood)?'Дуб Вотан':'Столешница на выбор')
  const receipt=$('.receipt')
  if($('.layout')||$('.entry')){
   receipt.replaceChildren(...selected().map(t=>{const tag=el('span');tag.textContent='✓ '+t;return tag}))
@@ -14,7 +14,7 @@ function refresh(){
  else if($('.wall'))receipt.textContent=$('#width').value+' см'
  else if($('.kitchen'))receipt.textContent='Планировка 0'+(plan+1)
  $('#message').value='Здравствуйте! '+text+'\n'+form.elements.note.value
- $('#copy').innerHTML='1. Скопировать запрос <span>↗</span>'
+ $('#copy').innerHTML='Скопировать текст <span>↗</span>'
 }
 for(const b of all('[data-opt]'))b.onclick=()=>{press(b,!active(b));b.querySelector('i').textContent=active(b)?'✓':'＋';refresh()}
 for(const x of all('[data-unit],textarea[name=note]'))x.oninput=refresh
@@ -105,7 +105,7 @@ $('.kitchen .action').onclick=e=>{e.preventDefault();$('#build').click()}
 
 function summary(){
  const s=sets[plan]
- $('#description').textContent='Фасады МДФ «'+s[0]+'», корпус «'+(plan?'Базальт':'Дуб Вотан')+'», столешница «Дуб Вотан». Глубина 600 мм.'
+ $('#detail').src='img/'+(plan?3:1)+'.webp';$('#description').textContent='Фасады МДФ «'+s[0]+'», корпус «'+(plan?'Базальт':'Дуб Вотан')+'», столешница «Дуб Вотан». Глубина 600 мм.'
  return 'Руслан, прошу рассчитать угловую кухню '+range('left')+' × '+range('right')+' мм. Ориентир по планировке '+s[3]+' × '+s[4]+' мм. '+(active(finish)?'Фасады «'+s[0]+'». ':'Фасады подберём. ')+(active(wood)?'Столешница «Дуб Вотан».':'Столешницу подберём.')
 }
 refresh()
@@ -125,10 +125,10 @@ function valid(i){i.setCustomValidity(/^[+\d ()-]+$/.test(i.value)&&/^[78]?\d{10
 form.onsubmit=e=>{
  e.preventDefault();const f=form.elements
  if(!form.querySelector('details').open){form.querySelector('details').open=true;return}
- if(!valid(f.phone))return
+ if(!valid(f.phone))return;compose.close()
  add((f.person.value.trim()||'Гость')+' · Сайт\n'+f.phone.value+'\n'+$('#message').value,sample())
 }
-const dlg=$('dialog'),reply=$('#reply'),qs=['Что хотите заказать?','Какие примерно размеры?','На какой бюджет рассчитываете?','Когда нужна мебель?','Когда удобен замер?','Как вас зовут?','Ваш телефон для связи?']
+const dlg=$('#helper'),reply=$('#reply'),qs=['Что хотите заказать?','Какие примерно размеры?','На какой бюджет рассчитываете?','Когда нужна мебель?','Когда удобен замер?','Как вас зовут?','Ваш телефон для связи?']
 let answers=[]
 function ask(){reply.type=answers.length===6?'tel':'text';$('#question').textContent=qs[answers.length];reply.value='';reply.setCustomValidity('');$('#talk button').textContent=answers.length===6?'Добавить в демо':'Далее →';reply.focus()}
 $('#chat').onclick=()=>{dlg.showModal();ask()};$('#close').onclick=()=>dlg.close()
@@ -159,8 +159,52 @@ positionChat()
 
 
 
-const proceed=$('.proceed'),label=proceed.innerHTML
-proceed.onclick=()=>{
- form.hidden=!form.hidden;proceed.setAttribute('aria-expanded',String(!form.hidden));proceed.innerHTML=form.hidden?label:'Свернуть ↑'
- if(!form.hidden)proceed.scrollIntoView({block:'start'})
+const compose=$('#compose'),proceed=$('.proceed')
+proceed.onclick=()=>{compose.showModal();compose.scrollTop=0;proceed.setAttribute('aria-expanded','true')}
+$('.dismiss').onclick=()=>compose.close()
+compose.onclose=()=>proceed.setAttribute('aria-expanded','false')
+
+
+
+function extras(){return ''}
+const lens=$('#lens'),frame=$('.loupe')
+function magnify(x,y){
+ const w=frame.clientWidth,h=frame.clientHeight,r=lens.offsetWidth/2
+ lens.style.left=Math.max(r,Math.min(w-r,x*w))+'px';lens.style.top=Math.max(r,Math.min(h-r,y*h))+'px'
+ lens.style.backgroundImage='url("'+$('#detail').src+'")';lens.style.backgroundSize=w*2.15+'px '+h*2.15+'px'
+ lens.style.backgroundPosition=(r-w*x*2.15)+'px '+(r-h*y*2.15)+'px'
 }
+function examine(){
+ all('[data-zoom]').forEach((b,k)=>press(b,plan===k))
+ $('#material').textContent='МДФ «'+sets[plan][0]+'» · Столешница «Дуб Вотан»'
+ magnify(.5,.57)
+}
+all('[data-plan]').forEach(b=>b.addEventListener('click',examine))
+all('[data-zoom]').forEach((b,k)=>b.onclick=()=>all('[data-plan]')[k].click())
+frame.onpointermove=e=>{const r=frame.getBoundingClientRect();magnify((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)}
+$('#lensPos').oninput=e=>magnify(e.target.value/100,.58)
+new ResizeObserver(examine).observe(frame)
+examine()
+
+const tour=el('button');tour.id='orbit';tour.textContent='Кинообзор · 9 сек'
+$('#build').after(tour)
+const watch=el('button');watch.className='watch';watch.textContent='▷  Облететь кухню в 3D'
+$('.kitchen .action').after(watch)
+watch.onclick=()=>{$('.model').scrollIntoView({block:'center'});tour.click()}
+let film=[],running=false
+function pauseFilm(){
+ film.forEach(clearTimeout);film=[];tour.textContent='Кинообзор · 9 сек'
+ if(running){running=false;api.shot(null,.55);api.night(light);api.open(opened)}
+}
+tour.onclick=async()=>{
+ if(running)return pauseFilm()
+ await mount();if(!api){tour.textContent='3D недоступно';return}
+ clearTimeout(window.returnShot)
+ $('.model').scrollIntoView({block:'center'})
+ running=true;tour.textContent='Остановить обзор'
+ const shot=(az,el,zm,t)=>api.shot({az,el,zm},reduced?0:t)
+ shot(.24,.25,.86,0);shot(.88,.16,1.08,2.7)
+ film.push(setTimeout(()=>{api.open(true);shot(1.16,.5,1.07,2.5)},2700),setTimeout(()=>{api.open(false);api.night(true);shot(.52,.12,.97,3.2)},5400),setTimeout(pauseFilm,9000))
+}
+document.addEventListener('pointerdown',e=>{if(running&&e.target!==tour)pauseFilm()})
+document.addEventListener('keydown',e=>{if(running&&e.target!==tour)pauseFilm()})

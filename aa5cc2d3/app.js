@@ -5,8 +5,8 @@ const press=(b,v)=>b.setAttribute('aria-pressed',String(v)),active=b=>b.getAttri
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 function refresh(){
  all('[data-unit]').forEach(x=>$('#'+x.id+'Out').value=x.value+' '+x.dataset.unit)
- const text=summary();if(typeof drawResult==='function')drawResult()
- $('#summary').textContent=text
+ const text=summary()+extras();if(typeof drawResult==='function')drawResult()
+ $('#summary').textContent=$('#tape').dataset.used?'Ниша '+range('nw')+' × '+range('nh')+' см':'Размеры уточним при встрече.'
  const receipt=$('.receipt')
  if($('.layout')||$('.entry')){
   receipt.replaceChildren(...selected().map(t=>{const tag=el('span');tag.textContent='✓ '+t;return tag}))
@@ -14,7 +14,7 @@ function refresh(){
  else if($('.wall'))receipt.textContent=$('#width').value+' см'
  else if($('.kitchen'))receipt.textContent='Планировка 0'+(plan+1)
  $('#message').value='Здравствуйте! '+text+'\n'+form.elements.note.value
- $('#copy').innerHTML='1. Скопировать запрос <span>↗</span>'
+ $('#copy').innerHTML='Скопировать текст <span>↗</span>'
 }
 for(const b of all('[data-opt]'))b.onclick=()=>{press(b,!active(b));b.querySelector('i').textContent=active(b)?'✓':'＋';refresh()}
 for(const x of all('[data-unit],textarea[name=note]'))x.oninput=refresh
@@ -53,7 +53,7 @@ buttons.forEach((b,i)=>{
 })
 function drawResult(){
  all('#belongings button').forEach((b,i)=>{press(b,active(buttons[i]));b.querySelector('i').textContent=active(buttons[i])?'✓':'＋'})
- $('#result').innerHTML='<div class="person"><div class="portrait"></div><p>Александр<br><a href="tel:+79227769605">+7 922 776-96-05</a></p></div>'
+ $('#result').innerHTML='<img class="stampPhoto" src="img/'+(buttons.slice(3).some(active)?'dressing':'hall')+'.webp" alt="Визуализация хранения"><div class="person"><div class="portrait"></div><p>Александр<br><a href="tel:+79227769605">+7 922 776-96-05</a></p></div>'
 }
 function summary(){
  const sections=selected()
@@ -88,10 +88,10 @@ function valid(i){i.setCustomValidity(/^[+\d ()-]+$/.test(i.value)&&/^[78]?\d{10
 form.onsubmit=e=>{
  e.preventDefault();const f=form.elements
  if(!form.querySelector('details').open){form.querySelector('details').open=true;return}
- if(!valid(f.phone))return
+ if(!valid(f.phone))return;compose.close()
  add((f.person.value.trim()||'Гость')+' · Сайт\n'+f.phone.value+'\n'+$('#message').value,sample())
 }
-const dlg=$('dialog'),reply=$('#reply'),qs=['Что хотите заказать?','Какие примерно размеры?','На какой бюджет рассчитываете?','Когда нужна мебель?','Когда удобен замер?','Как вас зовут?','Ваш телефон для связи?']
+const dlg=$('#helper'),reply=$('#reply'),qs=['Что хотите заказать?','Какие примерно размеры?','На какой бюджет рассчитываете?','Когда нужна мебель?','Когда удобен замер?','Как вас зовут?','Ваш телефон для связи?']
 let answers=[]
 function ask(){reply.type=answers.length===6?'tel':'text';$('#question').textContent=qs[answers.length];reply.value='';reply.setCustomValidity('');$('#talk button').textContent=answers.length===6?'Добавить в демо':'Далее →';reply.focus()}
 $('#chat').onclick=()=>{dlg.showModal();ask()};$('#close').onclick=()=>dlg.close()
@@ -122,8 +122,44 @@ positionChat()
 
 
 
-const proceed=$('.proceed'),label=proceed.innerHTML
-proceed.onclick=()=>{
- form.hidden=!form.hidden;proceed.setAttribute('aria-expanded',String(!form.hidden));proceed.innerHTML=form.hidden?label:'Свернуть ↑'
- if(!form.hidden)proceed.scrollIntoView({block:'start'})
+const compose=$('#compose'),proceed=$('.proceed')
+proceed.onclick=()=>{compose.showModal();compose.scrollTop=0;proceed.setAttribute('aria-expanded','true')}
+$('.dismiss').onclick=()=>compose.close()
+compose.onclose=()=>proceed.setAttribute('aria-expanded','false')
+
+
+
+function extras(){return ($('.slots [aria-pressed=true]')?' Для замера мне удобно '+$('.slots [aria-pressed=true]').textContent.toLowerCase()+'.':'')+nicheText()}
+function nicheText(){return $('#tape').dataset.used?' Ниша примерно '+range('nw')+' × '+range('nh')+' см.':''}
+function measure(used){
+ $('#tape').dataset.used=used?'1':''
+ const w=range('nw'),h=range('nh'),style=$('.ruler').style
+ style.width=(30+(w-60)/360*54)+'%';style.height=(32+(h-150)/200*48)+'%'
+ $('#wo').value=$('#horizontal').textContent=w+' см';$('#ho').value=$('#vertical').textContent=h+' см'
+ $('#clearTape').textContent=used?'Оставить замер мастеру ↺':'Размеры для примера'
+ refresh()
+}
+;['nw','nh'].forEach((id,i)=>{
+ const b=$(i?'#vertical':'#horizontal'),input=$('#'+id);let start,v
+ input.oninput=()=>measure(true)
+ b.onpointerdown=e=>{start=i?e.clientY:e.clientX;v=+input.value;b.setPointerCapture(e.pointerId)}
+ b.onpointermove=e=>{if(!b.hasPointerCapture(e.pointerId))return
+ input.value=Math.round(v+(i?(start-e.clientY)*200/($('.niche').clientHeight*.48):(e.clientX-start)*360/($('.niche').clientWidth*.54)));measure(true)}
+ b.onclick=()=>input.focus()
+})
+$('#clearTape').onclick=()=>{$('#nw').value=180;$('#nh').value=260;measure(false)}
+measure(false)
+
+const hint=el('div');hint.className='shelfFocus';$('.packingView').append(hint)
+all('#belongings button').forEach((b,i)=>b.addEventListener('click',()=>{
+ const pos=[[39,69],[44,46],[42,16],[22,40],[70,55],[72,21]][i]
+ hint.style.left=pos[0]+'%';hint.style.top=pos[1]+'%';hint.textContent=belongings[i];hint.hidden=!active(buttons[i])
+}))
+hint.hidden=true
+
+const slot=el('div');slot.className='slots';slot.textContent='Когда удобно встретиться?';$('#summary').after(slot)
+for(const name of ['Утром','Днём','Вечером']){
+ const btn=el('button');btn.textContent=name;btn.className='choice'
+ btn.onclick=()=>{const was=active(btn);all('.slots button').forEach(b=>press(b,!was&&btn===b));refresh()}
+ slot.append(btn)
 }

@@ -5,8 +5,8 @@ const press=(b,v)=>b.setAttribute('aria-pressed',String(v)),active=b=>b.getAttri
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 function refresh(){
  all('[data-unit]').forEach(x=>$('#'+x.id+'Out').value=x.value+' '+x.dataset.unit)
- const text=summary();if(typeof drawResult==='function')drawResult()
- $('#summary').textContent=text
+ const text=summary()+extras();if(typeof drawResult==='function')drawResult()
+ $('#summary').textContent=$('#calc').textContent+' · '+(active($('#lit'))?'Яркость '+bright.value+'%':'Без подсветки')+'\n'+$('#space').textContent
  const receipt=$('.receipt')
  if($('.layout')||$('.entry')){
   receipt.replaceChildren(...selected().map(t=>{const tag=el('span');tag.textContent='✓ '+t;return tag}))
@@ -14,7 +14,7 @@ function refresh(){
  else if($('.wall'))receipt.textContent=$('#width').value+' см'
  else if($('.kitchen'))receipt.textContent='Планировка 0'+(plan+1)
  $('#message').value='Здравствуйте! '+text+'\n'+form.elements.note.value
- $('#copy').innerHTML='1. Скопировать запрос <span>↗</span>'
+ $('#copy').innerHTML='Скопировать текст <span>↗</span>'
 }
 for(const b of all('[data-opt]'))b.onclick=()=>{press(b,!active(b));b.querySelector('i').textContent=active(b)?'✓':'＋';refresh()}
 for(const x of all('[data-unit],textarea[name=note]'))x.oninput=refresh
@@ -75,10 +75,10 @@ function valid(i){i.setCustomValidity(/^[+\d ()-]+$/.test(i.value)&&/^[78]?\d{10
 form.onsubmit=e=>{
  e.preventDefault();const f=form.elements
  if(!form.querySelector('details').open){form.querySelector('details').open=true;return}
- if(!valid(f.phone))return
+ if(!valid(f.phone))return;compose.close()
  add((f.person.value.trim()||'Гость')+' · Сайт\n'+f.phone.value+'\n'+$('#message').value,sample())
 }
-const dlg=$('dialog'),reply=$('#reply'),qs=['Что хотите заказать?','Какие примерно размеры?','На какой бюджет рассчитываете?','Когда нужна мебель?','Когда удобен замер?','Как вас зовут?','Ваш телефон для связи?']
+const dlg=$('#helper'),reply=$('#reply'),qs=['Что хотите заказать?','Какие примерно размеры?','На какой бюджет рассчитываете?','Когда нужна мебель?','Когда удобен замер?','Как вас зовут?','Ваш телефон для связи?']
 let answers=[]
 function ask(){reply.type=answers.length===6?'tel':'text';$('#question').textContent=qs[answers.length];reply.value='';reply.setCustomValidity('');$('#talk button').textContent=answers.length===6?'Добавить в демо':'Далее →';reply.focus()}
 $('#chat').onclick=()=>{dlg.showModal();ask()};$('#close').onclick=()=>dlg.close()
@@ -109,8 +109,44 @@ positionChat()
 
 
 
-const proceed=$('.proceed'),label=proceed.innerHTML
-proceed.onclick=()=>{
- form.hidden=!form.hidden;proceed.setAttribute('aria-expanded',String(!form.hidden));proceed.innerHTML=form.hidden?label:'Свернуть ↑'
- if(!form.hidden)proceed.scrollIntoView({block:'start'})
+const compose=$('#compose'),proceed=$('.proceed')
+proceed.onclick=()=>{compose.showModal();compose.scrollTop=0;proceed.setAttribute('aria-expanded','true')}
+$('.dismiss').onclick=()=>compose.close()
+compose.onclose=()=>proceed.setAttribute('aria-expanded','false')
+
+
+
+function extras(){return ''}
+const mock=$('#mock'),drag=$('#drag'),back=$('#back'),file=$('#local')
+let url='',x=.5,y=.43
+function moveTV(){
+ const w=drag.offsetWidth/(2*mock.clientWidth),h=drag.offsetHeight/(2*mock.clientHeight)
+ drag.style.left=100*Math.max(w,Math.min(1-w,x))+'%'
+ drag.style.top=100*Math.max(h,Math.min(1-h,y))+'%'
 }
+new ResizeObserver(moveTV).observe(mock)
+new ResizeObserver(moveTV).observe(drag)
+drag.onpointerdown=e=>drag.setPointerCapture(e.pointerId)
+drag.onpointermove=e=>{if(!drag.hasPointerCapture(e.pointerId))return
+ const r=mock.getBoundingClientRect();x=(e.clientX-r.left)/r.width;y=(e.clientY-r.top)/r.height;moveTV()}
+drag.onkeydown=e=>{if(!e.key.startsWith('Arrow'))return;e.preventDefault();x+=e.key==='ArrowLeft'?-.02:e.key==='ArrowRight'?.02:0;y+=e.key==='ArrowUp'?-.02:e.key==='ArrowDown'?.02:0;moveTV()}
+$('#upload').onclick=()=>file.click()
+file.onchange=async()=>{if(!file.files[0])return
+ const src=URL.createObjectURL(file.files[0]),test=new Image();test.src=src
+ try{await test.decode()}catch{URL.revokeObjectURL(src);$('#privacy').textContent='Попробуйте фото JPEG или PNG.';return}
+ if(url)URL.revokeObjectURL(url);url=src;back.src=url;mock.classList.add('mine');$('#privacy').textContent='Фото в этой вкладке. В запрос попадут только параметры.';mock.scrollIntoView({block:'center'})}
+$('#resetPic').onclick=()=>{if(url)URL.revokeObjectURL(url);url='';file.value='';back.src='img/tv.webp';mock.classList.remove('mine');x=.5;y=.43;moveTV()}
+function syncTV(){$('#wallSize').value=range('width');$('#wallCm').value=range('width')+' см';all('#remotes button').forEach(b=>press(b,+b.value===diagonal))}
+$('#wallSize').oninput=e=>{$('#width').value=e.target.value;refresh();syncTV()}
+$('#width').addEventListener('input',syncTV)
+all('[data-size]').forEach(b=>{const btn=el('button');btn.className='choice';btn.value=b.dataset.size;btn.textContent=b.textContent;btn.onclick=()=>b.click();b.addEventListener('click',syncTV);$('#remotes').append(btn)})
+syncTV()
+
+function copyPreview(){
+ const panel=$('.tvResult')
+ if(!url){panel.removeAttribute('style');panel.querySelector('img').removeAttribute('style');return}
+ panel.style.cssText='position:relative;background-image:url("'+url+'");background-size:100% 100%;aspect-ratio:'+back.naturalWidth+'/'+back.naturalHeight
+ panel.querySelector('img').style.cssText='position:absolute;width:var(--screen);transform:translate(-50%,-50%);left:'+drag.style.left+';top:'+drag.style.top
+}
+new MutationObserver(copyPreview).observe(drag,{attributes:true,attributeFilter:['style']})
+back.addEventListener('load',copyPreview)

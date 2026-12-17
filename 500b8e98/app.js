@@ -5,8 +5,8 @@ const press=(b,v)=>b.setAttribute('aria-pressed',String(v)),active=b=>b.getAttri
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 function refresh(){
  all('[data-unit]').forEach(x=>$('#'+x.id+'Out').value=x.value+' '+x.dataset.unit)
- const text=summary();if(typeof drawResult==='function')drawResult()
- $('#summary').textContent=text
+ const text=summary()+extras();if(typeof drawResult==='function')drawResult()
+ $('#summary').textContent=picked.size?'Выбрано зон: '+picked.size+' из 4':'Отметьте нужные зоны прямо на макете или обсудите планировку с дизайнером.'
  const receipt=$('.receipt')
  if($('.entry')){
   receipt.replaceChildren(...selected().map(t=>{const tag=el('span');tag.textContent='✓ '+t;return tag}))
@@ -14,7 +14,7 @@ function refresh(){
  else if($('.wall'))receipt.textContent=$('#width').value+' см'
  else if($('.kitchen'))receipt.textContent='Планировка 0'+(plan+1)
  $('#message').value='Здравствуйте! '+text+'\n'+form.elements.note.value
- $('#copy').innerHTML='1. Скопировать запрос <span>↗</span>'
+ $('#copy').innerHTML='Скопировать текст <span>↗</span>'
 }
 for(const b of all('[data-opt]'))b.onclick=()=>{press(b,!active(b));b.querySelector('i').textContent=active(b)?'✓':'＋';refresh()}
 for(const x of all('[data-unit],textarea[name=note]'))x.oninput=refresh
@@ -72,8 +72,11 @@ function summary(){
  return 'Хочу проект гостиной. '+(set.length?'Мои зоны: '+set.join(', ')+'.':'Помогите подобрать планировку.')
 }
 function drawResult(){
- $('#result').innerHTML='<div class="scheme">'+zones.map((z,i)=>'<span class="'+(picked.has(i)?'on':'')+'">'+z+'</span>').join('')+'</div>'
+ $('#result').innerHTML='<div class="diorama"><img src="'+all('.mini img')[period].src+'" alt="Визуализация комнаты">'+zones.map((z,i)=>'<button aria-label="'+z+'" aria-pressed="'+picked.has(i)+'">'+(picked.has(i)?'✓':'＋')+'</button>').join('')+'</div>'
+ all('.diorama button').forEach((b,i)=>b.onclick=()=>{chooseZone(i);all('.diorama button')[i].focus({preventScroll:true})})
+ $('#include').textContent=picked.has(+$('#tour').dataset.focus||0)?'✓ Убрать из проекта':'Добавить в проект ＋'
 }
+
 changeTime(0)
 
 refresh()
@@ -93,10 +96,10 @@ function valid(i){i.setCustomValidity(/^[+\d ()-]+$/.test(i.value)&&/^[78]?\d{10
 form.onsubmit=e=>{
  e.preventDefault();const f=form.elements
  if(!form.querySelector('details').open){form.querySelector('details').open=true;return}
- if(!valid(f.phone))return
+ if(!valid(f.phone))return;compose.close()
  add((f.person.value.trim()||'Гость')+' · Сайт\n'+f.phone.value+'\n'+$('#message').value,sample())
 }
-const dlg=$('dialog'),reply=$('#reply'),qs=['Что хотите заказать?','Какие примерно размеры?','На какой бюджет рассчитываете?','Когда нужна мебель?','Когда удобен замер?','Как вас зовут?','Ваш телефон для связи?']
+const dlg=$('#helper'),reply=$('#reply'),qs=['Что хотите заказать?','Какие примерно размеры?','На какой бюджет рассчитываете?','Когда нужна мебель?','Когда удобен замер?','Как вас зовут?','Ваш телефон для связи?']
 let answers=[]
 function ask(){reply.type=answers.length===6?'tel':'text';$('#question').textContent=qs[answers.length];reply.value='';reply.setCustomValidity('');$('#talk button').textContent=answers.length===6?'Добавить в демо':'Далее →';reply.focus()}
 $('#chat').onclick=()=>{dlg.showModal();ask()};$('#close').onclick=()=>dlg.close()
@@ -127,8 +130,40 @@ positionChat()
 
 
 
-const proceed=$('.proceed'),label=proceed.innerHTML
-proceed.onclick=()=>{
- form.hidden=!form.hidden;proceed.setAttribute('aria-expanded',String(!form.hidden));proceed.innerHTML=form.hidden?label:'Свернуть ↑'
- if(!form.hidden)proceed.scrollIntoView({block:'start'})
+const compose=$('#compose'),proceed=$('.proceed')
+proceed.onclick=()=>{compose.showModal();compose.scrollTop=0;proceed.setAttribute('aria-expanded','true')}
+$('.dismiss').onclick=()=>compose.close()
+compose.onclose=()=>proceed.setAttribute('aria-expanded','false')
+
+
+
+function extras(){return ''}
+const pan=$('.pan'),points=all('.pan button')
+function look(i){
+ $('#tour').dataset.focus=i
+ points.forEach((b,k)=>press(b,i===k))
+ $('.pan img').style.transformOrigin=['14% 64%','49% 42%','81% 61%'][i]
+ $('#caption').textContent=['Утро у окна. Столик продолжает линию шкафа, а под столешницей осталось место для пуфа.','В центре разместили высокий шкаф. Длинные ручки идут вдоль стыков фасадов.','Справа оставили нишу под экран и открытые полки для техники. В тумбе можно спрятать мелочи.'][i]
+ refresh()
 }
+points.forEach((b,i)=>b.onclick=()=>look(i))
+$('#include').onclick=()=>chooseZone(+$('#tour').dataset.focus)
+look(0)
+
+const playDay=el('button')
+playDay.textContent='▶  Весь день за 8 секунд';playDay.className='playDay';$('.timeBar').after(playDay)
+let show=0
+function stopDay(){clearInterval(show);show=0;playDay.textContent='▶  Весь день за 8 секунд'}
+playDay.onclick=()=>{
+ if(show)return stopDay()
+ changeTime(0);playDay.textContent='Ⅱ  Остановить'
+ show=setInterval(()=>{if(period===3)return stopDay();changeTime(period+1)},2000)
+}
+document.addEventListener('pointerdown',e=>{if(e.target!==playDay)stopDay()})
+document.addEventListener('keydown',e=>{if(e.target!==playDay)stopDay()})
+
+const list=el('div');list.className='zoneList';$('#summary').before(list)
+zones.forEach((name,i)=>{const b=el('button');b.onclick=()=>chooseZone(i);list.append(b)})
+function syncZones(){all('.zoneList button').forEach((b,i)=>{press(b,picked.has(i));b.textContent=(picked.has(i)?'✓  ':'＋  ')+zones[i]})}
+syncZones()
+new MutationObserver(syncZones).observe($('#result'),{childList:true})
