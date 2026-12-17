@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Все за стол! • Bes Mas, Якутск</title>
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#0622a2">
+<meta property="og:title" content="Все за стол! • Столярная мастерская Bes Mas">
+<meta property="og:description" content="Сколько человек сядет за стол и хватит ли места за спинкой? Соберите обеденную группу для своей кухни. Концепт сайта.">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/364d5dca/img/og.jpg">
+<link rel="icon" href="img/mark.webp"><link rel="preload" href="img/golos.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="site.css">
+</head>
+<body id="top">
+<aside>Концепт сайта<span> для Bes Mas</span> · Подготовил Максим <a href="tel:+79048221677">+7 904 822-16-77</a></aside>
+<main>
+<section class="cover">
+<picture><source media="(max-aspect-ratio: 1/1)" srcset="img/portrait.webp"><img src="img/cover.webp" alt="Визуализация овального соснового стола и двух красных стульев" fetchpriority="high"></picture>
+<header>
+ <a class="brand" href="#top" aria-label="Bes Mas, наверх"><img src="img/logo.webp" alt="Bes Mas"></a>
+ <nav><a href="#table">Собрать стол</a><a href="#space">Проверить проход</a><a href="#works">Работы</a></nav>
+ <a class="link" href="#contact">Контакты <span>↘</span></a>
+</header>
+<div class="type">
+ <div class="city"><span></span> Якутск · С 2018 года</div>
+ <h1>Все за<br>стол!</h1>
+ <p>Столы и стулья из сосны<br>по вашим размерам</p>
+</div>
+<div class="first">
+ <p>Сколько вас за столом?</p>
+ <div class="howmany"><a href="#table" data-guests="4">4</a><a href="#table" data-guests="6">6</a><a href="#table" data-guests="8">8</a></div>
+</div>
+<small class="credit">Визуализация</small>
+</section>
+<section id="table" aria-label="Сборка комплекта">
+ <div class="studio">
+  <div class="chooser">
+   <div class="number"><span id="party">На шестерых</span><a href="#space" title="Перейти к плану кухни">К плану ↓</a></div>
+   <div class="scene">
+    <canvas id="model" aria-label="Обеденная группа в 3D"></canvas>
+    <canvas id="sketch" hidden aria-label="Сервировка в плане"></canvas>
+    <div id="pager" hidden>
+      <button id="before" class="icon" aria-label="Предыдущая спинка">←</button>
+      <button id="after" class="icon" aria-label="Следующая спинка">→</button>
+    </div>
+    <div class="sceneTools"><button id="rotate" class="icon" aria-label="Повернуть стол" title="Повернуть стол">↻</button>
+    <button id="topview" class="line">Вид сверху</button><button class="line" aria-pressed="false" id="detail">Стул крупно</button></div>
+    <small id="hint">Потяните, чтобы повернуть</small>
+   </div>
+  </div>
+  <div class="tools">
+   <fieldset><legend>Мест за столом</legend><div class="gauge" id="guests"><button>4</button><button>6</button><button>8</button></div></fieldset>
+   <fieldset><legend>Столешница</legend><div class="gauge" id="shape"><button><i></i>Овал</button><button><i></i>Прямая</button></div></fieldset>
+   <label class="bar">Длина стола <output id="lengthValue"></output><input type="range" min="130" max="260" step="5" value="180" id="length"></label>
+   <div class="finish"><span>Стулья<br><b id="colorName">Красный</b></span><div id="paint"><button aria-label="Красный"></button><button aria-label="Сосна"></button><button aria-label="Слоновая кость"></button><button aria-label="Тёмная морилка"></button></div></div>
+   <div class="select"><label for="back">Спинка</label><select id="back"><option>Крест</option><option>Классика</option><option>Вертикали</option><option>Горизонтали</option><option>Точёные стойки</option></select></div>
+   <p id="capacity" role="status"></p><button class="line" hidden id="wider">Удлинить стол</button>
+   <a class="action cream" href="#space">Хватит ли места на кухне? <span>↓</span></a>
+   <small>Эскиз для примера. Форму спинки и оттенок мастер подберёт с вами.</small>
+  </div>
+ </div>
+</section>
+<section id="space">
+ <div class="heading"><h2>А если<br>встать?</h2>
+  <p>Измерьте расстояние от края столешницы до стены или шкафов. Потяните красный стул на плане и проверьте, можно ли пройти за спиной.</p></div>
+ <div class="layout">
+  <div class="board">
+   <canvas id="plan" width="1280" height="920" aria-label="Схема стола и прохода"></canvas>
+   <div class="read"><span id="gap"></span><span id="readout"></span></div>
+  </div>
+  <div class="adjust">
+   <label class="bar">От стола до стены<output id="wallValue"></output><input type="range" min="50" max="180" step="5" value="120" id="wall"></label>
+   <label class="bar">Выдвинуть стул<output id="pullValue"></output><input type="range" min="0" max="45" value="20" id="pull"></label>
+   <div class="presets"><button class="line" id="push">Задвинуть</button><button class="line" id="stand">Отодвинуть на 40 см</button></div>
+   <fieldset><legend>Сколько оставить для прохода?</legend><div class="gauge" id="aisle"><button>45 см</button><button>55 см</button><button>65 см</button></div></fieldset>
+   <button id="walk" class="action blue">Проверить проход <span>→</span></button>
+   <p id="report" aria-live="polite"></p>
+   <button class="line" id="fix" hidden></button>
+   <small>На схеме задвинутый стул выступает на 37 см. Проверяем одну сторону стола. Размеры условные, ширину прохода выбираете вы.</small>
+   <a href="#table" class="line">Изменить стол ↑</a>
+  </div>
+ </div>
+</section>
+<section id="works">
+ <div class="river">
+  <picture><source media="(max-width:740px)" srcset="img/hero-m.webp"><img src="img/hero-d.webp" alt="Длинный стол и скамьи на террасе с видом на реку" loading="lazy"></picture>
+  <div><small>Работы Bes Mas · Якутск</small><h2>Когда за столом<br>вся родня</h2></div>
+  <a href="#album" class="line">Ещё работы ↓</a>
+ </div>
+ <div id="album">
+  <div class="gallery">
+   <button id="enlarge" aria-label="Открыть фотографию целиком"><img src="img/w104.webp" alt="Сосновый стол на белых ножках" id="mainShot"><span>＋</span></button>
+   <button id="nextShot" aria-label="Следующая работа"><img id="preview" src="img/w041.webp" alt=""><span>→</span></button>
+  </div>
+  <div class="caption">
+   <div class="pages"><button class="icon" id="prev" aria-label="Предыдущая работа">←</button><span id="page"></span><button class="icon" id="next" aria-label="Следующая работа">→</button></div>
+   <h3 id="workTitle"></h3><p id="workNote"></p>
+   <button id="inspire" class="line">Взять за основу</button>
+  </div>
+ </div>
+</section>
+<section id="finish">
+ <div class="total">
+  <h2>Ваш стол</h2>
+  <div class="rule"><span id="chosen"></span><a href="#table" class="line">Изменить ↑</a></div>
+  <div class="rule"><span id="seatDetail"></span><a href="#space" class="line">К плану ↑</a></div>
+  <div id="chosenWork" hidden></div>
+  <label class="only"><input type="checkbox" id="only"><span>У меня уже есть стол. Нужны только стулья.</span></label>
+  <div class="price" id="cost"></div><p id="addition"></p>
+  <small>Пример расчёта по карточке 2ГИС от 13.04.2026. Цена зависит от модели, размеров и отделки. Актуальную стоимость уточните у мастерской.</small>
+  <button class="action cream" id="order">Обсудить с мастером <span>↗</span></button>
+ </div>
+ <figure class="print">
+  <canvas width="1120" height="1360" id="card" role="img"></canvas>
+  <button class="line" id="save">Скачать план кухни ↓</button>
+ </figure>
+</section>
+</main>
+<footer id="contact">
+ <div class="foothead"><img src="img/logo.webp" alt="Bes Mas"><h2>Загляните<br>в мастерскую</h2></div>
+ <div class="addresses">
+ <div><a href="https://2gis.ru/yakutsk/firm/70000001075467935" target="_blank" rel="noopener">Якутск, Кальвица, 16а ↗</a><a href="tel:+79142744334">+7 914 274-43-34</a><a href="https://t.me/+79142744334" target="_blank" rel="noopener">Telegram ↗</a></div>
+ <p>Есть старые стулья, которые хочется сохранить? Покажите мастеру фото спинки, сиденья и повреждения.</p>
+ </div>
+ <div class="footend"><button id="demo" class="line">Заявки в демо-CRM</button><a href="#top">Наверх ↑</a></div>
+</footer>
+<button id="help" aria-label="Помощник мастерской"><svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M6 4H18Q22 4 22 8V14Q22 18 18 18H11L5 22V18Q2 18 2 14V8Q2 4 6 4Z"/><path d="M6 11H9M11 11H13M15 11H18"/></svg></button>
+<dialog id="zoom"><button class="x" aria-label="Закрыть">×</button><img alt="" src="img/w041.webp"><p></p></dialog>
+<dialog id="request"><button class="x" aria-label="Закрыть">×</button><h3>В мастерскую</h3>
+<label>Пожелания<textarea id="extra" rows="2" placeholder="Например, для отправки в улус"></textarea></label>
+<label>Ваш запрос<textarea readonly id="text" rows="6"></textarea></label>
+<button class="action blue" id="copy">Скопировать запрос</button><a class="line" href="https://t.me/+79142744334" target="_blank" rel="noopener">Открыть Telegram ↗</a><small>Вставьте текст и при желании прикрепите план. Сообщение отправляете вы.</small>
+<details><summary>Посмотреть заявку в демо-CRM</summary><form id="example"><label>Имя<input required name="person" value="Гость" maxlength="60"></label><label>Телефон для примера<input required type="tel" name="phone" maxlength="21"></label><button class="action blue">Добавить в демо</button></form></details>
+</dialog>
+<dialog id="bot"><button class="x" aria-label="Закрыть">×</button><h3>Помощник</h3>
+<small>Демо. Ответы видны только в этой вкладке.</small><div id="thread"></div><form id="talk">
+<label id="question" for="answer"></label><input id="answer" required maxlength="200"><button class="action blue">Дальше</button></form></dialog>
+<dialog id="crm"><button class="x" aria-label="Закрыть">×</button><h3>Заявки мастерской</h3><small>Демонстрация с вымышленными данными. Ничего не отправлено.</small><div id="board"></div></dialog>
+<script type="module" src="app.js"></script>
+</body></html>
