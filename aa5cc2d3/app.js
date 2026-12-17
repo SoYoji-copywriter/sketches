@@ -1,3 +1,31 @@
+const unit=t=>Math.max(0,Math.min(1,t)),easeAt=(t,a,b)=>{const x=unit((t-a)/(b-a));return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t
+function choreograph(host,paint){
+ const stage=host.firstElementChild
+ let req=0,last=-1,view=false
+ function frame(){
+  req=0
+  const r=host.getBoundingClientRect(),p=unit(-r.top/Math.max(1,r.height-stage.offsetHeight))
+  if(p!==last){last=p;paint(p,stage.clientWidth,stage.clientHeight)}
+ }
+ function tick(){if(!req)req=requestAnimationFrame(frame)}
+ function resize(){last=-1;tick()}
+ new ResizeObserver(resize).observe(stage)
+ addEventListener('scroll',tick,{passive:true})
+ addEventListener('resize',resize)
+ function seek(t){scrollTo({top:host.getBoundingClientRect().top+scrollY+(host.offsetHeight-stage.offsetHeight)*t,behavior:reduced?'instant':'smooth'})}
+ resize();return {resize,seek}
+}
+function alpha(node,t){node.style.opacity=t;node.inert=t<.46}
+function saveCanvas(board,file){
+ const a=document.createElement('a');a.download=file+'.jpg';a.href=board.toDataURL('image/jpeg',.94);a.click()
+}
+function placePhoto(g,img,x,y,w,h,contain=false){
+ if(!img||!img.naturalWidth)return
+ const d=(contain?Math.min:Math.max)(w/img.naturalWidth,h/img.naturalHeight)
+ g.save();g.beginPath();g.rect(x,y,w,h);g.clip()
+ g.drawImage(img,x+(w-img.naturalWidth*d)/2,y+(h-img.naturalHeight*d)/2,img.naturalWidth*d,img.naturalHeight*d);g.restore()
+}
+
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],el=t=>document.createElement(t),form=$('#send'),sample=()=>null
 const range=id=>Number($('#'+id).value)
 const selected=()=>all('[data-opt][aria-pressed=true]').map(b=>b.dataset.opt)
@@ -13,7 +41,7 @@ function refresh(){
  }else if($('.cinema'))receipt.textContent=$('.sizes [aria-pressed=true]').textContent+' / '+$('#width').value+' см'
  else if($('.wall'))receipt.textContent=$('#width').value+' см'
  else if($('.kitchen'))receipt.textContent='Планировка 0'+(plan+1)
- $('#message').value='Здравствуйте! '+text+'\n'+form.elements.note.value
+ blueprint();$('#message').value='Здравствуйте! '+text+'\n'+form.elements.note.value
  $('#copy').innerHTML='Скопировать текст <span>↗</span>'
 }
 for(const b of all('[data-opt]'))b.onclick=()=>{press(b,!active(b));b.querySelector('i').textContent=active(b)?'✓':'＋';refresh()}
@@ -34,7 +62,7 @@ for(const b of all('.photo'))b.onclick=()=>{
 dialog.onclick=()=>dialog.close()
 if(!reduced){
  const anim=new IntersectionObserver(entries=>entries.forEach(t=>{if(t.isIntersecting){t.target.classList.add('seen');anim.unobserve(t.target)}}),{threshold:.08})
- all('h2,figure,.pages,.caselead,.model,.cutout,.project .photo').forEach(t=>anim.observe(t))
+ all('h2,figure:not(.mounted),.pages,.caselead,.model,.cutout,.project .photo').forEach(t=>anim.observe(t))
  let queued=false
  addEventListener('scroll',()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{
  queued=false
@@ -53,7 +81,7 @@ buttons.forEach((b,i)=>{
 })
 function drawResult(){
  all('#belongings button').forEach((b,i)=>{press(b,active(buttons[i]));b.querySelector('i').textContent=active(buttons[i])?'✓':'＋'})
- $('#result').innerHTML='<img class="stampPhoto" src="img/'+(buttons.slice(3).some(active)?'dressing':'hall')+'.webp" alt="Визуализация хранения"><div class="person"><div class="portrait"></div><p>Александр<br><a href="tel:+79227769605">+7 922 776-96-05</a></p></div>'
+ $('#result').innerHTML='<div class="draft"></div><img class="stampPhoto"  src="img/'+(buttons.slice(3).some(active)?'dressing':'hall')+'.webp" alt="Визуализация хранения"><div class="person"><div class="portrait"></div><p>Александр<br><a href="tel:+79227769605">+7 922 776-96-05</a></p></div>'
 }
 function summary(){
  const sections=selected()
@@ -101,7 +129,7 @@ $('#talk').onsubmit=e=>{
  if(answers.length<7)return ask()
  dlg.close();add(answers[5]+' · Чат\n'+answers[6]+'\n'+answers.slice(0,3).join(', ')+'\nСроки '+answers[3]+'\nЗамер '+answers[4]+'\n'+$('#message').value,sample());answers=[]
 }
-const chat=$('#chat'),controls=[...document.querySelectorAll('a,button:not(#chat),select,input,textarea,.upload,summary,canvas,.piece p,.legendText p,.ticket p,.story p,.foliohead h2,.tools p,.pick p')]
+const chat=$('#chat'),controls=[...document.querySelectorAll('a,button:not(#chat),select,input,textarea,.person p,.upload,summary,canvas,.piece p,.legendText p,.ticket p,.story p,.foliohead h2,.tools p,.pick p')]
 let pending=false
 function positionChat(){
  if(pending)return
@@ -163,3 +191,87 @@ for(const name of ['Утром','Днём','Вечером']){
  btn.onclick=()=>{const was=active(btn);all('.slots button').forEach(b=>press(b,!was&&btn===b));refresh()}
  slot.append(btn)
 }
+
+function blueprint(){
+ const board=el('canvas'),g=board.getContext('2d')
+ board.width=1060;board.height=1100
+ const w=range('nw'),h=range('nh'),has=$('#tape').dataset.used
+ const sections=selected()
+ g.fillStyle='#f9f4e9';g.fillRect(0,0,1060,1100)
+ g.strokeStyle='#7d582214';g.lineWidth=1
+ for(let i=0;i<1100;i+=24){g.beginPath();g.moveTo(i,0);g.lineTo(i,1100);g.moveTo(0,i);g.lineTo(1060,i);g.stroke()}
+ g.fillStyle='#412d20';g.font='italic 52px Georgia';g.fillText('Александр',46,74);g.font='600 23px M';g.fillText('СУРГУТ    /    +7 922 776-96-05',624,71)
+ const z=Math.min(740/w,608/h),W=z*w,H=z*h,L=500-W/2,T=514-H/2
+ function line(x,y,x1,y1,color='#4f3724',weight=3){
+  g.lineWidth=weight;g.strokeStyle=color;g.beginPath();g.moveTo(x,y);g.lineTo(x1,y1);g.stroke()
+ }
+ const red='#aa481d'
+ const dim=(x,y,d,label)=>{
+  line(x,y,x+d,y,red);for(let n of [x,x+d])line(n-8,y+9,n+8,y-9,red)
+  g.fillStyle=red;g.textAlign='center';g.font='600 30px M';g.fillText(label,x+d/2,y-13)
+ }
+ dim(L,T-36,W,has?w+' см':'ширина')
+ g.save();g.translate(L+W+60,T+H);g.rotate(-Math.PI/2);dim(0,0,H,has?h+' см':'высота');g.restore()
+ g.strokeStyle='#402e21';g.lineWidth=5;g.strokeRect(L,T,W,H)
+ g.lineWidth=2;g.strokeRect(L+7,T+7,W-14,H-14)
+ const upper=active(buttons[2])||active(buttons[5]),rails=active(buttons[1])||active(buttons[3]),shelf=active(buttons[0])||active(buttons[4])
+ const start=T+(upper?H*.23:0)
+ if(upper){
+  line(L,start,L+W,start)
+  const count=Math.max(1,Math.floor(W/(.22*H)))
+  for(let i=0;i<count;i++){
+   const x=L+(i+.1)*W/count
+   g.fillStyle='#ebd9b8';g.fillRect(x,T+H*.076,.8*W/count,H*.147);g.strokeRect(x,T+H*.076,.8*W/count,H*.147)
+   line(x,T+H*.11,x+.8*W/count,T+H*.11)
+  }
+ }
+ const split=L+W*(rails&&shelf?.57:rails?1:0)
+ if(rails&&shelf)line(split,start,split,T+H)
+ if(rails){
+  const y=start+.08*H
+  line(L,y,split,y,'#523c29',7)
+  const n=Math.max(1,Math.floor((split-L)/64))
+  for(let i=0;i<n;i++){
+   const x=L+(i+.5)*(split-L)/n,d=Math.min(.414*(split-L)/n,51),dy=Math.min(H*.053,24)
+   g.strokeStyle='#855836';g.beginPath();g.arc(x,y+5,7,Math.PI*.5,2*Math.PI);g.stroke()
+   line(x,y+12,x,y+dy);line(x,y+dy,x-d,y+dy*2);line(x,y+dy,x+d,y+dy*2);line(x-d,y+dy*2,x+d,y+dy*2)
+  }
+ }
+ if(shelf){const n=Math.max(2,Math.round((T+H-start)/z/(active(buttons[0])?24:35)));for(let i=1;i<n;i++)line(split,start+(T+H-start)*i/n,L+W,start+(T+H-start)*i/n)}
+ if(!sections.length){
+  g.save();g.setLineDash([9,8])
+  line(L,T+H*.2,L+W,T+H*.2,'#aa9480')
+  line(L+W*.6,T+H*.2,L+W*.6,T+H,'#aa9480')
+  for(let i=2;i<=5;i++)line(L+W*.6,T+H*i/6,L+W,T+H*i/6,'#aa9480')
+  line(L,T+H*.3,L+W*.6,T+H*.3,'#aa9480')
+  g.restore()
+ }
+ g.fillStyle='#442819';g.font='600 27px M'
+ g.fillText(sections.slice(0,3).join('   ·   ')||'Пример наполнения',530,888,955)
+ g.fillText(sections.slice(3).join('   ·   '),530,935,955)
+ g.fillStyle=red;g.font='500 26px M'
+ const time=$('.slots [aria-pressed=true]')?.textContent
+ g.fillText((has?'Размеры со слов заказчика':'Пример без размеров')+(time?'    /    Встреча · '+time.toLowerCase():''),530,1005,980)
+ g.font='italic 26px Georgia';g.fillText('Схема для обсуждения. Точный чертёж после замера.',530,1058)
+ $('.draft').replaceChildren(board)
+}
+$('#savePlan').onclick=()=>saveCanvas($('.draft canvas'),'Александр-замер')
+const join=$('#joinery'),pagesText=[
+ ['По мерке','В прихожей важен каждый сантиметр. Начинаю с боковых стенок и проверяю глубину.'],
+ ['Полка за полкой','Для низких пар оставляю меньше места. Для ботинок поднимаю полку выше.'],
+ ['За дверцами','Две длинные ручки идут вдоль стыка. За фасадами остаётся целая стена полок.'],
+ ['После установки','Так выглядит готовая прихожая. Откройте фотографии ниже, чтобы увидеть её с закрытыми дверцами.']
+]
+let joinScene
+const notebook=choreograph(join,(p,w,h)=>{
+ const page=p<.24?0:p<.53?1:p<.88?2:3
+ const t=reduced?[.035,.436,.715,.98][page]:p,finish=easeAt(t,.86,.956)
+ $('.plateNo').textContent='0'+(page+1)
+ $('#toolTitle').textContent=pagesText[page][0];$('#toolCopy').textContent=pagesText[page][1]
+ all('[data-step]').forEach((b,i)=>press(b,page===i))
+ $('#joinery canvas').style.opacity=1-finish
+ $('.mounted').style.opacity=joinScene?finish:1
+ if(joinScene&&finish<1)joinScene(t,w,h)
+})
+all('[data-step]').forEach((b,i)=>b.onclick=()=>notebook.seek([.018,.45,.712,.998][i]))
+import('./exhibit.js?v=4').then(m=>{joinScene=m.mount($('#joinery canvas'));notebook.resize()}).catch(()=>{join.classList.add('paperOnly');notebook.resize()})

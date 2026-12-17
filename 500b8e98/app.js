@@ -1,3 +1,31 @@
+const unit=t=>Math.max(0,Math.min(1,t)),easeAt=(t,a,b)=>{const x=unit((t-a)/(b-a));return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t
+function choreograph(host,paint){
+ const stage=host.firstElementChild
+ let req=0,last=-1,view=false
+ function frame(){
+  req=0
+  const r=host.getBoundingClientRect(),p=unit(-r.top/Math.max(1,r.height-stage.offsetHeight))
+  if(p!==last){last=p;paint(p,stage.clientWidth,stage.clientHeight)}
+ }
+ function tick(){if(!req)req=requestAnimationFrame(frame)}
+ function resize(){last=-1;tick()}
+ new ResizeObserver(resize).observe(stage)
+ addEventListener('scroll',tick,{passive:true})
+ addEventListener('resize',resize)
+ function seek(t){scrollTo({top:host.getBoundingClientRect().top+scrollY+(host.offsetHeight-stage.offsetHeight)*t,behavior:reduced?'instant':'smooth'})}
+ resize();return {resize,seek}
+}
+function alpha(node,t){node.style.opacity=t;node.inert=t<.46}
+function saveCanvas(board,file){
+ const a=document.createElement('a');a.download=file+'.jpg';a.href=board.toDataURL('image/jpeg',.94);a.click()
+}
+function placePhoto(g,img,x,y,w,h,contain=false){
+ if(!img||!img.naturalWidth)return
+ const d=(contain?Math.min:Math.max)(w/img.naturalWidth,h/img.naturalHeight)
+ g.save();g.beginPath();g.rect(x,y,w,h);g.clip()
+ g.drawImage(img,x+(w-img.naturalWidth*d)/2,y+(h-img.naturalHeight*d)/2,img.naturalWidth*d,img.naturalHeight*d);g.restore()
+}
+
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],el=t=>document.createElement(t),form=$('#send'),sample=()=>null
 const range=id=>Number($('#'+id).value)
 const selected=()=>all('[data-opt][aria-pressed=true]').map(b=>b.dataset.opt)
@@ -54,7 +82,7 @@ zones.forEach((z,i)=>{
  const b=el('button');b.textContent=z;b.onclick=()=>chooseZone(i);$('.roomOptions').append(b)
 })
 function changeTime(i){
- period=i;document.body.dataset.time=i
+ period=i;document.body.dataset.time=i;act(i)
  all('.timeBar button').forEach((el,k)=>press(el,i===k))
  all('.mini img').forEach((el,k)=>el.classList.toggle('now',k===i))
  $('#part').textContent=periods[i];$('#focusName').textContent=zones[i]
@@ -77,7 +105,7 @@ function drawResult(){
  $('#include').textContent=picked.has(+$('#tour').dataset.focus||0)?'✓ Убрать из проекта':'Добавить в проект ＋'
 }
 
-changeTime(0)
+changeTime(2)
 
 refresh()
 const board=$('#board')
@@ -167,3 +195,32 @@ zones.forEach((name,i)=>{const b=el('button');b.onclick=()=>chooseZone(i);list.a
 function syncZones(){all('.zoneList button').forEach((b,i)=>{press(b,picked.has(i));b.textContent=(picked.has(i)?'✓  ':'＋  ')+zones[i]})}
 syncZones()
 new MutationObserver(syncZones).observe($('#result'),{childList:true})
+
+function act(i){
+ const script=[['Собраться','у окна.','Место для зеркала и косметики рядом с дневным светом.'],['Всё убрать','за двери.','Одежда, бельё и коробки помещаются в одном высоком шкафу.'],['Смотреть','вместе.','Экран в нише, под ним полки для техники и тумба.'],['Пора','отдыхать.','В той же комнате остаётся место для сна.']]
+ $('#clock').textContent=all('.timeBar button')[i].textContent
+ ;['#line1','#line2','#scriptText'].forEach((q,k)=>$(q).textContent=script[i][k])
+}
+const block=$('#building'),windowKey=$('#window')
+let building,sunny=false
+const arrival=choreograph(block,(p,w,h)=>{
+ h=$('#building canvas').clientHeight;const t=reduced?(p>.55?1:0):p,door=easeAt(t,.51,.73),away=1-easeAt(t,.075,.29)
+ alpha($('.nightText'),away);alpha(windowKey,1-easeAt(t,.01,.115));alpha($('#sunset'),away)
+ alpha($('.arrive'),door);alpha($('.imprint'),1-door);$('.horizon').style.opacity=sunny?1-easeAt(t,0,.23):0
+ if(building&&door<1)building(t,w,h,sunny)
+})
+$('#sunset').onclick=e=>{sunny=!sunny;block.classList.toggle('daylight',sunny);e.currentTarget.textContent=sunny?'☾  Вечер':'☼  Рассвет';press(e.currentTarget,sunny);arrival.resize()}
+windowKey.onclick=$('#enterRoom').onclick=()=>arrival.seek(1)
+import('./exhibit.js?v=4').then(m=>{building=m.mount($('#building canvas'));arrival.resize()}).catch(()=>{block.classList.add('flat');arrival.resize()})
+$('#saveDay').onclick=()=>{
+ const board=el('canvas');board.width=1400;board.height=1200;const g=board.getContext('2d')
+ g.fillStyle='#f9e9c9';g.fillRect(0,0,1400,1200);g.fillStyle='#342315';g.font='800 44px M';g.fillText('ELEMENT    /    Красноярск',64,92)
+ g.font='680 80px M';g.fillText('Мой день',60,211)
+ all('.mini img').forEach((img,i)=>{
+  let x=60+i%2*650,y=272+Math.floor(i/2)*375
+  placePhoto(g,img,x,y,320,320);g.fillStyle='#251c15';g.font='700 54px M';g.fillText(all('.timeBar button')[i].textContent,x+346,y+108)
+  g.font='650 27px M';g.fillText(zones[i],x+346,y+164);g.fillStyle='#952d18';g.fillText(picked.has(i)?'В проекте':'',x+346,y+226)
+ })
+ g.font='500 28px M';g.fillStyle='#342315';g.fillText('Визуализация гостиной    /    +7 902 927-00-57',64,1130)
+ saveCanvas(board,'ELEMENT-день')
+}

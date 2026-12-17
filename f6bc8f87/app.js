@@ -1,3 +1,31 @@
+const unit=t=>Math.max(0,Math.min(1,t)),easeAt=(t,a,b)=>{const x=unit((t-a)/(b-a));return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t
+function choreograph(host,paint){
+ const stage=host.firstElementChild
+ let req=0,last=-1,view=false
+ function frame(){
+  req=0
+  const r=host.getBoundingClientRect(),p=unit(-r.top/Math.max(1,r.height-stage.offsetHeight))
+  if(p!==last){last=p;paint(p,stage.clientWidth,stage.clientHeight)}
+ }
+ function tick(){if(!req)req=requestAnimationFrame(frame)}
+ function resize(){last=-1;tick()}
+ new ResizeObserver(resize).observe(stage)
+ addEventListener('scroll',tick,{passive:true})
+ addEventListener('resize',resize)
+ function seek(t){scrollTo({top:host.getBoundingClientRect().top+scrollY+(host.offsetHeight-stage.offsetHeight)*t,behavior:reduced?'instant':'smooth'})}
+ resize();return {resize,seek}
+}
+function alpha(node,t){node.style.opacity=t;node.inert=t<.46}
+function saveCanvas(board,file){
+ const a=document.createElement('a');a.download=file+'.jpg';a.href=board.toDataURL('image/jpeg',.94);a.click()
+}
+function placePhoto(g,img,x,y,w,h,contain=false){
+ if(!img||!img.naturalWidth)return
+ const d=(contain?Math.min:Math.max)(w/img.naturalWidth,h/img.naturalHeight)
+ g.save();g.beginPath();g.rect(x,y,w,h);g.clip()
+ g.drawImage(img,x+(w-img.naturalWidth*d)/2,y+(h-img.naturalHeight*d)/2,img.naturalWidth*d,img.naturalHeight*d);g.restore()
+}
+
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],el=t=>document.createElement(t),form=$('#send'),sample=()=>null
 const range=id=>Number($('#'+id).value)
 const selected=()=>all('[data-opt][aria-pressed=true]').map(b=>b.dataset.opt)
@@ -6,7 +34,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 function refresh(){
  all('[data-unit]').forEach(x=>$('#'+x.id+'Out').value=x.value+' '+x.dataset.unit)
  const text=summary()+extras();if(typeof drawResult==='function')drawResult()
- $('#summary').textContent=$('#calc').textContent+' · '+(active($('#lit'))?'Яркость '+bright.value+'%':'Без подсветки')+'\n'+$('#space').textContent
+ $('#summary').textContent=$('#calc').textContent+' · '+(active($('#lit'))?'Яркость '+bright.value+'%':'Без подсветки')+'\n'+(($('#mock').classList.contains('mine')||$('#mock').classList.contains('adjusted'))?'Примерка · '+$('#clearance').textContent:$('#space').textContent)
  const receipt=$('.receipt')
  if($('.layout')||$('.entry')){
   receipt.replaceChildren(...selected().map(t=>{const tag=el('span');tag.textContent='✓ '+t;return tag}))
@@ -44,7 +72,7 @@ if(!reduced){
  }
  })},{passive:true})
 }
-function drawResult(){$('#result').innerHTML='<div class="tvResult"><img src="img/peaks.webp" alt="Экран"></div>'}
+function drawResult(){if(!$('.tvResult'))$('#result').innerHTML='<div class="tvResult"><img src="img/peaks.webp" alt="Экран"></div>'}
 let diagonal=65,last=75;const bright=$('#bright');bright.oninput=()=>{if(+bright.value)last=+bright.value;press($('#lit'),+bright.value>0);refresh()}
 for(const b of all('[data-size]'))b.onclick=()=>{diagonal=+b.dataset.size;refresh()}
 $('#lit').onclick=()=>{bright.value=active($('#lit'))?0:last;bright.oninput()}
@@ -116,14 +144,35 @@ compose.onclose=()=>proceed.setAttribute('aria-expanded','false')
 
 
 
-function extras(){return ''}
+function extras(){return ($('#mock').classList.contains('mine')||$('#mock').classList.contains('adjusted'))?' Примерные отступы от краёв стены. '+$('#clearance').textContent+'.':''}
 const mock=$('#mock'),drag=$('#drag'),back=$('#back'),file=$('#local')
 let url='',x=.5,y=.43
+let begin=.15,end=.85
+const bounds=all('.bound')
 function moveTV(){
- const w=drag.offsetWidth/(2*mock.clientWidth),h=drag.offsetHeight/(2*mock.clientHeight)
- drag.style.left=100*Math.max(w,Math.min(1-w,x))+'%'
- drag.style.top=100*Math.max(h,Math.min(1-h,y))+'%'
+ const width=mock.clientWidth,height=mock.clientHeight
+ if(!width||!height)return
+ const tv=diagonal*2.54*16/Math.sqrt(337),cm=range('width'),ratio=tv/cm*(end-begin)
+ drag.style.width=ratio*100+'%'
+ const hw=ratio/2,hh=Math.min(.5,drag.offsetHeight/(2*height))
+ const cx=Math.max(begin+hw,Math.min(end-hw,x)),cy=Math.max(hh,Math.min(1-hh,y))
+ drag.style.left=100*cx+'%';drag.style.top=100*cy+'%'
+ bounds[0].style.left=begin*100+'%';bounds[1].style.left=end*100+'%'
+ const l=Math.max(0,Math.round((cx-begin-hw)*cm/(end-begin))),r=Math.max(0,Math.round(cm-tv-l))
+ $('#clearance').textContent='Слева '+l+' см   ·   Справа '+r+' см'
+ mock.classList.toggle('adjusted',Math.abs(cx-.5)>.0001||Math.abs(cy-.43)>.0001)
+ $('#sideL').textContent=$('#sideR').textContent=Math.round((cm-tv)/2)+' см'
+ refresh();copyPreview()
 }
+bounds.forEach((b,i)=>{
+ function setValue(value){
+  if(i)end=Math.min(.995,Math.max(begin+.22,value));else begin=Math.max(.005,Math.min(end-.22,value))
+  moveTV()
+ }
+ b.onpointerdown=e=>b.setPointerCapture(e.pointerId)
+ b.onpointermove=e=>{if(!b.hasPointerCapture(e.pointerId))return;const r=mock.getBoundingClientRect();setValue((e.clientX-r.left)/r.width)}
+ b.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();setValue((i?end:begin)+(e.key==='ArrowRight'?.01:-.01))}
+})
 new ResizeObserver(moveTV).observe(mock)
 new ResizeObserver(moveTV).observe(drag)
 drag.onpointerdown=e=>drag.setPointerCapture(e.pointerId)
@@ -134,19 +183,106 @@ $('#upload').onclick=()=>file.click()
 file.onchange=async()=>{if(!file.files[0])return
  const src=URL.createObjectURL(file.files[0]),test=new Image();test.src=src
  try{await test.decode()}catch{URL.revokeObjectURL(src);$('#privacy').textContent='Попробуйте фото JPEG или PNG.';return}
- if(url)URL.revokeObjectURL(url);url=src;back.src=url;mock.classList.add('mine');$('#privacy').textContent='Фото в этой вкладке. В запрос попадут только параметры.';mock.scrollIntoView({block:'center'})}
-$('#resetPic').onclick=()=>{if(url)URL.revokeObjectURL(url);url='';file.value='';back.src='img/tv.webp';mock.classList.remove('mine');x=.5;y=.43;moveTV()}
-function syncTV(){$('#wallSize').value=range('width');$('#wallCm').value=range('width')+' см';all('#remotes button').forEach(b=>press(b,+b.value===diagonal))}
+ if(url)URL.revokeObjectURL(url);x=.5;y=.43;begin=.06;end=.94;url=src;back.src=url;mock.classList.add('mine');$('#privacy').textContent='Фото в этой вкладке. В запрос попадут только параметры.';mock.scrollIntoView({block:'center'})}
+$('#resetPic').onclick=()=>{if(url)URL.revokeObjectURL(url);url='';file.value='';back.src='img/tv.webp';mock.classList.remove('mine');x=.5;y=.43;begin=.15;end=.85;moveTV()}
+function syncTV(){moveTV();$('#wallSize').value=range('width');$('#wallCm').value=range('width')+' см';all('#remotes button').forEach(b=>press(b,+b.value===diagonal))}
 $('#wallSize').oninput=e=>{$('#width').value=e.target.value;refresh();syncTV()}
 $('#width').addEventListener('input',syncTV)
 all('[data-size]').forEach(b=>{const btn=el('button');btn.className='choice';btn.value=b.dataset.size;btn.textContent=b.textContent;btn.onclick=()=>b.click();b.addEventListener('click',syncTV);$('#remotes').append(btn)})
 syncTV()
 
-function copyPreview(){
+function copyPreview(){document.body.style.setProperty('--level',bright.value);
  const panel=$('.tvResult')
- if(!url){panel.removeAttribute('style');panel.querySelector('img').removeAttribute('style');return}
- panel.style.cssText='position:relative;background-image:url("'+url+'");background-size:100% 100%;aspect-ratio:'+back.naturalWidth+'/'+back.naturalHeight
- panel.querySelector('img').style.cssText='position:absolute;width:var(--screen);transform:translate(-50%,-50%);left:'+drag.style.left+';top:'+drag.style.top
+ if(!back.naturalWidth)return
+ panel.style.cssText='position:relative;background-image:url("'+(url||'img/tv.webp')+'");background-size:100% 100%;aspect-ratio:'+back.naturalWidth+'/'+back.naturalHeight
+ panel.querySelector('img').style.cssText='position:absolute;width:'+drag.style.width+';transform:translate(-50%,-50%);left:'+drag.style.left+';top:'+drag.style.top
 }
 new MutationObserver(copyPreview).observe(drag,{attributes:true,attributeFilter:['style']})
-back.addEventListener('load',copyPreview)
+back.addEventListener('load',moveTV)
+
+const movie=$('#movie'),frame=$('.movieFrame'),room=$('.movieWall'),particles=$('#flakes')
+const snow=particles.getContext('2d')
+let path=0,playing=false,elapsed=0,clock=0,rafId=0,paused=reduced,within=true
+const dust=Array.from({length:155},()=>[Math.random(),Math.random(),.2+.8*Math.random()])
+function snowFrame(t){
+ const w=particles.width,h=particles.height;snow.clearRect(0,0,w,h)
+ for(const [x,y,z] of dust){
+  const pos=(y+t*.000041*z)%1
+  const dx=(x+.023*Math.sin(z*12+pos*8)+pos*.048)%1
+  snow.fillStyle='rgba(255,253,241,'+(.26+.53*z)+')'
+  snow.beginPath();snow.arc(dx*w,pos*h,Math.max(.49,w*.0015*z*z),0,Math.PI*2);snow.fill()
+ }
+}
+function cycle(t){
+ rafId=0
+ if(playing){
+  if(!clock)clock=t
+  const q=unit((t-clock)/9000)
+  scrollTo({top:movie.offsetTop+(movie.offsetHeight-movie.firstElementChild.offsetHeight)*q,behavior:'instant'})
+  if(q>=1)playing=false
+ }
+ if(!paused&&within&&!document.hidden&&path<.83&&t-elapsed>36){elapsed=t;snowFrame(t)}
+ if(playing||(!paused&&within&&!document.hidden&&path<.83))rafId=requestAnimationFrame(cycle)
+}
+function wake(){if(!rafId)rafId=requestAnimationFrame(cycle)}
+function pauseLabel(){
+ $('#soundless').innerHTML=paused?'▷ &nbsp; Продолжить':'Ⅱ &nbsp; Пауза'
+ press($('#soundless'),paused)
+}
+const cinemaShow=choreograph(movie,(p,w,h)=>{
+ path=p
+ const small=w<835,zoom=easeAt(p,.075,.68),out=easeAt(p,.25,.71)
+ const ew=small?Math.min(w*1.12,h*.925):Math.min(w*.85,h*1.16)
+ const ewH=ew/1.5,ey=h*(small?.31:.395)
+ const screen=diagonal*2.54*16/Math.sqrt(337)/range('width')
+ const tx=w*.5,ty=ey-.075*ewH
+ const fw=lerp(Math.max(w,h*16/9)*1.12,ew*.7*screen,zoom)
+ frame.style.width=fw+'px';frame.style.left=lerp(w*(small?.218:.48),tx,zoom)+'px';frame.style.top=lerp(h*.5,ty,zoom)+'px'
+ frame.style.setProperty('--show',out)
+ room.style.width=(ew*(1+(1-zoom)*1.82))+'px';room.style.top=ey+'px';room.style.opacity=easeAt(p,.08,.395)
+ room.style.setProperty('--sceneLight',(.21+out*(.25+.54*range('bright')/100)))
+ alpha($('.titles'),1-easeAt(p,.015,.25))
+ alpha($('.cinemaEnd'),easeAt(p,.62,.862))
+ const caption=$('.tvCaption')
+ caption.textContent=diagonal+'″   /   '+$('#calc').textContent;caption.style.top=ey+ewH*.51+'px'
+ caption.style.opacity=easeAt(p,.52,.73)
+ alpha($('#soundless'),1-easeAt(p,.51,.622));alpha($('.cue'),1-easeAt(p,.51,.622))
+ $('.cue b').textContent=String(Math.round(p*9)).padStart(2,'0')
+ $('.cue span').style.setProperty('--time',p*100+'%')
+ $('#watch').textContent=playing?'Ⅱ   Пауза':'▶   От экрана к гостиной'
+ if(particles.width!==Math.min(1280,w)){particles.width=Math.min(1280,w);particles.height=particles.width*9/16}
+ wake()
+})
+$('#watch').onclick=()=>{
+ if(reduced)return cinemaShow.seek(1)
+ playing=!playing;paused=!playing;clock=performance.now()-9000*path;pauseLabel();cinemaShow.resize();wake()
+}
+$('#soundless').onclick=()=>{
+ paused=!paused
+ if(paused)playing=false
+ else if(path>0){playing=true;clock=performance.now()-9000*path}
+ pauseLabel();cinemaShow.resize();wake()
+}
+pauseLabel()
+for(const event of ['wheel','pointerdown','keydown','touchmove'])addEventListener(event,e=>{
+ if(!playing||event!=='wheel'&&event!=='touchmove'&&e.target.closest?.('#watch,#soundless'))return
+ playing=false;cinemaShow.resize()
+},{passive:true})
+new IntersectionObserver(([e])=>{within=e.isIntersecting;if(within)wake()}).observe(movie)
+document.addEventListener('visibilitychange',wake)
+for(const b of all('[data-size],#lit'))b.addEventListener('click',cinemaShow.resize)
+for(const i of [$('#width'),$('#bright'),$('#wallSize')])i.addEventListener('input',cinemaShow.resize)
+$('#saveTV').onclick=()=>{
+ const board=el('canvas'),g=board.getContext('2d'),h=1580*back.naturalHeight/back.naturalWidth
+ board.width=1700;board.height=Math.min(4600,h+380)
+ const ratio=Math.min(1,4220/h),dw=1580*ratio,dh=h*ratio,ox=(1700-dw)/2
+ g.fillStyle='#141216';g.fillRect(0,0,1700,board.height);g.fillStyle='#f6d29b';g.font='600 42px M';g.fillText('КвалитетаМебель   /   '+diagonal+'″    ·    Стена '+range('width')+' см',60,87)
+ if(!url)g.globalAlpha=.42+.0058*range('bright')
+ g.drawImage(back,ox,140,dw,dh);g.globalAlpha=1
+ const sw=dw*parseFloat(drag.style.width)/100,sh=sw*9/16
+ const left=ox+dw*parseFloat(drag.style.left)/100-sw/2,top=140+dh*parseFloat(drag.style.top)/100-sh/2
+ g.shadowColor='#ffad51';g.shadowBlur=range('bright');g.fillStyle='#080709';g.fillRect(left,top,sw,sh);g.shadowBlur=0;g.drawImage($('#drag img'),left+5,top+5,sw-10,sh-10)
+ g.fillStyle='white';g.font='600 38px M';g.fillText($('#calc').textContent+'     /     '+$('#clearance').textContent,60,220+dh)
+ g.font='500 29px M';g.fillText('Примерка по фото · Размеры приблизительные    /    +7 922 783-16-07',60,299+dh)
+ saveCanvas(board,'Квалитета-'+diagonal)
+}

@@ -52,3 +52,60 @@ body #brief{grid-template-columns:1.45fr 1fr;gap:5vw;padding-block:clamp(44px,6v
 .shelfFocus{position:absolute;background:#fff2d6;color:#422416;transform:translate(-50%,-50%);padding:9px 16px;border-radius:32px;font-size:14px;box-shadow:0 0 0 8px #fff3,0 0 30px #23100666;transition:top .6s,left .6s}
 
 .slots{margin:18px 0}.slots button:first-child{margin-left:0}.slots:before{content:none}.slots{font-size:0}.slots:before{content:'Когда удобно встретиться?';display:block;font-size:17px;margin-bottom:10px}.slots .choice{font-size:14px;padding:8px 12px}.slots .choice[aria-pressed=true]{background:#462b21;color:#fff4d8}
+
+body{--topbar:36px}aside{min-height:var(--topbar)}aside a{min-height:var(--topbar)}body h1,body h2{word-spacing:.04em}
+.sequence{position:relative;height:310svh}
+.sticky{position:sticky;top:0;height:100svh;isolation:isolate;overflow:hidden}
+.sticky canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sequence button,.sticky a,.takeHome{min-height:44px}
+.takeHome{margin:0 0 16px;display:block;font-weight:700;border-bottom:1px solid currentColor}
+.stageLink{display:inline-flex;align-items:center;justify-content:space-between;gap:40px;padding:13px 22px;min-height:54px}
+body .stageLink:focus-visible{outline:2px solid currentColor}
+@media(min-width:1700px){body{--pad:max(5vw,(100vw - 1870px)/2)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
+
+.a{--ink:#342b21;--paper:#f6f1e7;--accent:#994221}.a header{padding-block:20px}
+.atelier{display:grid;grid-template-columns:47% 53%;padding:0 0 0 var(--pad);align-items:center}
+.book{padding-block:48px;position:relative;z-index:1}.book h1{font:400 min(7.64vw,13.2svh)/.94 Georgia,serif;letter-spacing:-.061em;margin:28px 0 42px}
+.book h1 em{font-size:.98em;color:var(--accent);line-height:1}.book .person{margin-bottom:26px}
+.book .action{background:transparent;color:inherit;border:1px solid #342b2175;border-radius:60px;font-size:.96em}
+.book .action:hover{background:#412819;color:#ffefcf}
+.bench{position:relative;isolation:isolate;overflow:hidden}.bench img{height:clamp(620px,84svh,1180px);object-position:72% 54%}
+.bench figcaption{position:absolute;right:26px;bottom:20px;color:#ffe4b9;font-size:12px}
+.signature{position:absolute;left:8%;bottom:13%;font:italic 5vw/.9 Georgia;color:#fff4db;transform:rotate(-9deg);text-shadow:0 1px 14px #2b1d0f66;letter-spacing:-.05em}
+.signature:after{content:'';position:absolute;inset:auto -12% -24% 14%;height:20%;border-top:2px solid;border-radius:50%;transform:rotate(-5deg)}
+#joinery{height:372svh;background:#e9dfcc;color:#3f3226}.rules{position:absolute;inset:0;background:linear-gradient(90deg,#69523911 1px,transparent 1px),linear-gradient(#69523911 1px,transparent 1px);background-size:27px 27px}
+.rules:after{content:'';position:absolute;inset:0 0 auto;height:22px;background:repeating-linear-gradient(90deg,#5b371746 0 1px,transparent 1px 12px);border-top:3px solid #7d4119}
+.plateNo{font:italic min(37vw,65svh)/.82 Georgia;color:#ab825443;position:absolute;left:8%;top:9%;letter-spacing:-.1em}
+.plateText{position:absolute;left:var(--pad);top:40%;width:35vw}
+.plateText h2{margin:18px 0 20px;font-size:clamp(52px,6.42vw,143px);font-weight:400}
+.plateText p{font-size:clamp(16px,1.38vw,26px);max-width:29ch;line-height:1.55;margin:0}
+.binding{position:absolute;left:var(--pad);bottom:6%;display:flex;gap:2.4vw}
+.binding button{border-bottom:1px solid #4923065f;min-height:44px}
+.binding button[aria-pressed=true]{color:#8e3415;border-bottom:3px solid;font-weight:780}
+.nextPage{position:absolute;right:var(--pad);bottom:6%;font-weight:690;display:flex;align-items:center}
+.mounted{position:absolute;width:37%;left:49%;top:46%;transform:translateY(-50%) rotate(2deg);background:#fffaf0;padding:14px;box-shadow:0 18px 44px #42230026}
+.mounted img{height:min(67svh,49vw)}.mounted figcaption{padding:10px 0 0;font:italic 17px Georgia}
+.a #packing{background:#fffaf1}.a .entry{padding-block:6vw;background:#f1e9d9}.a .entry.reverse{background:#e2d5bf}
+.a .pages .photo img{aspect-ratio:3/4;height:auto}
+.a #brief{display:block;color:#402919;padding-block:6vw;background:#cdb999}
+#receiptPage{background:#faf5eb;box-shadow:0 20px 70px #422c1240;padding:4.7vw;display:grid;grid-template-columns:1.05fr 1fr;gap:6vw;align-items:center}
+.a #result .stampPhoto{display:none}.a #result .person{position:relative;padding:0;margin:20px 0 0;color:#3e281b;background:none}
+.a #brief h2{font:normal clamp(38px,5vw,110px)/.98 Georgia}.a .receipt span{border-color:#6a4e393b;border-radius:3px}
+.a #receiptPage .draft canvas{width:100%;display:block}
+.a #receiptPage .slots button{border-color:#3e281b78}
+#receiptPage .edit{margin-bottom:6px}
+@media(max-width:840px){
+ .atelier{display:flex;flex-direction:column-reverse;padding:0}.bench{width:100%}.bench img{height:40svh;min-height:248px;object-position:70% 59%}
+ .signature{font-size:11vw}.bench figcaption{font-size:10px;bottom:10px;right:14px}
+ .book{width:100%;padding:26px var(--pad) 38px}.book h1{font-size:12vw;line-height:.98;margin:13px 0 20px}.book h1 br:last-of-type{display:none}.book .person{margin-bottom:22px}
+ #joinery{height:325svh}.plateText{width:90%;top:6%;left:var(--pad)}.plateText h2{font-size:min(10vw,6.2svh);margin:7px 0}.plateText p{font-size:14px;max-width:39ch}
+ .plateNo{font-size:40vw;left:auto;right:6%;top:5%}.binding{bottom:8%;gap:16px;font-size:14px}
+ .nextPage{bottom:1%;font-size:14px}.mounted{top:54%;left:50%;transform:translate(-50%,-50%) rotate(2deg);width:auto;padding:9px}
+ .mounted img{height:46svh;width:min(34svh,75vw)}.mounted figcaption{font-size:12px}
+ .a .entry{padding-block:54px}.a #brief{padding:34px 3.5vw}#receiptPage{display:block;padding:18px}.a #result .person{margin-bottom:24px}.a #brief h2{font-size:9vw}
+}
+@media(max-width:355px){.binding{font-size:12px;gap:12px}.plateText p{font-size:13px}}
+
+#joinery .mounted{opacity:0}.a #brief #result{width:100%}.a .stampPhoto{display:none}.paperOnly#joinery{height:170svh}
+.a .mounted{animation:none!important}.a .book h1{word-spacing:.07em}.a .plateText h2{font-size:clamp(41px,5.6vw,124px)}@media(max-width:840px){.a .plateText h2{font-size:min(10vw,6.2svh)}}
