@@ -25,7 +25,7 @@ function scene(selector,render,fail){
  const redraw=()=>{if(studio)render(studio)}
  function fallback(){studio=null;document.body.classList.add('still');fail?.()}
  cv.addEventListener('webglcontextlost',fallback)
- import('./studio.js?v=1').then(m=>{studio=m.studio(cv);redraw()}).catch(fallback)
+ import('./studio.js?v=2').then(m=>{studio=m.studio(cv);redraw()}).catch(fallback)
  new ResizeObserver(redraw).observe(cv)
  return redraw
 }
@@ -115,11 +115,11 @@ const draw=scene('#model',r=>r({turn,tone,show}),()=>{$('.plinth span').textCont
 function choose(i){
  const t=tone
  finish=i;refresh();replay()
- replay=transition(.94,p=>{tone=mix(t,i,p);turn=v('#angle')-Math.sin(Math.PI*p)*14;draw()})
+ replay=transition(.94,p=>{tone=mix(t,i,p);turn=v('#angle')-Math.sin(Math.PI*p)*14;draw();spin=-.21*Math.sin(p*Math.PI);redraw()})
 }
 all('.samples button').forEach((b,i)=>b.onclick=()=>choose(i))
 all('.types button').forEach((b,i)=>b.onclick=()=>{mode=i;refresh()})
-$('#flip').onclick=()=>choose(1-finish)
+$('#rotateSample').onclick=$('#flip').onclick=()=>choose(1-finish)
 $('#oakpick').onclick=()=>{choose(1);$('#my').scrollIntoView()}
 $('#size').oninput=refresh
 $('#angle').oninput=()=>{turn=v('#angle');draw();refresh()}
@@ -127,40 +127,38 @@ let start
 $('#model').onpointerdown=e=>{start=[e.clientX,v('#angle')];e.target.setPointerCapture(e.pointerId)}
 $('#model').onpointermove=e=>{if(!e.target.hasPointerCapture(e.pointerId))return;$('#angle').value=start[1]+(start[0]-e.clientX)/4;$('#angle').oninput()}
 $('#swing').onclick=()=>{expose();opened=!opened;$('#swing').textContent=opened?'Закрыть дверцы':'Открыть дверцы';const prev=show;expose=transition(1.13,p=>{show=mix(prev,+opened,p);draw()})}
-function sketch(){
- const g=$('#elevation').getContext('2d')
- g.clearRect(0,0,650,300)
- g.fillStyle=finish?'#c79360':'#373631';g.strokeStyle='#fff9df';g.lineWidth=3
- const w=Math.min(574,Math.max(136,v('#size')*1.52)),h=mode===0?245:61
- const x=325-w/2,y=270-h
- function line(x1,y1,x2,y2){g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
- g.fillRect(x,y,w,h);g.strokeRect(x,y,w,h)
- g.beginPath();g.moveTo(x,y);g.lineTo(x+21,y-14);g.lineTo(x+w+21,y-14);g.lineTo(x+w+21,256);g.lineTo(x+w,270);g.lineTo(x+w,y);g.closePath();g.fill();g.stroke()
- line(x+w,y,x+w+21,y-14)
- const n=Math.max(2,Math.round(v('#size')/(mode?79:62)))
- for(let j=1;j<n;j++){line(x+w*j/n,y,x+w*j/n,270);if(!mode)line(x+w*j/n-9,127,x+w*j/n-9,177)}
- if(mode===2){
-  const t=Math.min(w*.82,280)
-  g.fillStyle='#232522';g.fillRect(325-t/2,126-t*.28,t,t*.56);g.strokeRect(325-t/2,126-t*.28,t,t*.56)
- }
- if(mode===1)for(let s of [-1,1])line(325+s*w*.42,270,325+s*w*.42,290)
-}
+let sheetRender,spin=0
+const article=()=>all('.types button')[mode].textContent
+const sheetParams=()=>({size:v('#size'),mode,tone,spin})
+const redraw=scene('#elevation',render=>{sheetRender=render;render(sheetParams())},()=>{$('#sampleInfo').textContent='Фото работы · Декор на фото «Чёрный лес»';sheetRender=null})
 function sync(){
- sketch()
  $('#choice').textContent=names[finish];$('#my').classList.toggle('light',!!finish);$('#fallback').src='img/'+(finish?4:0)+'.webp'
+ $('#reference').src='img/'+[0,2,1][mode]+'.webp'
+ $('#elevation').setAttribute('aria-label',article()+', '+names[finish]+', ширина '+v('#size')+' см. Эскиз')
  all('.samples button').forEach((b,i)=>press(b,finish===i))
  all('.types button').forEach((b,i)=>press(b,mode===i))
  $('.options h2').innerHTML=finish?'А если <em>темнее?</em>':'А если <em>светлее?</em>'
+ $('#save').textContent='Сохранить подборку ↓'
+ redraw()
 }
-function message(){return 'Здравствуйте! Мой выбор в Ideal Kitchen. '+all('.types button')[mode].textContent+', ширина около '+v('#size')+' см. Хочу обсудить декор Egger «'+names[finish]+'» и посмотреть образец.'}
-function poster(g){
+function message(){return 'Здравствуйте! Мой выбор в Ideal Kitchen. '+article()+', ширина около '+v('#size')+' см. Хочу обсудить декор Egger «'+names[finish]+'» и посмотреть образец.'}
+async function poster(g){
  g.fillStyle=finish?'#ead9bb':'#1c1c19';g.fillRect(0,0,1600,1320)
  const c=finish?'#282219':'#f2eada'
  txt(g,brand,68,95,43,c);txt(g,names[finish],64,226,79,c)
- fit(g,$('#fallback'),66,310,736,790)
- const im=$('.macro');g.drawImage(im,finish?im.naturalWidth*.82:100,finish?0:200,245,finish?163:450,820,310,702,790)
- txt(g,all('.types button')[mode].textContent+'    /    '+v('#size')+' см    /    '+tel,65,1190,41,c)
- txt(g,'Слева фото другой работы в этом декоре. Справа эскиз фактуры. Цвет условный.',65,1265,29,c)
+ const actual=sheetRender&&!document.body.classList.contains('still')
+ if(actual){
+  sheetRender({...sheetParams(),tone:finish,spin:0,printing:true})
+  fit(g,$('#elevation'),66,292,1030,814)
+  redraw()
+ }else{
+  await $('#reference').decode().catch(()=>{})
+  fit(g,$('#reference'),66,292,1030,814)
+ }
+ const im=$('.macro'),sw=im.naturalWidth
+ g.drawImage(im,finish?sw*.837:sw*.1,finish?3:80,sw*.16,finish?sw*.165:sw*.4,1120,292,413,814)
+ txt(g,article()+'    /    '+v('#size')+' см    /    '+tel,65,1190,41,c)
+ txt(g,actual?'Эскиз для обсуждения. Уточните оттенок и размеры по образцу.':'Слева пример мебели в декоре «Чёрный лес». Справа выбранная фактура. Цвет условный.',65,1265,29,c)
 }
 
 refresh()

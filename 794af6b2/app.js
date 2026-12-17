@@ -25,7 +25,7 @@ function scene(selector,render,fail){
  const redraw=()=>{if(studio)render(studio)}
  function fallback(){studio=null;document.body.classList.add('still');fail?.()}
  cv.addEventListener('webglcontextlost',fallback)
- import('./studio.js?v=1').then(m=>{studio=m.studio(cv);redraw()}).catch(fallback)
+ import('./studio.js?v=2').then(m=>{studio=m.studio(cv);redraw()}).catch(fallback)
  new ResizeObserver(redraw).observe(cv)
  return redraw
 }
@@ -111,85 +111,170 @@ $('#travel').onclick=()=>aFilm.seek(.35)
 let openPhoto=true
 function swap(){openPhoto=!openPhoto;all('.print .view').forEach((b,j)=>b.hidden=+openPhoto!==j);$('#swap').textContent=openPhoto?'Показать общий вид':'Показать ящики ＋'}
 $('#swap').onclick=swap;swap()
-const canvas=$('#figure'),g=canvas.getContext('2d'),handles=all('.handle')
-let left=0,right=0,glass=true,slot=-1,reveal=0,anim=()=>{},count=4,base=0,len=0
+const canvas=$('#figure'),paper=$('#drawing'),handles=all('.handle'),diagonals=[43,55,65,75]
+let left=0,right=0,glass=true,tv=55,slot=-1,reveal=0,mode=0,along=0,close=0,yaw=-.22,anim=()=>{},engine,shape
 const width=()=>v('#wall')-left-right
-function draw(){
- const vw=canvas.clientWidth,H=canvas.height=Math.round(1720*canvas.clientHeight/vw)
- const wall=v('#wall'),run=width(),margin=vw<660?104:55,ratio=(1720-2*margin)/wall
- const x=margin+left*ratio,w=run*ratio,y=H*.685
- const scale=Math.min(H/1990,(1720-2*margin)/Math.max(wall,2760)),hi=1320*scale,low=490*scale,l=(glass?410:0)*scale,r=366*scale
- function rect(color,x,y,w,h){g.fillStyle=color;g.fillRect(x,y,w,h)}
- const grad=(x,w,c)=>{let b=g.createLinearGradient(x,0,x+w,0);c.forEach((v,i)=>b.addColorStop(i/(c.length-1),v));return b}
- const oak=grad(x,w,['#775038','#b88e68','#755036','#805b42','#b8916d'])
- const front=grad(x,w,['#b6aea2','#eee9dd','#d7ccbd'])
- rect('#e8e1d3',margin,0,1720-2*margin,y+8)
- const Hfloor=g.createLinearGradient(0,y,0,H);Hfloor.addColorStop(0,'#b4a492');Hfloor.addColorStop(1,'#f6f1e7');rect(Hfloor,margin,y,1720-2*margin,H-y)
- const s=x+w-r
- const screen=Math.min((w-l-r-36)*.63,scale*1360,H*.478),sx=x+l+(w-l-r-screen)*.5,sy=y-low-screen*.59-H*.064
- if(screen>79){
-  rect('#cfc5b2',sx-screen*.25,sy-27,screen*1.5,screen*.59+52)
-  g.shadowColor='#432d2577';g.shadowBlur=22;g.shadowOffsetY=13
-  rect('#2f2927',sx,sy,screen,screen*.562)
-  g.shadowColor='transparent'
-  rect(grad(sx,screen,['#353331','#5e5754','#292a29']),sx+5,sy+5,screen-10,screen*.562-10)
- }
- 
- g.shadowColor='#210f0e70';g.shadowBlur=27;g.shadowOffsetY=17;rect('#37261d',x,y-low,w,low-6)
- if(glass)rect('#422e23',x,y-hi,l,hi-9)
- rect('#3d3128',s,y-hi,r,hi-9)
- g.shadowColor='transparent'
- rect(oak,x,y-low,w,low-6)
- rect(front,s+4,y-hi,r-12,hi-18)
- if(glass){
-  rect(oak,x,y-hi,l,hi-low)
-  rect('#29302f',x+9,y-hi+9,l-18,hi-low-16)
-  for(let i=1;i<4;i++)rect('#d7dad1',x+13,y-hi+(hi-low)*i/4,l-26,3)
-  rect(grad(x,l,['#ffffff08','#fff5','#fff1','#ffffff38']),x+11,y-hi+9,l-22,hi-low-16)
- }
- base=x+(glass?8:4);len=w-r-12;count=Math.max(2,Math.round((run-370)/760))
- const m=len/count
- for(let j=0;j<count;j++){
-  const a=base+j*m,b=y-low+12
-  rect(front,a+2,b,m-5,low-29)
- }
- if(slot>=0&&reveal>.001){
-  slot=Math.min(slot,count-1)
-  const a=base+slot*m,b=y-low+12,d=low*.46*reveal
-  rect('#37261c',a,b,m-3,low-29)
-  g.beginPath();g.moveTo(a,b);g.lineTo(a+m-2,b);g.lineTo(a+m-2+d*.17,b+d);g.lineTo(a+d*.17,b+d);g.closePath();g.fillStyle='#ab8158';g.fill()
-  rect('#634427',a+8,b+4,m-19,d*.8)
-  g.shadowColor='#30271f77';rect('#e8e2d9',a+d*.17,b+d,m-4,low-27);g.shadowColor='transparent'
- }
- const fs=Math.min(64,Math.max(28,27000/vw))
- txt(g,run+' мм',margin+14,H-fs*.26,fs,'#562d1d')
- handles.forEach((b,j)=>{b.style.left=(x+j*w)/17.2+'%';b.setAttribute('aria-valuetext',(j?right:left)+' мм')})
+// All dimensions are in millimetres, including the 16:9 panel (without bezel).
+function layout(){
+ const wall=v('#wall'),run=width(),screen=Math.round(tv*25.4*16/Math.sqrt(337))
+ const vit=glass?Math.min(450,Math.round(run*.21)):0,side=run-vit-screen>=640?405:0
+ const room=run-vit-side,count=Math.max(2,Math.round((run-side)/804))
+ slot=Math.min(slot,count-1)
+ shape={wall,run,left,vit,side,room,count,screen,fits:screen<=room}
 }
-function toggle(j){anim();slot=j;let start=reveal,end=start>.45?0:1;$('#drawer').textContent=end?'Закрыть ящик':'Открыть ящик';anim=transition(.49,p=>{reveal=mix(start,end,p);draw()})}
-canvas.onclick=e=>{const x=(e.clientX-canvas.getBoundingClientRect().left)*1720/canvas.clientWidth;toggle(Math.min(count-1,Math.max(0,Math.floor((x-base)/len*count))))}
-$('#drawer').onclick=()=>toggle(Math.floor((count-1)/2))
+function elevation(){
+ const c=$('#receipt'),g=c.getContext('2d')
+ const {wall,run,left,vit,side,room,count,screen,fits}=shape
+ const k=Math.min(955/wall,.126)
+ const x=(1000-wall*k)*.5
+ g.clearRect(0,0,1000,305);g.save()
+ g.translate(x,257);g.strokeStyle='#79472e';g.lineWidth=2
+ const line=(x,y,a,b)=>{g.beginPath();g.moveTo(x,y);g.lineTo(a,b);g.stroke()}
+ line(0,0,wall*k,0)
+ for(const x of [0,wall*k])line(x,-1960*k,x,0)
+ g.translate(left*k,0)
+ g.fillStyle='#dbc4a6';g.fillRect(0,-431*k,run*k,431*k)
+ const m=(run-side)*k/count
+ for(let j=0;j<count;j++)g.strokeRect(j*m,-421*k,m,421*k)
+ if(vit){
+  g.strokeRect(0,-1890*k,vit*k,1470*k)
+  for(let n=1;n<4;n++)line(0,-(421+367*n)*k,vit*k,-(421+367*n)*k)
+ }
+ if(side)g.strokeRect((run-side)*k,-1450*k,side*k,1450*k)
+ if(fits)g.strokeRect((vit+(room-screen)/2)*k,-(1210+.281*screen)*k,screen*k,screen*.562*k)
+ line(0,25,run*k,25);line(0,13,0,37);line(run*k,13,run*k,37)
+ g.restore()
+}
+function diagram(){
+ const g=paper.getContext('2d'),{wall,run,left,vit,side,room,count,screen,fits}=shape
+ const H=paper.height=paper.clientWidth?Math.round(1450*paper.clientHeight/paper.clientWidth):840
+ const k=Math.min(1290/wall,(H*.69)/2080)
+ g.fillStyle='#efe5d6';g.fillRect(0,0,1450,H)
+ g.save();g.translate(725-wall*k/2,H*.49+906*k);g.scale(k,k)
+ g.lineWidth=2/k;g.strokeStyle='#65402b'
+ function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h);g.strokeRect(x,y,w,h)}
+ rect(0,-2080,wall,2080,'#e3d3bd')
+ g.translate(left,0)
+ if(fits)rect(vit+(room-screen)/2,-1190-screen*.281,screen,screen*.5625,'#3f403e')
+ rect(0,-441,run,441,'#835336')
+ if(vit){
+  rect(0,-1900,vit,1459,'#736d61')
+  for(let i=1;i<4;i++)rect(0,-1900+i*365,vit,6,'#fff4d9')
+ }
+ if(side)rect(run-side,-1480,side,1480,'#f6efe0')
+ for(let j=0;j<count;j++){
+  const m=(run-side)/count,x=m*j,d=j===slot?158*reveal:0
+  if(d)rect(x+4,-406,m-8,367,'#4e3426')
+  rect(x+4,-406+d,m-8,367,'#faf4e9')
+ }
+ g.restore()
+ paper.onclick=e=>toggle(Math.floor(((e.offsetX/paper.clientWidth*1450-725)/k+wall/2-left)/(run-side)*count))
+}
+const draw=scene('#figure',r=>{engine=r;r({...shape,along,close,yaw,slot,reveal})},()=>{
+ engine=null;$('#legend').textContent='Схема · Размеры примерные';diagram()
+})
+function update(){
+ if(document.body.classList.contains('still'))diagram()
+ else draw()
+}
+new ResizeObserver(()=>{if(document.body.classList.contains('still'))diagram()}).observe(paper)
+function frame(next,j=-1){
+ anim()
+ const track=along,zoom=close,old=reveal,turn=yaw,was=slot
+ mode=next
+ if(next===2)slot=j
+ press($('#whole'),next===0);press($('#grain'),next===1);press($('#drawer'),next===2)
+ $('#drawer').textContent=next===2?'Закрыть ящик':'Открыть ящик'
+ anim=transition(.89,p=>{
+  along=mix(track,+(next===1),p);close=mix(zoom,+(next===2),p);yaw=mix(turn,-.22,p)
+  reveal=mix(was===slot?old:0,next===2?1:0,ease(p,.08,.92))
+  update()
+ },()=>{if(mode!==2)slot=-1})
+}
+function toggle(j){j=Math.max(0,Math.min(shape.count-1,j));frame(mode===2&&slot===j?0:2,j)}
+$('#drawer').onclick=()=>toggle(mode===2?slot:Math.floor((shape.count-1)/2))
+$('#grain').onclick=()=>frame(1);$('#whole').onclick=()=>frame(0)
+let start
+canvas.onpointerdown=e=>{start=[e.clientX,e.clientY,yaw];canvas.setPointerCapture(e.pointerId)}
+canvas.onpointermove=e=>{
+ if(!start||!canvas.hasPointerCapture(e.pointerId)||Math.abs(start[0]-e.clientX)<5)return
+ yaw=Math.max(-.84,Math.min(.84,start[2]+(start[0]-e.clientX)/canvas.clientWidth*2.6));draw()
+}
+canvas.onpointerup=e=>{
+ if(!start)return
+ const hit=Math.hypot(start[0]-e.clientX,start[1]-e.clientY)<6;start=null
+ if(hit&&engine){const n=engine.pick(e);if(n>=0)toggle(n);else if(mode)frame(0)}
+}
+canvas.onpointercancel=()=>{start=null}
 handles.forEach((b,i)=>{
- function set(val){const n=Math.max(0,Math.min(v('#wall')-1500-(i?left:right),Math.round(val/25)*25));if(i)right=n;else left=n;refresh()}
- b.onpointerdown=e=>b.setPointerCapture(e.pointerId)
+ function set(val){
+ const n=Math.max(0,Math.min(v('#wall')-1500-(i?left:right),Math.round(val/25)*25))
+ if(i)right=n;else left=n;refresh()
+ }
+ b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);if(mode)frame(0)}
  b.onpointermove=e=>{if(!b.hasPointerCapture(e.pointerId))return
- const r=canvas.getBoundingClientRect(),t=canvas.clientWidth<660?104:55
- const val=((e.clientX-r.left)/r.width*1720-t)/(1720-2*t)
- set(v('#wall')*(i?1-val:val))}
+ const r=$('.track').getBoundingClientRect(),t=(e.clientX-r.left)/r.width
+ set(v('#wall')*(i?1-t:t))}
  b.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();set((i?right:left)+(e.key==='ArrowLeft'?-25:25)*(i?-1:1))}
 })
-$('#wall').oninput=()=>{let max=v('#wall')-1500;left=Math.min(left,max);right=Math.min(right,max-left);refresh()}
-$('#reset').onclick=()=>{left=right=0;refresh()}
-$('#glass').onclick=()=>{glass=!glass;refresh()}
-new ResizeObserver(draw).observe(canvas)
+$('#wall').oninput=()=>{if(mode)frame(0);const max=v('#wall')-1500;left=Math.min(left,max);right=Math.min(right,max-left);refresh()}
+$('#reset').onclick=()=>{left=right=0;frame(0);refresh()}
+$('#glass').onclick=()=>{glass=!glass;if(mode)frame(0);refresh()}
+all('.tele button').forEach((el,i)=>el.onclick=()=>{tv=diagonals[i];if(mode)frame(0);refresh()})
 function sync(){
- press($('#glass'),glass);draw();$('#mywidth').textContent=width()+' мм'
- $('#measurements').textContent='Стена '+v('#wall')+' мм. Отступ слева '+left+' мм, справа '+right+' мм. В эскизе '+count+' секц'+(count<5?'ии':'ий')+'.'
+ layout();elevation()
+ const {wall,run,room,screen,fits,count}=shape
+ press($('#glass'),glass)
+ all('.tele button').forEach((b,i)=>press(b,diagonals[i]===tv))
+ $('.spanline').style.left=100*left/wall+'%';$('.spanline').style.width=100*run/wall+'%'
+ $('#wall').style.setProperty('--pos',100*(wall-1800)/4600+'%')
+ $('#mywidth').textContent=run+' мм'
+ $('#from').textContent='Слева '+left+' мм';$('#to').textContent='Справа '+right+' мм'
+ handles.forEach((b,i)=>b.setAttribute('aria-label','Сдвинуть '+(i?'правый':'левый')+' край, отступ '+(i?right:left)+' мм'))
+ $('#order').textContent=(glass?'С витриной':'Без витрины')+', '+run+' мм'
+ $('#clearance').textContent=fits?'Экран '+tv+'″ без рамки займёт около '+screen+' мм. По бокам останется по '+Math.floor((room-screen)/2)+' мм.':'Для экрана '+tv+'″ не хватает '+(screen-room)+' мм. '+(glass&&screen<=run?'Попробуйте убрать витрину.':'Выберите диагональ поменьше или удлините тумбу.')
+ $('#measurements').textContent='Стена '+wall+' мм'+(left||right?', отступы слева '+left+' мм и справа '+right+' мм.':', тумба от стены до стены.')+' ТВ '+tv+'″. В эскизе '+count+(count<5?' ящика.':' ящиков.')
+ update()
 }
-function message(){return 'Здравствуйте! Хочу тумбу длиной '+width()+' мм '+(glass?'с витриной слева.':'без витрины.')+' '+$('#measurements').textContent}
+function message(){return 'Здравствуйте! Хочу тумбу длиной '+width()+' мм '+(glass?'с витриной слева.':'без витрины.')+' '+$('#measurements').textContent+(shape.fits?' Уточните, пожалуйста, размеры и стоимость.':' По эскизу экран не помещается. Можно изменить компоновку?')}
 function poster(g){
  g.fillStyle='#f6f1e7';g.fillRect(0,0,1600,1320);txt(g,brand,68,88,41,'#703720')
- txt(g,'Тумба '+width()+' мм',64,208,92,'#41281a');fit(g,canvas,50,266,1500,710,true)
- txt(g,$('#measurements').textContent,66,1065,32,'#362117');txt(g,(glass?'С витриной':'Без витрины')+'   /   Эскиз для обсуждения   /   '+tel,66,1224,37,'#723922')
+ txt(g,$('#order').textContent,64,191,79,'#41281a')
+ if(engine)engine({...shape,slot:mode===2?slot:-1,reveal:mode===2?1:0,along:0,close:0,yaw:-.21,print:true})
+ else diagram()
+ fit(g,engine?canvas:paper,64,246,1472,794,true)
+ update()
+ txt(g,$('#measurements').textContent,66,1114,34,'#362117')
+ txt(g,$('#clearance').textContent,66,1176,30,'#562d1d')
+ txt(g,'Эскиз   /   Экран 16:9 без рамки   /   '+tel,66,1264,32,'#723922')
 }
+press($('#whole'),true)
+
+
+const lens=$('#lens'),photo=$('.loupe')
+let u=.36,t=.747
+function magnify(){
+ const scale=photo.clientWidth>650?1.64:2.08,d=lens.offsetWidth/2,w=photo.clientWidth,h=photo.clientHeight
+ if(!w||!h||!d)return
+ const x=Math.min(w-d,Math.max(d,u*w)),y=Math.min(h-d,Math.max(d,t*h))
+ lens.style.left=x-d+'px';lens.style.top=y-d+'px'
+ lens.style.backgroundSize=scale*w+'px '+scale*h+'px'
+ lens.style.backgroundPosition=(d-3-x*scale)+'px '+(d-3-y*scale)+'px'
+}
+lens.onpointerdown=e=>{lens.setPointerCapture(e.pointerId)}
+lens.onpointermove=e=>{
+ if(!lens.hasPointerCapture(e.pointerId))return
+ const r=photo.getBoundingClientRect()
+ u=clamp((e.clientX-r.left)/r.width);t=clamp((e.clientY-r.top)/r.height);magnify()
+}
+lens.onkeydown=e=>{
+ if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return
+ e.preventDefault()
+ u=clamp(u+.06*((e.key==='ArrowRight')-(e.key==='ArrowLeft')))
+ t=clamp(t+.06*((e.key==='ArrowDown')-(e.key==='ArrowUp')))
+ magnify()
+}
+$('#hideLens').onclick=()=>{lens.hidden=!lens.hidden;$('#hideLens').textContent=lens.hidden?'Вернуть лупу':'Убрать лупу';$('.magnify small').textContent=lens.hidden?'Фото «Антуража»':'Передвиньте лупу по фото';magnify()}
+new ResizeObserver(magnify).observe(photo)
 
 refresh()

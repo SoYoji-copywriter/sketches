@@ -201,7 +201,7 @@ export function studio(canvas){
  const spot=new T.DirectionalLight('#fff8e4',1.22);spot.position.set(3,3,-4);S.add(spot)
  const warm=new T.PointLight('#ffda94',.64,4,2);warm.position.set(-.4,1.58,.65);S.add(warm)
 
- const chalk=fabric('#ece8da'),fabricBlue=weave('#326095'),wall=fabric('#b4c5ca'),denim=weave('#1c4066'),warmWood=timber('#d7af80'),pale=weave('#fff9ec')
+ const chalk=fabric('#ece8da'),sage=weave('#8c9877'),wall=fabric('#cec4ad'),denim=weave('#58634a'),warmWood=timber('#d7af80'),pale=weave('#fff9ec')
  const floor=group(S)
  const planks=[]
  for(let i=0;i<18;i++){
@@ -229,7 +229,7 @@ export function studio(canvas){
      for(const s of [-1,1])box(f,sand,.018,.13,.461,s*.376,.086,-.264)
      stack(f,0,.047,2,2,1.4)
     }else if(j===1&&i===3)purse(c,.65,y+.021)
-    else if(i%2)carton(c,0,y+.018,.568,fabricBlue)
+    else if(i%2)carton(c,0,y+.018,.568,sage)
     else{stack(c,-.19,y+.018,4,i,1);stack(c,.19,y+.018,3,2,1)}
    }
    shelf(c,.84,2.2,sand)
@@ -244,7 +244,7 @@ export function studio(canvas){
   if(s<0){
    box(face,board,.72,.89,.036,0,1.38,.042)
    box(face,chalk,.686,.856,.01,0,1.38,.066)
-   disc(face,fabricBlue,.21,.012,0,1.5,.077).rotation.x=PI/2
+   disc(face,sage,.21,.012,0,1.5,.077).rotation.x=PI/2
    box(face,front,.53,.176,.027,0,1.202,.078)
   }
  }
@@ -252,9 +252,9 @@ export function studio(canvas){
  shade(bed,3.3,3.48,0,.003,0)
  plate(bed,denim,1.67,.31,1.96,0,.186,0,.053)
  plate(bed,pale,1.65,.226,1.927,0,.439,-.013,.064)
- plate(bed,fabricBlue,1.82,.932,.114,0,.481,.943,.055)
+ plate(bed,sage,1.82,.932,.114,0,.481,.943,.055)
  plate(bed,cloth[0],1.718,.23,1.338,0,.534,-.337,.092)
- plate(bed,fabricBlue,1.766,.253,.393,0,.544,-.63,.036)
+ plate(bed,sage,1.766,.253,.393,0,.544,-.63,.036)
  for(let i=0;i<8;i++)box(bed,denim,1.733,.003,.008,0,.671,-.754+.035*i)
  for(const s of [-1,1]){
   const p=plate(bed,pale,.734,.22,.446,s*.397,.653,.573,.101)
@@ -269,7 +269,7 @@ export function studio(canvas){
   disc(side,inside,.113,.002,0,.821,0)
  }
  const sofa=group(S)
- const routeMat=new T.MeshBasicMaterial({color:'#ffad35',transparent:true,opacity:.68,depthWrite:false})
+ const routeMat=new T.MeshBasicMaterial({color:'#aabb86',transparent:true,opacity:.68,depthWrite:false})
  const route=box(sofa,routeMat,1.63,.01,1,0,.01,0)
  const arrow=box(sofa,ink,.018,.018,1,0,.032,0)
  const lines=[]
@@ -278,7 +278,7 @@ export function studio(canvas){
  box(art,inside,.045,1.13,.91,0,0,0)
  box(art,chalk,.054,1.08,.86,0,0,0)
  disc(art,front,.248,.02,.025,.13,.05).rotation.z=PI/2
- box(art,fabricBlue,.021,.129,.604,.03,-.21,.04)
+ box(art,sage,.021,.129,.604,.03,-.21,.04)
  const rug=box(floor,weave('#ecdcc9'),2.35,.007,1.95,0,.004,0)
  warm.position.set(-.42,2,1);warm.intensity=.14
  return ({depth,inside,walk,drawer,angle,top})=>{
@@ -295,7 +295,7 @@ export function studio(canvas){
   const z0=-D/2+storage+drawer*.42*(1-walk),z1=D/2-2
   sofa.position.z=(z0+z1)/2
   const dist=Math.max(.01,Math.abs(z1-z0))
-  route.scale.z=dist;arrow.scale.z=dist;routeMat.color.set(z1<z0?'#d64831':'#ffb039')
+  route.scale.z=dist;arrow.scale.z=dist;routeMat.color.set(z1-z0<.42?'#af6542':'#a4b686')
   lines.forEach((item,i)=>item.position.z=(i-.5)*dist)
   const phi=(1-top)*angle,elev=mix(.718,PI*.499,top)
   const aspect=canvas.clientWidth/canvas.clientHeight

@@ -223,6 +223,95 @@ export function studio(canvas){
   }
  })
  const veneer=new T.MeshStandardMaterial({color:'#3a3937',map,roughness:.5,bumpMap:map,bumpScale:.0018})
+ // Three furniture studies, built to the width of the selected face.
+ if(canvas.id==='elevation'){
+  S.remove(lamp,spot,warm)
+  const taupe=fabric('#d9c8b1'),plaster=fabric('#e3d8c8'),matt=fabric('#27231f')
+  const wall=box(S,plaster,28,15,.04,0,6,-.65)
+  const floor=box(S,taupe,28,.04,20,0,-.021,3)
+  const veneered=group(S)
+  const core=box(veneered,veneer,1,1,1,0,0,0)
+  const foot=box(veneered,matt,1,.079,.34,0,.0395,-.26)
+  const floorShadow=shade(S,1,1.52,0,.001,-.15)
+  const halo=obj(S,plane,weak,0,1,-.619,1,1)
+  const dividers=Array.from({length:10},(_,i)=>{
+   const p=group(veneered)
+   const face=veneer.clone(),sample=map.clone()
+   sample.repeat.set(.69,.78);sample.offset.set((i*.19)%.31,(i*.089)%.22)
+   sample.needsUpdate=true;face.map=face.bumpMap=sample
+   const slab=obj(p,pill(.99,1,.035,.005),face,0,0,.014)
+   const pull=box(p,brass,.012,.41,.026,0,-.082,.041)
+   const cut=box(p,black,1,.012,.015,0,0,.035)
+   return {p,slab,pull,cut}
+  })
+  const tv=group(S,0,1.21,-.54)
+  box(tv,matt,1.017,.58,.048,0,0,0)
+  const film=paint(512,256,(c,w,h)=>{
+   const g=c.createLinearGradient(0,0,w,h)
+   ;['#1b1919','#373638','#232223','#494848'].forEach((a,i)=>g.addColorStop(i/3,a))
+   c.fillStyle=g;c.fillRect(0,0,w,h)
+   c.transform(1,-.12,.06,1,0,0)
+   c.fillStyle='#ffedd209';for(let j=0;j<4;j++)c.fillRect(40+43*j,10,37,190)
+  })
+  obj(tv,plane,new T.MeshBasicMaterial({map:film}),0,0,.025,1,.562)
+  const lampBase=group(S)
+  const lightShade=fabric('#fbe7c4')
+  disc(lampBase,matt,.101,.022,0,.011,0)
+  disc(lampBase,brass,.01,.306,0,.16,0)
+  obj(lampBase,new T.CylinderGeometry(.13,.21,.21,40),lightShade,0,.393,0)
+  shade(lampBase,.51,.36,0,0,0)
+  const bisqueBook=fabric('#c29d6e'),reads=group(S)
+  for(let n=0;n<3;n++){
+   const p=group(reads,0,n*.036,0);p.rotation.y=.13*n
+   box(p,[matt,bisqueBook,leather][n],.236,.034,.188,0,.017,0)
+   box(p,ivory,.23,.023,.185,0,.016,-.004)
+   box(p,brass,.068,.002,.003,.05,.02,.094)
+  }
+
+  shade(reads,.45,.32,0,0,0)
+  S.traverse(mesh=>{
+   if(mesh.isMesh&&!mesh.material.transparent){
+    mesh.receiveShadow=true;mesh.castShadow=mesh!==floor&&mesh!==wall
+   }
+  })
+  sun.position.set(-4.2,5,4);sun.intensity=2.14;sky.intensity=1.77
+  Object.assign(sun.shadow.camera,{left:-3.2,right:3.2,top:4,bottom:-2,near:.1,far:16})
+  sun.shadow.camera.updateProjectionMatrix();sun.castShadow=true;sun.shadow.mapSize.set(1024,1024)
+  sun.shadow.bias=-.0002;sun.shadow.normalBias=.007
+  R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap
+  return ({size,mode,tone,spin=0,printing=false})=>{
+   const w=size/100,h=[2.32,.56,.45][mode],d=[.60,.43,.42][mode]
+   const n=Math.max(1,Math.round(w/(mode===0?.55:.72)))
+   const sw=w/n
+   veneer.color.set('#3b3937').lerp(new T.Color('#d7a977'),tone)
+   wall.position.z=-d-.056
+   core.scale.set(w,h-.077,d);core.position.set(0,h/2+.039,-d/2-.012)
+   foot.scale.set(w*.959,.079,d*.78)
+   floorShadow.scale.x=w*1.6;halo.position.set(.13,h*.48,-d-.03);halo.scale.set(1.71*w,1.65*h,1)
+   dividers.forEach(({p,slab,pull,cut},j)=>{
+    p.visible=j<n;slab.material.color.copy(veneer.color)
+    p.position.x=(j-(n-1)/2)*sw;p.position.y=h/2+.041
+    slab.scale.set((sw-.007)/.99,h-.091,1)
+    pull.visible=mode===0;pull.position.x=(sw/2-.042)*(j%2?-1:1)
+    cut.visible=mode===1;cut.scale.x=sw
+   })
+   const tw=Math.min(1.47,w*.914)
+   tv.visible=mode===2;tv.scale.set(tw,tw,1);tv.position.set(0,h+.28+tw*.28,-d+.036)
+   lampBase.visible=mode===1;lampBase.position.set(w/2-.273,h,-.21)
+   reads.visible=mode===2||mode===1&&w>.88;reads.position.set(-w/2+.224,h,-.187)
+   const a=.43+spin,aspect=printing?1030/814:canvas.clientWidth/canvas.clientHeight
+   const H=mode===0?h:mode===1?1.06:h+.32+tw*.56
+   const distance=Math.max(1.85*(H+.5),1.85*(w+.62)/aspect)+.27
+   const elev=mode===0?.113:.21
+   cam.position.set(Math.sin(a)*distance,H*.51+Math.sin(elev)*distance,Math.cos(a)*distance-.22)
+   cam.lookAt(0,H*.5,-.225)
+   if(printing){
+    R.setPixelRatio(1);R.setSize(1030,814,false);cam.aspect=aspect;cam.updateProjectionMatrix();R.render(S,cam)
+   }else output(.5,.485)
+  }
+ }
+
+
  const bisque=fabric('#d3bc94'),paper=weave('#f8ebd3')
  const g=bay(root,-.197,1.66,2.38,veneer,sand)
  const open=bay(root,.826,.386,2.38,veneer,veneer)
