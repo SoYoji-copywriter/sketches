@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Антураж · От стены до стены · Красноярск</title><meta name="robots" content="noindex,nofollow,noarchive">
+<meta property="og:description" content="Антураж. Гостиная во всю стену. Примерьте мебель на фото вашей комнаты. Концепт сайта."><meta name="description" content="Антураж. Гостиная во всю стену. Примерьте мебель на фото вашей комнаты. Концепт сайта."><meta property="og:title" content="Антураж · От стены до стены · Красноярск"><meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/104c8d45/img/og.jpg">
+<meta name="theme-color" content="#722d19"><link rel="icon" href="data:,">
+<link rel="preload" href="img/manrope.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="img/evening.webp" as="image" media="(min-aspect-ratio: 91/100)"><link rel="preload" href="img/cyrillic-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="site.css?v=1"></head>
+<body class="a" id="top">
+<aside><span>Концепт сайта<span> для «Антуража»</span> · Подготовил Максим</span> <a href="tel:+79048221677">+7 904 822-16-77</a></aside>
+<header>
+<a href="#top" class="brand"><svg viewBox="0 0 42 46" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 42 20 4l19 38H2Zm7-1 11-23 11 23M15 41l5-10 5 10M5 33h30"/></svg>Антураж</a>
+<nav><a href="#story">История дома</a><a href="#materials">Детали</a><a href="#scale">Примерка</a></nav>
+<a href="#fit" class="fast">На моём фото <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 17 17 3M5 3h12v12"/></svg></a>
+</header>
+<main>
+<div id="span" class="stage">
+ <div class="pin">
+  <picture><source media="(max-aspect-ratio: 9/10)" srcset="img/portrait.webp"><img src="img/evening.webp" class="hero" fetchpriority="high" alt="Визуализация гостиной с тумбой во всю стену в вечернем свете"></picture>
+  <canvas id="cinema" aria-label="Движение камеры вдоль тумбы и открывание ящика"></canvas>
+  <div class="cuts"><img src="img/1.webp" alt="Столешница в гостиной"><img src="img/3.webp" alt="Открытые ящики на фотографии заказа"><img src="img/0.webp" alt="Готовая гостиная"></div>
+  <div class="title">
+   <h1>От стены<br><em>до стены</em></h1>
+   <p>Тумба длиной 4,30 м<br>Мебель на заказ в Красноярске</p>
+   <button id="travel"><span><svg viewBox="0 0 24 24"><path d="M6 3.5v17L20 12z" fill="currentColor"/></svg></span>Смотреть фильм <time>0:15</time></button>
+  </div>
+  <div class="legend"><a href="#story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M12 1v21m-8-8 8 8 8-8"/></svg>К фотографиям</a><span>Визуализация</span></div>
+  <div class="filmUI" inert>
+   <div class="filmTop"><button id="rewind">С начала</button><span id="origin"></span><a href="#story">К проекту ↓</a></div>
+   <div id="caption"><h2></h2><p></p></div>
+   <div class="transport"><button id="playing" aria-label="Воспроизвести"></button><label><input id="seek" type="range" min="0" max="1500" value="0" aria-label="Положение в фильме"></label><output id="clock">0:00</output></div>
+  </div>
+ </div>
+</div>
+<section id="story">
+ <div class="headline"><h2>Восемь лет<br><em>спустя</em></h2><p>Первой была кухня. Через восемь лет Наталья и Евгений построили дом и вернулись в «Антураж». В новой гостиной под телевизор оставили целую стену. От одного угла до другого ровно 4300 мм.</p></div>
+ <div id="materials">
+  <div class="album">
+   <div class="wholeWork"><button type="button" class="view"><img loading="lazy" decoding="async" src="img/0.webp" alt="Гостиная Натальи и Евгения"><b aria-hidden="true">＋</b></button><button aria-label="Витрина" class="point"></button><button aria-label="Дуб Солсбери" class="point"></button><button aria-label="Как открываются ящики" class="point"></button></div>
+   <div class="albumMeasure"><span></span>4300 мм<span></span></div>
+  </div>
+  <div class="specimen">
+   <div class="pick"><button>Витрина</button><button>Дуб</button><button>Ящики</button></div>
+   <div class="spot">
+    <button type="button" class="view"><img loading="lazy" decoding="async" src="img/2.webp" alt="Стеклянная витрина в начале тумбы"><b aria-hidden="true">＋</b></button>
+    <div class="loupe"><button type="button" class="view"><img loading="lazy" decoding="async" src="img/1.webp" alt="Столешница и фасады"><b aria-hidden="true">＋</b></button><button id="lens" aria-label="Лупа. Перетащите или используйте стрелки"></button></div>
+    <button type="button" class="view"><img loading="lazy" decoding="async" src="img/3.webp" alt="Открытые ящики с системой Soft-Push"><b aria-hidden="true">＋</b></button>
+    <button type="button" class="view"><img loading="lazy" decoding="async" src="img/4.webp" alt="Вид от входа в комнату"><b aria-hidden="true">＋</b></button>
+   </div>
+   <div class="magnify"><small>Передвиньте лупу по фото</small><button class="under" id="hideLens">Убрать лупу</button></div>
+   <h3 id="focusTitle"></h3><p id="focusText"></p><button id="swap" class="under"></button>
+  </div>
+ </div>
+</section>
+<section class="navy">
+ <div class="school"><h2>За соседней<br> <em>дверью</em></h2><p>В этом же доме первокласснику понадобилась своя комната. Полоса цвета «Нави» проходит через шкаф и продолжается у стола. У окна осталось место для открытых полок.</p>
+ <div class="areas"><button>Шкаф</button><button>Стол</button><button>У кровати</button></div></div>
+ <div class="classroom"><button type="button" class="view"><img loading="lazy" decoding="async" src="img/5.webp" alt="Шкаф с синей полосой рядом с кроватью"><b aria-hidden="true">＋</b></button><button type="button" class="view"><img loading="lazy" decoding="async" src="img/6.webp" alt="Стол у окна"><b aria-hidden="true">＋</b></button><button type="button" class="view"><img loading="lazy" decoding="async" src="img/7.webp" alt="Синяя тумба у кровати"><b aria-hidden="true">＋</b></button></div>
+</section>
+<section id="scale">
+ <div class="measureTitle"><h2>Ваша стена</h2><a href="#fit" class="under">Примерить на фото ↓</a></div>
+ <div class="salon">
+ <div class="plan"><canvas id="figure" aria-label="Объёмный эскиз гостиной. Нажмите на ящик или потяните в сторону, чтобы повернуть"></canvas><canvas id="drawing" width="1450" height="900" aria-label="Фронтальный эскиз тумбы"></canvas>
+ <small id="legend">3D-эскиз · Размеры примерные</small>
+ <div class="cameras"><button id="whole">Вся стена</button><button id="grain">Вдоль тумбы</button><button id="drawer">Открыть ящик</button></div></div>
+ <div class="track"><div class="spanline"><i></i><output id="mywidth"></output><button class="handle" aria-label="Сдвинуть левый край"></button><button class="handle" aria-label="Сдвинуть правый край"></button></div></div>
+ <div class="ends"><span id="from"></span><button id="reset">На всю стену</button><span id="to"></span></div>
+</div>
+<div class="editor">
+<label class="measure"><span>Ширина стены <output id="wallOut"></output></span><input id="wall" data-unit=" мм" type="range" min="1800" max="6400" step="50" value="4300"></label>
+<div class="tele"><span>Диагональ ТВ</span><div><button>43″</button><button>55″</button><button>65″</button><button>75″</button></div></div>
+<button id="glass">Витрина слева<i></i></button>
+<p id="clearance" role="status"></p><small class="note" id="rotateNote">Сдвиньте края линейки для отступов. Потяните за изображение, чтобы повернуть тумбу.</small></div>
+
+</section>
+<section id="fit">
+ <div class="photoHead"><h2>У вас <em>дома</em></h2><p>Снимите пустую стену прямо, захватив оба угла и часть пола. Отметьте края стены у плинтуса. Фото останется в браузере.</p></div>
+ <div class="placement">
+  <div class="mat">
+   <div id="frame"><canvas id="montage" aria-label="Мебель на фотографии стены"></canvas>
+    <div id="comparison" hidden>
+      <canvas id="bare" aria-hidden="true"></canvas>
+      <div role="slider" aria-label="Сравнить комнату до и после" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="38" id="divider">
+       <svg viewBox="0 0 42 42" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M16 16l-5 5 5 5m10-10 5 5-5 5"/></svg>
+      </div>
+    </div>
+    <div class="baseLine"><i></i><button class="corner" aria-label="Левый угол стены"></button><button class="corner" aria-label="Правый угол стены"></button></div>
+   </div>
+   <div class="statusline"><span id="roomLabel">Комната для примера</span><button id="compare" class="under">До и после</button><button id="seeWall" class="under">Без мебели</button></div>
+  </div>
+  <div class="controls">
+   <input type="file" id="loadRoom" accept="image/*" hidden>
+   <button id="photoPick" class="main"><svg width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4v15H3z"/><circle cx="12" cy="13" r="4"/></svg>Выбрать своё фото</button>
+   <button id="forget" class="under" hidden>Удалить фото</button><p role="status" id="error"></p>
+   <label class="measure"><span>Ширина стены <output id="roomWidthOut"></output></span><input id="roomWidth" type="range" min="1800" max="6400" step="50" value="4300"></label>
+   <label class="measure"><span>Длина тумбы <output id="lengthOut"></output></span><input id="length" type="range" min="1500" max="4300" step="25" value="4300"></label>
+   <label class="measure"><span>Отступ слева <output id="offsetOut"></output></span><input id="offset" type="range" min="0" max="1" step="25" value="0"></label>
+   <div class="adjustBtns"><button id="pins">Скрыть метки</button><button id="restart">Сбросить углы</button></div>
+   <small id="tip">Потяните метки к углам стены. Размеры ориентировочные.</small>
+   <a href="#scale" class="under">Изменить витрину и ТВ ↑</a>
+  </div>
+ </div>
+</section>
+<section id="my">
+ <div class="result"><canvas id="elevation" width="1472" height="936" role="img"></canvas><small>Вид спереди · Примерные размеры</small></div>
+ <div class="order"><h2 id="order"></h2><p id="measurements"></p><p id="warning"></p>
+ <button id="save" class="under">Сохранить фото и эскиз ↓</button><button class="main inquire">Обсудить с «Антуражем» <span>↗</span></button>
+ <small>При желании прикрепите сохранённый эскиз к сообщению. Сайт ничего не отправляет.</small>
+ </div>
+</section>
+</main>
+<footer><span>Антураж · Красноярск</span> <a href="tel:+79082129380">+7 908 212-93-80</a><a href="https://vk.me/anturazh_24" target="_blank" rel="noopener">ВКонтакте</a><a href="#top">Наверх ↑</a></footer>
+<button id="chat" aria-label="Помощник по выбору мебели"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="26"><path d="M5 18Q2 16 2 11Q2 3 12 3Q22 3 22 11Q22 19 12 19H10L5 22Z"/><path d="M7 11h2m2 0h2m2 0h2"/></svg></button>
+<dialog id="zoom"><button class="x" aria-label="Закрыть фото">×</button><img loading="lazy" src="img/0.webp" alt=""><p></p></dialog>
+<dialog id="request"><button class="x" aria-label="Закрыть">×</button><h3>Сообщение в мастерскую</h3>
+<label>Что добавить?<textarea id="note" rows="2" placeholder="Например, когда удобно обсудить проект"></textarea></label>
+<label>Ваш запрос<textarea readonly id="text" rows="4"></textarea></label>
+<button id="copy" class="main">Скопировать текст</button>
+<a class="send" rel="noopener" target="_blank" href="https://vk.me/anturazh_24">Открыть ВК ↗</a>
+<p class="fine">Вставьте текст в диалог и отправьте сами. Сайт ничего не отправляет.</p>
+<details><summary>Посмотреть заявку в демо-CRM</summary><form id="example"><label>Имя<input name="person" value="Гость" required maxlength="45"></label><label>Телефон для примера<input name="phone" type="tel" placeholder="+7 900 000-00-00" required maxlength="22"></label><button class="main">Добавить в демо</button></form></details>
+</dialog>
+<dialog id="bot"><button class="x" aria-label="Закрыть">×</button><small>Демо · Данные остаются в этой вкладке</small><h3>Помощник</h3><div id="thread"></div><form id="talk"><label id="question" for="answer"></label><input id="answer" required maxlength="190" autocomplete="off"><button class="main">Дальше</button></form></dialog>
+<dialog id="crm"><button class="x" aria-label="Закрыть">×</button><h3>Как это видит менеджер</h3><p>Заявка в демо. В мастерскую ничего не отправлено.</p><div id="board"></div></dialog>
+<img id="oakMap" hidden src="img/oak.webp" alt=""><img id="sampleWall" src="img/room.webp" hidden alt=""><script type="module" src="app.js?v=1"></script></body></html>
