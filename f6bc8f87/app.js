@@ -5,7 +5,7 @@ const press=(b,v)=>b.setAttribute('aria-pressed',String(v)),active=b=>b.getAttri
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 function refresh(){
  all('[data-unit]').forEach(x=>$('#'+x.id+'Out').value=x.value+' '+x.dataset.unit)
- const text=summary()
+ const text=summary();if(typeof drawResult==='function')drawResult()
  $('#summary').textContent=text
  const receipt=$('.receipt')
  if($('.layout')||$('.entry')){
@@ -14,14 +14,14 @@ function refresh(){
  else if($('.wall'))receipt.textContent=$('#width').value+' см'
  else if($('.kitchen'))receipt.textContent='Планировка 0'+(plan+1)
  $('#message').value='Здравствуйте! '+text+'\n'+form.elements.note.value
- $('#copy').innerHTML='Скопировать запрос <span>↗</span>'
+ $('#copy').innerHTML='1. Скопировать запрос <span>↗</span>'
 }
 for(const b of all('[data-opt]'))b.onclick=()=>{press(b,!active(b));b.querySelector('i').textContent=active(b)?'✓':'＋';refresh()}
 for(const x of all('[data-unit],textarea[name=note]'))x.oninput=refresh
 $('#copy').onclick=async()=>{
  const field=$('#message');let ok=false
  try{await navigator.clipboard.writeText(field.value);ok=true}catch{field.hidden=false;$('#review').setAttribute('aria-expanded','true');$('#review').textContent='Скрыть текст ↑';field.select();ok=document.execCommand('copy')}
- $('#copy').textContent=ok?'Запрос скопирован ✓':'Скопируйте выделенный текст'
+ $('#copy').textContent=ok?'Скопировано ✓ Теперь откройте ВК':'Скопируйте выделенный текст'
 }
 $('#review').onclick=e=>{
  const msg=$('#message');msg.hidden=!msg.hidden
@@ -44,18 +44,19 @@ if(!reduced){
  }
  })},{passive:true})
 }
-let diagonal=65
+function drawResult(){$('#result').innerHTML='<div class="tvResult"><img src="img/peaks.webp" alt="Экран"></div>'}
+let diagonal=65,last=75;const bright=$('#bright');bright.oninput=()=>{if(+bright.value)last=+bright.value;press($('#lit'),+bright.value>0);refresh()}
 for(const b of all('[data-size]'))b.onclick=()=>{diagonal=+b.dataset.size;refresh()}
-$('#lit').onclick=()=>{press($('#lit'),!active($('#lit')));refresh()}
+$('#lit').onclick=()=>{bright.value=active($('#lit'))?0:last;bright.oninput()}
 function summary(){
  const width=range('width'),tv=diagonal*2.54*16/Math.sqrt(337),gap=(width-tv)/2,light=active($('#lit'))
  all('[data-size]').forEach(b=>press(b,+b.dataset.size===diagonal))
  document.body.style.setProperty('--screen',tv/width*100+'%')
  document.body.classList.toggle('dimmed',!light)
- $('#lit').textContent=light?'☼  Свет включён':'☾  Свет выключен'
+ $('#lit').textContent=light?'Выключить':'Включить';$('#percent').value=bright.value+'%';document.body.style.setProperty('--beam',+bright.value/100)
  $('#calc').textContent=Math.round(tv)+' × '+Math.round(tv*9/16)+' см'
  $('#space').textContent='Если поставить экран по центру, останется примерно по '+Math.round(gap)+' см с каждой стороны. Без учёта рамки и шкафов.'
- return 'Хочу ТВ-зону для экрана '+diagonal+'″ '+(light?'с мягкой подсветкой':'без подсветки')+'. Ширина стены '+width+' см. Подскажите, как разместить хранение.'
+ return 'Хочу ТВ-зону для экрана '+diagonal+'″ '+(light?'с подсветкой ('+bright.value+'%)':'без подсветки')+'. Ширина стены '+width+' см. Подскажите, как разместить хранение.'
 }
 refresh()
 const board=$('#board')
@@ -107,3 +108,9 @@ new ResizeObserver(positionChat).observe(document.body)
 positionChat()
 
 
+
+const proceed=$('.proceed'),label=proceed.innerHTML
+proceed.onclick=()=>{
+ form.hidden=!form.hidden;proceed.setAttribute('aria-expanded',String(!form.hidden));proceed.innerHTML=form.hidden?label:'Свернуть ↑'
+ if(!form.hidden)proceed.scrollIntoView({block:'start'})
+}

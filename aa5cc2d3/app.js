@@ -5,7 +5,7 @@ const press=(b,v)=>b.setAttribute('aria-pressed',String(v)),active=b=>b.getAttri
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 function refresh(){
  all('[data-unit]').forEach(x=>$('#'+x.id+'Out').value=x.value+' '+x.dataset.unit)
- const text=summary()
+ const text=summary();if(typeof drawResult==='function')drawResult()
  $('#summary').textContent=text
  const receipt=$('.receipt')
  if($('.layout')||$('.entry')){
@@ -14,14 +14,14 @@ function refresh(){
  else if($('.wall'))receipt.textContent=$('#width').value+' см'
  else if($('.kitchen'))receipt.textContent='Планировка 0'+(plan+1)
  $('#message').value='Здравствуйте! '+text+'\n'+form.elements.note.value
- $('#copy').innerHTML='Скопировать запрос <span>↗</span>'
+ $('#copy').innerHTML='1. Скопировать запрос <span>↗</span>'
 }
 for(const b of all('[data-opt]'))b.onclick=()=>{press(b,!active(b));b.querySelector('i').textContent=active(b)?'✓':'＋';refresh()}
 for(const x of all('[data-unit],textarea[name=note]'))x.oninput=refresh
 $('#copy').onclick=async()=>{
  const field=$('#message');let ok=false
  try{await navigator.clipboard.writeText(field.value);ok=true}catch{field.hidden=false;$('#review').setAttribute('aria-expanded','true');$('#review').textContent='Скрыть текст ↑';field.select();ok=document.execCommand('copy')}
- $('#copy').textContent=ok?'Запрос скопирован ✓':'Скопируйте выделенный текст'
+ $('#copy').textContent=ok?'Скопировано ✓ Теперь откройте ВК':'Скопируйте выделенный текст'
 }
 $('#review').onclick=e=>{
  const msg=$('#message');msg.hidden=!msg.hidden
@@ -43,6 +43,17 @@ if(!reduced){
  if(r.top<innerHeight&&r.bottom>0)e.style.setProperty('--shift',Math.min(1,Math.max(0,-r.top/r.height)))
  }
  })},{passive:true})
+}
+const belongings=['Обувь','Пальто','Коробки','Рубашки','Бельё','Чемоданы'],buttons=all('[data-opt]')
+buttons.forEach((b,i)=>{
+ const opt=el('button')
+ opt.innerHTML='<span>'+belongings[i]+'</span><small>'+b.dataset.opt+'</small><i>＋</i>'
+ opt.onclick=()=>{b.click();$('.packingView').classList.toggle('far',i>2)}
+ $('#belongings').append(opt)
+})
+function drawResult(){
+ all('#belongings button').forEach((b,i)=>{press(b,active(buttons[i]));b.querySelector('i').textContent=active(buttons[i])?'✓':'＋'})
+ $('#result').innerHTML='<div class="person"><div class="portrait"></div><p>Александр<br><a href="tel:+79227769605">+7 922 776-96-05</a></p></div>'
 }
 function summary(){
  const sections=selected()
@@ -110,3 +121,9 @@ new ResizeObserver(positionChat).observe(document.body)
 positionChat()
 
 
+
+const proceed=$('.proceed'),label=proceed.innerHTML
+proceed.onclick=()=>{
+ form.hidden=!form.hidden;proceed.setAttribute('aria-expanded',String(!form.hidden));proceed.innerHTML=form.hidden?label:'Свернуть ↑'
+ if(!form.hidden)proceed.scrollIntoView({block:'start'})
+}

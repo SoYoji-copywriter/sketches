@@ -5,23 +5,23 @@ const press=(b,v)=>b.setAttribute('aria-pressed',String(v)),active=b=>b.getAttri
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 function refresh(){
  all('[data-unit]').forEach(x=>$('#'+x.id+'Out').value=x.value+' '+x.dataset.unit)
- const text=summary()
+ const text=summary();if(typeof drawResult==='function')drawResult()
  $('#summary').textContent=text
  const receipt=$('.receipt')
- if($('.layout')||$('.entry')){
+ if($('.entry')){
   receipt.replaceChildren(...selected().map(t=>{const tag=el('span');tag.textContent='✓ '+t;return tag}))
  }else if($('.cinema'))receipt.textContent=$('.sizes [aria-pressed=true]').textContent+' / '+$('#width').value+' см'
  else if($('.wall'))receipt.textContent=$('#width').value+' см'
  else if($('.kitchen'))receipt.textContent='Планировка 0'+(plan+1)
  $('#message').value='Здравствуйте! '+text+'\n'+form.elements.note.value
- $('#copy').innerHTML='Скопировать запрос <span>↗</span>'
+ $('#copy').innerHTML='1. Скопировать запрос <span>↗</span>'
 }
 for(const b of all('[data-opt]'))b.onclick=()=>{press(b,!active(b));b.querySelector('i').textContent=active(b)?'✓':'＋';refresh()}
 for(const x of all('[data-unit],textarea[name=note]'))x.oninput=refresh
 $('#copy').onclick=async()=>{
  const field=$('#message');let ok=false
  try{await navigator.clipboard.writeText(field.value);ok=true}catch{field.hidden=false;$('#review').setAttribute('aria-expanded','true');$('#review').textContent='Скрыть текст ↑';field.select();ok=document.execCommand('copy')}
- $('#copy').textContent=ok?'Запрос скопирован ✓':'Скопируйте выделенный текст'
+ $('#copy').textContent=ok?'Скопировано ✓ Теперь откройте ВК':'Скопируйте выделенный текст'
 }
 $('#review').onclick=e=>{
  const msg=$('#message');msg.hidden=!msg.hidden
@@ -44,18 +44,38 @@ if(!reduced){
  }
  })},{passive:true})
 }
-const map=all('[data-opt]')
-map.forEach((b,i)=>{
- const btn=el('button');btn.innerHTML='<i>0'+(i+1)+'</i>'+b.dataset.opt+'<b>＋</b>'
- btn.onclick=()=>b.click();$('.list').append(btn)
-})
-function summary(){
- const set=selected()
- all('.list button').forEach((b,i)=>{press(b,active(map[i]));b.querySelector('b').textContent=active(map[i])?'✓':'＋'})
- $('#count').value=set.length+' / 4'
- $('.copy .action').innerHTML=set.length?'Открыть готовую гостиную <span>↓</span>':'Показать результат <span>↓</span>'
- return 'Хочу проект гостиной. '+(set.length?'Мои зоны: '+set.join(', ').replace('Спальное место','спальное место').replace('Туалетный столик','туалетный столик').replace('Шкаф','шкаф')+'.':'Помогите подобрать планировку.')
+let period=0
+const periods=['Утро','День','Вечер','Ночь'],zones=['Туалетный столик','Шкаф','ТВ-зона','Спальное место'],picked=new Set()
+function chooseZone(i){
+ if(picked.has(i))picked.delete(i);else picked.add(i)
+ refresh()
 }
+zones.forEach((z,i)=>{
+ const b=el('button');b.textContent=z;b.onclick=()=>chooseZone(i);$('.roomOptions').append(b)
+})
+function changeTime(i){
+ period=i;document.body.dataset.time=i
+ all('.timeBar button').forEach((el,k)=>press(el,i===k))
+ all('.mini img').forEach((el,k)=>el.classList.toggle('now',k===i))
+ $('#part').textContent=periods[i];$('#focusName').textContent=zones[i]
+ refresh()
+}
+all('.timeBar button').forEach((b,i)=>b.onclick=()=>changeTime(i))
+$('#choose').onclick=()=>chooseZone(period)
+let start
+$('.mini').ontouchstart=e=>start=e.touches[0].clientX
+$('.mini').ontouchend=e=>{const d=e.changedTouches[0].clientX-start;if(Math.abs(d)>42)changeTime((period+(d<0?1:3))%4)}
+function summary(){
+ const set=[...picked].map(i=>zones[i]);$('#choose').textContent=picked.has(period)?'✓ Убрать':'＋ В проект';press($('#choose'),picked.has(period))
+ $('.picked').textContent=set.length?'В проекте · '+set.join(', '):'Выберите время и добавьте нужные зоны.'
+ all('.roomOptions button').forEach((el,i)=>{press(el,picked.has(i));el.textContent=(picked.has(i)?'✓ ':'＋ ')+zones[i]})
+ return 'Хочу проект гостиной. '+(set.length?'Мои зоны: '+set.join(', ')+'.':'Помогите подобрать планировку.')
+}
+function drawResult(){
+ $('#result').innerHTML='<div class="scheme">'+zones.map((z,i)=>'<span class="'+(picked.has(i)?'on':'')+'">'+z+'</span>').join('')+'</div>'
+}
+changeTime(0)
+
 refresh()
 const board=$('#board')
 ;['Заявка','Замер','Расчёт','Договор','Монтаж'].forEach((title,i)=>{
@@ -106,3 +126,9 @@ new ResizeObserver(positionChat).observe(document.body)
 positionChat()
 
 
+
+const proceed=$('.proceed'),label=proceed.innerHTML
+proceed.onclick=()=>{
+ form.hidden=!form.hidden;proceed.setAttribute('aria-expanded',String(!form.hidden));proceed.innerHTML=form.hidden?label:'Свернуть ↑'
+ if(!form.hidden)proceed.scrollIntoView({block:'start'})
+}

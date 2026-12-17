@@ -5,7 +5,7 @@ const press=(b,v)=>b.setAttribute('aria-pressed',String(v)),active=b=>b.getAttri
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 function refresh(){
  all('[data-unit]').forEach(x=>$('#'+x.id+'Out').value=x.value+' '+x.dataset.unit)
- const text=summary()
+ const text=summary();if(typeof drawResult==='function')drawResult()
  $('#summary').textContent=text
  const receipt=$('.receipt')
  if($('.layout')||$('.entry')){
@@ -14,14 +14,14 @@ function refresh(){
  else if($('.wall'))receipt.textContent=$('#width').value+' см'
  else if($('.kitchen'))receipt.textContent='Планировка 0'+(plan+1)
  $('#message').value='Здравствуйте! '+text+'\n'+form.elements.note.value
- $('#copy').innerHTML='Скопировать запрос <span>↗</span>'
+ $('#copy').innerHTML='1. Скопировать запрос <span>↗</span>'
 }
 for(const b of all('[data-opt]'))b.onclick=()=>{press(b,!active(b));b.querySelector('i').textContent=active(b)?'✓':'＋';refresh()}
 for(const x of all('[data-unit],textarea[name=note]'))x.oninput=refresh
 $('#copy').onclick=async()=>{
  const field=$('#message');let ok=false
  try{await navigator.clipboard.writeText(field.value);ok=true}catch{field.hidden=false;$('#review').setAttribute('aria-expanded','true');$('#review').textContent='Скрыть текст ↑';field.select();ok=document.execCommand('copy')}
- $('#copy').textContent=ok?'Запрос скопирован ✓':'Скопируйте выделенный текст'
+ $('#copy').textContent=ok?'Скопировано ✓ Теперь откройте ВК':'Скопируйте выделенный текст'
 }
 $('#review').onclick=e=>{
  const msg=$('#message');msg.hidden=!msg.hidden
@@ -61,7 +61,7 @@ wall.addEventListener('pointerdown',e=>{
 })
 wall.addEventListener('pointermove',e=>{
  if(!down)return
- const dx=(e.clientX-startX)/(wall.clientWidth*.41)*100
+ const dx=(e.clientX-startX)/(wall.clientWidth*.34)*100
  reveal.value=origin+(origin===0?Math.abs(dx):dx);slide()
 })
 wall.onpointercancel=wall.onlostpointercapture=()=>down=false
@@ -73,7 +73,34 @@ wall.onpointerup=e=>{
 for(const b of all('[data-pic]'))b.onclick=()=>{
  all('[data-pic]').forEach(x=>press(x,b===x));$('.real img').src='img/'+b.dataset.pic+'.webp';$('.real img').alt=b.textContent
 }
-function summary(){return 'Хочу шкаф со скрытыми направляющими. Ширина стены '+range('width')+' см. '+(selected().length?'Интересует такое наполнение: '+selected().join(', ').toLowerCase()+'.':'Помогите подобрать наполнение.')}
+const types=['Полки','Штанга','Ящики'],parts=[0,1,2],box=$('#modules')
+function sketch(n){
+ const shelves=[38,78,118,158].map(y=>'<path d="M1 '+y+'h98v3H1z" fill="#be9e72"/>').join('')
+ const drawers=[76,115,154].map(y=>'<g transform="translate(0 '+y+')"><rect x="4" width="92" height="36" rx="1" fill="#e1cfad"/><path d="M39 7h22" stroke-width="2"/></g>').join('')
+ const rail='<path d="M2 36h96M2 165h96" stroke-width="3"/>'+[30,50,70].map((x,i)=>'<g transform="translate('+x+' 39)"><path d="M-3 -1q3-5 6 0L0 6"/><path d="M0 6l12 6 3 45-6 2-1 35h-16l-1-35-6-2 3-45z" fill="'+['#b28a64','#fbefe1','#978b78'][i]+'"/></g>').join('')
+ return '<svg viewBox="0 0 100 200" fill="none" stroke="#705742"><rect x="1" y="1" width="98" height="198" fill="#f3e7d4" stroke-width="2"/>'+(n===0?shelves:n===1?rail:drawers+'<path d="M0 36h100"/>')+'</svg>'
+}
+function build(){
+ box.replaceChildren()
+ parts.forEach((v,i)=>{
+ const b=el('button');b.innerHTML=sketch(v)+'<span>'+types[v]+' ↻</span>';b.setAttribute('aria-label','Секция '+(i+1)+'. '+types[v]+'. Сменить')
+ b.onclick=()=>{parts[i]=(parts[i]+1)%3;build();box.children[i].focus({preventScroll:true});refresh()};box.append(b)
+ })
+ $('#amount').textContent=parts.length+' '+(parts.length<5?'секции':'секций')
+ $('#minus').disabled=parts.length===2;$('#plus').disabled=parts.length===5
+}
+$('#minus').onclick=()=>{parts.pop();build();refresh()}
+$('#plus').onclick=()=>{parts.push(0);build();refresh()}
+build();slide()
+function drawResult(){
+ box.style.width=Math.max(parts.length===5?92:76,Math.min(100,76+(range('width')-120)*.08))+'%'
+ box.style.marginInline='auto'
+ $('.rule').textContent=range('width')+' см'
+ $('#result').innerHTML=parts.map(sketch).join('')
+}
+function summary(){return 'Хочу шкаф со скрытыми направляющими. Ширина стены '+range('width')+' см. Секции слева направо: '+parts.map(n=>types[n].toLowerCase()).join(', ')+'.'}
+
+
 refresh()
 const board=$('#board')
 ;['Заявка','Замер','Расчёт','Договор','Монтаж'].forEach((title,i)=>{
@@ -124,3 +151,9 @@ new ResizeObserver(positionChat).observe(document.body)
 positionChat()
 
 
+
+const proceed=$('.proceed'),label=proceed.innerHTML
+proceed.onclick=()=>{
+ form.hidden=!form.hidden;proceed.setAttribute('aria-expanded',String(!form.hidden));proceed.innerHTML=form.hidden?label:'Свернуть ↑'
+ if(!form.hidden)proceed.scrollIntoView({block:'start'})
+}

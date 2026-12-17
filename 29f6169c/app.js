@@ -5,7 +5,7 @@ const press=(b,v)=>b.setAttribute('aria-pressed',String(v)),active=b=>b.getAttri
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 function refresh(){
  all('[data-unit]').forEach(x=>$('#'+x.id+'Out').value=x.value+' '+x.dataset.unit)
- const text=summary()
+ const text=summary();if(typeof drawResult==='function')drawResult()
  $('#summary').textContent=text
  const receipt=$('.receipt')
  if($('.layout')||$('.entry')){
@@ -14,14 +14,14 @@ function refresh(){
  else if($('.wall'))receipt.textContent=$('#width').value+' см'
  else if($('.kitchen'))receipt.textContent='Планировка 0'+(plan+1)
  $('#message').value='Здравствуйте! '+text+'\n'+form.elements.note.value
- $('#copy').innerHTML='Скопировать запрос <span>↗</span>'
+ $('#copy').innerHTML='1. Скопировать запрос <span>↗</span>'
 }
 for(const b of all('[data-opt]'))b.onclick=()=>{press(b,!active(b));b.querySelector('i').textContent=active(b)?'✓':'＋';refresh()}
 for(const x of all('[data-unit],textarea[name=note]'))x.oninput=refresh
 $('#copy').onclick=async()=>{
  const field=$('#message');let ok=false
  try{await navigator.clipboard.writeText(field.value);ok=true}catch{field.hidden=false;$('#review').setAttribute('aria-expanded','true');$('#review').textContent='Скрыть текст ↑';field.select();ok=document.execCommand('copy')}
- $('#copy').textContent=ok?'Запрос скопирован ✓':'Скопируйте выделенный текст'
+ $('#copy').textContent=ok?'Скопировано ✓ Теперь откройте ВК':'Скопируйте выделенный текст'
 }
 $('#review').onclick=e=>{
  const msg=$('#message');msg.hidden=!msg.hidden
@@ -87,6 +87,22 @@ function playSequence(){
 $('#open').onclick=e=>{api?.open(opened=!opened);e.target.textContent=opened?'Закрыть шкафы':'Открыть шкафы'}
 $('#glow').onclick=e=>{api?.night(light=!light);e.target.textContent=light?'День':'Вечер'}
 $('#rotate').onclick=e=>{above=!above;api?.view(above?'top':'corner',reduced);e.target.textContent=above?'Под углом':'Сверху'}
+let stateTimer
+for(const x of all('[data-unit]'))x.addEventListener('input',()=>{$('#originSize').textContent='Ваши размеры.'})
+function updateView(){
+ if(!api)return
+ try{
+  const pic=api.picture()
+  if(pic.length>1000)$('.finalRender').src=pic
+ }catch{}
+}
+new IntersectionObserver(([e])=>{if(e.isIntersecting){mount().then(updateView);setTimeout(updateView,800)}}).observe($('#brief'))
+function drawResult(){
+ $('#measurements').textContent=range('left')+' × '+range('right')+' мм'
+ clearTimeout(stateTimer);stateTimer=setTimeout(()=>{if($('#brief').getBoundingClientRect().top<innerHeight)updateView()},520)
+}
+$('.kitchen .action').onclick=e=>{e.preventDefault();$('#build').click()}
+
 function summary(){
  const s=sets[plan]
  $('#description').textContent='Фасады МДФ «'+s[0]+'», корпус «'+(plan?'Базальт':'Дуб Вотан')+'», столешница «Дуб Вотан». Глубина 600 мм.'
@@ -142,3 +158,9 @@ new ResizeObserver(positionChat).observe(document.body)
 positionChat()
 
 
+
+const proceed=$('.proceed'),label=proceed.innerHTML
+proceed.onclick=()=>{
+ form.hidden=!form.hidden;proceed.setAttribute('aria-expanded',String(!form.hidden));proceed.innerHTML=form.hidden?label:'Свернуть ↑'
+ if(!form.hidden)proceed.scrollIntoView({block:'start'})
+}
