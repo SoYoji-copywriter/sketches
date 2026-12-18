@@ -84,6 +84,39 @@ function download(lines){
  file.click();setTimeout(()=>URL.revokeObjectURL(file.href),1000)
 }
 
+function screenProgress(host,render){
+ let id,prev
+ const draw=()=>{id=0;const r=host.getBoundingClientRect()
+  if(r.bottom<0||r.top>innerHeight)return
+  const p=clamp(-r.top/Math.max(1,r.height-host.firstElementChild.offsetHeight))
+  if(p!==prev){render(reduced?0:p);prev=p}}
+ const frame=()=>{if(!id)id=requestAnimationFrame(draw)}
+ const reset=()=>{prev=null;frame()}
+ addEventListener('scroll',frame,{passive:true});addEventListener('resize',reset)
+ new ResizeObserver(reset).observe(host);reset()
+}
+function replayable(host,action){
+ const el=$(host)
+ if(reduced)return
+ const io=new IntersectionObserver(rows=>{
+  for(const entry of rows)if(entry.isIntersecting){
+   action(el)
+   io.disconnect()
+  }
+ },{threshold:.18})
+ io.observe(el)
+}
+function appear(){
+ if(reduced||!('IntersectionObserver' in window))return
+ const io=new IntersectionObserver(rows=>{for(const r of rows)if(r.isIntersecting){
+  io.unobserve(r.target)
+  if(r.boundingClientRect.top<innerHeight*.44)continue
+  r.target.animate([{opacity:.3,transform:'translateY(25px)'},{opacity:1,transform:'translateY(0px)'}],{duration:670,easing:'cubic-bezier(.15,.55,.22,1)'})
+ }},{threshold:.1})
+ all('section:not(:first-child) h2,main .ribbon,main .memo,main .spec').forEach(e=>io.observe(e))
+}
+appear()
+
 const dims=[[1850,2153],[4100,2060]],names=['Чистое Небо','Композиторов']
 let ref=0,draw,sep=0,aligned=false,cancel
 function pathD(a,b){return 'M0 0H'+a+'V'+b+'H'+(a-600)+'V600H0Z'}
@@ -106,7 +139,7 @@ $('#overlay').innerHTML=plan(false)
 const canvas=$('#kitchens')
 function flat(){document.body.classList.add('still');draw=null}
 canvas.addEventListener('webglcontextlost',flat)
-import('./studio.js').then(m=>{draw=m.studio(canvas);draw(0,0);new ResizeObserver(()=>draw?.(sep,0)).observe(canvas)}).catch(flat)
+import('./studio.js?v=2').then(m=>{draw=m.studio(canvas);draw(0,0);new ResizeObserver(()=>draw?.(sep,0)).observe(canvas)}).catch(flat)
 function focusPair(){
  if(innerWidth<=820||$('#space').getBoundingClientRect().top<0)$('#space').scrollIntoView({block:'start',behavior:reduced?'instant':'smooth'})
 }
@@ -153,6 +186,28 @@ function sync(){
  const f=n=>n===0?'совпадает с образцом':(n>0?'длиннее':'короче')+' на '+Math.abs(n)+' мм'
  $('#difference').textContent='Стена A '+f(v('#wallA')-dims[ref][0])+', стена Б '+f(v('#wallB')-dims[ref][1])+'. Глубина условная.'
 }
-function message(){const opts=choose('#options button');return 'Прошу рассчитать угловую кухню по образцу «'+names[ref]+'». Стены '+v('#wallA')+' × '+v('#wallB')+' мм. '+(opts.length?'Прошу учесть '+opts.map(t=>t==='Витрина'?'витрину':t==='Подсветка'?'подсветку':'подъёмник').join(', ')+'.':'Комплектацию обсудим отдельно.')}
+function message(){const opts=choose('#options button');return 'Прошу рассчитать угловую кухню по образцу «'+names[ref]+'». Стены '+v('#wallA')+' × '+v('#wallB')+' мм. '+(opts.length?'Прошу учесть '+opts.map(t=>t==='Витрина'?'витрину':t==='Подсветка'?'подсветку':t==='Столешница 38 мм'?'столешницу 38 мм':t.toLowerCase()).join(', ')+'.':'Комплектацию обсудим отдельно.')}
 
 refresh()
+const partsText=[['Рельеф на фасадах','В проекте на Композиторов сверху фрезеровка «Волна», внизу «Честер».'],['Столешница','В обоих заказах влагостойкая столешница толщиной 38 мм. Декор на Композиторов называется «Агат бежевый».'],['За выдвижным фасадом','В обеих кухнях установлены ящики Hettich InnoTech Atira. В проекте на Композиторов есть и лоток для приборов.']]
+let part=0
+function partState(){
+ const selected=active(all('#options button')[part])
+ press($('#listPart'),selected)
+ $('#listPart').textContent=selected?'Учтено · Убрать':'В мой расчёт ＋'
+}
+const revealPart=group('.aparts button',i=>{
+ part=i;$('.aparts').dataset.piece=i
+ $('.focusPart h2').textContent=partsText[i][0];$('.focusPart p').textContent=partsText[i][1]
+ all('.module').forEach((el,j)=>el.classList.toggle('off',j!==part))
+ partState()
+})
+revealPart(0)
+all('.focusPart .line button').forEach((b,i)=>b.onclick=()=>revealPart((part+(i?1:2))%3))
+$('#listPart').onclick=()=>{all('#options button')[part].click();partState()}
+$('#options').addEventListener('click',partState)
+if(!reduced){
+ const layers=all('.module')
+ layers.forEach((g,i)=>g.animate([{opacity:0,translate:'0 '+[45,33,25][i]+'%'},{opacity:1,translate:'0 0'}],{duration:1200,easing:'cubic-bezier(.14,.66,.23,1)',delay:(2-i)*165,fill:'backwards'}))
+ all('.aparts button').forEach(b=>b.animate([{opacity:0},{opacity:1}],{duration:450,delay:1210,fill:'backwards'}))
+}

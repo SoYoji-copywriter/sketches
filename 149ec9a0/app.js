@@ -84,6 +84,39 @@ function download(lines){
  file.click();setTimeout(()=>URL.revokeObjectURL(file.href),1000)
 }
 
+function screenProgress(host,render){
+ let id,prev
+ const draw=()=>{id=0;const r=host.getBoundingClientRect()
+  if(r.bottom<0||r.top>innerHeight)return
+  const p=clamp(-r.top/Math.max(1,r.height-host.firstElementChild.offsetHeight))
+  if(p!==prev){render(reduced?0:p);prev=p}}
+ const frame=()=>{if(!id)id=requestAnimationFrame(draw)}
+ const reset=()=>{prev=null;frame()}
+ addEventListener('scroll',frame,{passive:true});addEventListener('resize',reset)
+ new ResizeObserver(reset).observe(host);reset()
+}
+function replayable(host,action){
+ const el=$(host)
+ if(reduced)return
+ const io=new IntersectionObserver(rows=>{
+  for(const entry of rows)if(entry.isIntersecting){
+   action(el)
+   io.disconnect()
+  }
+ },{threshold:.18})
+ io.observe(el)
+}
+function appear(){
+ if(reduced||!('IntersectionObserver' in window))return
+ const io=new IntersectionObserver(rows=>{for(const r of rows)if(r.isIntersecting){
+  io.unobserve(r.target)
+  if(r.boundingClientRect.top<innerHeight*.44)continue
+  r.target.animate([{opacity:.3,transform:'translateY(25px)'},{opacity:1,transform:'translateY(0px)'}],{duration:670,easing:'cubic-bezier(.15,.55,.22,1)'})
+ }},{threshold:.1})
+ all('section:not(:first-child) h2,main .ribbon,main .memo,main .spec').forEach(e=>io.observe(e))
+}
+appear()
+
 let door=false,light=true,step=0,amount=0,cancel
 function paint(p){
  amount=p
@@ -119,8 +152,53 @@ function sync(){
  $('#led').style.opacity=light?1:0
  all('#items button').forEach((b,i)=>press(b,i===step))
  $('#info').textContent=step===0?(door?'За парой верхних фасадов видна полка. Дверцы открываются нажатием, без ручек.':'Нажмите на верхний фасад, чтобы заглянуть в антресоль.'):(light?'Свет идёт по обеим сторонам зеркала. Нажмите ещё раз, чтобы выключить его.':'Подсветка выключена. Теперь видны узкие деревянные панели по краям зеркала.')
+ all('#parts button').forEach((el,i)=>$(['#hatch','#shine','#niche'][i]).classList.toggle('picked',active(el)))
  $('#quote').textContent=message().replace('ПРОЕКТ. ','')
 }
 function message(){const city=$('#city').value.trim(),details=choose('#parts button');return 'ПРОЕКТ. Прихожая'+(city?' ('+city+')':'')+'. Ширина стены '+v('#width')+' см. '+(details.length?'Хочу повторить '+details.map(t=>t==='Открытая ниша'?'открытую нишу':t.toLowerCase()).join(', ')+'.':'Помогите подобрать наполнение.')}
 
 refresh()
+const timber=$('.timber'),hall=$('#hall')
+const outside=()=>getComputedStyle($('.stick')).position!=='sticky'
+let traced=false
+function illumination(){
+ const css=timber.style
+ const at=innerWidth>820?.6523:.637
+ const glowX=timber.clientWidth*at+(.6523-at)*Math.max(timber.clientWidth,timber.clientHeight*1.5)
+ css.setProperty('--spoke',glowX+'px')
+}
+new ResizeObserver(illumination).observe(timber)
+illumination()
+function beamLight(){
+ transition(1.7,t=>{
+  timber.style.setProperty('--trace',.96*ease(t,.05,.79))
+  timber.style.setProperty('--lamp',ease(t,0,.62))
+  timber.style.setProperty('--alpha',1-ease(t,.51,1))
+ })
+}
+beamLight()
+function curtain(p){
+ if(outside()){p=0}
+ const x=ease(p,.07,.87),r=Math.max(0,100-101*x)
+ timber.style.clipPath='inset(0 0 0 '+(100-r)+'%)'
+ timber.style.setProperty('--beam-p',(100-r)+'%')
+ timber.style.setProperty('--beam-opacity',Math.sin(x*Math.PI))
+ timber.style.visibility=x===1?'hidden':'visible'
+ $('.signature').style.opacity=1-ease(p,0,.4)
+ timber.inert=x>.87
+ hall.inert=!outside()&&x<.8
+ if(!outside()&&p>.92&&!traced&&!reduced){traced=true
+  $('#led').animate([{opacity:0},{opacity:1}],{duration:840})
+ }
+}
+screenProgress($('.beam'),curtain)
+addEventListener('resize',()=>{if(outside())curtain(0)})
+$('#illuminate').onclick=()=>{
+ if(!light)act(1)
+ if(outside()){here('#hall');if(!reduced)$('#led').animate([{opacity:0},{opacity:0,offset:.46},{opacity:1}],{duration:1650})}
+ else{const beam=$('.beam');scrollTo({top:scrollY+beam.getBoundingClientRect().top+beam.offsetHeight-$('.stick').offsetHeight,behavior:'smooth'})}
+}
+group('.swap button',i=>{
+ updateImage($('#actual .view img'),i?1:0,i?'Фото прихожей после монтажа':'Изображение из публикации проекта')
+ $('#actual figcaption').textContent=(i?'Фотография после монтажа':'Эскиз из публикации')+' · КП «Расторгуевъ»'
+},1)

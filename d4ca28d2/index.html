@@ -2,16 +2,23 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Триумф Мебель · Шкаф по мерке · Санкт-Петербург</title><meta name="robots" content="noindex,nofollow,noarchive">
-<meta property="og:description" content="Примерьте пальто и подберите наполнение для своего шкафа. Концепт сайта."><meta name="description" content="Примерьте пальто и подберите наполнение для своего шкафа."><meta property="og:title" content="Триумф Мебель · Шкаф по мерке"><meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/d4ca28d2/img/og.jpg">
+<meta property="og:description" content="Примерьте пальто и подберите наполнение для своего шкафа. Концепт сайта."><meta name="description" content="Примерьте пальто и подберите наполнение для своего шкафа."><meta property="og:title" content="Триумф Мебель · Шкаф по мерке"><meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/d4ca28d2/img/og.jpg?v=2">
 <meta name="theme-color" content="#172f47"><link rel="icon" href="data:,">
 <link rel="preload" href="img/golos.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="site.css"></head>
-<body id="top">
+<link rel="stylesheet" href="site.css?v=2"></head>
+<body id="top" class="site-t">
 <aside><span>Концепт сайта<span> для «Триумф Мебель»</span> · Подготовил Максим</span> <a href="tel:+79048221677">+7 904 822-16-77</a></aside>
 <header><a class="brand" href="#top"><i></i> ТРИУМФ</a><span>Мебельная фабрика &nbsp; / &nbsp; Санкт-Петербург</span><a class="fast" href="#measure">К меркам ↘</a></header>
-<main><section class="fitting">
-<div class="type rise"><div class="cap">Шкафы на заказ · Петербург</div><h1>Сначала<br><i>пальто.</i></h1><p>Потом полки и штанги. Проверьте, как длина одной вещи меняет всю прихожую.</p><a class="main" href="#measure">Примерить пальто <span>↓</span></a></div>
-<div class="model"><div class="ruler"></div><canvas id="closet" aria-label="Объёмный эскиз шкафа с одеждой"></canvas><div id="fallback"></div><div class="line"><small>Эскиз · Размеры условные</small><button id="swing">Открыть шкаф</button></div></div>
+<main><section class="vault">
+ <div class="rail" aria-hidden="true"><img src="img/show.webp" alt="" fetchpriority="high"><div class="velvet"></div></div>
+ <div class="leaf left" aria-hidden="true"><i></i></div><div class="leaf right" aria-hidden="true"><i></i></div>
+ <div class="tailor"><p>Шкафы на заказ в Петербурге</p><h1>Сначала<br>пальто.</h1><a href="#fit" class="cut">Снять мерки <span>↘</span></a></div>
+ <svg id="cord" aria-hidden="true"><path stroke="#cca776" stroke-width="1.7" fill="none"/></svg><a href="#fit" class="ticket" aria-label="Изменить длину пальто"><span>Длина</span><strong>125</strong><span>см</span></a>
+ <div class="hem"><small>Визуализация</small><button id="swingHero">Открыть двери</button></div>
+</section>
+<section class="fitting" id="fit">
+<div class="type rise"><div class="cap">Устройство шкафа</div><h2>Потом<br>полки.</h2><p>Откройте дверцы. Поверните шкаф пальцем, посмотрите, на какой высоте висят вещи.</p><a class="main" href="#measure">Примерить пальто <span>↓</span></a></div>
+<div class="model"><div class="ruler"><i></i></div><canvas id="closet" aria-label="Объёмный эскиз шкафа с одеждой"></canvas><div id="fallback"></div><div class="line"><small>Эскиз · Размеры условные</small><button id="swing">Открыть шкаф</button></div></div>
 <article id="measure"><h2>От крючка <br>до подола</h2><label class="measure" for="length"><span>Длина на вешалке <output id="lengthOut"></output></span><input type="range" min="75" max="175" value="125" id="length" data-unit=" см"></label><p id="floorNote"></p>
 <div class="count"><span>Короткие куртки</span><button aria-label="Убрать куртку">−</button><output></output><button aria-label="Добавить куртку">＋</button></div>
 <div class="count"><span>Пары обуви</span><button aria-label="Убрать пару обуви">−</button><output></output><button aria-label="Добавить пару обуви">＋</button></div>
@@ -22,7 +29,6 @@
 <div class="ribbon"><p>В этой же квартире</p><div id="other"><button>Спальня</button><button>Ванная</button></div></div>
 <div class="detail"><button type="button" class="view"><img decoding="sync" src="img/2.webp" alt="Стеллаж с подсветкой рядом с кроватью"><b aria-hidden="true">＋</b></button><button type="button" class="view"><img decoding="sync" src="img/3.webp" alt="Подвесная тумба"><b aria-hidden="true">＋</b></button> <h3 id="caption"></h3></div></section>
 <section id="mine"><article><div class="cap">Лист мерок / Триумф</div><div id="profile"></div><p class="fine">Пример размещения. Количество секций и размеры проверит дизайнер после замера.</p></article><div><h2>Ваш шкаф</h2><div id="packing"></div><button class="main inquire">Задание дизайнеру<span>↗</span></button><button id="take" class="under">Сохранить мерки ↓</button><a href="#measure" class="under">Изменить ↑</a></div></section>
-
 </main>
 <footer><span>Триумф Мебель · Санкт-Петербург<br>пер. Челиева, 7М</span><a href="tel:+79058499784">+7 905 849-97-84</a><a href="https://vk.me/fabrica.triumf" target="_blank" rel="noopener">ВКонтакте</a><a href="#top">Наверх ↑</a></footer>
 <button id="chat" aria-label="Помощник по выбору мебели"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="26"><path d="M5 18Q2 16 2 11Q2 3 12 3Q22 3 22 11Q22 19 12 19H10L5 22Z"/><path d="M7 11h2m2 0h2m2 0h2"/></svg></button>
@@ -37,4 +43,4 @@
 <dialog id="bot"><button class="x" aria-label="Закрыть">×</button><small>Демо · Данные остаются в этой вкладке</small><h3>Помощник</h3><div id="thread"></div><form id="talk"><label id="question" for="answer"></label><input id="answer" required maxlength="190" autocomplete="off"><button class="main">Дальше</button></form></dialog>
 <dialog id="crm"><button class="x" aria-label="Закрыть">×</button><h3>Как это видит менеджер</h3><p>Заявка в демо. В мастерскую ничего не отправлено.</p><div id="board"></div></dialog>
 
-<script type="module" src="app.js"></script></body></html>
+<script type="module" src="app.js?v=2"></script></body></html>

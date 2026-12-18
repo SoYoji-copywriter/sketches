@@ -20,7 +20,7 @@ function model(canvas,yaw,ambient=1.62){
   camera.position.set(target[0]+Math.sin(angle)*9,target[1]+elev*9,target[2]+Math.cos(angle)*9)
   camera.lookAt(...target);camera.updateProjectionMatrix();ren.render(scene,camera)
  }
- return {root,scene,render}
+ return {root,scene,render,camera}
 }
 const materials=new Map()
 function mat(c){

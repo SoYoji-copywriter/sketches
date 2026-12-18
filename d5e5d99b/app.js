@@ -84,6 +84,39 @@ function download(lines){
  file.click();setTimeout(()=>URL.revokeObjectURL(file.href),1000)
 }
 
+function screenProgress(host,render){
+ let id,prev
+ const draw=()=>{id=0;const r=host.getBoundingClientRect()
+  if(r.bottom<0||r.top>innerHeight)return
+  const p=clamp(-r.top/Math.max(1,r.height-host.firstElementChild.offsetHeight))
+  if(p!==prev){render(reduced?0:p);prev=p}}
+ const frame=()=>{if(!id)id=requestAnimationFrame(draw)}
+ const reset=()=>{prev=null;frame()}
+ addEventListener('scroll',frame,{passive:true});addEventListener('resize',reset)
+ new ResizeObserver(reset).observe(host);reset()
+}
+function replayable(host,action){
+ const el=$(host)
+ if(reduced)return
+ const io=new IntersectionObserver(rows=>{
+  for(const entry of rows)if(entry.isIntersecting){
+   action(el)
+   io.disconnect()
+  }
+ },{threshold:.18})
+ io.observe(el)
+}
+function appear(){
+ if(reduced||!('IntersectionObserver' in window))return
+ const io=new IntersectionObserver(rows=>{for(const r of rows)if(r.isIntersecting){
+  io.unobserve(r.target)
+  if(r.boundingClientRect.top<innerHeight*.44)continue
+  r.target.animate([{opacity:.3,transform:'translateY(25px)'},{opacity:1,transform:'translateY(0px)'}],{duration:670,easing:'cubic-bezier(.15,.55,.22,1)'})
+ }},{threshold:.1})
+ all('section:not(:first-child) h2,main .ribbon,main .memo,main .spec').forEach(e=>io.observe(e))
+}
+appear()
+
 const phases=[
  ['Пришлите план с размерами, высотой потолка и расположением окон и дверей.',['Положение мойки и список техники','Ширина кровати и сторона выключателя','Ширина прохода у входной двери','Габариты стиральной машины']],
  ['Сделайте общий снимок каждой комнаты. Отметьте, какие работы уже завершены.',['Фото выводов воды и розеток','Расстояние от розеток до изголовья','Фото щитка и дверного проёма','Фото труб и места для стиральной машины']],
@@ -91,6 +124,7 @@ const phases=[
 ]
 let phase=0,stop
 function reveal(value){
+ $('#view').dispatchEvent(new CustomEvent('glassmove',{detail:value}))
  $('#glass').style.setProperty('--edge',value+'%')
  $('#view').value=value
  all('.spread figcaption button').forEach((b,i)=>press(b,Number(value>=50)===i))
@@ -98,7 +132,7 @@ function reveal(value){
 $('#view').oninput=e=>{stop?.();reveal(+e.target.value)}
 all('.spread figcaption button').forEach((b,i)=>b.onclick=()=>{
  stop?.()
- const a=v('#view');stop=transition(.78,p=>reveal(mix(a,100*i,p)))
+ const a=v('#view');stop=transition(1.05,p=>reveal(mix(a,100*i,p)))
 })
 reveal(0)
 const issues=['Мойка','Выключатель у кровати','Ниша для обуви','Стиральная машина']
@@ -118,6 +152,14 @@ group('#phases button',i=>phase=i)
 function zones(){return choose('.album [data-title]')}
 function tips(){return all('.album [data-title]').flatMap((b,i)=>active(b)?[b.dataset.title+' · '+phases[phase][1][i]]:[])}
 function sync(){
+ const swatches=make('div');swatches.className='picks'
+ all('.album [data-title]').forEach((b,i)=>{
+  if(!active(b))return
+  const room=make('img');room.src=$('img',b.parentNode).src;room.alt=b.dataset.title
+  swatches.append(room)
+ })
+ $('.memo .picks')?.remove()
+ $('#tip').before(swatches)
  $('#tip').textContent=phases[phase][0]
  $('#phase').textContent=choose('#phases button')[0]+' / '+(zones().length?'Выбрано зон: '+zones().length:'Общий план')
  $('#checklist').replaceChildren(...[...tips(),...notes()].map(t=>make('li',t)))
@@ -126,3 +168,73 @@ function message(){return 'Сергей, добрый день! Интересу
 $('#take').onclick=()=>download($('#phase').textContent+'\n'+$('#tip').textContent+'\n'+tips().join('\n')+'\n\n'+message())
 
 refresh()
+// The stationary image and lettering are sampled through each cylindrical flute.
+{
+ const host=$('#glass'),cv=$('#flutes'),ctx=cv.getContext('2d',{alpha:false}),imgs=all('#glass img')
+ const plates=imgs.map(()=>make('canvas'))
+ let width=0,height=0,dpr=1,cursor=0,armed=false,built=false,frame=0,autoplay
+ const draw=()=>{
+  frame=0;if(!built)return
+  const p=cursor/100,w=cv.width,h=cv.height
+  const glass=Math.min(.32*w,Math.max(.15*w,133*dpr)),mid=mix(.88*w,.12*w,p)
+  const l=Math.round(mid-glass*.5),r=Math.round(mid+glass*.5)
+  host.style.setProperty('--at',mid/w*100+'%')
+  ctx.drawImage(plates[1],0,0)
+  ctx.drawImage(plates[0],0,0,Math.round(mid),h,0,0,Math.round(mid),h)
+  const pitch=Math.round((width>750?15:11)*dpr)
+  ctx.save()
+  ctx.beginPath();ctx.rect(l,0,r-l,h);ctx.clip()
+  for(let base=l;base<r;base+=pitch){
+   const image=plates[base<mid?0:1]
+   const step=Math.max(1,Math.floor(dpr*1.7))
+   for(let j=0;j<pitch;j+=step){
+    const u=j/pitch-.5
+    const sx=Math.max(0,Math.min(w-step,base+pitch*(.5+u*.44+.23*Math.sin(u*3.14))))
+    ctx.drawImage(image,Math.round(sx),0,step,h,base+j,0,step,h)
+   }
+   const shine=ctx.createLinearGradient(base,0,base+pitch,0)
+   ;[[0,'#1d0f0b88'],[.13,'#fff2dc77'],[.24,'#fffffc2b'],[.72,'#e1baac24'],[1,'#0c050657']].forEach(([p,c])=>shine.addColorStop(p,c))
+   ctx.fillStyle=shine;ctx.fillRect(base,0,pitch,h)
+  }
+  ctx.restore()
+ }
+ const queue=()=>{if(!frame)frame=requestAnimationFrame(draw)}
+ const compose=()=>{
+  width=host.clientWidth;height=host.clientHeight
+  if(!width||!height)return
+  dpr=Math.min(devicePixelRatio,1.65,2160/width)
+  cv.width=width*dpr;cv.height=height*dpr
+  plates.forEach((plate,i)=>{
+   const pic=imgs[i],w=plate.width=cv.width,h=plate.height=cv.height
+   const c=plate.getContext('2d',{alpha:false}),k=Math.max(w/pic.naturalWidth,h/pic.naturalHeight)
+   c.drawImage(pic,(w-pic.naturalWidth*k)/2,(h-pic.naturalHeight*k)/2,pic.naturalWidth*k,pic.naturalHeight*k)
+   c.fillStyle='#19090521';c.fillRect(0,0,w,h)
+   const size=Math.min(.277*w,.423*h)
+   c.font='500 '+size+'px Atelier'
+   c.letterSpacing=-size*.063+'px'
+   const first=c.measureText('тут').width
+   c.font='italic 500 '+size+'px Atelier'
+   const second=c.measureText('уют').width
+   const gap=size*.23
+   let x=(w-first-second-gap)*.5
+   const y=h*(width<760?.375:.46)
+   c.shadowColor='#220b0455';c.shadowBlur=22;c.fillStyle='#fff5ea'
+   c.fillText('уют',x+first+gap,y)
+   c.font='500 '+size+'px Atelier'
+   c.fillText('тут',x,y)
+  })
+  built=true;draw();$('.spread').classList.add('readyGlass')
+ }
+ let swiping=false
+ host.addEventListener('pointerdown',e=>{e.preventDefault();$('#view').focus({preventScroll:true});stop?.();armed=true;autoplay?.();swiping=true;moveGlass(e);$('#view').setPointerCapture(e.pointerId)})
+ function moveGlass(e){const rect=host.getBoundingClientRect();reveal(clamp((.88-(e.clientX-rect.left)/rect.width)/.76)*100)}
+ host.addEventListener('pointermove',e=>{if(swiping)moveGlass(e)})
+ $('#view').addEventListener('lostpointercapture',()=>swiping=false)
+ $('#view').addEventListener('glassmove',e=>{cursor=e.detail;queue()})
+ $('.spread').addEventListener('pointerdown',()=>{armed=true;autoplay?.()})
+ $('.spread').addEventListener('keydown',()=>{armed=true;autoplay?.()})
+ Promise.all([document.fonts.load('500 120px Atelier','тут'),document.fonts.load('italic 500 120px Atelier','уют'),...imgs.map(i=>i.decode())]).then(()=>{
+  compose();new ResizeObserver(compose).observe(host)
+  if(!reduced&&!armed)autoplay=transition(2.45,t=>{cursor=.96*(1-t)*100;draw()})
+ }).catch(()=>{cv.hidden=true})
+}

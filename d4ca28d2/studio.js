@@ -20,7 +20,7 @@ function model(canvas,yaw,ambient=1.62){
   camera.position.set(target[0]+Math.sin(angle)*9,target[1]+elev*9,target[2]+Math.cos(angle)*9)
   camera.lookAt(...target);camera.updateProjectionMatrix();ren.render(scene,camera)
  }
- return {root,scene,render}
+ return {root,scene,render,camera}
 }
 const materials=new Map()
 function mat(c){
@@ -90,7 +90,7 @@ function coat(p,c,x,y,z,rot=0){
  return height=>{skirt.scale.y=Math.max(.04,height-.566)}
 }
 export function studio(canvas){
- const {root,scene,render}=model(canvas,-.25,1.99);floor(scene)
+ const {root,scene,render,camera}=model(canvas,-.25,1.99);floor(scene)
  const wood=fabric('#a57854',true),ash=mat('#c4c5c0'),interior=fabric('#987050',true)
  const frame='#cfc8ba',black='#282527',brass='#cdab70',iron='#615348'
  // Four tall fronts, top storage and a real recessed bench on the right.
@@ -104,10 +104,11 @@ export function studio(canvas){
   box(root,lights,x===1.08?.49:1.03,.012,.018,x,2.065,.234)
   const led=new T.PointLight(0xffbc69,.36,1.64,1.6);led.position.set(x,1.99,.23);root.add(led)
  }
- const hinges=[]
+ const hinges=[],loft=[]
  for(let i=0;i<4;i++){
   const sign=i%2?-1:1,x=-1.34+i*.54
-  box(root,ash,.534,.474,.033,x+.27,2.347,.315)
+  const hatch=group(root,x+.27,2.584,.315);loft.push(hatch)
+  box(hatch,ash,.534,.474,.033,0,-.237,0)
   const hinge=group(root,x+(sign===1?0:.54),.055,.33);hinges.push(hinge)
   box(hinge,ash,.534,2.026,.03,sign*.27,1.013,0)
   if(i===1||i===3)box(hinge,black,.016,.92,.035,sign*.509,.933,.025)
@@ -117,7 +118,7 @@ export function studio(canvas){
  for(let y of [.18,.406])box(root,wood,.502,.029,.55,1.08,y,0)
  box(root,'#826046',.48,.055,.51,1.08,.445,.012)
  for(let i=0;i<3;i++)rod(root,brass,.019,.064,.925+i*.15,1.71,-.25).rotation.x=1.57
- const extend=coat(root,'#bf5f27',-.78,1.958,.04,.06)
+ const extend=coat(root,'#b44b18',-.78,1.958,.04,.06)
  for(let [x,c] of [[-1.11,'#3b4548'],[-1.02,'#83796f'],[-.54,'#ded1bc'],[-.443,'#824222']])coat(root,c,x,1.958,-.015,-1.34)(1.32)
  const short=group(root)
  for(const x of [-.045,.12,.28,.44,.60])coat(short,['#5a614e','#b9ac9c','#4f575e','#e8d8c6','#b09475','#5e2e23'][Math.round((x+.05)*7.8)]||'#938f80',x,1.958,.048,-1.38)(.77)
@@ -142,15 +143,35 @@ export function studio(canvas){
   box(f,'#ad987a',.67,.147,.45,0,.075,0);box(f,'#cbb693',.684,.027,.462,0,.143,0)
   box(f,iron,.128,.045,.009,0,.073,.226)
  }
+ let raf=0,progress=0,goal=0,last
+ function animateLoft(){
+  const t=performance.now(),dt=Math.min(.05,(t-last)/1000);last=t
+  progress+=Math.sign(goal-progress)*Math.min(Math.abs(goal-progress),1.6*dt)
+  const p=progress*progress*(3-2*progress)
+  loft[0].rotation.x=loft[1].rotation.x=-1.52*p
+  boxes.position.y=p>.5?2.108:.0
+  boxes.scale.y=p>.5?.73:1
+  boxes.children.forEach((g,i)=>g.position.y=(p>.5?0:.098)+i*.167)
+  drawScene()
+  raf=progress!==goal?requestAnimationFrame(animateLoft):0
+ }
+ let drawScene=()=>{}
  return ({open,len,jackets,pairs,pack,angle})=>{
   // Stop the inner doors just short of the adjoining partition.
   hinges.forEach((g,i)=>g.rotation.y=(i%2?1:-1)*open*(i===0?1.56:1.486))
   extend(len*.01);short.visible=jackets>0;lower.visible=jackets>5;lower.position.y=1.018
   upper.forEach((g,i)=>g.visible=i<Math.min(5,jackets));bottom.forEach((g,i)=>g.visible=i<jackets-5)
   racks[0].visible=pairs>0;racks[1].visible=pairs>1;boxes.visible=pack
-  boxes.position.y=len>130?2.108:0;boxes.scale.y=len>130?.73:1
-  boxes.children.forEach((g,i)=>g.position.y=(len>130?0:.098)+i*.167)
-
-  render(3.1,3.54,[0,1.26,.23],-.29*(1-open)+angle,.16-.09*open)
+  drawScene=()=>{
+   render(3.1,3.54,[0,1.26,.23],-.29*(1-open)+angle,.16-.09*open)
+   const marker=canvas.parentElement.querySelector('.ruler i')
+   const place=new T.Vector3(-.78,1.958-len*.01,.13).project(camera)
+   marker.style.top=(canvas.offsetTop+(1-place.y)*canvas.clientHeight/2-marker.parentElement.offsetTop)+'px'
+  }
+  goal=pack&&len>130?1:0
+  if(progress!==goal&&!raf){
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)progress=goal
+   last=performance.now();animateLoft()
+  }else drawScene()
  }
 }

@@ -84,6 +84,39 @@ function download(lines){
  file.click();setTimeout(()=>URL.revokeObjectURL(file.href),1000)
 }
 
+function screenProgress(host,render){
+ let id,prev
+ const draw=()=>{id=0;const r=host.getBoundingClientRect()
+  if(r.bottom<0||r.top>innerHeight)return
+  const p=clamp(-r.top/Math.max(1,r.height-host.firstElementChild.offsetHeight))
+  if(p!==prev){render(reduced?0:p);prev=p}}
+ const frame=()=>{if(!id)id=requestAnimationFrame(draw)}
+ const reset=()=>{prev=null;frame()}
+ addEventListener('scroll',frame,{passive:true});addEventListener('resize',reset)
+ new ResizeObserver(reset).observe(host);reset()
+}
+function replayable(host,action){
+ const el=$(host)
+ if(reduced)return
+ const io=new IntersectionObserver(rows=>{
+  for(const entry of rows)if(entry.isIntersecting){
+   action(el)
+   io.disconnect()
+  }
+ },{threshold:.18})
+ io.observe(el)
+}
+function appear(){
+ if(reduced||!('IntersectionObserver' in window))return
+ const io=new IntersectionObserver(rows=>{for(const r of rows)if(r.isIntersecting){
+  io.unobserve(r.target)
+  if(r.boundingClientRect.top<innerHeight*.44)continue
+  r.target.animate([{opacity:.3,transform:'translateY(25px)'},{opacity:1,transform:'translateY(0px)'}],{duration:670,easing:'cubic-bezier(.15,.55,.22,1)'})
+ }},{threshold:.1})
+ all('section:not(:first-child) h2,main .ribbon,main .memo,main .spec').forEach(e=>io.observe(e))
+}
+appear()
+
 const stops=[
  ['Кухня',[[0,'Стойка на стекле','Край столешницы держит лист графитового стекла. Сквозь него видно пол, поэтому у входа нет глухой боковины. За стойкой спряталась компактная кухня.']]],
  ['У окна',[[5,'Рабочий стол вместо подоконника','Столешницу из искусственного камня протянули от одного стеллажа до другого. Розетки разместили с двух сторон. Ноутбук можно поставить у любого края.'],[6,'Тумба без ножек','Подвесная тумба под телевизором заканчивается у самого окна. Под ней остаётся свободный пол.']]],
@@ -107,7 +140,7 @@ function pickPhoto(idx){
  all('#steps button').forEach((b,i)=>press(b,idx===i))
 }
 function visit(i){
- pos=i;$('.index h2').textContent='0'+(i+1)
+ pos=i;$('#walk').dataset.shot=i;$('.index h2').textContent='0'+(i+1)
  const g=stops[i][1],list=$('#steps')
  list.replaceChildren();list.hidden=g.length<2
  if(!list.hidden)g.forEach(([n,h],j)=>{const b=make('button'),img=make('img');img.src='img/'+n+'.webp';img.alt=h;b.append(img);b.onclick=()=>pickPhoto(j);list.append(b)})
@@ -120,13 +153,14 @@ $('#area').oninput=refresh
 group('#for button',()=>{})
 function selection(){return stops.filter((_,i)=>chosen.has(i)).map(s=>s[0]==='У окна'?'Рабочее место у окна':s[0]).join(', ')}
 function sync(){
+ all('.islands img').forEach((img,i)=>img.style.opacity=chosen.has(i)?1:0)
  const pick=$('#pick')
  press(pick,chosen.has(pos));pick.textContent=chosen.has(pos)?'✓ В комплекте · Убрать':'Добавить в комплект ＋'
  for(let q of ['#zones button','.summary button'])all(q).forEach((b,i)=>press(b,chosen.has(i)))
  $('#selection').textContent=chosen.size?choose('#for button')[0]+' · '+v('#area')+' м² · '+chosen.size+(chosen.size===1?' зона':' зоны'):'Обсудим состав с дизайнером'
  $('#next').textContent='Мой комплект ('+chosen.size+') ↓'
 }
-function message(){return 'РАСЧЁТ. Квартира '+v('#area')+' м², '+choose('#for button')[0].toLowerCase()+'. Смотрю ваш проект студии 25 м². '+(chosen.size?'Мой выбор: '+selection().toLowerCase()+'.':'Помогите выбрать зоны.')+' Что нужно для расчёта?'}
+function message(){return 'РАСЧЁТ. Квартира '+v('#area')+' м², '+choose('#for button')[0].toLowerCase()+'. Смотрю ваш проект студии 25 м². '+(chosen.size?(chosen.size>1?'Меня интересуют ':'Меня интересует ')+selection().toLowerCase()+'.':'Помогите выбрать зоны.')+' Что нужно для расчёта?'}
 
 $('#frame .view').onpointermove=e=>{
  const r=e.currentTarget.getBoundingClientRect(),img=$('#frame img'),ratio=img.naturalWidth/img.naturalHeight
@@ -136,3 +170,81 @@ $('#frame .view').onpointermove=e=>{
 }
 
 refresh()
+let revealFrame
+const paper=$('.porcelain')
+function materialise(){
+ if(reduced)return
+ cancelAnimationFrame(revealFrame)
+ paper.getAnimations().forEach(x=>x.cancel())
+ paper.animate([{opacity:1},{opacity:1,offset:.86},{opacity:0}],{duration:2460})
+ let initial
+ const frame=t=>{
+  if(!initial)initial=t
+  const p=ease((t-initial)/2400)
+  paper.style.webkitMaskImage='linear-gradient(130deg, transparent '+(p*122-22)+'%, black '+(p*122)+'%)'
+  if(p<1)revealFrame=requestAnimationFrame(frame)
+ }
+ revealFrame=requestAnimationFrame(frame)
+ all('.house .flat button').forEach((b,i)=>b.animate([{opacity:0},{opacity:1}],{delay:700+200*i,duration:450,fill:'backwards'}))
+}
+paper.decode().then(materialise).catch(()=>{})
+$('#restart').onclick=materialise
+
+const reel=$('#reel'),wheel=$('#wheel')
+const frames=stops.flatMap(([label,details],zone)=>details.map(([asset,title,story],idx)=>({label,asset,title,story,zone,idx})))
+const prints=frames.map(({asset,title})=>{
+ const image=make('img');image.alt=title;image.src='img/'+asset+'.webp';wheel.append(image);return image
+})
+let timer=0,turn=0,current=0,running=false,elapsed=0,prev=0
+const stepAngle=360/frames.length
+function position(){
+ const small=innerWidth<=820
+ const rad=Math.min(innerHeight*(small?.48:.73),innerWidth*(small?.68:.55))
+ prints.forEach((image,i)=>image.style.transform='translate(-50%,-50%) rotateY('+(stepAngle*i)+'deg) translateZ('+rad+'px)')
+ wheel.style.transform='translateZ('+(-rad)+'px) rotateY('+(-turn*stepAngle)+'deg)'
+}
+function selectionLabel(){
+ const on=chosen.has(frames[current].zone)
+ $('#takeZone').textContent=on?'✓ В комплекте · Убрать':'+ Добавить зону в комплект'
+ press($('#takeZone'),on)
+}
+function move(step){
+ elapsed=0;turn+=step;current=(turn%frames.length+frames.length)%frames.length
+ const f=frames[current]
+ wheel.style.transition=step&&!reduced?'transform .91s cubic-bezier(.27,.72,.16,1)':'none'
+ position()
+ prints.forEach((el,i)=>{el.style.opacity=i===current?'1':'.245';el.setAttribute('aria-hidden',String(i!==current))})
+ $('.museum h2').textContent=f.title;$('.museum p').textContent=f.story
+ $('#counter').textContent='0'+(current+1)+' / 07 · '+f.label
+ $('.shotline i').style.transform='scaleX(0)'
+ if(!reduced)$('.museum h2').animate([{opacity:0,translate:'0 8px'},{opacity:1,translate:'0 0'}],{duration:480})
+ selectionLabel()
+}
+function play(go){
+ const ctrl=$('.steer button:nth-child(2)')
+ ctrl.textContent=go?'Ⅱ':'▶';ctrl.setAttribute('aria-label',go?'Пауза':'Продолжить')
+ running=go;cancelAnimationFrame(timer);prev=0
+ const tick=t=>{
+  if(prev&&document.visibilityState==='visible')elapsed+=Math.min(100,t-prev)
+  prev=t
+  if(elapsed>=4100){if(current===6){play(false);return}move(1)}
+  $('.shotline i').style.transform='scaleX('+clamp(elapsed/4100)+')'
+  timer=requestAnimationFrame(tick)
+ }
+ if(running)timer=requestAnimationFrame(tick)
+}
+function startTour(e){
+ e.preventDefault();reel.showModal();turn=0;move(0);play(!reduced)
+}
+$('.cost .main').onclick=$('#movie').onclick=startTour
+reel.addEventListener('close',()=>play(false))
+$('.steer button').onclick=()=>move(-1)
+$('.steer button:nth-child(2)').onclick=()=>play(!running)
+$('.steer button:last-child').onclick=()=>move(1)
+$('#takeZone').onclick=()=>{toggle(frames[current].zone);selectionLabel()}
+$('#review').onclick=()=>{reel.close();here('#mine')}
+reel.onkeydown=e=>{if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)}
+let startX
+reel.addEventListener('touchstart',e=>startX=e.changedTouches[0].clientX,{passive:true})
+reel.addEventListener('touchend',e=>{const delta=e.changedTouches[0].clientX-startX;if(Math.abs(delta)>48)move(delta<0?1:-1)},{passive:true})
+addEventListener('resize',()=>{if(reel.open)position()})

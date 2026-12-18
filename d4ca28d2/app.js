@@ -84,7 +84,40 @@ function download(lines){
  file.click();setTimeout(()=>URL.revokeObjectURL(file.href),1000)
 }
 
-let open=.54,draw,angle=0,stop,manual=false,counts=[6,2]
+function screenProgress(host,render){
+ let id,prev
+ const draw=()=>{id=0;const r=host.getBoundingClientRect()
+  if(r.bottom<0||r.top>innerHeight)return
+  const p=clamp(-r.top/Math.max(1,r.height-host.firstElementChild.offsetHeight))
+  if(p!==prev){render(reduced?0:p);prev=p}}
+ const frame=()=>{if(!id)id=requestAnimationFrame(draw)}
+ const reset=()=>{prev=null;frame()}
+ addEventListener('scroll',frame,{passive:true});addEventListener('resize',reset)
+ new ResizeObserver(reset).observe(host);reset()
+}
+function replayable(host,action){
+ const el=$(host)
+ if(reduced)return
+ const io=new IntersectionObserver(rows=>{
+  for(const entry of rows)if(entry.isIntersecting){
+   action(el)
+   io.disconnect()
+  }
+ },{threshold:.18})
+ io.observe(el)
+}
+function appear(){
+ if(reduced||!('IntersectionObserver' in window))return
+ const io=new IntersectionObserver(rows=>{for(const r of rows)if(r.isIntersecting){
+  io.unobserve(r.target)
+  if(r.boundingClientRect.top<innerHeight*.44)continue
+  r.target.animate([{opacity:.3,transform:'translateY(25px)'},{opacity:1,transform:'translateY(0px)'}],{duration:670,easing:'cubic-bezier(.15,.55,.22,1)'})
+ }},{threshold:.1})
+ all('section:not(:first-child) h2,main .ribbon,main .memo,main .spec').forEach(e=>io.observe(e))
+}
+appear()
+
+let open=.65,draw,angle=0,stop,manual=false,counts=[6,2]
 const canvas=$('#closet')
 const state=()=>({open,len:v('#length'),jackets:counts[0],pairs:counts[1],pack:active($('#boxes')),angle})
 function pose(next){
@@ -106,7 +139,7 @@ canvas.onpointermove=e=>{if(!drag)return;angle=Math.max(-.68,Math.min(.68,drag[1
 canvas.onlostpointercapture=()=>drag=null
 const fallback=()=>{document.body.classList.add('still');draw=null}
 canvas.addEventListener('webglcontextlost',fallback)
-import('./studio.js').then(m=>{draw=m.studio(canvas);draw(state());new ResizeObserver(()=>draw?.(state())).observe(canvas)}).catch(fallback)
+import('./studio.js?v=2').then(m=>{draw=m.studio(canvas);draw(state());new ResizeObserver(()=>draw?.(state())).observe(canvas)}).catch(fallback)
 all('.count').forEach((row,i)=>all('button',row).forEach((b,j)=>b.onclick=()=>{
  counts[i]+=j?1:-1;ensureOpen();refresh()
 }))
@@ -119,10 +152,16 @@ function profile({len,jackets,pairs,pack}){
 }
 function rows(){
  const s=state()
+ $('.ticket strong').textContent=s.len
+ if(!draw)$('.ruler i').style.top=(23+(s.len*.36))+'%'
+ $('.ruler i').dataset.cm=s.len
  return ['Пальто от крючка до подола · '+s.len+' см','Короткие куртки · '+s.jackets,'Пары обуви · '+s.pairs,s.pack?(s.len<=130?'Коробки внизу':'Коробки на антресоли'):'Без коробок']
 }
 function sync(){
  const s=state()
+ $('.ticket strong').textContent=s.len
+ if(!draw)$('.ruler i').style.top=(23+(s.len*.36))+'%'
+ $('.ruler i').dataset.cm=s.len
  draw?.(s)
  all('.count').forEach((r,i)=>{
   $('output',r).textContent=counts[i]
@@ -144,3 +183,31 @@ group('#other button',i=>{
 })(0)
 
 refresh()
+const vault=$('.vault')
+let gap=reduced?.88:.05,fade,inside=true
+function cabinetDoor(t){
+ gap=t
+ vault.style.setProperty('--swing',mix(6,84,t)+'deg')
+ vault.style.setProperty('--slit',t)
+ $('.ticket').style.opacity=$('#cord').style.opacity=ease(t,.62,.97)
+ $('.ticket').style.pointerEvents=t>.75?'auto':'none'
+}
+function slide(to){
+ fade?.()
+ const a=gap
+ fade=transition(1.48,p=>cabinetDoor(mix(a,to,p)))
+ $('#swingHero').textContent=to?'Закрыть двери':'Открыть двери'
+}
+cabinetDoor(gap);slide(1)
+$('#swingHero').onclick=()=>{inside=!inside;slide(inside?1:0)}
+if(!reduced)$('.ticket').animate([{transform:'rotate(6deg)'},{transform:'rotate(-11deg)'},{transform:'rotate(-6deg)'},{transform:'rotate(-8deg)'}],{delay:970,duration:2450,easing:'ease-in-out'})
+all('.vault a').forEach(el=>el.addEventListener('click',()=>ensureOpen()))
+
+function lace(){
+ const tag=$('.ticket'),w=vault.clientWidth,h=vault.clientHeight
+ const k=Math.max(w/1536,h/1024),hookX=w*(w<=820?.53:.5)+(807-1536*(w<=820?.53:.5))*k, hookY=h*(w<=820?.5:.3)+(143-1024*(w<=820?.5:.3))*k
+ const eyeX=tag.offsetLeft+tag.offsetWidth/2,eyeY=tag.offsetTop+.11*tag.offsetHeight+parseFloat(getComputedStyle(tag).fontSize)*.42
+ const top=Math.max(h*.098,hookY)
+ $('#cord path').setAttribute('d','M'+hookX+' '+top+' Q'+(hookX+(eyeX-hookX)*.27)+' '+(top+(eyeY-top)*.62)+' '+eyeX+' '+eyeY)
+}
+new ResizeObserver(lace).observe(vault);lace()
