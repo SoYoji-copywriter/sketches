@@ -1,4 +1,36 @@
 const brand='Тут Уют · Москва',tel='+7 904 092-05-43'
+function writingPaper(height,paper,ink){
+ const canvas=make('canvas')
+ canvas.width=1080;canvas.height=height
+ const g=canvas.getContext('2d')
+ function block(x,y,w,h,bg){g.fillStyle=bg;g.fillRect(x,y,w,h)}
+ block(0,0,1080,height,paper)
+ function label(str,x,y,style,color=ink,width=940,h=43){
+  g.font=style;g.fillStyle=color
+  let row=''
+  for(const word of str.split(' ')){
+   if(g.measureText(row+word).width>width&&row){g.fillText(row.trim(),x,y,width);row='';y+=h}
+   row+=word+' '
+  }
+  g.fillText(row.trim(),x,y,width)
+  return y
+ }
+ function image(el,x,y,w,h){
+  if(!el?.naturalWidth)return
+  const factor=Math.max(w/el.naturalWidth,h/el.naturalHeight)
+  g.drawImage(el,(el.naturalWidth-w/factor)/2,(el.naturalHeight-h/factor)/2,w/factor,h/factor,x,y,w,h)
+ }
+ function save(name){
+  canvas.toBlob(file=>{
+   if(!file)return
+   const link=make('a')
+   link.href=URL.createObjectURL(file);link.download=name+'.jpg';link.click()
+   setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+  },'image/jpeg',.94)
+ }
+ return {label,image,block,save,g}
+}
+
 const $=(s,p=document)=>p.querySelector(s),all=(s,p=document)=>[...p.querySelectorAll(s)],make=(s,t)=>{const a=document.createElement(s);if(t)a.textContent=t;return a}
 const clamp=v=>Math.min(1,Math.max(0,v)),mix=(a,b,t)=>a+(b-a)*t,ease=(v,a=0,b=1)=>{let x=clamp((v-a)/(b-a));return x*x*(3-2*x)}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,v=q=>Number($(q).value),press=(b,yes)=>b.setAttribute('aria-pressed',String(yes)),active=b=>b.getAttribute('aria-pressed')==='true'
@@ -135,37 +167,179 @@ all('.spread figcaption button').forEach((b,i)=>b.onclick=()=>{
  const a=v('#view');stop=transition(1.05,p=>reveal(mix(a,100*i,p)))
 })
 reveal(0)
-const issues=['Мойка','Выключатель у кровати','Ниша для обуви','Стиральная машина']
-const options=[['У стены','У окна'],['Слева','Справа','С двух сторон'],['Открытая','За дверцей'],['Под столешницей','Отдельно']]
-const replies=['','','','']
-all('.album [data-title]').forEach((btn,i)=>{
- const panel=make('div');panel.className='answers';panel.append(make('strong',issues[i]))
- options[i].forEach(t=>{
-  const b=make('button',t);panel.append(b);press(b,false)
-  b.onclick=()=>{replies[i]=active(b)?'':t;all('button',panel).forEach(q=>press(q,q.textContent===replies[i]));refresh()}
- })
- btn.parentElement.append(panel);panel.hidden=!active(btn)
- btn.onclick=()=>{press(btn,!active(btn));panel.hidden=!active(btn);refresh()}
-})
-function notes(){return replies.flatMap((x,i)=>x&&active(all('.album [data-title]')[i])?[issues[i]+' '+x.toLowerCase()]:[])}
-group('#phases button',i=>phase=i)
-function zones(){return choose('.album [data-title]')}
-function tips(){return all('.album [data-title]').flatMap((b,i)=>active(b)?[b.dataset.title+' · '+phases[phase][1][i]]:[])}
-function sync(){
- const swatches=make('div');swatches.className='picks'
- all('.album [data-title]').forEach((b,i)=>{
-  if(!active(b))return
-  const room=make('img');room.src=$('img',b.parentNode).src;room.alt=b.dataset.title
-  swatches.append(room)
- })
- $('.memo .picks')?.remove()
- $('#tip').before(swatches)
- $('#tip').textContent=phases[phase][0]
- $('#phase').textContent=choose('#phases button')[0]+' / '+(zones().length?'Выбрано зон: '+zones().length:'Общий план')
- $('#checklist').replaceChildren(...[...tips(),...notes()].map(t=>make('li',t)))
+
+const spreads=[
+ {zone:3,title:'Ванная',time:'07:30',photo:'morning.jpg',detail:5,lead:'Утро у зеркала',copy:'Слева от раковины стоит стиральная машина. Общая столешница объединяет её с тумбой.',ask:'Где поставить стиральную машину?',topic:'Стиральная машина',opts:['Под столешницей','Отдельно'],pos:'50% 56%'},
+ {zone:0,title:'Кухня',time:'08:15',photo:'4.webp',detail:1,lead:'Первая чашка',copy:'На кухне всё рядом. Чашку можно сполоснуть у стены, повернуться и поставить на круглый стол.',ask:'Где вам удобнее мыть посуду?',topic:'Мойка',opts:['У стены','У окна'],pos:'38% 53%'},
+ {zone:2,title:'Прихожая',time:'19:10',photo:'2.webp',detail:2,lead:'Пара у двери',copy:'Под правыми дверцами оставили нишу. Обувь на каждый день можно убрать, даже если руки заняты.',ask:'Где оставить обувь?',topic:'Обувь',opts:['В открытой нише','За дверцей'],pos:'70% 70%'},
+ {zone:1,title:'Спальня',time:'23:00',photo:'3.webp',detail:0,lead:'Перед сном',copy:'Свет проходит вдоль изголовья. Осталось решить, куда вывести выключатель, чтобы не вставать с кровати.',ask:'С какой стороны выключать свет?',topic:'Выключатель у кровати',opts:['Слева','Справа','С двух сторон'],pos:'38% 66%'}
+]
+const samples=[
+ ['Винная плитка','На фартуке кухни оттенок повторяет цвет пледа в спальне.',4,'47% 47%','винный фартук'],
+ ['Тёплое дерево','Открытый стеллаж обрамляет изголовье и заменяет прикроватную тумбу.',3,'26% 47%','стеллаж под дерево'],
+ ['Зелёная обивка','Вдоль дивана и изголовья тянется одна зелёная полоса. Комната кажется длиннее.',1,'85% 63%','зелёную обивку'],
+ ['Рифлёное стекло','Перегородка рассеивает свет и прикрывает кровать со стороны стола.',0,'43% 43%','рифлёное стекло']
+]
+const chosen=new Set([0]),replies=['','','',''],fabric=new Set()
+let current=0,fabricId=0
+const days=all('.ribbon button'),paper=$('.spreadsheet'),folio=$('.folio')
+function turn(old,forward){
+ if(reduced)return
+ const mobile=matchMedia('(max-width:880px)').matches
+ const dir=forward?1:-1
+ old.classList.add('ghost')
+ old.setAttribute('aria-hidden','true')
+ old.inert=true
+ all('[id]',old).forEach(n=>{n.classList.add('copy-'+n.id);n.removeAttribute('id')})
+ all('img',old).forEach(el=>{el.loading='eager'})
+ folio.append(old)
+ const from=forward?'.leaf':'.cover',to=forward?'.cover':'.leaf'
+ const origin=forward?'left center':'right center'
+ const spec={duration:770,easing:'cubic-bezier(.36,.03,.19,1)',fill:'both'}
+ if(mobile){
+  old.style.transformOrigin=origin
+  const swap=old.animate([{transform:'rotateY(0deg)'},{transform:'rotateY('+(-83*dir)+'deg) translateZ(8px)',filter:'brightness(.76)',opacity:1,offset:.72},{transform:'rotateY('+(-92*dir)+'deg)',opacity:0}],{...spec,duration:575})
+  swap.onfinish=()=>old.remove()
+ }else{
+  const front=$(from,old),back=$(to,paper).cloneNode(true)
+  front.style.transformOrigin=origin
+  all('[id]',back).forEach(n=>{n.classList.add('copy-'+n.id);n.removeAttribute('id')})
+  Object.assign(back.style,{position:'absolute',top:'0',left:forward?'0':'50%',width:'50%',height:'100%',zIndex:'3'})
+  old.append(back)
+  front.animate([{transform:'rotateY(0deg)'},{transform:'rotateY('+(-90*dir)+'deg)',filter:'brightness(.65)',offset:.46},{transform:'rotateY('+(-90*dir)+'deg)',opacity:0}],spec).onfinish=()=>old.remove()
+  back.animate([{transform:'rotateY('+(90*dir)+'deg)',filter:'brightness(.68)',opacity:0},{transform:'rotateY('+(90*dir)+'deg)',filter:'brightness(.68)',opacity:1,offset:.46},{transform:'rotateY(0deg)',filter:'brightness(1)'}],spec)
+  back.style.transformOrigin=forward?'right center':'left center'
+ }
 }
-function message(){return 'Сергей, добрый день! Интересует интерьер и мебель. Мой этап: '+choose('#phases button')[0].toLowerCase()+'. '+(zones().length?'Планирую обустроить '+zones().map(z=>({'Кухня':'кухню','Спальня':'спальню','Ванная':'ванную','Прихожая':'прихожую'}[z])).join(', ')+'. ':'Нужна помощь с выбором комнат. ')+(notes().length?notes().join('. ')+'. ':'')+'С чего начнём?'}
-$('#take').onclick=()=>download($('#phase').textContent+'\n'+$('#tip').textContent+'\n'+tips().join('\n')+'\n\n'+message())
+function page(i,forward=i>current,init=false){
+ if(!init&&i===current)return
+ $('.ghost')?.remove()
+ const copy=init?null:paper.cloneNode(true)
+ current=i
+ const s=spreads[i],photo=$('.cover img')
+ photo.src='img/'+s.photo;photo.style.objectPosition=s.pos
+ photo.alt=s.title+' · ЖК «Дмитровское небо». Визуализация студии «Тут Уют»'
+ updateImage($('.pair img'),s.detail,['Раковина и стиральная машина','Стол у перегородки','Ручки на фасадах у входа','Перегородка у изголовья'][i]+'. Визуализация студии')
+ $('.pair .view').classList.toggle('handles',i===2)
+ $('.clock').replaceChildren(s.time.slice(0,2),make('em',s.time.slice(2)))
+ $('#chapter').textContent=s.title
+ $('#caption').textContent=s.lead
+ $('#prose').textContent=s.copy
+ $('#question').textContent=s.ask
+ $('.choices').replaceChildren(...s.opts.map(t=>{
+  const b=make('button',t)
+  b.onclick=()=>{replies[i]=replies[i]===t?'':t;chosen.add(i);refresh()}
+  return b
+ }))
+ $('#pageNo').textContent='0'+(i+1)+' / 04'
+ $('#next').replaceChildren(i===3?'К палитре':'Листать',make('span',i===3?'↓':'→'))
+ days.forEach((b,j)=>press(b,j===i))
+ $('#bookmark').setAttribute('aria-label','Включить в памятку · '+s.title)
+ if(copy){refresh();turn(copy,forward)}
+}
+days.forEach((b,i)=>b.onclick=()=>page(i))
+$('#prev').onclick=()=>page((current+3)%4,false)
+$('#next').onclick=()=>current===3?here('#palette'):page(current+1,true)
+$('#rooms').onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const f=e.key==='ArrowRight';page((current+(f?1:3))%4,f)}}
+let originX=null,swiped=false
+$('.cover').addEventListener('pointerdown',e=>{originX=e.clientX;swiped=false})
+$('.cover').addEventListener('pointercancel',()=>originX=null)
+$('.cover').addEventListener('pointerup',e=>{
+ if(originX===null||Math.abs(e.clientX-originX)<52)return
+ const f=e.clientX<originX;swiped=true;originX=null;page((current+(f?1:3))%4,f)
+})
+$('.cover').addEventListener('click',e=>{if(swiped){e.stopPropagation();swiped=false}},true)
+$('#bookmark').onclick=()=>{chosen.has(current)?chosen.delete(current):chosen.add(current);refresh()}
+page(0,true,true)
+function sample(i){
+ fabricId=i
+ const [title,desc,number,pos]=samples[i]
+ $('.textiles small').textContent='Материалы · 0'+(i+1)+' / 04'
+ $('.focus h3').textContent=title
+ $('.focus p').textContent=desc
+ updateImage($('.focus img'),number,title+' · Визуализация проекта студии')
+ $('.focus img').style.objectPosition=pos
+ if(!reduced)$('.focus .view').animate([{clipPath:'inset(0 90% 0 0)'},{clipPath:'inset(0 0% 0 0)'}],{duration:480,easing:'cubic-bezier(.22,.62,.11,1)'})
+}
+group('.flatlay button',sample);sample(0)
+$('.saveMat').onclick=()=>{fabric.has(fabricId)?fabric.delete(fabricId):fabric.add(fabricId);refresh()}
+group('#phases button',i=>phase=i)
+const picked=()=>spreads.map((s,i)=>i).filter(i=>chosen.has(i))
+const instruction=i=>phases[phase][1][spreads[i].zone]
+const decision=i=>replies[i]?spreads[i].topic+' '+replies[i].toLowerCase():'Решим со студией'
+const cuts=[[.25,.25],[.67,.128],[.23,.77],[.78,.74]]
+function sync(){
+ const selected=picked(),marked=chosen.has(current)
+ days.forEach((b,j)=>b.classList.toggle('marked',chosen.has(j)))
+ press($('#bookmark'),marked)
+ $('#bookmark').textContent=marked?'В памятке':'В памятку'
+ all('.choices button').forEach(b=>press(b,marked&&replies[current]===b.textContent))
+ press($('.saveMat'),fabric.has(fabricId))
+ $('.saveMat').textContent=fabric.has(fabricId)?'✓ В моей палитре':'＋ В мою палитру'
+ all('.flatlay button').forEach((b,i)=>b.classList.toggle('selected',fabric.has(i)))
+ $('#tally').textContent=selected.length
+ $('#tip').textContent=phases[phase][0]
+ $('#phase').textContent=choose('#phases button')[0]
+ $('#checklist').replaceChildren(...selected.map(i=>{
+  const s=spreads[i],row=make('div'),image=make('img'),t=make('div')
+  image.src='img/'+s.photo;image.alt=''
+  t.append(make('strong',s.title),make('p',decision(i)),make('small',instruction(i)))
+  row.append(image,t);return row
+ }))
+ if(!selected.length)$('#checklist').append(make('p','Выберите комнаты в журнале или начните с общего плана квартиры.'))
+ $('#textures').replaceChildren(...[...fabric].map(i=>{
+  const b=make('button',samples[i][0]+' ×')
+  const chip=make('i')
+  chip.style.backgroundPosition=cuts[i].map(n=>(n-.08)/.84*100+'%').join(' ')
+  b.prepend(chip)
+  b.setAttribute('aria-label','Убрать из палитры · '+samples[i][0])
+  b.onclick=()=>{fabric.delete(i);refresh()}
+  return b
+ }))
+}
+function message(){
+ const zones=['ванную','кухню','прихожую','спальню'],plan=picked()
+ const detail=plan.filter(i=>replies[i]).map(i=>decision(i)+'. ')
+ return 'Сергей, добрый день! Интересует интерьер и мебель. Мой этап: '+choose('#phases button')[0].toLowerCase()+'. '+(plan.length?'Планирую обустроить '+plan.map(i=>zones[i]).join(', ')+'. ':'Нужна помощь с выбором комнат. ')+detail.join('')+(fabric.size?'В проекте хочу '+[...fabric].map(i=>samples[i][4]).join(', ')+'. ':'')+'С чего начнём?'
+}
+
+$('#take').onclick=async()=>{
+ const sheet=$('.flatlay img'),images=all('#checklist img')
+ if(fabric.size)await sheet.decode().catch(()=>{})
+ await Promise.all([document.fonts.ready,...images.map(i=>i.decode().catch(()=>{}))])
+ const n=Math.max(picked().length,1),h=570+n*228+Math.ceil(fabric.size/2)*68
+ const {label,image,block,save,g}=writingPaper(h,'#fff9ed','#333d29')
+ const ink='#76203d'
+ block(0,0,1080,171,'#2d3824')
+ label('тут уют',60,110,'italic 500 102px Atelier','#fff7ed')
+ label('Моя студия',690,83,'500 53px Atelier','#fff7ed')
+ label($('#phase').textContent,690,130,'600 32px M','#f3dbe6')
+ label('К встрече с Сергеем',60,260,'500 74px Atelier')
+ label($('#tip').textContent,62,326,'500 32px M')
+ let y=395
+ picked().forEach((i,j)=>{
+  block(60,y,960,2,'#d7cdb5')
+  image(images[j],60,y+16,197,196)
+  label(spreads[i].time+'   '+spreads[i].title,287,y+59,'500 57px Atelier',ink)
+  label(decision(i),287,y+113,'620 30px M',ink,728)
+  label(instruction(i),287,y+161,'480 30px M',undefined,728,38)
+  y+=228
+ })
+ if(!picked().length){label('Начнём с общего плана квартиры.',60,y+104,'italic 500 53px Atelier');y+=228}
+ ;[...fabric].forEach((i,j)=>{
+  const x=60+(j%2)*480,top=y+Math.floor(j/2)*68
+  block(x,top+8,45,43,['#791e30','#8c6047','#657042','#cbc7b9'][i])
+  if(sheet.naturalWidth){
+   const t=sheet.naturalWidth
+   g.drawImage(sheet,(cuts[i][0]-.08)*t,(cuts[i][1]-.08)*t,.16*t,.16*t,x,top+6,47,47)
+  }
+  label(samples[i][0],x+62,top+42,'540 31px M')
+ })
+ block(60,h-130,960,2,'#d7cdb5')
+ label('Визуализации студии «Тут Уют»',60,h-72,'500 28px M')
+ label(tel,668,h-72,'650 33px M',ink)
+ save('Тут Уют · Моя студия')
+}
 
 refresh()
 // The stationary image and lettering are sampled through each cylindrical flute.

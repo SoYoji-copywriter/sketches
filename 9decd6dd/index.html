@@ -2,10 +2,10 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A-LEX кухни · Две кухни в одном масштабе · Санкт-Петербург</title><meta name="robots" content="noindex,nofollow,noarchive">
-<meta property="og:description" content="Сравните размеры и комплектацию двух угловых кухонь на реальных заказах. Концепт сайта."><meta name="description" content="Сравните размеры и комплектацию двух угловых кухонь на реальных заказах."><meta property="og:title" content="A-LEX кухни · Две кухни в одном масштабе"><meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/9decd6dd/img/og.jpg?v=2">
+<meta property="og:description" content="Сравните размеры и комплектацию двух угловых кухонь на реальных заказах. Концепт сайта."><meta name="description" content="Сравните размеры и комплектацию двух угловых кухонь на реальных заказах."><meta property="og:title" content="A-LEX кухни · Две кухни в одном масштабе"><meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/9decd6dd/img/og.jpg?v=3">
 <meta name="theme-color" content="#c01625"><link rel="icon" href="data:,">
 <link rel="preload" href="img/golos.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="site.css?v=2"></head>
+<link rel="stylesheet" href="site.css?v=3"></head>
 <body id="top" class="site-a">
 <aside><span>Концепт сайта<span> для «A-LEX кухни»</span> · Подготовил Максим</span> <a href="tel:+79048221677">+7 904 822-16-77</a></aside>
 <header><a class="brand" href="#top"><b>A-LEX</b> кухни</a><span>Кухни на заказ &nbsp; / &nbsp; Санкт-Петербург</span><a class="fast" href="#mine">Мои размеры ↘</a></header>
@@ -33,11 +33,15 @@
 <article><h3>Чистое Небо</h3><button type="button" class="view"><img decoding="sync" src="img/1.webp" alt="Тонированное стекло и белая эмаль"><b aria-hidden="true">＋</b></button><p></p></article>
 <article><h3>Композиторов</h3><button type="button" class="view"><img decoding="sync" src="img/6.webp" alt="Матовая эмаль и рельефная фрезеровка"><b aria-hidden="true">＋</b></button><p></p></article></div>
 <div class="spec"><h3>В обеих кухнях</h3><div><p>Корпус из белой ЛДСП Kronospan толщиной 16 мм и влагостойкая столешница 38 мм.</p><p>Ящики Hettich InnoTech Atira с доводчиками, складной подъёмник FreeFold и термозащита для техники.</p></div></div></section>
-<section id="mine"><div class="drawing"><div class="cap">A-LEX / Предварительный план</div><h2>Ваш угол</h2><div id="minePlan"></div><p id="difference"></p></div>
+<section id="mine"><div class="drawing"><div class="cap">A-LEX / Эскиз по вашим размерам</div>
+ <div class="projecthead"><h2>Ваш угол</h2><div id="angle"><button>Объём</button><button>План</button></div></div>
+ <div class="workshop"><canvas id="bespoke" role="img" aria-label="Объёмный эскиз кухни по размерам двух стен"></canvas><div id="minePlan" hidden></div></div>
+ <p id="difference"></p></div>
 <article><h3>Какой проект ближе?</h3><div id="reference"><button>Чистое Небо</button><button>Композиторов</button></div>
 <div class="measure"><span><label for="wallA">Стена A</label><input type="number" min="1200" max="5500" step="1" value="2750" id="aNum" aria-label="Стена A в миллиметрах"> мм</span><input id="wallA" type="range" min="1200" max="5500" step="1" value="2750"></div>
 <div class="measure"><span><label for="wallB">Стена Б</label><input type="number" min="1200" max="4800" step="1" value="2200" id="bNum" aria-label="Стена Б в миллиметрах"> мм</span><input id="wallB" type="range" min="1200" max="4800" step="1" value="2200"></div>
-<div id="options"><button aria-pressed="false">Рельефные фасады</button><button aria-pressed="false">Столешница 38 мм</button><button aria-pressed="false">Ящики с доводчиками</button><button aria-pressed="true">Витрина</button><button aria-pressed="false">Подъёмник</button><button aria-pressed="true">Подсветка</button></div><small>Стоимость для этих размеров рассчитает дизайнер.</small><button class="main inquire">Запросить расчёт<span>↗</span></button></article></section>
+<div id="options"><button aria-pressed="false">Рельефные фасады</button><button aria-pressed="false">Столешница 38 мм</button><button aria-pressed="false">Ящики с доводчиками</button><button aria-pressed="true">Витрина</button><button aria-pressed="false">Подъёмник</button><button aria-pressed="true">Подсветка</button></div><small>Разбивка на секции условная. Расположение техники и стоимость уточнит дизайнер.</small>
+ <button class="under" id="take">Скачать эскиз и план ↓</button><button class="main inquire">Запросить расчёт<span>↗</span></button></article></section>
 </main>
 <footer><span>A-LEX кухни · Санкт-Петербург<br>Полевая Сабировская, 54 · Интерио</span><a href="tel:+79939836655">+7 993 983-66-55</a><a href="https://t.me/+79939836655" target="_blank" rel="noopener">Telegram</a><a href="https://vk.me/alexkitchens" target="_blank" rel="noopener">ВКонтакте</a><a href="#top">Наверх ↑</a></footer>
 <button id="chat" aria-label="Помощник по выбору мебели"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="26"><path d="M5 18Q2 16 2 11Q2 3 12 3Q22 3 22 11Q22 19 12 19H10L5 22Z"/><path d="M7 11h2m2 0h2m2 0h2"/></svg></button>
@@ -52,4 +56,4 @@
 <dialog id="bot"><button class="x" aria-label="Закрыть">×</button><small>Демо · Данные остаются в этой вкладке</small><h3>Помощник</h3><div id="thread"></div><form id="talk"><label id="question" for="answer"></label><input id="answer" required maxlength="190" autocomplete="off"><button class="main">Дальше</button></form></dialog>
 <dialog id="crm"><button class="x" aria-label="Закрыть">×</button><h3>Как это видит менеджер</h3><p>Заявка в демо. В мастерскую ничего не отправлено.</p><div id="board"></div></dialog>
 
-<script type="module" src="app.js?v=2"></script></body></html>
+<script type="module" src="app.js?v=3"></script></body></html>
