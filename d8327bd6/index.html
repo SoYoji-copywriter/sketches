@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рум · Мебельный центр · Люберцы</title><meta name="robots" content="noindex,nofollow,noarchive">
+<meta property="og:description" content="Разместите диван, тахту и шкаф в своей комнате. Сравните, сколько места останется на проход. Концепт сайта."><meta name="description" content="Разместите диван, тахту и шкаф в своей комнате. Сравните, сколько места останется на проход."><meta property="og:title" content="Рум · Мебельный центр"><meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/d8327bd6/img/og.jpg?v=3">
+<meta name="theme-color" content="#243955"><link rel="icon" href="data:,">
+<link rel="preload" href="img/golos.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="site.css?v=3"></head>
+<body id="top" class="site-r">
+<aside><span>Концепт сайта<span> для «Рум»</span> · Подготовил Максим</span> <a href="tel:+79048221677">+7 904 822-16-77</a></aside>
+<header><a class="brand" href="#top">Рум</a><span>Мебельный центр &nbsp; / &nbsp; Люберцы</span><a class="fast" href="#mine">Расставить мебель ↘</a></header>
+<main><section class="sofa"><div class="poster"><strong aria-hidden="true">Рум</strong><div class="roomArt"><img src="img/art.webp" fetchpriority="high" alt="Визуализация дивана «София-2»"></div><div class="pills switchA"><button>София-2</button><button>Тахта</button></div><small id="footnote">Визуализация дивана</small></div>
+<div class="intro"><h1>Сколько останется на проход?</h1><b id="score"></b><p id="context"></p><a class="main" href="#mine">Изменить комнату <span>↓</span></a></div></section>
+<section class="layout" id="mine"><h2>Подвиньте диван</h2><p>Задайте размеры своей комнаты. Передвигайте мебель вдоль стен пальцем или кнопками.</p>
+<div class="game"><div class="sliders"><div class="measure"><span><label for="rw">Вдоль дивана</label><span class="exact"><input id="rwValue" aria-label="Вдоль дивана, см" type="text" inputmode="numeric" maxlength="4" autocomplete="off"> см</span></span><input id="rw" type="range" min="200" max="680" value="420" data-unit=" см"></div><div class="measure"><span><label for="rd">Между стенами</label><span class="exact"><input id="rdValue" aria-label="Между стенами, см" type="text" inputmode="numeric" maxlength="4" autocomplete="off"> см</span></span><input id="rd" type="range" min="180" max="560" value="320" data-unit=" см"></div></div>
+<div class="table"><canvas id="plan" width="1160" height="920" aria-label="План комнаты, вид сверху"></canvas><div id="warning" aria-live="polite"></div></div>
+<div class="moves"><div class="pills switchB"><button>София-2</button><button>Тахта</button></div><div class="rowm"><button aria-label="Мягкую мебель влево">←</button><button>По центру</button><button aria-label="Мягкую мебель вправо">→</button></div>
+<div class="clos"><b>Шкаф «Лотос»</b><div class="rowm"><button aria-label="Шкаф влево">←</button><button>По центру</button><button aria-label="Шкаф вправо">→</button></div></div><button class="under" id="flip">Поменять стены ⇅</button></div></div><p class="fine">Проход считаем по внешней рамке мебели в сложенном виде. Двери комнаты, выдвижные части и столик в расчёт не входят.</p></section>
+<section class="lotus"><div class="oak"><img src="img/2.webp" alt="Фасады шкафа «Лотос», цвет Делано"></div><div><h2>Шкаф тоже<br>занимает место</h2><strong>58 см</strong><p>Такова глубина шкафа «Лотос». Ширина 170 см, высота 220 см. Посмотрите, как изменится проход без шкафа.</p><button id="omit" class="main"></button></div></section>
+<section class="look"><div class="real"><button type="button" class="view"><img decoding="sync" src="img/0.webp" alt="Диван «София-2». Фото из каталога центра «Рум»"><b aria-hidden="true">＋</b></button></div><div><small>Мягкая мебель &nbsp; / &nbsp; Люберцы</small><h2 id="model"></h2><p id="actual"></p><p id="asleep"></p><div class="pills switchC"><button>София-2</button><button>Тахта</button></div></div></section>
+<section class="pair"><h2>Одна комната,<br>два варианта</h2><div class="twins"><button><h3>София-2</h3><canvas width="1160" height="920"></canvas><b></b></button><button><h3>Тахта</h3><canvas width="1160" height="920"></canvas><b></b></button></div><div class="bottom"><button class="under" id="take">Скачать оба плана ↓</button><button class="main inquire">Спросить в «Руме»<span>↗</span></button></div></section>
+</main>
+<footer><span>Рум · Люберцы<br>Октябрьский пр-т, 146 · ТЦ «Эй Маркет», 1 этаж</span><a href="tel:+79778720012">+7 977 872-00-12</a><a href="https://vk.me/rumlubertsy" target="_blank" rel="noopener">ВКонтакте</a><a href="#top">Наверх ↑</a></footer>
+<button id="chat" aria-label="Помощник по выбору мебели"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="26"><path d="M5 18Q2 16 2 11Q2 3 12 3Q22 3 22 11Q22 19 12 19H10L5 22Z"/><path d="M7 11h2m2 0h2m2 0h2"/></svg></button>
+<dialog id="zoom"><button class="x" aria-label="Закрыть фото">×</button><img loading="lazy" src="img/0.webp" alt=""><p></p></dialog>
+<dialog id="request"><button class="x" aria-label="Закрыть">×</button><h3>Спросить о мебели</h3>
+<label>Что добавить?<textarea id="note" rows="2" placeholder="Например, когда удобно обсудить проект"></textarea></label>
+<label>Ваш запрос<textarea readonly id="text" rows="4"></textarea></label>
+<button id="copy" class="main">Скопировать текст</button>
+<a class="send" rel="noopener" target="_blank" href="https://vk.me/rumlubertsy">Открыть ВК ↗</a><p class="fine">Вставьте текст в диалог и отправьте сами. Сайт ничего не отправляет.</p>
+<details><summary>Посмотреть заявку в демо-CRM</summary><form id="example"><label>Имя<input name="person" value="Гость" required maxlength="45"></label><label>Телефон для примера<input name="phone" type="tel" placeholder="+7 900 000-00-00" required maxlength="22"></label><button class="main">Добавить в демо</button></form></details>
+</dialog>
+<dialog id="bot"><button class="x" aria-label="Закрыть">×</button><small>Демо · Данные остаются в этой вкладке</small><h3>Помощник</h3><div id="thread"></div><form id="talk"><label id="question" for="answer"></label><input id="answer" required maxlength="190" autocomplete="off"><button class="main">Дальше</button></form></dialog>
+<dialog id="crm"><button class="x" aria-label="Закрыть">×</button><h3>Как это видит менеджер</h3><p>Заявка в демо. В мастерскую ничего не отправлено.</p><div id="board"></div></dialog>
+
+<script type="module" src="app.js?v=3"></script></body></html>
