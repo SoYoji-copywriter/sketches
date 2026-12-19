@@ -181,10 +181,10 @@ slide.onpointermove=e=>{if(held&&Math.abs(startX-e.clientX)>4){let r=slide.getBo
 slide.onpointerup=e=>{if(held&&Math.abs(startX-e.clientX)<=4)moveTo(offset<.5?1:0);held=false}
 $('.veneer').onclick=e=>{if(!e.detail)moveTo(offset<.5?1:0)}
 slide.onpointercancel=slide.onlostpointercapture=()=>held=false
-slideTo(.125)
+slideTo(.47)
 if(!reduced){
- screenProgress($('.stage'),p=>{if(!manual&&innerWidth>820)slideTo(.12+.79*ease(p,.04,.96))})
- if(innerWidth<=820)cancel=transition(1.7,t=>{if(!manual&&innerWidth<=820)slideTo(.09+.2*Math.sin(Math.PI*t))})
+ screenProgress($('.stage'),p=>{if(!manual&&innerWidth>820)slideTo(.47+.44*ease(p,.04,.96))})
+ if(innerWidth<=820)cancel=transition(1.7,t=>{if(!manual&&innerWidth<=820)slideTo(.47-.14*Math.sin(Math.PI*t))})
 }
 const picked=new Set(),albumButtons=all('#album nav button')
 function swatch(j){
@@ -208,6 +208,44 @@ function add(j){
  refresh()
  if(!reduced)$('#total').animate([{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:320})
 }
+let tone=0
+const chosenTones=new Set()
+const accents=[
+ ['Рисунок дерева',6,'На сиденье и на высокой боковине направление рисунка разное. Такое сочетание связывает скамью со шкафом.'],
+ ['Под камень',2,'За варочной панелью светлые прожилки продолжаются до самого потолка. Рядом остаётся тёплый деревянный торец.'],
+ ['Чёрные акценты',0,'У стола и скамьи чёрные опоры. Этот же цвет повторяется в светильнике, вытяжке и смесителе.']
+]
+function paintTone(index){
+ tone=index
+ $('.swatchbar').dataset.tone=tone
+ const [title,photo,tell]=accents[index]
+ $('#focusText').textContent=tell;$('#focusTitle').textContent=title
+ updateImage($('.plate img'),photo,title+' · '+tell)
+ all('.axis button,.swaptone button').forEach((el,j)=>press(el,j%3===tone))
+ if(!reduced)$('.asideNote>div').animate([{opacity:0,translate:'12px 0'},{opacity:1,translate:'0 0'}],{duration:480})
+}
+function flipTone(t){
+ if(chosenTones.has(t))chosenTones.delete(t);else chosenTones.add(t)
+ refresh()
+}
+function swatches(){
+ press($('#toneAdd'),chosenTones.has(tone))
+ $('#toneAdd').textContent=chosenTones.has(tone)?'✓ Убрать':'+ В подборку'
+ const rack=$('#collection')
+ rack.replaceChildren()
+ for(let j of chosenTones){
+  let b=make('button',accents[j][0]+'  ×')
+  b.setAttribute('aria-label','Убрать из подборки · '+accents[j][0])
+  b.onclick=()=>flipTone(j);rack.append(b)
+ }
+}
+function finishes(){return [...chosenTones].map(t=>accents[t][0]).join(', ')}
+$('#toneAdd').onclick=()=>flipTone(tone)
+all('.axis button,.swaptone button').forEach((b,j)=>b.onclick=()=>{paintTone(j%3);refresh()})
+paintTone(0)
+replayable('.fan',el=>{for(let [j,b] of all('button',el).entries())b.animate([{transform:'rotate(0deg) translateZ('+9*j+'px)'},{transform:'rotate('+[-40,2,44][j]+'deg) translateZ('+(j===tone?21:9*j)+'px)'}],{duration:1110,easing:'cubic-bezier(.16,.76,.14,1)'})})
+
+
 function openRoom(i){
  room=i;$('.album').style.gridTemplateColumns=shots.map((_,j)=>i===j?'3.1fr':'1fr').join(' ')
  shots.forEach((f,j)=>{f.classList.toggle('focus',j===i);press(albumButtons[j],j===i)})
@@ -227,17 +265,18 @@ all('.samples button').forEach((el,j)=>el.onclick=()=>add(room*2+j))
 function selection(r){return [2*r,2*r+1].filter(j=>picked.has(j))}
 function fig(img,text){let f=make('figure');f.append(img,make('figcaption',text));return f}
 function sync(){
- locate()
+ locate();swatches()
  all('.point').forEach((el,i)=>{press(el,picked.has(i));el.textContent=picked.has(i)?'✓':'+'})
  all('.samples button').forEach((el,j)=>{
   let i=2*room+j,t=make('div',labels[i])
   t.append(make('span',picked.has(i)?'✓ Убрать':'+ В подборку'));press(el,picked.has(i))
   el.replaceChildren(swatch(i),t)
  })
- $('#total').textContent=picked.size?'Моя подборка ('+picked.size+') ↓':'К подборке ↓'
+ const amount=picked.size+chosenTones.size
+ $('#total').textContent=amount?'Моя подборка ('+amount+') ↓':'К подборке ↓'
  const gallery=$('#collage')
  gallery.replaceChildren()
- if(!picked.size){
+ if(!amount){
   let row=make('article');row.className='ideas'
   for(let i of [0,3,5]){
    let f=fig($('img',shots[Math.floor(i/2)]).cloneNode(),labels[i])
@@ -256,16 +295,25 @@ function sync(){
   ids.forEach(i=>row.append(fig(swatch(i),labels[i])))
   gallery.append(row)
  })
- $('#take').hidden=!picked.size;$('.inquire').hidden=!picked.size
+ $('#take').hidden=!amount;$('.inquire').hidden=!amount
 }
-function message(){return 'Иван, здравствуйте! Нравятся детали вашего проекта.\n'+rooms.map((r,j)=>selection(j).length?r+' · '+selection(j).map(i=>labels[i]).join(', '):'').filter(Boolean).join('\n')+'\nМожете подобрать близкие декоры и показать образцы при одном освещении?'}
+function message(){return 'Иван, здравствуйте! Нравятся детали вашего проекта.\n'+(chosenTones.size?'Отделка · '+finishes()+'\n':'')+rooms.map((r,j)=>selection(j).length?r+' · '+selection(j).map(i=>labels[i]).join(', '):'').filter(Boolean).join('\n')+'\nМожете подобрать близкие декоры и показать образцы при одном освещении?'}
 $('#take').onclick=()=>{
- let n=rooms.filter((_,i)=>selection(i).length).length,H=530+504*n
- const {g,image,label,save,block}=writingPaper(H,'#fffdf5','#273927')
- block(0,0,30,H,'#b18c60')
- label('Кухни Мастеров',80,104,'62px Georgia')
+ let n=rooms.filter((_,i)=>selection(i).length).length,H=530+504*n+(chosenTones.size?464:0)
+ const {g,image,label,save,block}=writingPaper(H,'#fffaf0','#211e18')
+ block(0,0,30,H,'#ffac24')
+ label('Кухни Мастеров',80,104,'bold 60px M')
  label('Моя подборка    /    Тюмень',80,173,'32px M')
  let y=230
+ if(chosenTones.size){
+  label('Моя палитра',80,y+46,'bold 38px M')
+  let ids=[...chosenTones],width=900/ids.length
+  ids.forEach((j,k)=>{
+   const source=$('#tonePic'+j)
+   image(source,80+k*width,y+78,width-14,280)
+   label(accents[j][0],80+k*width,y+403,'bold 25px M',undefined,width-12)
+  });y+=464
+ }
  rooms.forEach((name,j)=>{
   let ids=selection(j)
   if(!ids.length)return

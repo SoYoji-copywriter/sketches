@@ -178,14 +178,30 @@ function position(){
 new ResizeObserver(position).observe($('.plates'))
 group('.tabs button',i=>{tab=i;position();if(!reduced)$('.plates').animate([{opacity:.3},{opacity:1}],{duration:480})})
 $('#keep').onclick=()=>{if(saved.has(tab))saved.delete(tab);else saved.add(tab);refresh()}
-const light=$('.light'),lens=$('.lens')
-function lensAt(x,y){
- let W=light.offsetWidth,H=light.offsetHeight,w=Math.max(W,H*1.5),h=w/1.5,f=2.2
- Object.assign(lens.style,{left:x+'px',top:y+'px',backgroundSize:w*f+'px '+h*f+'px',backgroundPosition:(lens.clientWidth/2-f*(x+(w-W)/2))+'px '+(lens.clientHeight/2-f*(y+(h-H)*.42))+'px'})
+const stills=all('.movieFrame img'),viewButtons=all('.cue button'),captions=['Массив ольхи,<br>техника в комплекте','Рельеф портала<br>над варочной панелью','Длина 3260 мм<br>Высота 2550 мм']
+let chosen=false,lastFrame=-1,reelPos=0,stopReel
+function film(p){
+ reelPos=p
+ const index=Math.round(p)
+ stills[1].style.opacity=ease(p,0,1)
+ stills[2].style.opacity=ease(p,1,2)
+ if(lastFrame===index)return
+ lastFrame=index;$('.cinema').dataset.view=index
+ viewButtons.forEach((b,j)=>press(b,j===index))
+ $('#reelTitle').innerHTML=captions[index]
 }
-new ResizeObserver(()=>lensAt(light.clientWidth*.55,light.clientHeight*.38)).observe(light)
-light.onpointermove=e=>{let r=light.getBoundingClientRect();lensAt(e.clientX-r.left,e.clientY-r.top)}
-light.onclick=e=>{light.classList.toggle('active');if(e.detail)light.onpointermove(e)}
+viewButtons.forEach((b,i)=>b.onclick=()=>{
+ chosen=true;if(stopReel)stopReel()
+ const from=reelPos
+ stopReel=transition(.68,t=>film(mix(from,i,t)))
+})
+film(0)
+screenProgress($('.cinema'),p=>{if(!chosen)film(ease(p,.02,.4)+ease(p,.61,.96))})
+const facade=stills[2]
+let fineLine=false
+facade.addEventListener('load',()=>draw())
+group('.scheme button',i=>fineLine=i===1)
+
 function diff(n){return n===0?'впритык':n>0?'запас '+n+' мм':'не хватает '+(-n)+' мм'}
 function summary(){let [w,h]=dims();return 'По ширине '+diff(w-3260)+'.\nПо высоте '+diff(h-2550)+'.'}
 function coord(m,i){
@@ -196,7 +212,7 @@ function coord(m,i){
 function draw(){
  let [W,H]=dims(),s=Math.min(1000/Math.max(W,3260),770/Math.max(H,2550)),x=68,y=856
  geom={x,y,s}
- c.save();c.fillStyle='#f8f6e9';c.fillRect(0,0,1160,950)
+ c.save();c.fillStyle='#fbf4e7';c.fillRect(0,0,1160,950)
  c.translate(x,y);c.scale(s,s);c.lineWidth=2/s;c.strokeStyle='#6d6551'
  function box(l,t,w,h,fill){
   if(fill){c.fillStyle=fill;c.fillRect(l,t,w,h)}
@@ -204,6 +220,12 @@ function draw(){
  }
  box(0,-H,W,H,'#d7dfd9')
  for(let j=200;j<W;j+=200){c.fillStyle='#a5afa4';c.fillRect(j,-H,1/s,H)}
+ if(!fineLine&&facade.naturalWidth){
+  const bands=[38,102,446,687,995],ends=[0,162,1062,1650,2550]
+  for(let n=0;n<4;n++){
+   c.drawImage(facade,40,bands[n],1442,bands[n+1]-bands[n],0,-2550+ends[n],3260,ends[n+1]-ends[n]+.8)
+  }
+ }else{
  function frame(l,t,w,h){
   box(l,t,w,h,'#f8f3e1');box(l+34,t+36,w-68,h-72);box(l+50,t+52,w-100,h-104)
  }
@@ -218,6 +240,7 @@ function draw(){
  for(let j=0;j<4;j++)frame(600+j*390+(j>1?1100:0),-850,390,790)
  for(let j=0;j<3;j++)frame(1380,-850+j*264,1100,264)
  box(1530,-927,800,27,'#332e23')
+ }
  function stripe(l,t,w,h){
   if(w<=0||h<=0)return
   c.save();c.beginPath();c.rect(l,t,w,h);c.clip();c.fillStyle='#91242c55';c.fillRect(l,t,w,h);c.strokeStyle='#90232e'
@@ -232,6 +255,8 @@ function draw(){
   c.beginPath();c.arc(x+s*m[0],y-s*m[1],31,0,7);c.fillStyle=i?'#702638':'#185c85';c.fill();c.strokeStyle='white';c.lineWidth=4;c.stroke()
   c.fillStyle='white';c.fillText(i?'Р':'В',x+s*m[0]-12,y-s*m[1]+11)
  })
+ $('#paperCopy').getContext('2d').drawImage(draft,0,0)
+ $('#paperDim').textContent=W+' × '+H+' мм'
 }
 function point(a,b){
  let [W,H]=dims();marks[mode]=[Math.round(clamp(a/W)*W),Math.round(clamp(b/H)*H)];refresh()
@@ -266,9 +291,23 @@ $('#take').onclick=()=>{
  g.drawImage(draft,55,145,970,794)
  let y=982
  for(let line of ($('#report').textContent+'\n'+$('#topics').textContent).split('\n').filter(Boolean))y=label(line,60,y,'35px M')+62
- label('Схема для обсуждения. Положение модулей условное.',60,1848,'30px M')
+ label('Примерка. Положение модулей условное.',60,1848,'30px M')
  label('Текучёва, 143    ·    '+tel,60,1955,'bold 38px M');save('Ника · к замеру')
 }
 qs[0]='Интересует выставочная «Ника» или другая кухня?';qs[1]='Какие размеры стены и что уже выведено?'
 
 refresh()
+const enlargement=$('#zoom'),big=$('#zoom img')
+$('.closer').onclick=()=>{
+ const img=stills[lastFrame]
+ big.src=img.src;big.alt=img.alt;$('#zoom p').textContent=img.alt
+ enlargement.showModal()
+}
+big.style.cursor='zoom-in'
+big.onclick=e=>{
+ const r=big.getBoundingClientRect()
+ const zoomed=big.classList.toggle('zoomed')
+ big.style.transformOrigin=clamp((e.clientX-r.left)/r.width)*100+'% '+clamp((e.clientY-r.top)/r.height)*100+'%'
+ big.style.cursor=zoomed?'zoom-out':'zoom-in'
+}
+enlargement.addEventListener('close',()=>{big.classList.remove('zoomed');big.style.cursor='zoom-in'})

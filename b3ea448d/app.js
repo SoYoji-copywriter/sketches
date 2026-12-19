@@ -176,11 +176,63 @@ new ResizeObserver(locate).observe($('.apartment'));new ResizeObserver(locate).o
 function trace(){let p=reduced?1:clamp(.65+scrollY/350);$('.apartment path').style.strokeDasharray=p+' 1';$('.apartment b').style.transform='rotate('+(-11+p*6)+'deg)'}
 addEventListener('scroll',trace,{passive:true});trace()
 const rooms=group('.visit nav button',j=>{
+ if(j!==room&&!reduced){
+ const old=$('.markpic img').cloneNode()
+ Object.assign(old.style,{position:'absolute',inset:'0',height:'100%',zIndex:'3',pointerEvents:'none',transformOrigin:'left center'})
+ $('.markpic').append(old)
+ const leave=old.animate([{opacity:1,transform:'rotateY(0)'},{opacity:.2,transform:'perspective(1000px) rotateY(-77deg)'}],{duration:480,easing:'ease-in-out',fill:'forwards'})
+ leave.onfinish=()=>old.remove()
+ }
  room=j;updateImage($('.markpic img'),pics[j],['Розетки над столешницей','Два ряда крючков и скамья','Две машины в санузле'][j]);locate()
  if(!reduced)$('.markpic path').animate([{strokeDasharray:'0 1'},{strokeDasharray:'1 1'}],{duration:760})
 })
 all('.ans').forEach((el,j)=>el.onclick=()=>{states[room]=states[room]===j?-1:j;done[room]=false;refresh()})
 $('#next').onclick=()=>{if(room===2)return here('#book');rooms(room+1);if(innerWidth<=820)here('.visit')}
+const examples=['Шкаф у входа','Угловой шкаф','Подвесная тумба']
+const details=['Куртки на каждый день можно оставить на крючках, а сезонные вещи убрать за высокие дверцы рядом.','Два ряда дверец сходятся под прямым углом. На замере можно проверить, как будут открываться соседние створки.','Между тумбой и полом осталось место для уборки. На замере стоит уточнить, как добраться до сифона.']
+let shot=0
+const wishlist=new Set()
+function album(){
+ all('.stack figure').forEach((el,i)=>el.hidden=i!==shot)
+ all('.strip button').forEach((el,i)=>el.classList.toggle('picked',wishlist.has(i)))
+ $('#count').textContent='Лист 0'+(shot+1)+' / 03'
+ $('#focus').textContent=examples[shot];$('#entry').textContent=details[shot]
+ press($('#pickIdea'),wishlist.has(shot));$('#pickIdea').textContent=wishlist.has(shot)?'✓ В моём листе · убрать':'+ В мой лист'
+ let out=$('#mySnaps')
+ out.replaceChildren()
+ wishlist.forEach(i=>{
+  let f=make('figure'),img=$('img',all('.stack figure')[i]).cloneNode(),remove=make('button','Убрать ×')
+  remove.onclick=()=>{wishlist.delete(i);refresh()};remove.setAttribute('aria-label','Убрать · '+examples[i])
+  f.append(img,make('figcaption',examples[i]),remove);out.append(f)
+ })
+ $('#mySnaps').hidden=!wishlist.size
+ $('#take').hidden=!(selected().length+wishlist.size)
+}
+const setShot=group('.strip button',j=>{
+ shot=j
+ if(!reduced){
+  all('.stack figure')[j].animate([{transform:'perspective(950px) rotateY(-27deg) rotateZ(-11deg)',opacity:.15},{transform:'perspective(950px) rotateY(0deg) rotateZ(-4deg)',opacity:1}],{duration:570,easing:'cubic-bezier(.15,.64,.19,1)'})
+  $('#entry').animate([{opacity:0},{opacity:1}],{duration:520})
+ }
+})
+$('#backShot').onclick=()=>setShot((shot+2)%3)
+$('#frontShot').onclick=()=>setShot((shot+1)%3)
+$('#pickIdea').onclick=()=>{if(wishlist.has(shot))wishlist.delete(shot);else wishlist.add(shot);refresh()}
+function swipe(el,move){
+ let origin
+ el.onpointerdown=e=>{origin=[e.clientX,e.clientY]}
+ el.addEventListener('click',e=>{if(origin&&e.detail&&Math.abs(e.clientX-origin[0])>40){e.preventDefault();e.stopPropagation()}},true)
+ el.onpointerup=e=>{
+  if(!origin)return
+  let dx=e.clientX-origin[0],dy=e.clientY-origin[1]
+  if(Math.abs(dx)>Math.max(40,Math.abs(dy)*1.5))move(dx<0?1:-1)
+ }
+ el.onpointercancel=()=>origin=null
+}
+swipe($('.stack'),d=>setShot((shot+d+3)%3))
+swipe($('.markpic'),d=>rooms((room+d+3)%3))
+
+
 function sync(){
  const list=selected()
  all('.visit nav button').forEach((el,i)=>el.classList.toggle('done',list.includes(i)))
@@ -190,7 +242,7 @@ function sync(){
  $('#next').textContent=room===2?'К вопросам ↓':'Дальше · '+parts[room+1]+' →'
  const rows=$('#rows')
  rows.replaceChildren()
- if(!list.length)rows.append(make('p','Какие размеры и фотографии отправить заранее? Выберите комнаты, чтобы добавить вопросы о ремонте.'))
+ if(!list.length&&!wishlist.size)rows.append(make('p','Какие размеры и фотографии отправить заранее? Выберите комнаты, чтобы добавить вопросы о ремонте.'))
  list.forEach(j=>{
   const line=make('article'),col=make('div'),lab=make('label'),tick=make('input'),im=make('img')
   tick.type='checkbox';tick.checked=done[j];tick.onchange=()=>{done[j]=tick.checked;$('#text').value=message()}
@@ -200,11 +252,11 @@ function sync(){
   line.append(col,im);rows.append(line)
  })
  $('.sheet .under').textContent=list.length?'Изменить комнаты ↑':'Выбрать комнаты ↑'
- $('#take').hidden=!list.length
+ album()
 }
-function message(){return 'Иван, здравствуйте! Планирую мебель в квартиру. Что подготовить к замеру?\n'+selected().map(j=>parts[j]+' ('+phase(j)+'). '+questions[j][states[j]]+(done[j]?' (обсудили)':'')).join('\n')}
+function message(){return 'Иван, здравствуйте! Планирую мебель в квартиру. Что подготовить к замеру?\n'+selected().map(j=>parts[j]+' ('+phase(j)+'). '+questions[j][states[j]]+(done[j]?' (обсудили)':'')).join('\n')+(wishlist.size?'\nИз альбома хочу обсудить '+[...wishlist].map(i=>examples[i].toLowerCase()).join(', ')+'.':'')}
 $('#take').onclick=async()=>{
- const ids=selected(),{block,label,image,save}=writingPaper(428+ids.length*306,'#fffaf0','#172d2b')
+ const ids=selected(),{block,label,image,save}=writingPaper(428+ids.length*306+(wishlist.size?450:0),'#fffaf0','#172d2b')
  block(0,0,1080,180,'#ffdd55')
  label('Давай Мебель     /     Красноярск',60,68,'bold 34px M','#1946bb')
  label('На замер с Иваном',60,144,'bold 65px M')
@@ -215,7 +267,17 @@ $('#take').onclick=async()=>{
   label(questions[j][states[j]],310,y+105,'39px M',undefined,690)
   label(done[j]?'Уже обсудили':'Ещё обсудить',310,y+235,'30px M')
  }
- label(tel+'   ·   vk.com/davaimebel',60,318+ids.length*306,'bold 39px M')
+ let base=243+ids.length*306
+ if(wishlist.size){
+  label('Хочу обсудить',60,base+26,'bold 38px M','#1946bb')
+  for(let [i,j] of [...wishlist].entries()){
+   const x=60+i*330
+   image(all('.stack figure img')[j],x,base+65,293,269)
+   label(examples[j],x,base+380,'bold 29px M',undefined,302,33)
+  }
+  base+=450
+ }
+ label(tel+'   ·   vk.com/davaimebel',60,base+75,'bold 39px M')
  save('Вопросы к замеру')
 }
 qs[0]='Какие комнаты вы хотите обставить?';qs[1]='На каком этапе ремонт и какие размеры уже есть?'

@@ -162,6 +162,7 @@ function appear(){
 }
 appear()
 
+let modelWall=null,lit=false,frontal=false
 let angle=0,mode=0,side=2,on=true
 const wave=$('#wave'),g=wave.getContext('2d')
 let ticking=false,visible=false
@@ -185,7 +186,7 @@ function run(t){
 function light(){wave.hidden=!on||angle!==0;$('#switch').hidden=angle!==0;press($('#switch'),on);$('#switch').textContent=on?'Выключить ТВ':'Включить ТВ';if(!ticking)run(0)}
 new IntersectionObserver(es=>{visible=es[0].isIntersecting;light()}).observe($('.movie'))
 document.addEventListener('visibilitychange',light)
-$('#switch').onclick=()=>{on=!on;light()}
+$('#switch').onclick=()=>{on=!on;light();refresh()}
 group('.views button',j=>{angle=j;light();updateImage($('.framing img'),j?3:0,j?'Вид из кухни':'ТВ-зона со стороны дивана');$('#subtitle').textContent=j?'Из кухни видны и светлый пенал, и тёмная панель.':'Справа от телевизора стеллаж во всю высоту ниши.'})
 const grain=$('.end img')
 function sizes(dir=side){
@@ -211,7 +212,8 @@ function plot(canvas,dir=side){
  }
  function shadow(x,y,w,h){c.save();c.shadowColor='#210f0ee6';c.shadowBlur=36;c.shadowOffsetY=14;fill(x,y,w,h,'#392c24');c.restore()}
  shade(0,0,1480,900,'#d7cdbf','#afa28e');shade(0,796,1480,104,'#998575','#c6b7a3')
- let scale=1330/Math.max(n,s+t),l=(1480-n*scale)/2,u=s*scale,x=l+(dir===0?u:0),right=l+n*scale,sw=dir===0?l:right-u,pw=n*scale-u
+ let scale=Math.min(3.84,1330/Math.max(n,s+t),340/(t*.5625)),l=(1480-n*scale)/2,u=s*scale,x=l+(dir===0?u:0),right=l+n*scale,sw=dir===0?l:right-u,pw=n*scale-u
+ if(lit){c.save();c.shadowBlur=65;c.shadowColor='#ffad48';fill(x,159,pw,31,'#ffdea6');fill(x,575,pw,25,'#ffdea6');c.restore()}
  shadow(x,185,pw,399);timber(x,185,pw,399,true);shade(x,185,pw,399,'#160d0938','#ffcca50d')
  shadow(x,628,pw,168)
  for(let j=0;j<8;j++){
@@ -244,9 +246,9 @@ function plot(canvas,dir=side){
   for(let j=0;j<3;j++)fill(sw,298+176*j,u*.34,11,'#211d1a')
   fill(sw,96,u,12,'#201e1b')
  }
- const tw=t*scale,th=Math.min(tw*.5625,366),tx=x+(pw-tw)/2,ty=386-th/2
+ const tw=t*scale,th=tw*.5625,tx=x+(pw-tw)/2,ty=386-th/2
  shadow(tx,ty,tw,th);fill(tx,ty,tw,th,'#151415')
- c.save();c.translate(tx+6,ty+6);glow(c,tw-12,th-12,1.3);c.restore()
+ c.save();c.translate(tx+6,ty+6);if(on)glow(c,tw-12,th-12,1.3);else shade(0,0,tw-12,th-12,"#373232","#100e10");c.restore()
  shade(tx,ty,tw,th,'#fff2','#0002')
  c.textAlign='center';c.font='bold 34px M'
  function ruler(left,w,y,str,col){
@@ -273,8 +275,8 @@ function sync(){
  $('#s').closest('.measure').hidden=side===1
  $('#balance').textContent=report()
  $('#spec').textContent='Ниша '+v('#n')+' см · ТВ '+v('#tv')+' см'
- $('#result').textContent=shelf()+'. '+storeWhat()+'. '+report()
- plot($('#wall'));plot($('#finalWall'))
+ $('#result').textContent=shelf()+'. '+storeWhat()+'. '+report()+(lit?' Обсудим подсветку панели.':'')
+ plot($('#wall'));plot($('#finalWall'));zView()
 }
 function message(){return 'Марат, здравствуйте! Хочу ТВ-зону. '+$('#spec').textContent+'. '+$('#result').textContent+' Какие оставить монтажные зазоры?'}
 function changeSide(j){
@@ -289,14 +291,52 @@ group('.stuff button',j=>{mode=j;if(j===2)setSide(1);else if(side===1)setSide(2)
 all('.sizes input[type=range]').forEach(el=>el.oninput=refresh)
 grain.addEventListener('load',refresh)
 $('#take').onclick=()=>{
- let {g,label,save}=writingPaper(1230,'#2a2322','#fff1df')
+ let {g,label,save}=writingPaper(modelWall?1890:1230,'#2a2322','#fff1df')
  label(brand,50,80,'bold 38px M','#ff9054')
  label($('#spec').textContent,50,176,'bold 62px M')
  g.drawImage($('#wall'),40,225,1000,608)
  label(shelf()+'. '+storeWhat()+'.',50,923,'bold 40px M')
- label('Схема по ширине. Высоты условные. Нужно уточнить монтажные зазоры.',50,1006,'32px M')
- label(tel,50,1160,'bold 41px M','#ff9054');save('ТВ-зона ЗаМФ')
+ label((lit?'С подсветкой. ':'')+'Высоты условные. Уточните монтажные зазоры.',50,1006,'32px M')
+ label(tel,50,1160,'bold 41px M','#ff9054');if(modelWall)modelWall.print(g);save('ТВ-зона ЗаМФ')
 }
 qs[0]='Что хотите хранить у телевизора?';qs[1]='Какая ширина ниши и корпуса ТВ?'
 
 refresh()
+const volume=$('#volume'),panelTools=$('.tvTools')
+let az=-21,zgrab,camCancel
+function zView(){
+ if(!modelWall)return
+ modelWall.update({...sizes(),mode,lit,on})
+ press($('#lit'),lit);press($('#blueprint'),frontal)
+ $('#lit').textContent=lit?'Убрать свет':'Подсветка'
+ $('#blueprint').textContent=frontal?'В объёме':'Размеры'
+ volume.hidden=frontal;$('#wall').hidden=!frontal
+ $('#lit').hidden=frontal;$('#orb').hidden=frontal;$('#spin').hidden=frontal
+ $('#spin').textContent=on?'Выключить ТВ':'Включить ТВ'
+}
+function zAngle(t){
+ az=Math.min(35,Math.max(-35,t));modelWall.angle(az)
+}
+volume.onpointerdown=e=>{
+ if(camCancel)camCancel()
+ zgrab=[e.clientX,az];volume.setPointerCapture(e.pointerId)
+}
+volume.onpointermove=e=>{if(zgrab)zAngle(zgrab[1]-(e.clientX-zgrab[0])*98/volume.clientWidth)}
+volume.onpointercancel=volume.onlostpointercapture=volume.onpointerup=()=>zgrab=null
+$('#orb').onclick=()=>{if(camCancel)camCancel();let from=az;camCancel=transition(.8,t=>zAngle(mix(from,from<0?24:-24,t)))}
+$('#spin').onclick=()=>{on=!on;light();refresh()}
+$('#lit').onclick=()=>{lit=!lit;refresh()}
+$('#blueprint').onclick=()=>{frontal=!frontal;refresh()}
+function zSimple(){modelWall=null;volume.hidden=true;panelTools.hidden=true;$('#wall').hidden=false}
+volume.addEventListener('webglcontextlost',zSimple)
+let zObserver=new IntersectionObserver(entries=>{
+ if(!entries.some(e=>e.isIntersecting))return
+ zObserver.disconnect()
+ if(!volume.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'}))return
+ Promise.all([import('./studio.js?v=4'),grain.decode().catch(()=>null)]).then(([api])=>{
+  modelWall=api.mount(volume,grain,glow)
+  panelTools.hidden=false
+  zView()
+ }).catch(e=>{console.warn(e);zSimple()})
+},{rootMargin:'850px'})
+zObserver.observe($('.studio'))

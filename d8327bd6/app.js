@@ -162,8 +162,9 @@ function appear(){
 }
 appear()
 
+let modelRoom=null
 const models=['София-2','Тахта'],u=[.5,.5],plan=$('#plan')
-let sofa=0,closet=true,flipped=false,drag,previous=82,stop
+let sofa=0,closet=true,flipped=true,drag,previous=82,stop
 function arrange(i){
  const w=v('#rw'),d=v('#rd'),a=i?205:335,b=i?95:180,h=closet?58:0
  const x=Math.round(Math.max(0,w-a)*u[0]),xx=Math.round((w-170)*u[1]),y=flipped?d-b:0,yy=flipped?0:d-h
@@ -171,7 +172,7 @@ function arrange(i){
  let warnings=[]
  if(w<a)warnings.push('По стене не хватает '+(a-w)+' см.')
  if(apart)warnings.push('Вразбежку. До стены от '+(i?'тахты ':'дивана ')+(d-b)+' см, от шкафа '+(d-h)+' см.')
- else if(g<0)warnings.push('Пересечение '+(-g)+' см.')
+ else if(g<0)warnings.push('Габариты пересекаются на '+(-g)+' см.')
  else if(g===0)warnings.push('Вплотную, прохода нет.')
  else warnings.push('До '+(closet?'шкафа ':'стены ')+g+' см.')
  return {w,d,a,b,h,g,x,xx,y,yy,apart,overlap,warn:warnings.join(' '),items:[[x,y,a,b],[xx,yy,170,h]]}
@@ -195,7 +196,8 @@ function drawMap(el,i){
  if(!apart&&g>0)stripes(0,flipped?h:b,w,g,'#d4f66a','#bce552')
  if(h){
   rect(xx,yy,170,h,1,'#986644','#513a2b')
-  for(let j=0;j<20;j++)rect(xx+3+j*8,yy+1,2,h-2,0,j%2?'#b28a62':'#bc966d')
+  for(let j=0;j<10;j++)rect(xx+2,yy+4+j*5.2,166,1.2,0,'#ba9174')
+  rect(xx+84,yy,2,h,0,'#372720')
   rect(xx,yy+(flipped?49:2),170,7,0,'#392c27')
  }
  c.save();c.translate(x,y)
@@ -256,7 +258,7 @@ function sync(){
  const issue=w<a||g<=0||apart,score=$('#score')
  score.classList.toggle('alert',issue)
  if(stop)stop()
- if(issue)score.textContent=w<a?'Мало места':apart?'Вразбежку':g===0?'Вплотную':'Наложение'
+ if(issue)score.textContent=w<a?'Мало места':apart?'Со сдвигом':g===0?'Вплотную':'Наложение'
  else if(previous===g||reduced)score.textContent=g+' см'
  else {let start=previous;stop=transition(.25,t=>score.textContent=Math.round(mix(start,g,t))+' см')}
  previous=Math.max(0,g)
@@ -264,6 +266,8 @@ function sync(){
  $('#omit').textContent=closet?'Убрать шкаф с плана':'Вернуть шкаф на план'
  $('.clos').hidden=!closet;$('#warning').textContent=warn
  drawMap(plan,sofa)
+ $('#warning').classList.toggle('conflict',w<a||(!apart&&g<=0))
+ roomUpdate()
  updateImage($('.real img'),sofa,models[sofa]+' · фото из каталога «Рум»')
  $('#model').textContent=models[sofa]
  $('#actual').textContent=sofa?'205 × 95 см. Высота спинки 80 см. Пружинный блок «Боннель».':'335 × 180 см. Высота 94 см. Механизм «Пума», наполнение из высокоэластичного ППУ.'
@@ -291,3 +295,34 @@ $('#take').onclick=()=>{
 qs[0]='Какую модель смотрите? Нужно ли спальное место?';qs[1]='Сколько места в комнате?';qs[4]='Когда вам удобно обсудить выбор?'
 
 refresh()
+let tiltStop,viewMode=1,azimuth=26
+function roomUpdate(){
+ if(modelRoom)modelRoom.update({...arrange(sofa),i:sofa,flip:flipped})
+}
+const rCanvas=$('#modelRoom'),camBar=$('.angles')
+function manualAngle(val){
+ if(tiltStop)tiltStop()
+ const from=azimuth
+ tiltStop=transition(.6,p=>{azimuth=mix(from,val,p);modelRoom.angle(azimuth)})
+}
+function switchCam(i){
+ viewMode=i
+ if(!modelRoom)i=2
+ plan.hidden=i!==2;rCanvas.hidden=i===2
+ all('.angles button').forEach((el,j)=>press(el,j===i))
+ if(i!==2){roomUpdate();manualAngle(i===0?8:29)}
+}
+all('.angles button').forEach((b,j)=>b.onclick=()=>switchCam(j))
+function simpleRoom(){modelRoom=null;rCanvas.hidden=true;camBar.hidden=true;plan.hidden=false}
+rCanvas.addEventListener('webglcontextlost',simpleRoom)
+const rObserver=new IntersectionObserver(entries=>{
+ if(!entries.some(e=>e.isIntersecting))return
+ rObserver.disconnect()
+ if(!rCanvas.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'}))return
+ import('./studio.js?v=4').then(api=>{
+  modelRoom=api.mount(rCanvas,(i,x)=>{u[i]=clamp(x);refresh()})
+  camBar.hidden=false
+  switchCam(viewMode)
+ }).catch(e=>{console.warn(e);simpleRoom()})
+},{rootMargin:'900px'})
+rObserver.observe($('.layout'))
