@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff0cb">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Место для игры · СтройМебель · Детские на заказ в Якутске</title>
+<meta name="description" content="Два спальных места в одной детской. Расставьте кровати, выберите занятие для свободного уголка и сделайте именную табличку на дверь.">
+<meta property="og:url" content="https://soyoji-copywriter.github.io/sketches/c80be266/">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/c80be266/img/day.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 22L20 2L39 22Z' fill='%23f45432'/%3E%3Cpath d='M4 23H36V39H4Z' fill='%23203678'/%3E%3Ccircle cx='20' cy='15' r='4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preload" href="img/golos.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="img/day.webp" as="image">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+ <symbol id="house" viewBox="0 0 56 56">
+  <path d="M1 23L24 2Q28 -1 32 2L55 23Q57 26 53 26H3Q-1 26 1 23" fill="#ff532e"/>
+  <circle cx="28" cy="16.5" r="5.1" fill="#ffedbc"/>
+  <rect x="4" y="29" width="22" height="24" rx="3.3" fill="currentColor"/><rect x="29" y="29" width="23" height="24" rx="3.3" fill="#ffbc27"/>
+  <path d="M10 53v-8a5 5 0 0110 0v8" fill="#fff1d2"/>
+ </symbol>
+ <symbol id="arr" viewBox="0 0 28 24"><path d="M2 12h23M16 3l9 9-9 9" stroke="currentColor" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+ <symbol id="star" viewBox="0 0 32 32"><path fill="currentColor" d="M14 3Q16 -1 18 3L21 10L29 11Q34 12 30 16L24 21L25 29Q25 32 22 30L16 26L9 30Q5 32 6 28L7 21L1 15Q-2 12 3 11L11 10Z"/></symbol>
+ <symbol id="moon" viewBox="0 0 32 32"><path fill="currentColor" d="M24.4 20.5A13.8 13.8 0 0111.5 3a13.6 13.6 0 1018 16.4q-2.8 1.2-5.1 1.1Z"/><path fill="currentColor" d="M21 2q.4 7 6.7 7-6.3.8-6.7 7-.5-6.2-6.8-7Q20 9 21 2"/></symbol>
+ <symbol id="sun" viewBox="0 0 32 32"><circle cx="16" cy="16" r="7" fill="currentColor"/><path d="M16 2v3M16 27v3M2 16h3M27 16h3M6 6l2 2M24 24l2 2M6 26l2-2M24 8l2-2" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" d="M5 4h5v16H5zM14 4h5v16h-5z"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M5 3l16 9L5 21z"/></symbol>
+ <symbol id="download" viewBox="0 0 24 24"><path d="M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+</svg>
+<main>
+<section class="cover" id="top">
+ <aside>Концепт сайта для «СтройМебель» <a href="tel:+79048221677">Максим &nbsp; +7 904 822-16-77</a></aside>
+ <header>
+  <div class="brand"><svg><use href="#house"/></svg><span>СтройМебель<small>Якутск</small></span></div>
+  <nav><a href="#actual">Работа мастерской</a><a href="#beds">Расстановка</a><a href="#contact">Контакты</a></nav>
+  <button class="daylight" id="sunset" aria-label="Включить ночник" aria-pressed="false"><svg><use href="#sun"/></svg><svg><use href="#moon"/></svg></button>
+ </header>
+ <div class="stage">
+  <div class="title">
+   <p class="eyebrow">Детские на заказ в Якутске</p>
+   <h1>Место<br><span>для игры<svg viewBox="0 0 475 30" preserveAspectRatio="none" aria-hidden="true"><path d="M3 22Q178 -8 471 12M33 26Q196 2 357 19" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg></span></h1>
+   <p class="intro">Две кровати в одной детской.<br>А железная дорога поместится?</p>
+   <a class="button ts-button" href="#beds">Расставить кровати <svg><use href="#arr"/></svg></a>
+  </div>
+  <div class="theatre">
+    <div class="sunburst" aria-hidden="true"><svg viewBox="0 0 76 70"><path d="M12 57L3 41M32 43L24 10M57 39L67 5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="6"/></svg></div>
+    <div class="room">
+      <img class="sunlit" src="img/day.webp" fetchpriority="high" alt="Макет детской с кроватями в два яруса, окном и игрушечной железной дорогой">
+      <img class="dusk" src="img/night.webp" alt="">
+      <canvas id="rail" width="1392" height="580" aria-hidden="true"></canvas>
+      <button id="whistle" aria-label="Дать гудок паровоза" title="Дать гудок"></button>
+    </div>
+    <svg class="sky s1" aria-hidden="true"><use href="#star"/></svg>
+    <svg class="sky s2" aria-hidden="true"><use href="#star"/></svg>
+  </div>
+ </div>
+ <div class="base">
+   <a href="#actual"><svg><use href="#arr"/></svg> Работа мастерской</a>
+   <div class="railctl"><span>3D-макет</span><button id="train"><svg><use href="#pause"/></svg><span>Остановить поезд</span></button></div>
+ </div>
+</section>
+<section class="actual" id="actual">
+ <div class="story">
+  <p class="eyebrow">Работа мастерской · Якутск</p>
+  <h2>Два этажа<br> <em>у одной<br> стены</em></h2>
+  <p>На этом снимке всё, с чего начался наш макет. Посмотрите, как устроена детская внутри ниши.</p>
+ </div>
+ <div class="original">
+  <figure>
+    <img src="img/bed.webp" alt="Двухъярусная кровать СтройМебель с белой лестницей у торца и канатами над верхним ярусом">
+    <button class="point" aria-label="Лестница" data-detail="0" aria-pressed="true">1</button>
+    <button class="point" aria-label="Верхний ярус" data-detail="1" aria-pressed="false">2</button>
+    <button class="point" aria-label="Спинка" data-detail="2" aria-pressed="false">3</button>
+    <button id="big">Увеличить <b>+</b></button>
+  </figure>
+ </div>
+ <div class="detail">
+  <div class="paper" aria-live="polite">
+    <h3 id="note">Лестница с торца</h3>
+    <p id="observe">Поднимаются сбоку. Вдоль нижнего матраса остаётся свободный край, к нему удобно подойти.</p>
+  </div>
+  <div class="flip"><button id="back" aria-label="Предыдущая деталь"><svg><use href="#arr"/></svg></button><span id="num">1 из 3</span><button id="forward" aria-label="Следующая деталь"><svg><use href="#arr"/></svg></button></div>
+ </div>
+</section>
+<section class="beds" id="beds">
+ <div class="setup">
+  <div class="headline"><p class="eyebrow">Примерка · Вид сверху</p>
+   <h2>А если <span>выше?</span></h2></div>
+  <div class="floor">
+   <div class="drawing"><canvas width="1230" height="1139" id="plan" role="img" aria-label="Макет расстановки двух кроватей"></canvas><canvas id="rail2" width="1030" height="954" aria-hidden="true"></canvas></div>
+   <div class="plans">
+    <button data-stack="0" aria-pressed="true">Рядом</button><button data-stack="1" aria-pressed="false">В два яруса</button>
+   </div>
+   <span class="sketch">Условный макет</span>
+  </div>
+  <div class="measure">
+   <p>Какой матрас планируете для каждого?</p>
+   <div class="choices" aria-label="Размер одного матраса в сантиметрах" role="group">
+    <button data-size="0" aria-pressed="false">160 × 80</button>
+    <button data-size="1" aria-pressed="true">190 × 90</button>
+    <button data-size="2" aria-pressed="false">200 × 90</button><small>см</small>
+   </div>
+   <div class="count"><strong id="area">3,42 м²</strong><span id="what">занимают два матраса на полу</span></div>
+   <p class="fine">Считаем по площади матрасов. Место под каркас, лестницу и проход мастер проверит на замере.</p>
+   <button id="lift" class="button">Поднять кровать <svg><use href="#arr"/></svg></button>
+  </div>
+ </div>
+ <div class="zone">
+  <div><h3>Чем займём уголок?</h3><p id="activity" aria-live="polite">Освободите место для железной дороги.</p></div>
+  <div class="tiles">
+    <button data-fun="0" aria-pressed="false"><img src="img/track.webp" alt="">Игра</button>
+    <button data-fun="1" aria-pressed="false"><img src="img/lounge.webp" alt="">Чтение</button>
+    <button data-fun="2" aria-pressed="false"><img src="img/desk.webp" alt="">Учёба</button>
+  </div>
+  <a href="#sleepy" class="go">Кто где спит? <svg><use href="#arr"/></svg></a>
+ </div>
+</section>
+<section class="sleepy" id="sleepy">
+ <div class="bedtime">
+  <div class="head"><p class="eyebrow">Перед сном</p><h2>Кто <span>наверху?</span></h2><p>Впишите имена для таблички на дверь. Они останутся на этом устройстве.</p></div>
+  <div class="portrait">
+   <div class="portrait-art">
+    <img class="bright" src="img/awake.webp" alt="Мишка на верхнем ярусе, зайка на нижнем">
+    <img src="img/sleep.webp" alt="" class="dream">
+    <span id="tagA">Мишка</span><span id="tagB">Зайка</span>
+    <button id="cord" aria-pressed="false" aria-label="Потянуть за шнур, включить ночник"><svg><use href="#star"/></svg></button>
+   </div>
+   <button id="light"><svg><use href="#moon"/></svg> <span>Включить ночник</span></button>
+  </div>
+  <div class="names">
+   <label><img src="img/bear.webp" alt=""><span>Верхний этаж<input id="a" maxlength="15" autocomplete="off" type="text" placeholder="Мишка"></span></label>
+   <button id="swap" aria-label="Поменять имена местами" title="Поменять имена местами">⇅</button>
+   <label><img src="img/rabbit.webp" alt=""><span>Нижний этаж<input id="b" maxlength="15" autocomplete="off" type="text" placeholder="Зайка"></span></label>
+   <a class="button" href="#door">Сделать табличку <svg><use href="#arr"/></svg></a>
+  </div>
+ </div>
+</section>
+<section class="door" id="door">
+ <div class="hang">
+  <div id="swing"><svg class="rope" viewBox="0 0 500 161" preserveAspectRatio="none" aria-hidden="true"><path d="M45 160L250 6L455 160" fill="none" stroke="#99652e" stroke-width="4"/><path d="M45 160L250 6L455 160" fill="none" stroke="#ffdda5" stroke-dasharray="3 4" stroke-width="2"/></svg><canvas id="plaque" width="1980" height="1090" role="img" aria-label="Именная табличка на дверь детской"></canvas></div>
+  <span class="peg"></span>
+ </div>
+ <div class="save">
+  <p class="eyebrow">Табличка на дверь</p>
+  <h2>Здесь живут<br> <em>мечтатели</em></h2>
+  <p>Сохраните картинку и распечатайте на плотной бумаге. Вырежьте по контуру и проденьте шнурок в два отверстия.</p>
+  <div><button id="export" class="button"><svg><use href="#download"/></svg>Скачать PNG</button><a href="#sleepy">Изменить имена</a></div>
+  <small id="status" role="status"></small>
+ </div>
+</section>
+</main>
+<footer id="contact">
+ <div class="brief">
+  <div><p class="eyebrow">Ваш вариант детской</p><h2 id="summary">Два яруса и место для игры</h2><p id="sub"></p></div>
+  <button class="button" id="ask">Обсудить с мастером <svg><use href="#arr"/></svg></button>
+ </div>
+ <div class="address">
+  <div class="brand"><svg><use href="#house"/></svg><span>СтройМебель<small>Якутск</small></span></div>
+  <a href="https://2gis.ru/yakutsk/firm/70000001043798919" target="_blank" rel="noopener noreferrer">пр. Ленина, 52, офис 102 ↗</a>
+  <a href="mailto:stroymebelykt@gmail.com">stroymebelykt@gmail.com</a>
+  <a href="https://t.me/+79248991001" target="_blank" rel="noopener noreferrer">Telegram ↗</a>
+  <a class="up" href="#top" aria-label="В начало"><svg><use href="#arr"/></svg></a>
+ </div>
+</footer>
+<dialog id="full"><img src="img/bed.webp" alt="Работа СтройМебель целиком"><button class="close" aria-label="Закрыть">×</button></dialog>
+<dialog id="brief">
+ <button class="close" aria-label="Закрыть">×</button>
+ <h2>В мастерскую</h2>
+ <label for="request">Текст для мастера</label>
+ <textarea rows="7" id="request"></textarea>
+ <button class="button" id="copy">Скопировать текст</button>
+ <a href="https://t.me/+79248991001" rel="noopener noreferrer" target="_blank">Открыть Telegram ↗</a>
+ <p>Вставьте сообщение в чат и отправьте сами. Сайт только подготовил текст.</p>
+ <details><summary>Посмотреть заявку в демо-CRM</summary><p id="crm"></p></details>
+</dialog>
+</body></html>
