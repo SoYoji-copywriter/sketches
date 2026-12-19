@@ -88,7 +88,7 @@ $('#talk').onsubmit=e=>{
 }
 const obstacles=all('main button,main a,main input,main p,main h2,main label,main small,main figcaption,footer a,header a,#dimmers,#essential,#checklist,#textures,#chosenLight,.switchFooter')
 let queued=false
-function chatPos(){if(queued)return;queued=true;requestAnimationFrame(()=>{
+function chatPos(){if(queued||document.body.classList.contains('onFilm'))return;queued=true;requestAnimationFrame(()=>{
  queued=false;const r=$('#chat').getBoundingClientRect()
  $('#chat').classList.toggle('away',obstacles.some(el=>{if(el.closest('[inert]'))return false;let b=el.getBoundingClientRect();return b.right>r.left-3&&b.left<r.right&&b.bottom>r.top-4&&b.top<r.bottom+4}))
 })}
@@ -195,11 +195,53 @@ function blit(canvas,source){
 }
 const atlas=make('canvas')
 const readAtlas=atlas.getContext('2d',{willReadFrequently:true})
-async function unpack(n,values,small=false){
+const mobileFilm=matchMedia('(max-width:680px)').matches
+let processor
+function startProcessor(){
+ if(!window.Worker||!window.OffscreenCanvas||!OffscreenCanvas.prototype.transferToImageBitmap)return
+ // Use the identical mixer for the worker and the main-thread fallback.
+ const body=`
+ const peak=${JSON.stringify(peak)}
+ const tonemap=new Uint8ClampedArray(32768)
+ for(let i=0;i<tonemap.length;i++){
+  const x=i/4096*1.12
+  tonemap[i]=255*Math.pow(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),1/2.2)
+ }
+ const surface=(w,h)=>new OffscreenCanvas(w,h)
+ const atlas=surface(1,1)
+ const readAtlas=atlas.getContext('2d',{willReadFrequently:true})
+ ${mixImage.toString()}
+ self.onmessage=async e=>{
+  try{
+   const {data,values,limit}=e.data
+   const c=mixImage(await createImageBitmap(data),values,limit)
+   const image=c.transferToImageBitmap()
+   self.postMessage(image,[image])
+  }catch{self.postMessage(null)}
+ }`
+ const url=URL.createObjectURL(new Blob([body],{type:'text/javascript'}))
+ try{processor=new Worker(url)}catch{}finally{URL.revokeObjectURL(url)}
+}
+const surface=(w,h)=>{const c=make('canvas');c.width=w;c.height=h;return c}
+async function unpack(n,values,background=false){
  const data=await getFrame(n)
- const img=await createImageBitmap(data)
+ const limit=mobileFilm?(scenes.includes(n)?1020:775):1410
+ // Only the sequential preloader uses the worker. A print can run concurrently.
+ if(background&&processor){
+  const img=await new Promise(resolve=>{
+   processor.onmessage=e=>resolve(e.data)
+   processor.onerror=()=>resolve(null)
+   processor.postMessage({data,values,limit})
+  })
+  if(img)return img
+  processor.terminate();processor=null
+ }
+ return mixImage(await createImageBitmap(data),values,limit)
+}
+
+function mixImage(img,values,limit){
  const srcW=img.width/3,srcH=img.height/2
- const width=Math.min(srcW,small?546:matchMedia('(max-width:680px)').matches?(scenes.includes(n)?1020:526):1410)
+ const width=Math.min(srcW,limit)
  const height=Math.round(srcH*width/srcW)
  atlas.width=3*width;atlas.height=2*height
  readAtlas.drawImage(img,0,0,atlas.width,atlas.height);img.close()
@@ -209,7 +251,7 @@ async function unpack(n,values,small=false){
   for(let k=0;k<256;k++)table[k]=Math.round((k/255)**3*scale*values[i]*4096)
   return table
  })
- const c=make('canvas');c.width=width;c.height=height
+ const c=surface(width,height)
  const g=c.getContext('2d'),out=g.createImageData(width,height)
  const [a,b,c1,d,e]=lut,r=out.data,dx=width*4,dy=height*3*dx
  for(let y=0,dst=0;y<height;y++){
@@ -226,7 +268,7 @@ async function unpack(n,values,small=false){
  return c
 }
 async function requestAtlas(n){
- const url='img/v'+String(n).padStart(2,'0')+'.webp'
+ const url='img/v'+String(n).padStart(2,'0')+'.webp?v=3'
  for(let attempt=0;attempt<2;attempt++){
   try{
    const response=await fetch(url,attempt?{cache:'reload'}:{})
@@ -244,7 +286,7 @@ function getFrame(n){
  return blobs.get(n)
 }
 const route=Array.from({length:39},(_,i)=>i+1)
-const priority=[20,10,30,4,36,...route.filter(x=>x%4===0),...route.filter(x=>x%2===0),...route]
+const priority=[20,10,30,1,39,4,36,...route.filter(x=>x%4===0),...route.filter(x=>x%2===0),...route]
 const sequence=[...new Set(priority)]
 function prepareFilm(){
  if(filmStarted)return
@@ -252,6 +294,9 @@ function prepareFilm(){
  if(typeof createImageBitmap==='undefined'){
   scenes.forEach(n=>failures.add(n));paintMovie();return
  }
+ startProcessor()
+ prepareProjector()
+ warmed=!quietNetwork
  let tasks=quietNetwork?[0,40]:[...scenes,...sequence]
  async function worker(){
   while(tasks.length){
@@ -267,7 +312,7 @@ function lightUpdate(){
  const key=keyFor()
  if(key===priorLight)return
  priorLight=key;revision++
- plates.clear()
+ // Keep the previous exposure available while the new one develops.
  if(filmStarted){
   clearTimeout(renderTimer)
   renderTimer=setTimeout(scheduleFilm,fade?150:35)
@@ -275,7 +320,7 @@ function lightUpdate(){
 }
 function showCard(){
  const n=pictureAt(),source=plates.get(n)
- const key=n+'/'+revision
+ const key=[n,privacy,revisions.get(n),revisions.get(n?0:40+privacy)].join('/')
  const inset=$('#sibling'), reverse=plates.get(n?0:40+privacy)
  inset.hidden=!(reverse&&source)
  if(!inset.hidden&&inset.dataset.key!==key){
@@ -289,48 +334,255 @@ function showCard(){
  blit(copyFrame,source)
  printed=key
 }
+// The colour frames are baked by Cycles. Reproject them onto the room from
+// both neighbouring cameras. The depth maps keep a foreground edge (a mullion,
+// lamp or shelf) from dragging its colour over the wall behind it.
+const flight=$('#flight'),dissolve=$('#dissolve')
+let projector=null,flightPos=0,flightActive=false,lastBlend=null
+function roomProjector(gl,bytes){
+ const [vertices,count]=new Uint32Array(bytes,0,2)
+ const cameras=Array.from({length:41},(_,i)=>new Float32Array(bytes,8+i*64,16))
+ const start=8+41*64
+ function loadBuffer(target,data){
+  gl.bindBuffer(target,gl.createBuffer())
+  gl.bufferData(target,data,gl.STATIC_DRAW)
+ }
+ loadBuffer(gl.ARRAY_BUFFER,new Int16Array(bytes,start,vertices*3))
+ loadBuffer(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(bytes,start+vertices*6,count))
+ gl.enableVertexAttribArray(0)
+ gl.vertexAttribPointer(0,3,gl.SHORT,false,0,0)
+ function link(vs,fs){
+  const prog=gl.createProgram()
+  for(const [type,body] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
+   const shader=gl.createShader(type)
+   gl.shaderSource(shader,'#version 300 es\nprecision highp float;\n'+body)
+   gl.compileShader(shader)
+   gl.attachShader(prog,shader)
+   gl.deleteShader(shader)
+  }
+  gl.linkProgram(prog)
+  if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error('Camera projection unavailable')
+  return prog
+ }
+ const zpass=link(
+  `layout(location=0) in vec3 xyz;
+   uniform mat4 camera;
+   void main(){gl_Position=camera*vec4(xyz/4000.,1.);}`,
+  'void main(){}')
+ const draw=link(
+  `layout(location=0) in vec3 xyz;
+   uniform mat4 fromCamera,toCamera;
+   uniform float amount;
+   out vec4 a,b;
+   void main(){
+    vec4 point=vec4(xyz/4000.,1.);
+    a=fromCamera*point;
+    b=toCamera*point;
+    gl_Position=mix(a,b,amount);
+   }`,
+  `in vec4 a,b;
+   uniform highp sampler2D firstPhoto,secondPhoto,firstDepth,secondDepth;
+   uniform float amount;
+   out vec4 color;
+   float visibility(vec3 p,float depth){
+    vec2 bounds=min(p.xy,1.-p.xy);
+    return step(0.,min(bounds.x,bounds.y))*(1.-smoothstep(.00017,.00065,p.z-depth));
+   }
+   void main(){
+    vec3 u=a.xyz/a.w*.5+.5, v=b.xyz/b.w*.5+.5;
+    float l=visibility(u,texture(firstDepth,u.xy).r);
+    float r=visibility(v,texture(secondDepth,v.xy).r);
+    vec3 c=texture(firstPhoto,vec2(u.x,1.-u.y)).rgb;
+    vec3 d=texture(secondPhoto,vec2(v.x,1.-v.y)).rgb;
+    float t=amount;
+    float w=(r+.002)*t/((1.-t)*l+t*r+.002);
+    color=vec4(mix(c,d,w),1.);
+   }`)
+ const camera=gl.getUniformLocation(zpass,'camera')
+ const [from,to,amount]=['fromCamera','toCamera','amount'].map(s=>gl.getUniformLocation(draw,s))
+ gl.useProgram(draw)
+ ;['firstPhoto','secondPhoto','firstDepth','secondDepth'].forEach((s,i)=>gl.uniform1i(gl.getUniformLocation(draw,s),i))
+ const T=gl.TEXTURE_2D,F=gl.FRAMEBUFFER
+ function texture(filter){
+  const tex=gl.createTexture()
+  gl.bindTexture(T,tex)
+  gl.texParameteri(T,gl.TEXTURE_MIN_FILTER,filter)
+  gl.texParameteri(T,gl.TEXTURE_MAG_FILTER,filter)
+  gl.texParameteri(T,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE)
+  gl.texParameteri(T,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
+  return tex
+ }
+ function slot(){
+  const photo=texture(gl.LINEAR),z=texture(gl.NEAREST),fb=gl.createFramebuffer()
+  gl.texStorage2D(T,1,gl.DEPTH_COMPONENT24,flight.width,flight.height)
+  gl.bindFramebuffer(F,fb)
+  gl.framebufferTexture2D(F,gl.DEPTH_ATTACHMENT,T,z,0)
+  gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE)
+  if(gl.checkFramebufferStatus(F)!==gl.FRAMEBUFFER_COMPLETE)throw Error('No depth texture')
+  return {photo,z,fb,index:-1}
+ }
+ let A=slot(),B=slot(),last=-1,fence=null,retry=0
+ gl.enable(gl.DEPTH_TEST)
+ gl.depthFunc(gl.LEQUAL)
+ gl.viewport(0,0,flight.width,flight.height)
+ gl.clearColor(.16,.095,.07,1)
+ function render(){gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0)}
+ function assign(s,n,src){
+  gl.activeTexture(gl.TEXTURE0)
+  if(s.source!==src){
+   gl.bindTexture(T,s.photo)
+   gl.texImage2D(T,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src)
+   s.source=src
+  }
+  if(s.index===n)return
+  gl.bindFramebuffer(F,s.fb)
+  gl.useProgram(zpass)
+  gl.uniformMatrix4fv(camera,false,cameras[n])
+  gl.clear(gl.DEPTH_BUFFER_BIT)
+  render()
+  s.index=n
+ }
+ return (lo,hi,a,b,t)=>{
+  // A fast touchpad can send updates faster than a slow GPU presents them.
+  // Keep the latest position rather than queueing work that is already stale.
+  if(fence){
+   if(gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED&&flightActive){
+    if(!retry)retry=requestAnimationFrame(()=>{retry=0;if(flightActive)paintMovie()})
+    return
+   }
+   gl.deleteSync(fence);fence=null
+  }
+  if(A.index===hi||B.index===lo)[A,B]=[B,A]
+  if(last===t&&A.source===a&&B.source===b&&flightActive)return
+  assign(A,lo,a);assign(B,hi,b)
+  gl.bindFramebuffer(F,null)
+  gl.useProgram(draw)
+  gl.uniformMatrix4fv(from,false,cameras[lo])
+  gl.uniformMatrix4fv(to,false,cameras[hi])
+  gl.uniform1f(amount,t)
+  ;[A.photo,B.photo,A.z,B.z].forEach((tex,i)=>{
+   gl.activeTexture(gl.TEXTURE0+i)
+   gl.bindTexture(T,tex)
+  })
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+  render()
+  fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)
+  last=t
+ }
+}
+function primeFlight(){
+ if(projector&&!flightActive&&locationOnPath<1.31&&plates.has(0)&&plates.has(1)){
+  projector(0,1,plates.get(0),plates.get(1),0)
+ }
+}
+async function prepareProjector(){
+ if(quietNetwork||!window.WebGL2RenderingContext)return
+ try{
+  const response=await fetch('img/walk.bin?v=3')
+  if(!response.ok)return
+  const mesh=await response.arrayBuffer()
+  flight.width=mobileFilm?775:950
+  flight.height=Math.round(flight.width*.68)
+  const gl=flight.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'low-power'})
+  if(gl){
+   projector=roomProjector(gl,mesh)
+   primeFlight()
+  }
+ }catch{projector=null}
+}
+flight.addEventListener('webglcontextlost',event=>{
+ event.preventDefault();projector=null;flightActive=false;flight.style.opacity=0
+ paintMovie()
+})
+flight.addEventListener('webglcontextrestored',prepareProjector)
+function stopFlight(){
+ if(!flightActive)return
+ flightActive=false
+ flight.style.opacity=dissolve.style.opacity=0
+ lastBlend=null
+}
+function fly(n){
+ let i=Math.floor(n),j=Math.ceil(n)
+ // Avoid alternating between light presets on successive camera poses.
+ const fresh=revisions.get(0)===revision&&revisions.get(40)===revision
+ const valid=k=>fresh?revisions.get(k)===revision:plates.has(k)
+ while(i>=0&&!valid(i))i--
+ while(j<=40&&!valid(j))j++
+ if(i<0||j>40)return false
+ const a=plates.get(i),b=plates.get(j),t=i===j?0:(n-i)/(j-i)
+ if(projector&&j-i<=6){
+  projector(i,j,a,b,t)
+  flight.style.opacity=1;dissolve.style.opacity=0
+ }else{
+  // Layer compositing also works if WebGL is unavailable or still loading.
+  if(lastBlend?.a!==a){blit(film,a);painted=-1}
+  if(lastBlend?.b!==b)blit(dissolve,b)
+  lastBlend={a,b}
+  film.style.opacity=1;flight.style.opacity=0;dissolve.style.opacity=t
+ }
+ flightActive=true
+ return true
+}
+
+let lightFade=-1
+const revisions=new Map()
 function paintMovie(){
- showCard()
- if(locationOnPath<.04||locationOnPath>3.99)return
+ if(locationOnPath<.04||locationOnPath>3.99){stopFlight();showCard();return}
  const n=sceneWanted
+ if(!quietNetwork&&flightPos>0&&flightPos<40&&fly(flightPos))return
+ stopFlight()
+ showCard()
  const stillIndex=n===0||n>=40?n:n<22?0:40
- const near=(n>0&&n<40)?Array.from(plates.keys()).filter(q=>q<=40).sort((a,b)=>Math.abs(a-n)-Math.abs(b-n))[0]:n
- const target=plates.get(near)
+ const target=plates.get(n)
  if(!target){
   if(painted===-1||failures.has(n)){
    if(!still.src.endsWith('/view'+stillIndex+'.webp'))still.src='img/view'+stillIndex+'.webp'
    film.style.opacity='0'
   }
- }else if(!animating&&(painted!==near+'/'+revision||film.style.opacity==='0')){
-  blit(film,target);film.style.opacity='1';painted=near+'/'+revision
+ }else if(!animating&&(painted!==target||film.style.opacity==='0')){
+  if(!reduced&&n>=40&&n===lightFade&&painted!==-1){
+   blit(blade,film)
+   blade.animate([{opacity:1,clipPath:'inset(0)'},{opacity:0,clipPath:'inset(0)'}],{duration:285,easing:'ease-out'})
+   lightFade=-1
+  }
+  blit(film,target);film.style.opacity='1';painted=target
  }
  const missed=failures.has(stillIndex)
- $('#travelNote').textContent=missed?'Показан пример освещения':''
+ const note=missed?'Показан пример освещения':''
+ if($('#travelNote').textContent!==note)$('#travelNote').textContent=note
  $('#bra').disabled=failures.has(0)||!sceneReady
  $('#atPillow').disabled=failures.has(40+privacy)||!sceneReady
 }
 function scheduleFilm(){
  if(!filmStarted||decoding||fade)return
  const order=[sceneWanted,pictureAt(),0,40,...(quietNetwork?[]:[41,42]),...(quietNetwork||!warmed?[]:sequence)]
- const n=order.find(i=>!plates.has(i)&&!failures.has(i)&&(i===sceneWanted||i===pictureAt()||blobs.has(i)))
+ const n=order.find(i=>revisions.get(i)!==revision&&!failures.has(i)&&(i===sceneWanted||i===pictureAt()||blobs.has(i)))
  if(n===undefined)return
  decoding=true
  const version=revision
- unpack(n,weightsForFrame()).then(img=>{
-  if(revision===version){
-   plates.set(n,img)
-   paintMovie()
-  }
+ unpack(n,weightsForFrame(),true).then(img=>{
+  if(revision!==version){img.close?.();return}
+  const old=plates.get(n)
+  plates.set(n,img);revisions.set(n,version)
+  old?.close?.()
+  if(n===0||n===1)primeFlight()
+  if(scenes.includes(n)||flightActive||n===sceneWanted)paintMovie()
  }).catch(()=>{failures.add(n);paintMovie()}).finally(()=>{
   decoding=false
-  requestAnimationFrame(scheduleFilm)
+  if(processor)setTimeout(scheduleFilm,0)
+  else requestAnimationFrame(scheduleFilm)
  })
 }
 function showFrame(n){
- if(n!==sceneWanted){sceneWanted=n;animating=false;blade.style.clipPath='inset(0 100% 0 0)'}
+ if(n!==sceneWanted){
+  sceneWanted=n;lightFade=-1;animating=false
+  blade.getAnimations().forEach(a=>a.cancel())
+  blade.style.clipPath='inset(0 100% 0 0)'
+ }
  paintMovie()
  scheduleFilm()
 }
+
 function changePane(i){
  explicitPane=true
  const n=40+i
@@ -344,7 +596,7 @@ function changePane(i){
   wipe.onfinish=()=>{animating=false;paintMovie()}
  }
  sceneWanted=n;viewAngle=40
- updateStory();refresh();showFrame(n)
+ updateStory();refresh();showFrame(n);trackFrame()
 }
 all('[data-pane]').forEach((el,i)=>el.onclick=()=>changePane(i))
 $('#bra').oninput=e=>{
@@ -404,7 +656,7 @@ async function ignite(){
   }))
   const quality=Math.min(1500,Math.max(800,Math.round(cut.clientWidth*Math.max(1.5,devicePixelRatio))))
   full=lightPlate(images,quality)
-  preview=lightPlate(images,Math.min(640,Math.round(Math.max(405,cut.clientWidth*.67))))
+  preview=lightPlate(images,Math.min(820,Math.round(Math.max(490,cut.clientWidth*.98))))
   sceneReady=true
   showLight(true)
   shade.classList.add('powered')
@@ -434,7 +686,7 @@ function syncKnobs(){
  })
  all('[data-setting]').forEach((el,i)=>press(el,i===lightIndex))
  lightUpdate()
- if(filmStarted)updateStory()
+ if(filmStarted&&(!fade||locationOnPath>.04))updateStory()
 }
 function stopTween(){if(fade){fade();fade=null}}
 function moveToLight(i,automatic=false){
@@ -445,7 +697,7 @@ function moveToLight(i,automatic=false){
  fade=transition(automatic?1.52:(i===1?.67:.52),t=>{
   from.forEach((v,j)=>intensity[j]=mix(v,to[j],t))
   syncKnobs();showLight(t===1)
- },()=>{fade=null;if(!automatic)preserve();scheduleFilm()})
+ },()=>{fade=null;updateStory();if(!automatic)preserve();scheduleFilm()})
 }
 function adjust(i,pct){
  stopTween();touched=true
@@ -577,11 +829,11 @@ function keepResult(){
 }
 async function exportSpread(){
  const n=pictureAt()
- if(!plates.has(n)&&!failures.has(n)){
+ if(revisions.get(n)!==revision&&!failures.has(n)){
   const ticket=revision
   try{
    const shot=await unpack(n,weightsForFrame())
-   if(revision===ticket)plates.set(n,shot)
+   if(revision===ticket){plates.set(n,shot);revisions.set(n,ticket)}
   }catch{failures.add(n)}
  }
  showCard()
@@ -922,17 +1174,43 @@ function updateStory(){
  $('#mySwatch').setAttribute('aria-label',list.map(n=>samples[n][0]).join(', '))
  $('#moreRoom').textContent=chosen.size?'Мои комнаты ('+chosen.size+') →':'Листать комнаты →'
 }
-function redraw(){
+// Follow wheel and touch input with a bounded camera velocity. The document
+// itself scrolls natively. Deep links, book jumps and reduced motion stay direct.
+let lastTick=0
+function cameraProgress(goal,time){
+ const dt=lastTick?Math.min(34,Math.max(1,time-lastTick)):16
+ lastTick=time
+ if(reduced||goal<=.86||goal>=3.06||lastMode<0)return goal
+ const here=Math.max(.86,Math.min(3.06,locationOnPath))
+ const delta=goal-here
+ if(Math.abs(delta)<.0006)return goal
+ const cap=dt*(((here<1.28&&delta>0)||(here>2.42&&delta<0)) ? .0028 : .00104)
+ const shift=Math.min(cap,Math.abs(delta)*(1-Math.exp(-dt/66)))
+ trackFrame()
+ return here+Math.sign(delta)*shift
+}
+function travelCurve(p){
+ const x=clamp((p-1.31)/1.07),r=.13
+ const end=Math.min(x,1-x)
+ const y=(end<r?end*end/(2*r):end-r*.5)/(1-r)
+ return x<=.5?y:1-y
+}
+
+function redraw(time){
  wake=0
  const r=track.getBoundingClientRect()
- const p=clamp((pinTop-r.top)/(stepY*4))*4
+ const goal=clamp((pinTop-r.top)/(stepY*4))*4
+ const p=cameraProgress(goal,time)
+ const W=stage.clientWidth,H=stage.clientHeight
  locationOnPath=p
  if(r.top<innerHeight*1.52)prepareFilm()
- if(p>.1&&p<3&&!warmed){warmed=true;scheduleFilm()}
+
+ if(p<=.03||p>=3.99)stopFlight()
  if(p===4&&lastMode===4&&stage.style.visibility==='hidden'){showCard();return}
  const enter=reduced?+(p>.45):ease(p,.04,.86)
  const exit=reduced?+(p>3.51):ease(p,3.04,3.92)
- const pan=reduced?+(p>1.91):ease(p,1.31,2.38)
+ const pan=quietNetwork?+(p>1.91):travelCurve(p)
+ flightPos=pan*40
  const mode=p<.43?0:p<1.88?1:p<3.51?2:p>3.97?4:3
  const focus=mode!==lastMode
  lastMode=mode
@@ -961,8 +1239,11 @@ function redraw(){
  if(p>.03&&p<3.99){
   const readAlpha=1-ease(p,1.31,1.68)
   const bedAlpha=ease(p,2.01,2.33)
+  // Keep the opposite caption rasterized under a sub-pixel alpha while in
+  // the theatre, so text shadows and the switch don't first paint mid-turn.
+  const layerAlpha=value=>!reduced&&p>.7&&p<3.31?Math.max(.001,value):value
   const place=(el,on,pos)=>{
-   el.inert=on<.45;el.style.opacity=on
+   el.inert=on<.45;el.style.opacity=layerAlpha(on)
    el.style.transform=reduced?'none':'translateX('+pos*(1-on)+'px)'
   }
   place($('#readHere'),readAlpha,-85);place($('#bedHere'),bedAlpha,85)
@@ -971,7 +1252,6 @@ function redraw(){
   let target=pan<1?Math.round(pan*40):40+privacy
   if(p>3.18&&viewAngle===0)target=0
   showFrame(target)
-  const W=stage.clientWidth,H=stage.clientHeight
   const portrait=W/H<.93
   const glide=reduced?0:ease(p,1.3,1.78)*(1-ease(p,1.95,2.38))
   const top=0,baseH=portrait?H*(.636+.327*glide):H
@@ -987,17 +1267,20 @@ function redraw(){
 
   g.setProperty('--edge',mix(.7,1,exit))
   $('#theatre').style.backgroundColor='rgba(28,15,17,'+(1-exit)+')'
-  $('.cinemaShade').style.opacity=1-exit
+  const handover=portrait?0:ease(p,1.58,2.1)
+  $('.cinemaShade').style.opacity=(1-exit)*(1-handover)
+  $('.bedShade').style.opacity=(1-exit)*handover
   const switchKey=$('#atPillow')
   const srcW=Math.max(baseH/.68,W),srcH=srcW*.68
   const side=portrait?(.357*srcW-W*.133)/Math.max(1,srcW-W):.91
   const sidePan=portrait?Math.max(.45,Math.min(.57,side)):.91
-  g.setProperty('--side',mix(portrait?54:15,sidePan*100,pan)+'%')
+  const framing=mix(portrait?54:15,sidePan*100,pan)
+  g.setProperty('--side',mix(framing,70,portrait&&privacy===2?ease(p,2.12,2.37):0)+'%')
   const x=srcW*.359-(srcW-W)*sidePan
   const y=srcH*.181-(srcH-baseH)*.5
   switchKey.style.left=Math.max(W*.04,x-(portrait?27:33))+'px'
   switchKey.style.top=Math.max((portrait?.107:.135)*H,y+23)+'px'
-  switchKey.style.opacity=bedAlpha
+  switchKey.style.opacity=layerAlpha(bedAlpha)
   switchKey.inert=bedAlpha<.7
   cinema.classList.toggle('bedside',p>1.84)
   cinema.classList.toggle('portrait',portrait)
@@ -1022,6 +1305,7 @@ $('#atPillow').onclick=()=>{
  if(!sceneReady)return
  const prev=Math.round(intensity[1]*100)
  if(prev)lastOn[0]=prev
+ lightFade=40+privacy
  adjust(0,prev?0:lastOn[0])
  preserve()
 }
