@@ -225,11 +225,22 @@ async function unpack(n,values,small=false){
  g.putImageData(out,0,0)
  return c
 }
+async function requestAtlas(n){
+ const url='img/v'+String(n).padStart(2,'0')+'.webp'
+ for(let attempt=0;attempt<2;attempt++){
+  try{
+   const response=await fetch(url,attempt?{cache:'reload'}:{})
+   if(response.ok)return await response.blob()
+   if(response.status<500&&response.status!==408)break
+  }catch{}
+  if(!attempt)await new Promise(resolve=>setTimeout(resolve,480+n%5*60))
+ }
+ throw Error('Frame unavailable')
+}
 function getFrame(n){
- if(!blobs.has(n))blobs.set(n,fetch('img/v'+String(n).padStart(2,'0')+'.webp').then(res=>{
-  if(!res.ok)throw Error('Missing frame')
-  return res.blob()
- }).catch(err=>{failures.add(n);throw err}))
+ if(!blobs.has(n))blobs.set(n,requestAtlas(n).catch(err=>{
+  failures.add(n);throw err
+ }))
  return blobs.get(n)
 }
 const route=Array.from({length:39},(_,i)=>i+1)
