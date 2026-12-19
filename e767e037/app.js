@@ -298,7 +298,30 @@ function sync(){
  $('#take').hidden=!amount;$('.inquire').hidden=!amount
 }
 function message(){return 'Иван, здравствуйте! Нравятся детали вашего проекта.\n'+(chosenTones.size?'Отделка · '+finishes()+'\n':'')+rooms.map((r,j)=>selection(j).length?r+' · '+selection(j).map(i=>labels[i]).join(', '):'').filter(Boolean).join('\n')+'\nМожете подобрать близкие декоры и показать образцы при одном освещении?'}
-$('#take').onclick=()=>{
+function saveAlbum(images,paint){
+ const button=$('#take'),title=button.textContent
+ button.onclick=async()=>{
+  if(button.disabled)return
+  button.disabled=true
+  button.textContent='Готовим фото…'
+  try{
+   for(;;){
+    const inputs=images()
+    await Promise.all([document.fonts.ready,...inputs.map(pic=>{
+     pic.loading='eager'
+     return pic.decode()
+    })])
+    const current=images()
+    if(current.length===inputs.length&&current.every((pic,i)=>pic===inputs[i]))break
+   }
+   if(!button.hidden)paint()
+   button.textContent=title
+  }catch{
+   button.textContent='Фото не загрузились. Повторить ↓'
+  }finally{button.disabled=false}
+ }
+}
+saveAlbum(()=>[...shots.filter((_,i)=>selection(i).length).map(el=>$('img',el)),...[...chosenTones].map(i=>$('#tonePic'+i))],()=>{
  let n=rooms.filter((_,i)=>selection(i).length).length,H=530+504*n+(chosenTones.size?464:0)
  const {g,image,label,save,block}=writingPaper(H,'#fffaf0','#211e18')
  block(0,0,30,H,'#ffac24')
@@ -328,7 +351,7 @@ $('#take').onclick=()=>{
  label('Подберите близкие декоры и покажите образцы при одном освещении.',80,y+42,'34px M')
  label('ТЦ «Магнат»    /    '+tel,80,y+199,'bold 37px M')
  save('Мои детали · Кухни Мастеров')
-}
+})
 qs[0]='Есть свой дизайн-проект или начнём с примеров?';qs[1]='В каких комнатах нужны замеры?'
 openRoom(0)
 

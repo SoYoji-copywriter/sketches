@@ -255,7 +255,30 @@ function sync(){
  album()
 }
 function message(){return 'Иван, здравствуйте! Планирую мебель в квартиру. Что подготовить к замеру?\n'+selected().map(j=>parts[j]+' ('+phase(j)+'). '+questions[j][states[j]]+(done[j]?' (обсудили)':'')).join('\n')+(wishlist.size?'\nИз альбома хочу обсудить '+[...wishlist].map(i=>examples[i].toLowerCase()).join(', ')+'.':'')}
-$('#take').onclick=async()=>{
+function saveAlbum(images,paint){
+ const button=$('#take'),title=button.textContent
+ button.onclick=async()=>{
+  if(button.disabled)return
+  button.disabled=true
+  button.textContent='Готовим фото…'
+  try{
+   for(;;){
+    const inputs=images()
+    await Promise.all([document.fonts.ready,...inputs.map(pic=>{
+     pic.loading='eager'
+     return pic.decode()
+    })])
+    const current=images()
+    if(current.length===inputs.length&&current.every((pic,i)=>pic===inputs[i]))break
+   }
+   if(!button.hidden)paint()
+   button.textContent=title
+  }catch{
+   button.textContent='Фото не загрузились. Повторить ↓'
+  }finally{button.disabled=false}
+ }
+}
+saveAlbum(()=>[...all('#rows img'),...[...wishlist].map(i=>all('.stack figure img')[i])],()=>{
  const ids=selected(),{block,label,image,save}=writingPaper(428+ids.length*306+(wishlist.size?450:0),'#fffaf0','#172d2b')
  block(0,0,1080,180,'#ffdd55')
  label('Давай Мебель     /     Красноярск',60,68,'bold 34px M','#1946bb')
@@ -279,7 +302,7 @@ $('#take').onclick=async()=>{
  }
  label(tel+'   ·   vk.com/davaimebel',60,base+75,'bold 39px M')
  save('Вопросы к замеру')
-}
+})
 qs[0]='Какие комнаты вы хотите обставить?';qs[1]='На каком этапе ремонт и какие размеры уже есть?'
 
 refresh()
