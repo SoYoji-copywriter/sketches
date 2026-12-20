@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Ваша спальня · Мастерская на Грунтовой, Красноярск</title>
+<meta name="description" content="Кровати на заказ в Красноярске. Примерьте три изголовья, выберите обивку при утреннем и вечернем свете и сохраните свой вариант для расчёта.">
+<meta name="theme-color" content="#382d23">
+<meta property="og:url" content="https://soyoji-copywriter.github.io/sketches/a634bc08/">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/a634bc08/img/share.jpg">
+<link rel="icon" href="moon.svg">
+<link rel="preload" href="img/golos.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="img/cyrillic-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/cyrillic-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/full1.webp" as="image">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="arr" viewBox="0 0 32 20"><path d="M1 10h29m-8-8 8 8-8 8"/></symbol>
+<symbol id="dl" viewBox="0 0 24 24"><path d="M3 16v5h18v-5M12 2v14m-6-6 6 6 6-6"/></symbol>
+<symbol id="zoom" viewBox="0 0 24 24"><path d="M3 10V3h7M3 3l7 7M14 21h7v-7m0 7-7-7"/></symbol>
+<symbol id="mark" viewBox="0 0 48 40"><path d="M2 36h44M4 31a20 20 0 0 1 40 0M10 31a14 14 0 0 1 28 0M16 31a8 8 0 0 1 16 0M1 31h46"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 14A9 9 0 1 1 10 3a7.6 7.6 0 0 0 11 11Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.85"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3m-3.23-7.77-2.1 2.1M6.33 17.67l-2.1 2.1m15.54 0-2.1-2.1M6.33 6.33l-2.1-2.1"/></symbol>
+<symbol id="rule" viewBox="0 0 24 24"><path d="M2 16 16 2l6 6L8 22Zm4-4 3 3m0-6 2 2m1-5 3 3"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m4 4 16 16M20 4 4 20"/></symbol>
+</svg>
+<main>
+<section id="start" class="travel">
+ <div class="frame">
+  <div id="view">
+   <img id="still" src="img/full1.webp" alt="Визуализация кровати с мягким изголовьем в тёплой спальне" fetchpriority="high">
+   <canvas id="flat" hidden></canvas>
+   <div id="room"></div>
+   <div id="touch" hidden></div>
+   <div class="tools">
+    <div class="lights" aria-label="Освещение комнаты">
+     <button data-time="0" aria-pressed="true"><svg><use href="#sun"/></svg>Утро</button><button data-time="1" aria-pressed="false"><svg><use href="#moon"/></svg>Вечер</button>
+    </div>
+    <div class="angles" hidden>
+     <button data-angle="-1" aria-label="Повернуть влево"><svg><use href="#arr"/></svg></button><span>3D</span><button data-angle="1" aria-label="Повернуть вправо"><svg><use href="#arr"/></svg></button>
+    </div>
+   </div>
+  </div>
+  <div class="intro">
+   <aside>Эскиз для мастерской · Максим <a href="tel:+79048221677">+7 904 822-16-77</a></aside>
+   <header>
+    <a class="brand" href="#start"><svg><use href="#mark"/></svg>Мастерская<br>на Грунтовой</a>
+    <nav><a href="#studio">Примерка</a><a href="#works">Работы</a><a href="#where">Контакты</a></nav>
+    <a class="price" href="#quote">Узнать цену <svg><use href="#arr"/></svg></a>
+   </header>
+   <div class="title">
+    <h1>Ваша <em>спальня</em></h1>
+    <p>Кровати на заказ в Красноярске</p>
+   </div>
+   <a href="#studio" class="action ts-button">Собрать свою кровать<svg><use href="#arr"/></svg></a>
+   <small>Визуализация интерьера</small>
+  </div>
+  <div class="studio" inert>
+   <a class="toStart" href="#start"><svg><use href="#arr"/></svg>К началу</a>
+   <h2>Примерочная</h2>
+   <div class="styles" role="group" aria-label="Изголовье">
+    <button data-bed="0" aria-pressed="true"><svg viewBox="0 0 94 58"><g class="rib"></g><path d="M4 50h86v5H4z"/></svg>Секции</button>
+    <button data-bed="1" aria-pressed="false"><svg viewBox="0 0 94 58"><g class="rib"></g><path d="M4 50h86v5H4z"/></svg>До потолка</button>
+    <button data-bed="2" aria-pressed="false"><svg viewBox="0 0 94 58"><g class="rib"></g><path d="M4 50h86v5H4z"/></svg>Стяжка</button>
+   </div>
+   <div class="colour"><div><span>Оттенок</span><strong id="tintName">Песок</strong></div><div class="swatches" id="swatches"></div></div>
+   <div class="fabric">
+    <button id="enlarge" aria-label="Рассмотреть фактуру"><canvas id="grain" width="360" height="284"></canvas><svg><use href="#zoom"/></svg></button>
+    <div class="weaves"><span>Фактура обивки</span><div id="fabrics"></div></div>
+   </div>
+   <p class="fine">Цвет и фактура для примера. Наличие похожей ткани уточните в мастерской.</p>
+   <div class="next">
+    <a class="action" href="#quote">Узнать цену <svg><use href="#arr"/></svg></a>
+    <a class="under" href="#works">Фото работ</a>
+   </div>
+  </div>
+ </div>
+ <div id="studio"></div>
+</section>
+<section class="works" id="works">
+ <div class="worktitle"><h2>Работы <em>мастерской</em></h2></div>
+ <div class="palette">
+  <div class="folio">
+   <button id="photo" aria-label="Открыть фотографию работы"><img src="img/b-pod.webp" alt="Кровать с невысокими секциями и поднятым основанием"><img src="img/b-par.webp" alt="Подсветка парящей кровати" hidden><img src="img/b-styazh.webp" alt="Стяжка с пуговицами в ромбах" hidden><img src="img/b-vys.webp" alt="Высокое изголовье, вид сбоку" hidden><i><svg><use href="#zoom"/></svg></i></button>
+   <p>Фото из мастерской <button id="angle2" class="under" hidden>Другой ракурс</button></p>
+  </div>
+  <div class="index">
+   <div class="item"><button data-work="0">Низкие секции <svg><use href="#arr"/></svg></button><p>Под матрасом есть место для запасного одеяла. На фото видно, как поднимается основание и сколько места занимает механизм.</p></div>
+   <div class="item"><button data-work="1">До потолка <svg><use href="#arr"/></svg></button><p>Десять вертикальных секций во всю высоту стены. Внизу виден свет под рамой.</p></div>
+   <div class="item"><button data-work="2">Каретная стяжка <svg><use href="#arr"/></svg></button><p>Мягкие ромбы и глубокие складки сходятся у каждой пуговицы. На фото хорошо виден рельеф бокового края.</p></div>
+   <a class="action" href="#studio" id="wear">Примерить этот вариант <svg><use href="#arr"/></svg></a>
+   <small>В примерочной показано парящее основание. Подъёмный механизм и подсветку можно обсудить с мастером.</small>
+  </div>
+ </div>
+</section>
+<section class="result" id="result">
+ <div class="cover">
+  <canvas id="vista" width="1760" height="960" role="img" aria-label="Выбранная спальня"></canvas>
+  <div class="brief"><p>Ваш выбор</p><h2 id="bedline">Низкие секции</h2><p id="subtitle"></p><a href="#studio" class="under">Изменить выбор</a></div>
+ </div>
+ <div class="bar" id="quote">
+  <div class="proof"><img id="swatchPhoto" src="img/b-pod.webp" alt=""><canvas id="chip" width="190" height="190"></canvas></div>
+  <div class="word"><strong id="summary"></strong><p id="chosen"></p></div>
+  <button id="save"><svg><use href="#dl"/></svg>Сохранить подборку</button>
+ </div>
+ <div class="order">
+  <div class="pre">
+   <h2>Узнать <em>цену</em></h2>
+   <p>Укажите ширину матраса, если уже определились. Михаилу будет проще подобрать основание и оценить стоимость.</p>
+   <div id="widths" role="group" aria-label="Ширина матраса"></div>
+   <p id="extra"><label>Своя ширина <input id="customSize" type="text" inputmode="decimal" maxlength="5" autocomplete="off"> см</label><span id="sizeNote"></span></p>
+   <button class="under" id="checkWall"><svg><use href="#rule"/></svg>Проверить розетки</button>
+   <p class="fine" id="wallNote">Если изголовье проходит рядом с розетками, сравните ширину панели и расстояние между рамками.</p>
+  </div>
+  <div class="ask">
+   <label for="message">Вопрос мастеру</label>
+   <textarea id="message" rows="6" maxlength="1700" spellcheck="false"></textarea>
+   <div class="send"><button id="copy" class="action">Скопировать вопрос</button><a id="chat" href="https://t.me/+79333365290" rel="noopener noreferrer" target="_blank">В Telegram <svg><use href="#arr"/></svg></a></div>
+   <p class="fine" id="status" role="status">Вставьте вопрос в переписку и приложите подборку. Сайт ничего не отправляет.</p>
+   <details><summary>Посмотреть заявку в демо-CRM</summary><p id="crm"></p></details>
+  </div>
+ </div>
+</section>
+</main>
+<footer id="where">
+ <a class="brand" href="#start"><svg><use href="#mark"/></svg>Мастерская<br>на Грунтовой</a>
+ <div><a href="https://2gis.ru/krasnoyarsk/firm/70000001090770001" target="_blank" rel="noopener noreferrer">Красноярск, Грунтовая, 17/7</a><span>Перед визитом позвоните</span></div>
+ <div><a href="tel:+79333365290">+7 933 336-52-90</a><a href="https://vk.me/zakazmebel124" target="_blank" rel="noopener noreferrer">Написать во ВКонтакте</a></div>
+ <a class="up" href="#start" aria-label="В начало"><svg><use href="#arr"/></svg></a>
+</footer>
+<dialog id="gallery" aria-label="Фотография работы"><button aria-label="Закрыть"><svg><use href="#x"/></svg></button><img src="img/b-pod.webp" alt="Фотография из мастерской"></dialog>
+<dialog id="fabricView" aria-label="Фактура обивки"><button aria-label="Закрыть"><svg><use href="#x"/></svg></button><canvas id="largeGrain" width="960" height="640"></canvas><h3></h3><div id="choices"></div><p>Увеличенная визуализация ткани. Точный оттенок выберите по образцу в мастерской.</p></dialog>
+<dialog id="measure" aria-label="Замеры стены">
+ <button class="dismiss" aria-label="Закрыть"><svg><use href="#x"/></svg></button>
+ <h2>Место для панели</h2>
+ <p class="sub">От каждого угла измерьте расстояние до края рамки со стороны кровати. Высота показана условно. Все размеры в сантиметрах.</p>
+ <div class="rig" id="rig">
+  <div class="demo">
+   <div class="diagram"><canvas id="wall" width="1440" height="1040" role="img" aria-label="Расположение панели и розеток"></canvas>
+    <div class="how"><button id="guide">Как измерить</button><span id="mode">Пример · см</span></div>
+   </div>
+   <div class="answer">
+    <div aria-live="polite"><h3 id="resultWall"></h3><p id="reason"></p></div>
+    <button id="fix" class="action" hidden></button>
+   </div>
+  </div>
+  <div class="settings">
+   <div class="tabs"><button id="example" aria-pressed="true">Пример</button><button id="own" aria-pressed="false">Свои размеры</button></div>
+   <div id="dims"></div>
+   <p class="note">Здесь нужна ширина изголовья. Она может отличаться от ширины матраса.</p>
+   <button class="action" id="apply">Ввести свои размеры</button>
+   <button class="under" id="plan">Скачать схему</button>
+   <button id="clear" hidden>Убрать замеры из вопроса</button>
+  </div>
+ </div>
+</dialog>
+<dialog id="help" aria-label="Как измерить стену"><button aria-label="Закрыть"><svg><use aria-hidden="true" href="#x"/></svg></button>
+<h3>Три замера стены</h3>
+<svg viewBox="0 0 400 155" class="helpImage" aria-hidden="true">
+<path d="M1 23v114h398V23M1 39h398M1 31v16m398-16v16M1 104h84m230 0h84M85 96v16m230-16v16"/>
+<path d="M99 62h195v75H99Z" fill="#d5aa80" stroke="none"/>
+<g fill="#20354b"><rect x="70" y="71" width="15" height="15"/><rect x="310" y="71" width="15" height="15"/></g>
+<path d="M85 62v68m225-68v68" stroke-dasharray="4 4"/>
+<g stroke="none" fill="#122636" font-size="16"><text x="167" y="31">Стена</text><text x="14" y="126">Слева</text><text x="328" y="126">Справа</text></g></svg>
+<p>Измерьте стену от угла до угла. Затем от каждого угла измерьте расстояние до дальнего края рамки розетки или выключателя с этой стороны. Это край со стороны кровати.</p>
+<p>Берите ближайшую к кровати рамку. Если её нет, выберите «Нет». Если вы ещё не измерили, оставьте поле пустым.</p>
+<p>Все размеры в сантиметрах. Укажите желаемую ширину панели или спросите совета у мастера.</p>
+</dialog>
+</body></html>
