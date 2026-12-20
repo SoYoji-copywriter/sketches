@@ -7,17 +7,17 @@ const two=n=>String(n).padStart(2,'0')
 function disc(c,x,y,r,color){
  c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,tau);c.fill()
 }
-function sheet(c,t,spin=false,z=1.5){
+function projection(t,spin=false,z=1.5){
  const v=spin?t*pi:t*.37,k=spin?0:t*.50,l=spin?0:t*.465
  const h=z+(spin?1.7:0)
  const a=cos(v)*cos(l)+sin(l)*sin(v)*sin(k),b=cos(v)*sin(l)-cos(l)*sin(v)*sin(k)
  const p=sin(l)*cos(k),q=-cos(l)*cos(k)
- c.transform(a,b,-p,-q,h*(-cos(l)*sin(v)+sin(l)*cos(v)*sin(k)),h*(-sin(l)*sin(v)-cos(l)*cos(v)*sin(k)))
+ return [a,b,-p,-q,h*(-cos(l)*sin(v)+sin(l)*cos(v)*sin(k)),h*(-sin(l)*sin(v)-cos(l)*cos(v)*sin(k))]
 }
-function needles(c,t,spin,hours,night=0,light=0,race=0){
+function needles(c,t,spin,hours,night=0,light=0,race=0,sweep=false){
  if(spin&&t>.49)return
  c.save()
- sheet(c,t,spin,1.4)
+ c.transform(...projection(t,spin,1.4))
  c.lineJoin='round'
  const luminous='#98ffe1'
  if(night>.002){
@@ -91,9 +91,11 @@ function needles(c,t,spin,hours,night=0,light=0,race=0){
    }
    c.restore()
   }
-  c.save();c.rotate(sec*pi/30);c.globalAlpha*=1-.93*race
-  c.fillStyle=shade?'#000':'#e9edf0';c.fillRect(-.055,-14.58,.11,18.3);c.fillRect(-.15,2.62,.3,1.1)
-  c.restore();c.restore()
+  if(!sweep){
+   c.rotate(sec*pi/30);c.globalAlpha*=1-.93*race
+   c.fillStyle=shade?'#000':'#e9edf0';c.fillRect(-.055,-14.58,.11,18.3);c.fillRect(-.15,2.62,.3,1.1)
+  }
+  c.restore()
  }
  disc(c,0,0,.95,'#13161e');disc(c,0,0,.83,steel);disc(c,0,0,.535,'#434951');disc(c,0,0,.37,'#bbc3c9');disc(c,0,0,.26,'#242527')
  if(light&&night<.95){
@@ -165,7 +167,7 @@ function overlay(el,v,spin,params){
  c.clearRect(0,0,el.width,el.height);c.save();c.translate(el.width/2,el.height/2)
  const u=el.width/55;c.scale(u,u)
  if(spin&&v>.5)engraved(c,v,params.names,params.signature,params.round,params.cut)
- else needles(c,v,spin,params.times,spin?0:params.dark,params.light,params.race)
+ else needles(c,v,spin,params.times,spin?0:params.dark,params.light,params.race,params.sweep)
  c.restore()
 }
 function printCard(cv,front,back,params){

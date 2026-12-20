@@ -11,8 +11,8 @@
 <link rel="icon" href="icon.svg"><link rel="preload" as="font" href="img/face.woff2" crossorigin>
 <link rel="preload" as="font" href="img/golos.ttf" crossorigin>
 <link rel="preload" as="image" href="img/first.webp">
-<link rel="stylesheet" href="style.css">
-<script defer src="dial.js"></script><script defer src="app.js?v=1"></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script defer src="dial.js?v=2"></script><script defer src="app.js?v=2"></script>
 </head>
 <body>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -28,7 +28,7 @@
 <div class="travel" id="start">
  <div class="frame">
   <div class="sky"></div><div class="arc" aria-hidden="true"></div>
-  <div class="model" id="mainModel"><img id="wrist" src="img/first.webp" alt="Часы ORYN с матовым металлическим браслетом, графитовым циферблатом и оранжевой стрелкой" fetchpriority="high"><canvas id="hands" width="1470" height="1815"></canvas><i></i></div>
+  <div class="model" id="mainModel"><img id="wrist" src="img/first.webp" alt="Часы ORYN с матовым металлическим браслетом, графитовым циферблатом и оранжевой стрелкой" fetchpriority="high"><canvas id="hands" width="1470" height="1815"></canvas><span id="sweep" aria-hidden="true" hidden><svg viewBox="-16 -16 32 32"><path d="M0 -14.58V-.94 M0 .94V3.72" stroke-width=".11"/><path d="M0 2.62V3.72" stroke-width=".3"/></svg></span><i></i></div>
   <section class="intro">
    <header>
     <a class="wordmark" aria-label="ORYN, в начало" href="#start"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 375.93 104" preserveAspectRatio="xMidYMid meet"  aria-hidden="true" focusable="false" class="sign"><g fill="none" stroke="currentColor" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"><g transform="matrix(1 0 0 1 14 2)"><g transform="translate(0 0)"><path d="M76 50 C76 73 60 89 38 89 C16 89 0 73 0 50 C0 27 16 11 38 11 C60 11 76 27 76 50 Z"/></g><g transform="translate(103.9 0)"><path d="M0 89V13H30 C49 13 59 22 59 35 C59 49 49 57 30 57 H2 M30 57L63 89"/></g><g transform="translate(184.87 0)"><path d="M0 11L32 55L64 11 M32 55V89"/></g><g transform="translate(275.93 0)"><path d="M0 89V20 Q0 11 8 11 Q14 11 19 20 L53 80 Q58 89 64 89 Q72 89 72 80 V11"/></g></g></g></svg></a>
@@ -77,7 +77,7 @@
     <p id="partText">У Orbit GMT четыре стрелки. Раздвиньте слои, чтобы увидеть, какая из них отсчитывает время во втором городе.</p>
    </div>
    <div class="controller">
-    <input id="lift" aria-label="Разбор часов" type="range" min="0" max="64" step="1" value="0">
+    <input id="lift" aria-label="Разбор часов" type="range" min="0" max="64" step="0.5" value="0">
     <div class="stops" role="group" aria-label="Деталь часов">
      <button data-stop="0" aria-pressed="true">Корпус</button>
      <button data-stop="32" aria-pressed="false">Стрелки</button>

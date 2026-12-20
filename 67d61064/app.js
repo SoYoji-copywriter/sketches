@@ -28,6 +28,7 @@ origin=Math.floor(origin/minutes)*minutes+32000
 const stamp=+qs.get('utc')
 if(stamp>0&&stamp<4102444800000)origin=stamp
 let moment=origin,demo=!stamp
+const exampleOffset=origin-performance.now()
 
 function timeFeatures(){
  const ct=cities.map(i=>local(i,moment)),[a,b]=ct
@@ -64,22 +65,29 @@ function timeFeatures(){
  $('#short').hidden=true;$('#status').textContent=''
  paintScale()
 }
+let tapeBox,hourKey='',ticks=[]
 function paintScale(){
  const e=$('#tape'),c=e.getContext('2d')
- const r=e.getBoundingClientRect(),width=Math.max(500,Math.round(r.width*2)),height=Math.max(84,Math.round(r.height*2))
+ const r=tapeBox||(tapeBox=e.getBoundingClientRect()),width=Math.max(500,Math.round(r.width*2)),height=Math.max(84,Math.round(r.height*2))
  if(e.width!==width)e.width=width
  if(e.height!==height)e.height=height
  c.clearRect(0,0,width,height);const x0=width/2
  const dx=width/(r.width>450?12:8)
  const originMinutes=local(cities[0],moment).num
  const shift=originMinutes%60
+ const hour=Math.floor(moment/minutes)-shift
+ const key=cities[0]+'/'+hour
+ if(key!==hourKey){
+  hourKey=key
+  ticks=Array.from({length:15},(_,j)=>local(cities[0],(hour+(j-7)*60)*minutes).time.slice(0,2))
+ }
  c.textAlign='center';c.font='480 '+Math.min(31,height*.231)+'px Golos,Arial'
  for(let i=-42;i<=42;i++){
   const x=x0+(i/6-shift/60)*dx
   const major=i%6===0
   c.fillStyle=major?'#c5ccd3':'#63676c'
   c.fillRect(x-1,height*.11,major?2.45:1.75,height*(major?.402:.191))
-  if(major){const h=local(cities[0],moment+(i*10-shift)*minutes).time.slice(0,2);c.fillText(h,x,height*.91)}
+  if(major)c.fillText(ticks[7+i/6],x,height*.91)
  }
  c.fillStyle='#ff632e';c.fillRect(x0-2,0,4,height*.584)
  c.beginPath();c.moveTo(x0-8,0);c.lineTo(x0,12);c.lineTo(x0+8,0);c.fill()
@@ -126,7 +134,7 @@ $('.lume').onclick=function(){
 setInterval(()=>{
  if(document.hidden||day)return
  if(!live){
-  if(demo&&u<.01&&!reduced.matches){origin+=1000;moment=origin;changed()}
+  if(demo&&u<.01&&!reduced.matches){moment=origin=Math.round(exampleOffset+performance.now());changed()}
   return
  }
  moment=origin=Date.now();needs=true
@@ -195,10 +203,15 @@ function load(key){
  }
  return jobs.get(key)
 }
-const seq=(flip,j)=>(flip==='layers'?'e':flip?'z':'f')+two(j)
+// The original poses are complete by themselves. A second pass fills the
+// intervals with actual half-angle renders, including reflections and shadows.
+const prefix=flip=>flip==='layers'?'e':flip?'z':'f'
+const seq=(flip,j)=>prefix(flip)+two(j)
+const fineEnabled=()=>!slow()&&navigator.connection?.effectiveType!=='3g'
 let nextBatch=0
-async function pageOfAngles(flip,page){
- const file='img/'+(flip==='layers'?'e':flip?'z':'f')+page+'.bin'
+async function pageOfAngles(flip,page,extra=false){
+ const marker=extra?'i':''
+ const file='img/'+marker+prefix(flip)+page+'.bin'
  for(let attempt=0;attempt<2;attempt++){
   try{
    const response=await fetch(file,{cache:attempt?'reload':'default'})
@@ -206,13 +219,15 @@ async function pageOfAngles(flip,page){
    const data=await response.arrayBuffer(),view=new DataView(data)
    let p=0
    while(p<data.byteLength){
-    const key=seq(flip,view.getUint8(p)),size=view.getUint32(p+1,true)
+    if(slow())return
+    const key=marker+seq(flip,view.getUint8(p)),size=view.getUint32(p+1,true)
     p+=5
     if(!size||p+size>data.byteLength)throw Error('Truncated sequence')
     if(!images.has(key)){
      const img=new Image()
-     img.src=URL.createObjectURL(new Blob([new Uint8Array(data,p,size)],{type:'image/webp'}))
-     await img.decode()
+     const url=URL.createObjectURL(new Blob([new Uint8Array(data,p,size)],{type:'image/webp'}))
+     img.src=url
+     try{await img.decode()}finally{URL.revokeObjectURL(url)}
      images.set(key,img)
     }
     p+=size
@@ -224,53 +239,122 @@ async function pageOfAngles(flip,page){
  }
 }
 async function queue(flip){
- for(let page=0;page<(flip?5:4);page++){
-  if(slow())return
-  await pageOfAngles(flip,page)
-  if((flip?v:u)>.01&&(flip?v:u)<.99){needs=true;wake()}
+ const total=flip==='layers'?6:flip?5:4
+ for(const extra of [false,true]){
+  for(let page=0;page<total;){
+   if(slow()||extra&&!fineEnabled())return
+   // First show a coarse complete pass, then load two packets at a time.
+   const group=[pageOfAngles(flip,page++,extra)]
+   if(page>1&&page<total)group.push(pageOfAngles(flip,page++,extra))
+   await Promise.all(group)
+   if(flip==='layers')wake()
+   else if((flip?v:u)>.001&&(flip?v:u)<.999){needs=true;wake()}
+  }
+ }
+}
+function nearest(flip,t,count){
+ const center=clamp(Math.round(t*count*2),0,count*2)
+ for(let d=0;d<=count*2;d++){
+  for(const k of [center+d,center-d]){
+   if(k<0||k>count*2)continue
+   const key=k%2?'i'+seq(flip,k>>1):
+    flip==='layers'?seq(flip,k/2):
+    k===0?(flip?'front':'first'):
+    k===count*2?(flip?'back':'front'):seq(flip,k/2)
+   const image=images.get(key)
+   if(image)return {image,position:k/2}
+  }
  }
 }
 const travel=$('.travel'),frame=$('.frame'),reverse=$('.reverse'),forge=$('.forge'),part=$('.setup'),engrave=$('.inscribe'),head=$('.intro'),reveal=$('.reveal')
 let raf=0,prevTime=0,needs=true,proofDirty=true,painted=false,measured=false
-let u=0,v=0,W,H,topHeight,lowerHeight,below,wide,hRange,rRange,requestedFocus=''
+let u=0,v=0,W,H,topHeight,lowerHeight,below,wide,hRange,rRange,modelWidth,availableRear,requestedFocus=''
 const face=$('#mainModel'),rear=$('#metal'),wrist=$('#wrist'),plate=$('#case')
 function wake(){if(!raf&&!document.hidden)raf=requestAnimationFrame(loop)}
 function measure(){
  W=frame.clientWidth;H=frame.clientHeight;wide=!mobile.matches
  hRange=travel.offsetHeight-H;rRange=reverse.offsetHeight-forge.offsetHeight
  topHeight=head.clientHeight;lowerHeight=forge.offsetHeight
- below=part.offsetHeight
+ below=part.offsetHeight;availableRear=lowerHeight-engrave.offsetHeight
+ modelWidth=Math.round(wide?Math.min(.683*W,H*1.164):Math.min(W*1.116,topHeight*.564))
+ for(const el of [face,rear]){
+  el.style.width=modelWidth+'px';el.style.left='0';el.style.top='0'
+ }
+ const scale=Math.min(2,window.devicePixelRatio||1)
+ const layerWidth=Math.min(1080,Math.ceil(Math.min(bench.clientWidth,bench.offsetHeight/1.518)*scale))
+ const cv=layerSurface.canvas
+ if(layerWidth>0&&cv.width!==layerWidth){
+  cv.width=layerWidth;cv.height=Math.round(layerWidth*1.518);layerDrawn=-1
+ }
+ tapeBox=null
  measured=true;needs=true;paintScale();wake()
 }
 function place(el,x,y,size){
- el.style.left=x+'px';el.style.top=y+'px';el.style.width=Math.round(size)+'px'
+ el.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) scale('+(size/modelWidth)+')'
 }
 function fade(el,alpha,offset=0){
  el.style.opacity=alpha;el.style.visibility=alpha>.002?'visible':'hidden'
  el.inert=alpha<.71
  el.style.translate='0 '+offset+'px'
 }
+const bodies=new Map()
+function track(img){
+ const cv=document.createElement('canvas')
+ cv.className='bodyPaint'
+ cv.hidden=true
+ cv.setAttribute('aria-hidden','true')
+ img.after(cv)
+ bodies.set(img,{cv,c:cv.getContext('2d'),image:null})
+}
+track(wrist);track(plate)
 function pose(img,t,flip){
  const count=flip?56:48
- const target=clamp(Math.round(t*count),0,count)
- for(let d=0;d<=count;d++){
-  for(const n of [target+d,target-d]){
-   if(n<0||n>count)continue
-   const key=n===0?(flip?'front':'first'):n===count?(flip?'back':'front'):seq(flip,n)
-   const image=images.get(key)
-   if(!image)continue
+ const frame=nearest(flip,t,count)
+ if(!frame)return flip?0:1
+ const {image,position}=frame
+ const data=bodies.get(img)
+ if(data.image!==image){
+  const {cv,c}=data
+  // Only key angles need high-resolution image elements. Intermediate
+  // images are drawn in the same frame as the projected hands.
+  const key=position===0||position===count
+  if(key){
    if(img.src!==image.src)img.src=image.src
-   return flip?n/count:1-n/count
+  }else{
+   if(cv.width!==image.naturalWidth||cv.height!==image.naturalHeight){
+    cv.width=image.naturalWidth;cv.height=image.naturalHeight
+   }
+   c.globalCompositeOperation='copy'
+   c.drawImage(image,0,0)
   }
+  cv.hidden=key
+  img.style.visibility=key?'':'hidden'
+  data.image=image
  }
- return flip?0:1
+ return flip?position/count:1-position/count
+}
+// The continuous second hand uses the same orthographic projection as
+// the dial, but rotates independently while the camera is at rest.
+const seconds=$('#sweep')
+function displaySeconds(angle,active){
+ if(!active){seconds.hidden=true;return}
+ const [a,b,c,d,x,y]=projection(angle,false,1.4)
+ seconds.style.transform='translate('+x*100/55+'%,'+(y*100/55-50)+'%) matrix('+[a,b,c,d,0,0].join(',')+')'
+ if(seconds.hidden){
+  const at=live?Date.now():exampleOffset+performance.now()
+  seconds.firstElementChild.style.animationDelay=-(at%60000)+'ms'
+  seconds.hidden=false
+ }
 }
 function animateFace(t){
  const introOpacity=1-ease(t,.063,.364),revealOpacity=ease(t,.58,.917)
  fade(head,introOpacity,-38*(1-introOpacity));fade(part,revealOpacity,(1-revealOpacity)*36)
  const stage=ease(t,.01,.98),intensity=brew*stage
- frame.style.setProperty('--arc',1-stage)
- frame.style.setProperty('--night',intensity)
+ $('.arc').style.opacity=1-stage
+ $('.sky').style.opacity=1-intensity*.9
+ const brightness='brightness('+(.91-intensity*.775)+') contrast(1.13) saturate(.78)'
+ wrist.style.filter=brightness
+ bodies.get(wrist).cv.style.filter=brightness
  let left,top,w
  if(wide){
   left=W*(mix(.678,.724,stage)-.208*sin(pi*stage)**2);top=H*mix(.505,.501,stage)
@@ -285,7 +369,9 @@ function animateFace(t){
   left=mix(.72*W,.754*W,stage);top=H*.49;w=Math.min(.52*W,H)
  }
  place(face,left,top,w*(faceState.zoom||1))
- overlay($('#hands'),pose(wrist,t,false),false,{...params,...faceState,dark:intensity})
+ const angle=pose(wrist,t,false)
+ displaySeconds(angle,faceState.sweep)
+ overlay($('#hands'),angle,false,{...params,...faceState,dark:intensity})
 }
 function animateRear(t){
  const alpha=ease(t,.6,.98),a=1-ease(t,.02,.37)
@@ -293,7 +379,7 @@ function animateRear(t){
  const stage=ease(t,.01,.97)
  if(wide)place(rear,W*mix(.691,.278,stage),lowerHeight*.5,Math.min(W*mix(.613,.56,stage),lowerHeight*1.076))
  else {
-  const available=lowerHeight-engrave.offsetHeight
+  const available=availableRear
   const width=mix(Math.min(W*1.078,lowerHeight*.731),Math.min(1.031*W,available*1.11),stage)
   place(rear,W*mix(.481,.524,stage),mix(lowerHeight*.62,available*.49,stage),width)
   rear.style.setProperty('--tail',mix(.99,Math.min(.994,.49+available*.49/(width*1.235)),stage)*100+'%')
@@ -345,7 +431,7 @@ function hourDrive(ms,y){
  if(day.start===null)day.start=ms
  const phase=clamp((ms-day.start)/8000)
  if(phase===1){finishDay();return}
- const progress=phase*1440
+ const progress=glide(phase,.046)*1440
  const tick=Math.floor(progress)
  if(day.tick!==tick){
   day.tick=tick;moment=day.moment+tick*minutes
@@ -392,13 +478,14 @@ function clockMotion(ms,t,step){
   draw=true
  }else if(turn){
   if(turn.start===null)turn.start=ms
-  const k=slow()?1:ease((ms-turn.start)/387)
+  const k=slow()?1:ease((ms-turn.start)/435)
   times=times.map((m,i)=>m+(1-k)*turn.deltas[i])
   if(k===1)turn=null
   else wake()
   draw=true
  }
  if(p<1){
+  if(demo)times=[times[0],times[1],(exampleOffset+ms)%60000/1000]
   times=times.map((m,i)=>[m%720*ease(p,0,.78),m*ease(p,.11,1),m*ease(p,.064,.74)][i])
   light={strength:1,x:1-2*ease(p,.1,1)}
   if(introStart!==null)wake()
@@ -409,7 +496,9 @@ function clockMotion(ms,t,step){
  if(power!==lightPower||lx!==lightX)draw=true
  lightPower=power;lightX=lx
  if(power&&p===1)light={x:lx,strength:power}
- faceState={times,light,race,zoom:.915+.085*ease(p,0,.93)}
+ const sweep=!slow()&&p===1&&!day&&!turn&&(demo||live)
+ if(sweep!==faceState.sweep)draw=true
+ faceState={times,light,race,sweep,zoom:.915+.085*ease(p,0,.93)}
  return draw
 }
 function laser(wait=0){
@@ -442,28 +531,17 @@ let layerPos=0,layerAnim=null,layerDrawn=-1,stageNo=-1,keysJob,allJob
 let override=null
 function loadLayers(){
  if(!keysJob)keysJob=Promise.all([0,64,32].map(n=>load('e'+two(n)).then(()=>wake())))
- if(!slow()&&!allJob)allJob=keysJob.then(async()=>{
-  for(let i=0;i<6&&!slow();i++){
-   await pageOfAngles('layers',i)
-   wake()
-  }
- })
+ if(!slow()&&!allJob)allJob=keysJob.then(()=>queue('layers'))
  return allJob||keysJob
 }
 function layerDisplay(){
- const index=Math.round(layerPos*64)
- let img,n
- for(let d=0;d<=64&&!img;d++){
-  for(n of [index+d,index-d]){
-   if(n<0||n>64)continue
-   img=images.get('e'+two(n))
-   if(img)break
-  }
- }
+ const view=nearest('layers',layerPos,64)
+ if(!view)return
+ const {image:img,position:n}=view
  if(!img||n===layerDrawn)return
  layerDrawn=n
  const cv=layerSurface.canvas
- layerSurface.clearRect(0,0,cv.width,cv.height)
+ layerSurface.globalCompositeOperation='copy'
  layerSurface.drawImage(img,0,0,cv.width,cv.height)
  $('.cutaway').style.setProperty('--a',ease(n,55,64))
  const i=n<21?0:n<49?1:2
@@ -483,6 +561,7 @@ function arm(newPosition){
   scrollTo({top:Math.round(scrollY+box.top+span*.9*newPosition),behavior:'instant'})
   if(layerAnim)layerAnim.y=scrollY
  }
+ speeds.layers=0
  override={y:scrollY,pos:newPosition}
  layerPos=newPosition;wake()
 }
@@ -492,7 +571,8 @@ function playTo(to){
  layerAnim={from:layerPos,to,start:null,duration:Math.max(465,2800*Math.abs(to-layerPos)),y:scrollY}
  wake()
 }
-function setLiftStep(){lift.step=slow()?32:1}
+let lastMeter=-1
+function setLiftStep(){lift.step=slow()?32:.5}
 setLiftStep()
 reduced.addEventListener('change',setLiftStep)
 lift.oninput=()=>{
@@ -505,27 +585,43 @@ takeApart.onclick=()=>{
  if(layerAnim){layerAnim=null;arm(layerPos);return}
  playTo(layerPos>=.963?0:1)
 }
-function assemblyMotion(ms,step){
+// Most separation easing is already in the 3D camera path. Only round
+// the first and last part of the manual pass so fine steps remain visible.
+function glide(x,r=.09){
+ if(x<r)return x*x/(2*r*(1-r))
+ if(x>1-r)return 1-(1-x)*(1-x)/(2*r*(1-r))
+ return (x-r*.5)/(1-r)
+}
+function assemblyMotion(ms,dt){
  const {top,height}=assembly.getBoundingClientRect()
  const span=height-bench.offsetHeight
- if(top<innerHeight*2.35&&top+height> -innerHeight)loadLayers()
+ if(top<innerHeight*1.72&&top+height> -innerHeight)loadLayers()
  if(top>innerHeight||top+height<0){layerAnim=override=null;return}
  if(layerAnim&&(slow()||Math.abs(scrollY-layerAnim.y)>3))layerAnim=null
  if(override&&Math.abs(scrollY-override.y)>3)override=null
  if(layerAnim){
-  if(layerAnim.start===null)layerAnim.start=ms
+  if(layerAnim.start===null){
+   if(!images.has('e08')){
+    layerAnim.wait??=ms
+    if(ms-layerAnim.wait<400){layerDisplay();wake();return}
+   }
+   layerAnim.start=ms
+  }
   const p=clamp((ms-layerAnim.start)/layerAnim.duration)
-  arm(mix(layerAnim.from,layerAnim.to,ease(p)))
+  arm(mix(layerAnim.from,layerAnim.to,glide(p)))
   if(p===1)layerAnim=null
  }else if(override)layerPos=override.pos
  else if(!reduced.matches){
   const t=clamp(-top/Math.max(span*.90,1))
-  layerPos=step(layerPos,slow()?Math.round(t*2)/2:t,.108)
+  layerPos=follow('layers',layerPos,slow()?Math.round(t*2)/2:t,dt,.066)
  }
- const k=Math.round(layerPos*64)
+ const k=Math.round(layerPos*128)/2
  if(Number(lift.value)!==k)lift.value=k
- lift.style.setProperty('--pos',k*100/64+'%')
- lift.setAttribute('aria-valuetext','Часы разобраны на '+Math.round(layerPos*100)+'%')
+ if(lastMeter!==k){
+  lastMeter=k
+  lift.style.setProperty('--pos',k*100/64+'%')
+  lift.setAttribute('aria-valuetext','Часы разобраны на '+Math.round(layerPos*100)+'%')
+ }
  const label=layerAnim?'Пауза':layerPos>=.963?'Собрать часы':'Разобрать часы'
  if(takeApart.lastElementChild.textContent!==label){
   takeApart.lastElementChild.textContent=label
@@ -533,10 +629,24 @@ function assemblyMotion(ms,step){
  }
  layerDisplay()
 }
+// A critically damped response starts each wheel notch without a jump.
+const speeds={face:0,rear:0,layers:0}
+function follow(channel,x,to,dt,seconds){
+ if(slow()||Math.abs(x-to)<.00019){speeds[channel]=0;return to}
+ const d=x-to,w=1/seconds
+ const speed=d*speeds[channel]>0?0:speeds[channel]
+ const k=(speed+w*d)*dt,decay=Math.exp(-w*dt)
+ const delta=(d+k)*decay
+ if(d*delta<=0){speeds[channel]=0;return to}
+ speeds[channel]=(speed-w*k)*decay
+ wake()
+ return to+delta
+}
 function loop(ms){
  raf=0
  if(!measured)return
- const dt=clamp((ms-prevTime)/1000,.001,.079);prevTime=ms
+ const elapsed=ms-prevTime;prevTime=ms
+ const dt=elapsed>90?1/60:clamp(elapsed/1000,.001,.042)
  const step=(x,to,t=.077)=>{
   if(slow()||Math.abs(x-to)<.0008)return to
   wake();return mix(x,to,1-Math.exp(-dt/t))
@@ -544,16 +654,24 @@ function loop(ms){
  const y=-travel.getBoundingClientRect().top,y2=-reverse.getBoundingClientRect().top
  if(!nextBatch&&y2> -innerHeight*2.35&&!slow()){nextBatch=1;queue(true)}
  const t=clamp(y/Math.max(1,hRange)),q=clamp(y2/Math.max(1,rRange))
- const nu=step(u,slow()?Number(t>.48):t),nv=step(v,slow()?Number(q>.48):q,.098)
- if(nu>.015)demo=false
+ const nu=follow('face',u,slow()?Number(t>.48):t,dt,.052)
+ const nv=follow('rear',v,slow()?Number(q>.48):q,dt,.061)
+ if(demo&&nu>.015){
+  demo=false
+  if(!slow()){
+   moment=origin=Math.round(exampleOffset+ms)
+   timeFeatures()
+   params.times[2]=(moment%60000)/1000
+  }
+ }
  hourDrive(ms,y)
  const drawing=clockMotion(ms,t,step)
  const etching=backMotion(ms,nv,y2<rRange+lowerHeight)
- assemblyMotion(ms,step)
+ assemblyMotion(ms,dt)
  const b=step(brew,day?dayTint:dark?1:0,.14)
  if(needs||drawing||nu!==u||brew!==b) {u=nu;brew=b;animateFace(u)}
  if(needs||etching||nv!==v){v=nv;animateRear(v)}
- if(proofDirty&&$('#sketch').getBoundingClientRect().top<innerHeight*1.7)proof()
+ if(proofDirty&&y2>rRange+lowerHeight-innerHeight*1.7)proof()
  if(requestedFocus&&Math.abs($(requestedFocus).getBoundingClientRect().top)<3){
   const pt=requestedFocus==='#cities'?part:engrave
   if(!pt.inert){requestedFocus='';pt.querySelector('button').focus({preventScroll:true})}
