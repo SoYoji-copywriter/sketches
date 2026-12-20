@@ -192,13 +192,36 @@ function load(key){
 }
 const seq=(flip,j)=>(flip?'z':'f')+two(j)
 let nextBatch=0
+async function pageOfAngles(flip,page){
+ const file='img/'+(flip?'z':'f')+page+'.bin'
+ for(let attempt=0;attempt<2;attempt++){
+  try{
+   const response=await fetch(file,{cache:attempt?'reload':'default'})
+   if(!response.ok)throw Error('Missing frames')
+   const data=await response.arrayBuffer(),view=new DataView(data)
+   let p=0
+   while(p<data.byteLength){
+    const key=seq(flip,view.getUint8(p)),size=view.getUint32(p+1,true)
+    p+=5
+    if(!size||p+size>data.byteLength)throw Error('Truncated sequence')
+    if(!images.has(key)){
+     const img=new Image()
+     img.src=URL.createObjectURL(new Blob([new Uint8Array(data,p,size)],{type:'image/webp'}))
+     await img.decode()
+     images.set(key,img)
+    }
+    p+=size
+   }
+   return
+  }catch{
+   if(attempt===0)await new Promise(r=>setTimeout(r,540))
+  }
+ }
+}
 async function queue(flip){
- const n=flip?56:48
- const keys=[]
- for(const step of [8,4,2,1])for(let i=step;i<n;i+=step)if(!keys.includes(i))keys.push(i)
- for(let j=0;j<keys.length;j+=4){
+ for(let page=0;page<(flip?5:4);page++){
   if(slow())return
-  await Promise.all(keys.slice(j,j+4).map(i=>load(seq(flip,i))))
+  await pageOfAngles(flip,page)
   if((flip?v:u)>.01&&(flip?v:u)<.99){needs=true;wake()}
  }
 }
