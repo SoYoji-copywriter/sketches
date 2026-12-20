@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090a0d">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>ORYN · Orbit GMT — часы двух городов</title>
+<meta name="description" content="Примерьте два часовых пояса на одном циферблате. Выберите города, настройте гравировку и сохраните свой эскиз Orbit GMT. Авторский концепт часов.">
+<meta property="og:url" content="https://soyoji-copywriter.github.io/sketches/ed3f43e7/">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/ed3f43e7/img/share.jpg">
+<link rel="icon" href="icon.svg"><link rel="preload" as="font" href="img/face.woff2" crossorigin>
+<link rel="preload" as="font" href="img/golos.ttf" crossorigin>
+<link rel="preload" as="image" href="img/first.webp">
+<link rel="stylesheet" href="style.css">
+<script defer src="dial.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="arr" viewBox="0 0 24 24"><path d="M2.5 12h18m-8-8 8 8-8 8"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+<symbol id="dl" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+<symbol id="exchange" viewBox="0 0 24 24"><path d="M2 8h18l-5-5m7 13H4l5 5"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><path d="M11 7h-3a5 5 0 0 0 0 10h3m2-10h3a5 5 0 0 1 0 10h-3m-6-5h10"/></symbol>
+</defs></svg>
+<main>
+<div class="travel" id="start">
+ <div class="frame">
+  <div class="sky"></div><div class="arc" aria-hidden="true"></div>
+  <div class="model" id="mainModel"><img id="wrist" src="img/first.webp" alt="Часы ORYN с матовым металлическим браслетом, графитовым циферблатом и оранжевой стрелкой" fetchpriority="high"><canvas id="hands" width="1470" height="1815"></canvas><i></i></div>
+  <section class="intro">
+   <header>
+    <a class="wordmark" aria-label="ORYN, в начало" href="#start"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 375.93 104" preserveAspectRatio="xMidYMid meet"  aria-hidden="true" focusable="false" class="sign"><g fill="none" stroke="currentColor" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"><g transform="matrix(1 0 0 1 14 2)"><g transform="translate(0 0)"><path d="M76 50 C76 73 60 89 38 89 C16 89 0 73 0 50 C0 27 16 11 38 11 C60 11 76 27 76 50 Z"/></g><g transform="translate(103.9 0)"><path d="M0 89V13H30 C49 13 59 22 59 35 C59 49 49 57 30 57 H2 M30 57L63 89"/></g><g transform="translate(184.87 0)"><path d="M0 11L32 55L64 11 M32 55V89"/></g><g transform="translate(275.93 0)"><path d="M0 89V20 Q0 11 8 11 Q14 11 19 20 L53 80 Q58 89 64 89 Q72 89 72 80 V11"/></g></g></g></svg></a>
+    <nav><a href="#cities">Часовые пояса</a><a href="#details">Детали</a><a href="#engrave">Гравировка</a></nav>
+    <a class="topaction" href="#sketch">Мой эскиз <svg><use href="#arr"/></svg></a>
+    <button class="burger" aria-label="Меню" aria-controls="menu"><span></span></button>
+   </header>
+   <div class="pitch">
+    <h1>ORBIT <span>GMT</span></h1>
+    <div class="offer"><p>Два города на одном циферблате.</p>
+     <a class="action ts-button" href="#cities">Выбрать города <svg><use href="#arr"/></svg></a>
+    </div>
+   </div>
+   <div class="edge">
+    <a href="#cities" class="scroll"><svg><use href="#arr"/></svg>Листайте, чтобы повернуть</a>
+    <span>Концепт наручных часов</span>
+   </div>
+  </section>
+  <section class="setup" inert>
+   <div class="settitle"><h2>Ваши города</h2><button class="lume" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"/></svg><span>В темноте</span></button></div>
+   <div class="zones">
+    <button class="zone" data-zone="0"><span class="city"><i></i><b>Москва</b><svg><use href="#down"/></svg></span><strong>10:09</strong><small></small></button>
+    <button class="swap" id="swap" aria-label="Поменять города местами"><svg><use href="#exchange"/></svg></button>
+    <button class="zone" data-zone="1"><span class="city"><i></i><b>Токио</b><svg><use href="#down"/></svg></span><strong>16:09</strong><small></small></button>
+   </div>
+   <section class="scale" aria-label="Примерка времени">
+    <div class="timing"><span id="timeLabel">Поверните шкалу времени</span><button id="now" aria-pressed="false"><svg><use href="#clock"/></svg>Сейчас</button></div>
+    <div class="ruler"><canvas width="1140" height="154" aria-hidden="true" id="tape"></canvas><input id="hour" type="range" min="-720" max="720" step="1" value="0" aria-label="Время в двух городах"></div>
+   </section>
+   <div class="explain"><p id="diff"></p><a class="line" href="#engrave">Нанести на корпус <svg><use href="#arr"/></svg></a></div>
+  </section>
+ </div>
+ <div id="cities"></div>
+</div>
+<section class="features" id="details">
+ <div class="featureHead"><h2>Как читать <br>второе время</h2>
+  <p>Белые стрелки показывают время в первом городе. Оранжевая идёт вдвое медленнее часовой. Следите за ней по внешнему кольцу.</p>
+ </div>
+ <div class="album" id="album">
+  <div class="still"><img src="img/close.webp" alt="Оранжевая стрелка между отметками 16 и 18" loading="lazy"><img src="img/macro.webp" alt="Треугольная отметка полуночи на ободе" loading="lazy" hidden><img src="img/crown.webp" alt="Рифлёная заводная головка с оранжевой точкой" loading="lazy" hidden></div>
+  <div class="caption">
+   <div class="tabs" aria-label="Ракурс" role="group">
+    <button data-shot="0" aria-pressed="true">Стрелка</button>
+    <button data-shot="1" aria-pressed="false">Шкала</button>
+    <button data-shot="2" aria-pressed="false">Корпус</button>
+   </div>
+   <div aria-live="polite"><h3 id="capTitle">Один оборот за сутки</h3><p id="capText">На фото пример для 16:09. Оранжевая стрелка прошла отметку 16, а белая минутная указывает на девятую минуту.</p></div>
+   <div class="turns"><button aria-label="Предыдущий ракурс" id="prev"><svg><use href="#arr"/></svg></button><button id="next" aria-label="Следующий ракурс"><svg><use href="#arr"/></svg></button></div>
+  </div>
+ </div>
+</section>
+<div class="reverse">
+ <div class="forge">
+  <div id="metal" class="model"><img id="case" src="img/front.webp" alt="Часы поворачиваются задней крышкой с местом под гравировку" loading="lazy"><canvas id="glyph" width="1340" height="1655"></canvas></div>
+  <section class="reveal">
+   <h2><span>Москва</span><span>Токио</span></h2>
+   <a class="line" href="#engrave">Выгравировать города <svg><use href="#arr"/></svg></a>
+  </section>
+  <section class="inscribe" inert>
+   <h2>Гравировка</h2>
+   <p>Оставьте два города или добавьте личную подпись между ними.</p>
+   <div class="labels"><button data-zone="0">Москва</button><button data-zone="1">Токио</button></div>
+   <label for="personal">Подпись <span id="count">0 / 16</span></label>
+   <input id="personal" maxlength="16" spellcheck="false" placeholder="Например, А + М" autocomplete="off">
+   <div class="switch" role="group" aria-label="Стиль гравировки"><button data-face="0" aria-pressed="true">Прямая</button><button data-face="1" aria-pressed="false">По кругу</button></div>
+   <a class="action" href="#sketch">Посмотреть эскиз <svg><use href="#arr"/></svg></a>
+  </section>
+ </div>
+ <div id="engrave"></div>
+</div>
+<section class="end" id="sketch">
+ <div class="copy">
+  <h2>Ваш Orbit <span>GMT</span></h2>
+  <div id="pairing"></div>
+  <p>Сохраните обе стороны часов в одном изображении. По ссылке будут видны и города, и ваша подпись.</p>
+ </div>
+ <div class="poster"><canvas width="1500" height="1500" id="card" role="img" aria-label="Персональный эскиз Orbit GMT"></canvas></div>
+ <div class="export">
+  <button class="action" id="save">Сохранить эскиз <svg><use href="#dl"/></svg></button>
+  <button id="link" class="line"><svg><use href="#share"/></svg>Скопировать ссылку</button>
+  <input id="short" readonly aria-label="Ссылка на эскиз" hidden>
+  <div id="status" role="status"></div>
+  <a href="#engrave" class="edit">Изменить гравировку</a>
+ </div>
+</section>
+</main>
+<footer><a href="#start" aria-label="ORYN" class="wordmark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 375.93 104" preserveAspectRatio="xMidYMid meet"  aria-hidden="true" focusable="false" class="sign"><g fill="none" stroke="currentColor" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"><g transform="matrix(1 0 0 1 14 2)"><g transform="translate(0 0)"><path d="M76 50 C76 73 60 89 38 89 C16 89 0 73 0 50 C0 27 16 11 38 11 C60 11 76 27 76 50 Z"/></g><g transform="translate(103.9 0)"><path d="M0 89V13H30 C49 13 59 22 59 35 C59 49 49 57 30 57 H2 M30 57L63 89"/></g><g transform="translate(184.87 0)"><path d="M0 11L32 55L64 11 M32 55V89"/></g><g transform="translate(275.93 0)"><path d="M0 89V20 Q0 11 8 11 Q14 11 19 20 L53 80 Q58 89 64 89 Q72 89 72 80 V11"/></g></g></g></svg></a><span>Авторский концепт часов. Демо без оформления заказа.</span>
+<a class="up" href="#start" aria-label="В начало"><svg><use href="#arr"/></svg></a></footer>
+<dialog id="menu"><button class="close" aria-label="Закрыть меню"><svg><use href="#x"/></svg></button>
+<a href="#cities">Часовые пояса</a><a href="#details">Детали</a><a href="#engrave">Гравировка</a><a href="#sketch">Мой эскиз</a></dialog>
+<dialog id="places" aria-labelledby="zoneName"><button class="close" aria-label="Закрыть"><svg><use href="#x"/></svg></button>
+<h3 id="zoneName">Первый город</h3><input type="search" id="search" aria-label="Поиск города" placeholder="Найти город" autocomplete="off"><div id="list"></div></dialog>
+</body></html>
