@@ -42,7 +42,7 @@ function render(p,yaw){
  const narrow=H<=695&&W<=780
  const m=mobile
  const a=ease(p,.02,.205),b=ease(p,.086,.372),c=ease(p,.405,.702),orbit=ease(p,.015,.398),show=ease(p,.652,.958)
- const detail=ease(p,.231,.371)*(1-ease(p,.459,.586))
+ const detail=ease(p,.231,.371)*(1-ease(p,.447,.533))
  intro.style.opacity=1-a;intro.style.visibility=a===1?'hidden':'visible';intro.inert=a>.86
  $('.lead').style.transform=m?'translateY('+(-a*3)+'svh)':'translateX('+(-a*4)+'vw)'
  study.style.opacity=detail;study.style.visibility=detail===0?'hidden':'visible'
@@ -63,7 +63,8 @@ function render(p,yaw){
   const inner=live?.116*Math.max(W,H):0
   const r=mix(inner,half+3,show)
   proof.style.clipPath='circle('+r+'px at 50% 50%)'
-  proof.style.opacity=ease(p,.644,.698)
+  // Keep the masked image composited until the circle covers the corners in Chromium.
+  proof.style.opacity=.999*ease(p,.644,.698)
   const k=1-ease(show,0,.91)
   // Keep the eye on the round finger hole until the photograph fills the frame.
   focus.style.zIndex=k>0?2:''
