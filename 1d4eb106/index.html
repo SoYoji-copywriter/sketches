@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e1e6e3">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>LENTO · Твоя музыка на виниле</title>
+<meta name="description" content="Собери одну пластинку в подарок. Расставь треки, добавь голосовую запись и сделай обложку со своей фотографией. Сохрани макет обеих сторон.">
+<meta property="og:url" content="https://soyoji-copywriter.github.io/sketches/1d4eb106/">
+<meta property="og:title" content="LENTO · Твоя музыка на виниле">
+<meta property="og:description" content="Личная пластинка с твоим списком песен, обложкой и посвящением.">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/1d4eb106/img/share.jpg">
+<link rel="icon" href="icon.svg"><link rel="preload" as="font" href="img/golos.ttf" crossorigin>
+<link rel="preload" as="image" href="img/sun.webp"><link rel="preload" as="image" href="img/vinyl.webp">
+<link rel="stylesheet" href="img/font.css"><link rel="stylesheet" href="style.css">
+<script defer src="demos.js"></script><script defer src="press.js"></script><script defer src="app.js"></script><script defer src="voice.js"></script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="logo" viewBox="0 0 258 54"><g fill="currentColor" stroke="none">
+<path d="M0 2h15v37h25v13H0zM43 2h44v12H58v7h26v11H58v8h29v12H43zM91 2h16l21 27V2h15v50h-15l-22-27v27H91zM146 2h50v13h-17v37h-16V15h-17z"/>
+<path fill-rule="evenodd" d="M225 0c-17 0-28 11-28 27s11 27 28 27 28-11 28-27S242 0 225 0zm0 11a16 16 0 1 1 0 32 16 16 0 0 1 0-32zm0 2a14 14 0 1 0 0 28 14 14 0 0 0 0-28zm0 5a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm0 2a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></g></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 3.8 20 12 6 20.2Z" fill="currentColor"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="skip" viewBox="0 0 24 24"><path d="M5 5l11 7-11 7Z" fill="currentColor"/><path d="M18 5v14" stroke-width="2.6"/></symbol>
+<symbol id="arr" viewBox="0 0 24 24"><path d="M3 12h17M13 4l8 8-8 8"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 2v17M4 12l8 8 8-8"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m3 13 6 6 12-14"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="m4 15 13-13 5 5-13 13-6 1zm10-10 5 5M4 15l5 5"/></symbol>
+<symbol id="flip" viewBox="0 0 24 24"><path d="M6 17c-3-1-5-3-5-5 0-4 5-7 11-7s11 3 11 7-5 7-11 7H9m4-4-4 4 4 4"/></symbol>
+<symbol id="record" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M5 12q.4-5.8 6-7m8 7q-.4 5.8-6 7"/></symbol>
+<symbol id="ico-save" viewBox="0 0 24 24"><path d="M12 2v13m-6-6 6 6 6-6M3 16v5h18v-5"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9v6m4.5-9v12M12 2v20m4.5-17v14M21 9v6"/></symbol>
+<symbol id="ico-photo" viewBox="0 0 24 24"><rect x="2.5" y="3" width="19" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m4 19 5-5 3 3 5-6 4 4"/></symbol>
+</defs></svg>
+<main>
+<div class="travel" id="start">
+ <div class="stage">
+  <div class="desk"></div>
+  <div class="machine" id="deck" aria-hidden="true">
+   <img src="img/deck.webp" alt="" width="1936" height="1560">
+   <svg class="stamp"><use href="#logo"/></svg><b>STEREO</b><i class="led"></i>
+  </div>
+  <div class="lp" aria-hidden="true">
+   <img class="lacquer" width="1600" height="1600" src="img/vinyl.webp" fetchpriority="high" alt="">
+   <div class="rotor"><canvas class="round label" width="720" height="720"></canvas></div>
+   <div class="spindle"></div>
+  </div>
+  <img src="img/arm.webp" width="560" height="1650" class="tonearm" alt="" aria-hidden="true">
+  <div id="sleeve" class="paper"><canvas width="1420" height="1420" class="front" role="img" aria-label="Обложка издания «Тихий ход»"></canvas></div>
+  <section class="opening">
+   <header>
+    <a class="word" href="#start" aria-label="LENTO"><svg><use href="#logo"/></svg></a>
+    <nav><a href="#listen">Проигрыватель</a><a href="#music">Треки</a><a href="#cover">Обложка</a></nav>
+    <a href="#edition" class="toEnd"><svg><use href="#record"/></svg>Мой макет</a>
+    <button id="hamburger" aria-controls="menu" aria-label="Меню"><svg viewBox="0 0 28 24"><path d="M1 8h26M1 16h26"/></svg></button>
+   </header>
+   <div class="pitch">
+    <h1>Твоя <br>музыка <br>на&nbsp;виниле</h1>
+    <div class="pitchAction">
+     <p>Собери пластинку в&nbsp;подарок. На&nbsp;одной стороне будут песни, на&nbsp;другой прозвучит твой голос.</p>
+     <a class="ts-button" href="#music"><span>Собрать пластинку</span><svg><use href="#arr"/></svg></a>
+    </div>
+   </div>
+   <div class="edge">
+    <a id="listenNow" href="#listen"><span class="playDot"><svg><use href="#play"/></svg></span><span id="listenLabel">Послушать пример</span><span class="miniWaves" aria-hidden="true"></span></a>
+    <a href="#listen" class="scroll"><span>К проигрывателю</span><svg><use href="#down"/></svg></a>
+   </div>
+  </section>
+  <section class="listening" inert aria-label="Проигрыватель">
+   <button id="switchDeck" aria-label="Включить проигрыватель" tabindex="-1"></button>
+   <div class="tuner">
+    <div class="selects"><button data-side="0" aria-pressed="true">Сторона А</button><button data-side="1" aria-pressed="false">Сторона Б</button></div>
+    <h2 id="song">Тихий ход</h2>
+    <p id="songDetail">LENTO · Пример</p>
+    <div class="seek"><canvas width="1080" height="150" id="levels"></canvas><input id="seek" type="range" min="0" max="1" step=".001" value="0" aria-label="Позиция в записи"></div>
+    <div class="times"><span id="elapsed">0:00</span><span id="total">0:36</span></div>
+    <div class="transport">
+     <button data-prev aria-label="Предыдущий трек"><svg><use href="#skip"/></svg></button>
+     <button class="playback" data-toggle aria-label="Воспроизвести"><svg><use href="#play"/></svg></button>
+     <button data-next aria-label="Следующий трек"><svg><use href="#skip"/></svg></button>
+    </div>
+    <a href="#music" class="line">Добавить свои треки <svg><use href="#down"/></svg></a>
+    <span id="playerError" role="status"></span>
+   </div>
+  </section>
+ </div>
+ <div id="listen"></div>
+</div>
+
+<section class="physical" aria-label="Пластинка в руках">
+ <img src="img/hands.webp" alt="Визуализация чёрной пластинки с оранжевой этикеткой в руках" loading="lazy" width="1935" height="812">
+ <p>Один экземпляр.<br>Для одного человека.</p>
+</section>
+<section class="songs" id="music">
+ <div class="session">
+  <h2>Две стороны<br> одной истории</h2>
+  <div><p id="songsNote">В списке три примера. Добавь свой первый трек, и примеры с обеих сторон исчезнут.</p><button class="textLink" id="resetDemo">Убрать примеры</button></div>
+ </div>
+ <div class="fold">
+  <article class="side" id="sideA">
+   <div class="sideIntro"><span class="letter">A</span><div><h3>Музыка</h3><span class="run">0:56</span></div></div>
+   <ol class="tracks"></ol>
+   <button data-add="0" class="add"><svg><use href="#plus"/></svg>Добавить музыку</button>
+  </article>
+  <article class="side" id="sideB">
+   <div class="sideIntro"><span class="letter">B</span><div><h3>Голос</h3><span class="run">0:30</span></div></div>
+   <ol class="tracks"></ol>
+   <div class="voiceTools"><button id="mic" class="add"><svg><use href="#sound"/></svg>Записать голос</button><button data-add="1" class="textLink">Выбрать файл</button></div>
+  </article>
+ </div>
+ <div class="sessionEnd">
+  <div><p>До шести записей на сторону. Подойдут и песни, и&nbsp;голосовые файлы. Они останутся в этой вкладке.</p><span id="filesStatus" role="status"></span></div>
+  <a class="line" href="#cover">Оформить конверт <svg><use href="#down"/></svg></a>
+ </div>
+ <input id="audioFiles" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac,.opus" multiple hidden>
+</section>
+<section id="cover" class="artwork">
+ <div class="artTop"><h2>Лицевая сторона</h2><p>Выбери один из трёх рисунков или поставь на обложку свою фотографию.</p></div>
+ <div class="atelier">
+  <div class="work"><div id="proof" class="paper"><canvas width="1420" height="1420" class="front" role="img" aria-label="Лицевая сторона конверта"></canvas></div></div>
+  <div class="tools">
+   <div class="choices" role="group" aria-label="Рисунок на обложке">
+    <button data-art="0" aria-pressed="true"><img src="img/sun.webp" alt=""><span>Горы</span></button>
+    <button data-art="1" aria-pressed="false"><img src="img/road.webp" alt=""><span>Трасса</span></button>
+    <button data-art="2" aria-pressed="false"><canvas id="ripple" width="264" height="264"></canvas><span>Волна</span></button>
+   </div>
+   <button id="photo" class="line"><svg><use href="#ico-photo"/></svg><span>Загрузить фото</span></button>
+   <input type="file" accept="image/jpeg,image/webp,image/png" hidden id="imageFile">
+   <div id="crop" hidden>
+    <div class="photoMode"><button id="usePhoto" class="textLink">Вернуть своё фото</button><button id="removePhoto" class="textLink">Удалить фото</button></div>
+    <div id="axes">
+     <canvas class="front" id="cropShot" width="510" height="510" aria-hidden="true"></canvas>
+     <label>Масштаб<input id="zoom" type="range" min="100" max="300" step="1" value="100"></label>
+     <label>По горизонтали<input id="offsetX" type="range" min="0" max="100" value="50"></label>
+     <label>По вертикали<input id="offsetY" type="range" min="0" max="100" value="50"></label>
+    </div>
+   </div>
+   <p role="status" id="imageStatus"></p>
+   <label class="field" for="title">Название пластинки<input id="title" maxlength="36" value="Тихий ход" autocomplete="off" placeholder="Например, Наш август"></label>
+   <label class="field" for="artist">Автор или имена<input id="artist" value="LENTO" maxlength="32" autocomplete="off" placeholder="Например, Миша и Саша"></label>
+   <a class="line" href="#message">Добавить посвящение <svg><use href="#down"/></svg></a>
+  </div>
+ </div>
+</section>
+<section id="message" class="dedication">
+ <div class="pool" aria-hidden="true"><img class="lacquer" src="img/vinyl.webp" alt=""><canvas class="round" width="800" height="800"></canvas></div>
+ <div class="dedText">
+  <h2>Пара слов <br>на память</h2>
+  <p>Твои слова появятся на этикетке и на обороте конверта.</p>
+  <label for="note">Посвящение <span id="chars"></span></label>
+  <textarea rows="2" maxlength="74" id="note" placeholder="Например, Лене, за наши долгие дороги"></textarea>
+  <a class="line" href="#reverse">Перевернуть конверт <svg><use href="#down"/></svg></a>
+ </div>
+</section>
+<section class="reverse" id="reverse">
+ <div class="review">
+  <h2>На обороте</h2>
+  <p id="overview"></p>
+  <p>Проверь, как идут треки. Можно поменять их местами, перенести на другую сторону или исправить название.</p>
+  <details class="trackReview"><summary>Весь треклист</summary><div id="trackView"></div></details>
+  <div class="checkLinks"><a href="#music" class="line">Изменить записи <svg><use href="#edit"/></svg></a>
+  <a href="#edition" class="line">К макету <svg><use href="#down"/></svg></a></div>
+ </div>
+ <div class="holder">
+  <button class="hinge" aria-label="Перевернуть конверт" aria-pressed="false">
+   <span class="jacket">
+    <span class="paper face"><canvas width="1420" height="1420" class="front"></canvas></span>
+    <span class="paper rear"><canvas width="1420" height="1420" class="back"></canvas></span>
+   </span>
+  </button>
+  <button id="turn"><svg><use href="#flip"/></svg><span>Показать оборот</span></button>
+ </div>
+</section>
+<section class="edition" id="edition">
+ <h2>Твоя пластинка</h2>
+ <div class="print">
+  <div class="paper"><canvas class="front" width="1420" height="1420" role="img" aria-label="Итоговая обложка"></canvas></div>
+  <div class="paper"><canvas class="back" width="1420" height="1420" role="img" aria-label="Оборот с треклистом"></canvas></div>
+ </div>
+ <div class="result">
+  <div><h3 id="recordTitle"></h3><p id="runTime"></p></div>
+  <div class="share">
+   <button class="ts-button" id="save"><span>Скачать макет</span><svg><use href="#ico-save"/></svg></button>
+   <button class="line" id="copy">Скопировать треклист</button>
+   <div id="recordings" hidden></div>
+   <p>В JPG войдут обе стороны конверта без звука. После обновления страницы сборка сбросится.</p>
+   <span role="status" id="saveStatus"></span>
+   <textarea id="copyField" aria-label="Треклист" rows="5" readonly hidden></textarea>
+  </div>
+ </div>
+</section>
+</main>
+<footer><a href="#start" aria-label="LENTO, к началу" class="word"><svg><use href="#logo"/></svg></a><span>Демо студии LENTO. Заказы не принимаются.</span><a class="up" href="#start" aria-label="К началу"><svg><use href="#down"/></svg></a></footer>
+<audio id="soundtrack" preload="none"></audio>
+<div id="mini" hidden>
+ <button data-toggle aria-label="Воспроизвести"><svg><use href="#play"/></svg></button>
+ <a href="#listen" id="miniName"></a>
+ <button data-next aria-label="Следующий трек"><svg><use href="#skip"/></svg></button>
+ <button id="dismiss" aria-label="Остановить и закрыть"><svg><use href="#close"/></svg></button>
+</div>
+<dialog id="menu"><button class="close" aria-label="Закрыть"><svg><use href="#close"/></svg></button><a href="#listen">Проигрыватель</a><a href="#music">Треки</a><a href="#cover">Обложка</a><a href="#message">Посвящение</a><a href="#edition">Мой макет</a></dialog>
+<dialog id="voiceDialog" aria-labelledby="voiceTitle">
+ <button class="close" aria-label="Закрыть запись"><svg><use href="#close"/></svg></button>
+ <h3 id="voiceTitle">Твой голос</h3>
+ <p id="voiceExplain">До одной минуты. Браузер попросит доступ к микрофону после нажатия кнопки. Запись останется на устройстве.</p>
+ <div class="recordArea">
+  <div id="voiceClock">0:00</div>
+  <canvas id="scope" width="960" height="154" aria-hidden="true"></canvas>
+ </div>
+ <p id="micStatus" role="status"></p>
+ <button class="ts-button" id="startMic"><i></i><span>Начать запись</span></button>
+ <button class="ts-button" id="stopMic" hidden><i></i><span>Остановить</span></button>
+ <div id="previewAudio" hidden>
+  <audio controls id="listenVoice" preload="metadata"></audio>
+  <label class="field" for="voiceLabel">Название<input id="voiceLabel" maxlength="52" value="Моё послание" autocomplete="off"></label>
+  <div class="voiceHelp"><button id="again" class="textLink">Записать заново</button><a id="downloadVoice" class="textLink">Скачать звук</a></div>
+  <button class="ts-button" id="insert"><span>Добавить на сторону Б</span><svg><use href="#plus"/></svg></button>
+ </div>
+ <button id="instead" class="textLink">Выбрать готовый файл</button>
+</dialog>
+<dialog id="editor" aria-labelledby="editTitle">
+ <button class="close" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+ <h3 id="editTitle">Трек</h3>
+ <label class="field" for="rename">Название<input id="rename" maxlength="52" autocomplete="off"></label>
+ <div class="changeOrder"><button id="higher">Выше</button><button id="lower">Ниже</button></div>
+ <button id="otherSide" class="line"></button>
+ <p id="editHint"></p>
+ <div class="decide"><button id="remove" class="textLink">Убрать трек</button><button class="ts-button" id="apply"><span>Готово</span></button></div>
+</dialog>
+</body></html>
