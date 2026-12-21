@@ -2,33 +2,69 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TODA HOUSE · Модульные дома «Хвоя»</title>
-<meta name="description" content="Сравните «Хвою» 41 и 62 м². Откройте дом сверху, выберите комнату для работы или детскую."><meta name="robots" content="noindex,nofollow,noarchive">
-<meta property="og:type" content="website"><meta property="og:title" content="TODA HOUSE · Модульные дома «Хвоя»"><meta property="og:description" content="Сравните «Хвою» 41 и 62 м². Откройте дом сверху, выберите комнату для работы или детскую."><meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/d8657045/img/share.jpg?v=1">
+<meta name="description" content="Загляните в обе «Хвои» в туре 360°. Сравните дома 41 и 62 м², выберите комнату у террасы и сохраните планировку."><meta name="robots" content="noindex,nofollow,noarchive">
+<meta property="og:type" content="website"><meta property="og:title" content="TODA HOUSE · Модульные дома «Хвоя»"><meta property="og:description" content="Загляните в обе «Хвои» в туре 360°. Сравните дома 41 и 62 м², выберите комнату у террасы и сохраните планировку."><meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/d8657045/img/share.jpg?v=2">
 <link rel="icon" href="data:,">
 <link rel="preload" href="img/onest.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="img/font.css"><link rel="stylesheet" href="style.css?v=1">
-<script src="tools.js?v=1" defer></script><script src="main.js?v=1" defer></script>
+<link rel="stylesheet" href="img/font.css"><link rel="stylesheet" href="style.css?v=2">
+<script src="tools.js?v=2" defer></script><script src="main.js?v=2" defer></script>
 </head>
 <body id="top">
 <div class="credit"><span>Прототип сайта · Киров</span><a href="tel:+79048221677">Максим +7 904 822-16-77</a></div>
 <main>
 <section class="cover" id="cover">
  <div class="coverArt">
-  <div class="outside wide"><div class="photoArea"><img alt="Модульный дом Хвоя-62 с террасой и вторым входом" fetchpriority="high" src="img/outside62.webp"><h1>Хвоя</h1><img class="over" alt="" src="img/outside62.webp"></div></div>
-  <div class="outside compact" aria-hidden="true"><div class="photoArea"><img alt="" src="img/outside41.webp"><span class="replica">Хвоя</span><img class="over" alt="" src="img/outside41.webp"></div></div>
+  <img class="outside wide" alt="Хвоя-62 с террасой и боковым крыльцом" fetchpriority="high" src="img/outside62.webp">
+  <img class="outside compact" alt="Хвоя-41 с входом через террасу" aria-hidden="true" src="img/outside41.webp">
  </div>
  <header>
-  <a class="brand" href="#top" aria-label="TODA HOUSE"><b>TODA</b><b>HOUSE</b></a>
-  <span>Модульные дома &nbsp;·&nbsp; Киров</span>
-  <nav><a href="#plans">Планировки</a><a href="#window">Комнаты</a><a href="#site">Участок</a></nav>
-  <a class="headAsk" href="#finish">Обсудить дом <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M4 4h16v16"/></svg></a>
+  <a class="homelogo" href="#top" aria-label="TODA HOUSE"><svg viewBox="0 0 42 46" aria-hidden="true"><path d="M2 42V14L21 3l19 11v28M9 42V18l12-7 12 7v24M16 42V22l5-3 5 3v20" fill="none" stroke="currentColor" stroke-width="2.6"/></svg><span>TODA <b>HOUSE</b></span></a>
+  <nav><a href="#tour">Интерьер</a><a href="#plans">Планировки</a><a href="#terrace">Терраса</a><a href="#site">Участок</a></nav>
+  <a class="headAsk" href="#finish">Обсудить дом <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
  </header>
+ <a class="portal" href="#tour" aria-label="Войти в дом, панорама 360 градусов">
+  <i><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 17 18 7l12 10M6 25l12-10 12 10"/></svg></i><span>Войти в дом <em>360°</em></span>
+ </a>
  <div class="heroBottom">
-  <div class="caption"><div class="mobilePlace">Модульные дома · Киров</div><div class="coverTitle" id="coverTitle">Хвоя-62</div><p id="stat">Три спальни · Терраса 21 м²</p></div>
-  <div class="change"><button data-model="41">41 м²</button><button data-model="62" aria-pressed="true">62 м²</button></div>
-  <a class="signal ts-button" href="#model"><span>Сравнить планировки</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3 13l9 9 9-9"/></svg></a>
+  <div class="caption"><div class="heroTag">Модульные дома <i></i> Киров</div><h1>Хвоя</h1><p id="stat">Три спальни · Терраса 21 м²</p></div>
+  <div class="coverChoice" aria-label="Выберите площадь дома">
+   <button data-model="41"><img src="img/outside41.webp" alt=""><span>41 м²</span></button>
+   <button data-model="62" aria-pressed="true"><img src="img/outside62.webp" alt=""><span>62 м²</span></button>
+  </div>
  </div>
 </section>
+<section id="tour" aria-label="Прогулка по дому">
+ <div id="look" role="group" tabindex="0" aria-label="Круговая панорама. Ведите в сторону или поворачивайте стрелками.">
+  <img id="panPoster" src="img/pano/62-day-f.webp" alt="" loading="lazy">
+  <div id="pans"></div>
+  <video id="approach" playsinline muted preload="none" aria-hidden="true"></video>
+ </div>
+ <div class="tourHead">
+  <div><div class="tag360"><span data-house>Хвоя-62</span> <i></i> Визуализация 360°</div>
+   <h2 id="tourHeading" aria-live="polite">Гостиная</h2><p id="tourFact">Кухня-гостиная 31 м²</p>
+  </div>
+  <div class="tourActions">
+   <div class="houseTabs"><button data-model="41">41 м²</button><button data-model="62" aria-pressed="true">62 м²</button></div>
+   <button id="twilight" aria-pressed="false" aria-label="Вечернее освещение"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M20 17a10 10 0 0 1-9-13A10.7 10.7 0 1 0 24 16a10 10 0 0 1-4 1Z"/><path d="M20 2v8m-4-4h8"/></svg><span>Вечер</span></button>
+  </div>
+ </div>
+ <div class="panCue"><svg viewBox="0 0 108 34" aria-hidden="true"><path d="M29 5C-3 9-6 22 29 26c19 3 35 3 50 0 34-4 32-17 0-21M21 21l8 5-9 4m68-9-9 5 9 4"/><text x="54" y="16">360°</text></svg><span>Поверните взгляд</span></div>
+ <div class="lookArrows"><button aria-label="Повернуть влево" data-turn="-1">‹</button><button aria-label="Повернуть вправо" data-turn="1">›</button></div>
+ <div class="tourFoot">
+  <div class="rStops">
+   <button data-stop="day" aria-pressed="true"><img alt="" loading="lazy" src="img/pano/62-day-f.webp"><span>Гостиная</span></button>
+   <button data-stop="room"><img alt="" loading="lazy" src="img/pano/62-work-f.webp"><span>Кабинет</span></button>
+   <button data-stop="deck"><img alt="" loading="lazy" src="img/pano/62-deck-f.webp"><span>Терраса</span></button>
+  </div>
+  <div class="turnEnd">
+   <button id="guide" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 20 12 7 20Z"/></svg><span>Автотур</span></button>
+   <a class="blueprint" href="#plans">Сравнить планы <span>↓</span></a>
+  </div>
+ </div>
+ <div class="pace"><i></i></div>
+ <span class="tourLoad" aria-live="polite"></span>
+</section>
+
 <section id="model">
  <div class="hinge">
   <div class="opening"><div class="cut">
@@ -38,7 +74,7 @@
   <div class="pitch">
    <small class="measure">Макет по плану «Хвои-62»</small>
    <h2>Что дают <br>ещё 21&nbsp;м²?</h2>
-   <p>У обеих «Хвой» одинаковая терраса. Под крышей большого дома помещаются третья спальня и кухня-гостиная на 10 м² больше.</p>
+   <p>Кухня-гостиная вырастает с 21 до 31 м². У террасы появляется третья спальня. На макете видно, где появляется место для кабинета.</p>
    <a class="underline" href="#plans">К двум планам <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3 13l9 9 9-9"/></svg></a>
   </div>
   <div class="spine"><span>Фасад</span><i></i><span>Вид сверху</span></div>
@@ -46,7 +82,7 @@
 </section>
 <section id="plans">
  <div class="planTop">
-  <h2>Дом сверху</h2>
+  <h2>Два плана</h2>
   <div class="radio"><button data-area="night">Спальни</button><button data-area="family">Кухня-гостиная</button><button data-area="deck">Терраса</button></div>
  </div>
  <div class="twoPlans">
@@ -56,37 +92,39 @@
    <h3 id="gain"></h3>
    <p id="proof"></p>
    <div class="pickRow"><button data-model="41">Хвоя-41</button><button data-model="62">Хвоя-62</button></div>
-   <a class="solid" href="#window">Примерить комнату <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M13 3l9 9-9 9"/></svg></a>
-   <div class="fineprint">Эскизы в одном масштабе по чертежам TODA HOUSE. Площади кухонь-гостиных округлены.</div>
+   <a class="solid" href="#window">Обставить комнату <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M13 3l9 9-9 9"/></svg></a>
+   <button class="draft" id="axon" data-image="aerial62">Посмотреть дом в разрезе ↗</button><div class="fineprint">Эскизы в одном масштабе по чертежам TODA HOUSE. Площади кухонь-гостиных округлены.</div>
   </div>
  </div>
 </section>
 <section id="window">
- <div class="wtitle"><span class="measure">У террасы · <b data-house></b></span><h2>Комната <br>с видом</h2></div>
+ <div class="wtitle"><span class="measure">У террасы · <b data-house>Хвоя-62</b></span><h2>Комната <br>у окна</h2></div>
  <div class="stage">
-  <div id="arrangement"><img src="img/room_62_work.webp" loading="lazy" alt="Пример расстановки мебели в кабинете" id="roomImg"></div>
+  <img loading="lazy" id="roomEye" src="img/pano/62-work-f.webp" alt="Визуализация кабинета со стороны окна">
   <span id="amount">6,49 м²</span>
-  <small>Пример расстановки мебели</small>
+  <a href="#tour" data-jump="room">Войти в комнату <span>360°</span></a>
  </div>
  <div class="winput">
-  <p>Что устроить в комнате у террасы? Посмотрите, сколько спален останется в каждом варианте.</p>
   <div class="functions"><button data-role="sleep">Спальня</button><button data-role="work">Кабинет</button><button data-role="kid">Детская</button></div>
   <p id="rooms" aria-live="polite"></p>
+  <div id="arrangement"><img src="img/room_62_work.webp" loading="lazy" alt="Пример расстановки мебели в кабинете" id="roomImg"><small>Вариант расстановки</small></div>
   <button class="swap underline"></button>
  </div>
 </section>
 <section id="terrace">
- <div class="deckIntro"><h2>Терраса<br>на 21 м²</h2><p>Площадь одинаковая у обеих «Хвой».</p></div>
- <div class="viewShelf">
-  <button data-image="aerial62" data-caption="Хвоя-62 · Вид от террасы, визуализация TODA HOUSE"><img loading="lazy" src="img/aerial62.webp" alt="Хвоя-62 в разрезе со стороны входа"><span>Хвоя-62 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M4 4h16v16"/></svg></span></button>
-  <button data-image="aerial41" data-caption="Хвоя-41 · Вид от террасы, визуализация TODA HOUSE"><img loading="lazy" src="img/aerial41.webp" alt="Хвоя-41, терраса перед кухней-гостиной"><span>Хвоя-41 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M4 4h16v16"/></svg></span></button>
+ <div class="deckIntro">
+  <img id="porch" loading="lazy" alt="" src="img/pano/62-deck-f.webp">
+  <div><h2>Терраса<br>в обоих домах</h2><p>Те же 21 м² под навесом и в маленьком, и в большом доме.</p>
+  <a href="#tour" class="underlink" data-jump="deck">Выйти на террасу <span>↗</span></a></div>
  </div>
  <div class="deckTip" id="garden">
-  <div class="outsideChoice"><h3>Что поставим на террасе?</h3><p>Добавьте мебель и посмотрите, как пройти от лестницы к двери.</p>
- <div class="choices"><button data-deck="Обеденный стол">Стол для гостей</button><button data-deck="Кресла для отдыха">Кресла для отдыха</button></div></div>
-  <figure><img id="arrange" src="img/deck.webp" alt="Терраса без мебели" loading="lazy"><figcaption>Пример расстановки. Размеры мебели нужно уточнить.</figcaption></figure>
+  <div class="outsideChoice"><h3>Ужин или вечер с книгой?</h3><p>Расставьте мебель на плане и проверьте, где останется проход от лестницы к двери.</p>
+   <div class="choices"><button data-deck="Обеденный стол">Стол для гостей</button><button data-deck="Кресла для отдыха">Кресла для отдыха</button></div>
+  </div>
+  <figure><img id="arrange" src="img/deck.webp" alt="Терраса без мебели" loading="lazy"><figcaption>На плане показан пример с креслами. В запрос попадёт только ваш выбор.</figcaption></figure>
  </div>
 </section>
+
 <section id="site">
  <figure><img id="viewSite" loading="lazy" src="img/outside62.webp" alt="Вид со стороны входа"><button class="spot" aria-pressed="false"><i></i><span>Боковое крыльцо</span></button><figcaption>Проект TODA HOUSE · <span data-house></span></figcaption></figure>
  <div class="sitePanel"><div class="siteWords"><h2 id="doorHead">Второй вход</h2><p id="sideStory"></p></div>
@@ -94,7 +132,7 @@
  <button class="noteSwitch" id="entrance">Обсудить вход со стороны участка</button></div></div>
 </section>
 <section id="package">
- <div class="detailsIntro"><span class="measure">Перед расчётом</span><h2>Что уточнить<br>у TODA?</h2><p>Добавьте в запрос вопросы, которые важны для вашего участка.</p><button class="back" data-image="back62"><img src="img/back62.webp" alt="Хвоя с обратной стороны" id="otherView" loading="lazy"><span>Дом с другой стороны <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M4 4h16v16"/></svg></span></button></div>
+ <div class="detailsIntro"><span class="measure">Перед расчётом</span><h2>Что входит <br>в проект?</h2><p>Добавьте в запрос вопросы, которые важны для вашего участка.</p><button class="back" data-image="back62"><img src="img/back62.webp" alt="Хвоя с обратной стороны" id="otherView" loading="lazy"><span>Дом с другой стороны <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M4 4h16v16"/></svg></span></button></div>
  <div class="enquiries">
   <article><h3>Отделка и тепло</h3><p>Для «Хвои-62» компания указывает фасад из скандинавской доски, готовую внутреннюю отделку и тёплые полы.</p><button class="tick" data-q="Какое утепление и отделка входят в расчёт?">Утепление и отделка</button></article>
   <article><h3>Подключение</h3><p>На плане есть кухня и санузел. Чтобы обсудить подключение, расскажите, где на участке вода и электричество.</p><button class="tick" data-q="Что нужно подготовить для подключения воды и электричества?">Коммуникации</button></article>
@@ -104,10 +142,11 @@
 <section id="finish">
  <div class="resultTop"><h2>Ваша <span data-house></span></h2><a href="#plans">К планам ↑</a></div>
  <div class="resultGrid">
-  <div class="sheet"><div class="paperhead"><span class="brand"><b>TODA</b><b>HOUSE</b></span><span id="paperTag"></span></div>
+  <div class="sheet"><div class="paperhead"><img loading="lazy" id="albumPhoto" alt="" src="img/pano/62-night-f.webp"><span class="brand"><b>TODA</b><b>HOUSE</b></span><span id="paperTag"></span></div>
    <div class="paperBody"><div id="lastPlan"></div><div><img id="lastRoom" src="img/room_62_work.webp" loading="lazy" alt="Выбранный вариант комнаты"><h3 id="tagline"></h3><p id="facts"></p></div></div>
    <img hidden id="lastDeck" src="img/deck.webp" alt="Пример меблировки террасы" loading="lazy">
    <div class="underSheet"><span>Эскиз для обсуждения</span><span>Киров</span></div>
+   <div class="familyLink"><button id="sharePlan"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M9 15l6-6M6 11l-2 2a5 5 0 0 0 7 7l2-2m-2-12 2-2a5 5 0 0 1 7 7l-2 2"/></svg> Скопировать ссылку для семьи</button><small id="sharedStatus" role="status"></small><input type="text" id="shared" aria-label="Ссылка на проект" readonly hidden></div>
   </div>
   <div class="ask"><label for="where">Где планируете строить?</label><input id="where" placeholder="Например, Кировская область" maxlength="85">
   <label for="wishes">Пожелания</label><textarea rows="2" maxlength="420" id="wishes" placeholder="Сроки, особенности участка"></textarea>

@@ -2,6 +2,7 @@ const motionCut=$('.cut'),film=$('#film'),still=$('#still')
 function adjustMovie(){
  const rect=$('#model').getBoundingClientRect()
  const t=motion.matches?1:cap(-rect.top/Math.max(1,rect.height-$('.hinge').offsetHeight))
+ motionCut.style.setProperty('--zoom',1+.21*(1-ease(t,0,.79)))
  $('.hinge').style.setProperty('--load',(100*t)+'%')
  motionCut.style.setProperty('--base-alpha',1-t)
  motionCut.style.setProperty('--topfade',cap((t-.155)*13,0,1)*cap((.46-t)*10,0,1)*13+'%')
@@ -26,7 +27,7 @@ film.addEventListener('error',()=>motionCut.classList.remove('playing'))
 motion.addEventListener('change',adjustMovie)
 for(const name of ['scroll','resize','pageshow'])window.addEventListener(name,adjustMovie,{passive:true})
 adjustMovie()
-let house=62,section='night',role='work',deck=new Set(),messages=new Set(),entrance=false,decided=false,wantRole=false
+let house=62,section='family',role='work',deck=new Set(),messages=new Set(),entrance=false,decided=false,wantRole=false
 const roles={sleep:'Спальня',kid:'Детская',work:'Кабинет'}
 const plans={
  41:{n:2,des:'Две спальни',k:21,room:'8',night:[['8,4',3.51,.163,3.3,2.81],['8',4.62,3.12,2.2,3.745]],family:'M.18 1.59H3.38V3.13H4.48V6.87H.18Z',height:7,span:11.59,mid:1.53},
@@ -45,7 +46,7 @@ for(const n of [41,62]){
 function compare(){
  const [gain,proof,n1,n2]={
  night:['Ещё одна комната','В «Хвое-62» две большие спальни в глубине дома. Третья комната площадью 6,49 м² выходит к террасе.','2 спальни','3 спальни'],
- family:['Больше места за столом','У компактной кухни стол стоит у стены. В большом доме круглый стол у панорамного окна отделён от рабочей зоны диваном.','21 м²','31 м²'],
+ family:['Больше места за столом','В компактном доме стол стоит у бокового окна. В большом доме круглый стол у панорамного окна отделён от рабочей зоны диваном.','21 м²','31 м²'],
  deck:['Те же 21 м²','Обеденный стол или место для отдыха поместятся на обеих террасах. У большого дома сбоку есть ещё одна площадка на 3 м².','21 м²','21 м²']
  }[section]
  $('#gain').textContent=house===41&&section==='night'?'Обе спальни справа':gain
@@ -65,13 +66,16 @@ function summary(){
   clean('#where')?'Место строительства ('+clean('#where')+').':'',clean('#wishes'),
   'Какая сейчас стоимость дома с доставкой и монтажом? Что входит в комплект?',...messages].filter(Boolean).join('\n')
 }
+let gardenEdited=false
 function deckView(){return 'img/deck'+(deck.has('Обеденный стол')?'t':'')+(deck.has('Кресла для отдыха')?'c':'')+'.webp'}
 function recap(){
  resetStatus()
- const src=deckView()
+ const src=deck.size||gardenEdited?deckView():'img/deckc.webp'
+ $('#garden figcaption').textContent=deck.size?'Выбранная расстановка. Размеры мебели нужно уточнить.':gardenEdited?'Без мебели. Подбор можно изменить в любой момент.':'На плане показан пример с креслами. В запрос попадёт только ваш выбор.'
+ $('#sharedStatus').textContent='';$('#shared').hidden=true
  if($('#arrange').getAttribute('src')!==src){
   const pic=$('#arrange')
-  pic.src=src;pic.alt=deck.size?'Терраса. '+[...deck].join(', '):'Терраса без мебели'
+  pic.src=src;pic.alt=deck.size?'Терраса. '+[...deck].join(', '):gardenEdited?'Терраса без мебели':'Пример террасы с креслами'
   if(!motion.matches)pic.animate([{opacity:.76,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:380,easing:'ease-out'})
  }
  $('#lastDeck').hidden=!deck.size
@@ -103,7 +107,13 @@ function updateHome(){
  $('.spot').setAttribute('aria-pressed','false');$('#site').classList.remove('closer')
  $('#doorHead').textContent=house===62?'Второй вход':'Через террасу'
  $('#sideStory').textContent=house===62?'У «Хвои-62» сбоку есть отдельное крыльцо площадью 3 м². Представьте, куда будет удобнее заносить вещи из машины.':'У «Хвои-41» по проекту один вход. От калитки дорожку можно вывести прямо к террасе.'
- $('#lastPlan').innerHTML=diagram(house,true);compare();recap()
+ $('#lastPlan').innerHTML=diagram(house,true)
+ $('#axon').dataset.image='aerial'+house
+ $('#axon').dataset.caption='Хвоя-'+house+' в разрезе · TODA HOUSE'
+ $('#albumPhoto').src='img/pano/'+house+'-night-f.webp'
+ $('#porch').src='img/pano/'+house+'-deck-f.webp'
+ replaceFrame($('#roomEye'),'img/pano/'+house+'-'+role+'-f.webp',roles[role]+' · интерьер, визуализация')
+ compare();recap();window.tourSync?.()
 }
 bind('[data-area]',b=>{section=b.dataset.area;compare()})
 bind('[data-model]',b=>{house=+b.dataset.model;decided=true;updateHome()})
@@ -112,7 +122,7 @@ $('.swap').onclick=()=>{house=house===62?41:62;decided=true;updateHome()}
 for(const [attr,set] of [['deck',deck],['q',messages]]){
  for(const b of all('[data-'+attr+']')){
   b.setAttribute('aria-pressed',false)
-  b.onclick=()=>{const v=b.dataset[attr];set.has(v)?set.delete(v):set.add(v);b.setAttribute('aria-pressed',set.has(v));recap()}
+  b.onclick=()=>{const v=b.dataset[attr];if(attr==='deck')gardenEdited=true;set.has(v)?set.delete(v):set.add(v);b.setAttribute('aria-pressed',set.has(v));recap()}
  }
 }
 $('.spot').onclick=()=>$('.spot').setAttribute('aria-pressed',$('#site').classList.toggle('closer'))
@@ -122,23 +132,314 @@ all('#where,#wishes').forEach(el=>el.oninput=recap)
 updateHome()
 finish('TODA HOUSE · Хвоя','#182a21',summary,async c=>{
  const p=plans[house],usedHouse=house,usedRole=role
- const [map,room,terrace]=await Promise.all([loadPicture('img/'+footprint(house)+'.webp'),loadPicture($('#lastRoom').src),deck.size?loadPicture(deckView()):null])
- const w=1020,h=w*map.height/map.width,y=222,u=h/p.span
+ const [map,terrace,facade,work]=await Promise.all([
+  loadPicture('img/'+footprint(house)+'.webp'),
+  deck.size?loadPicture(deckView()):null,loadPicture('img/outside'+house+'.webp'),loadPicture($('#roomEye').src)
+ ])
+ photo(c,facade,0,170,1600,528,.5,.5)
+ const w=980,h=w*map.height/map.width,y=748,u=h/p.span
  c.drawImage(map,-126,y,w,h)
  const [,x,z,sw,sh]=p.night.at(-1),xx=-126+w/2+(x-3.8)*u,zz=y+h/2+(p.mid-p.height+z)*u
- c.strokeStyle='#e65d1d';c.lineWidth=7;c.strokeRect(xx,zz,sw*u,sh*u)
- word(c,'Хвоя-'+usedHouse,862,282,87,'#182a21',610)
- word(c,'Кухня-гостиная '+p.k+' м²',862,392,46)
- word(c,'Терраса 21 м²',862,452,46)
- line(c,862,534,1516,534,'#182a21')
- word(c,roles[usedRole]+' · '+p.room+' м²',862,598,46,'#ac491d')
- scaled(c,room,876,654,615,599)
+ c.strokeStyle='#c9712e';c.lineWidth=7;c.strokeRect(xx,zz,sw*u,sh*u)
+ word(c,'Хвоя-'+usedHouse,818,y+68,84,'#182a21',610)
+ word(c,'Кухня-гостиная '+p.k+' м²  ·  Терраса 21 м²',818,y+178,36)
+ photo(c,work,818,y+250,695,531,.52,.65)
+ word(c,roles[usedRole]+' · '+p.room+' м²',818,y+851,47,'#864320')
+ word(c,'Визуализация интерьера',818,y+920,36,'#43362e')
+ let last=y+h+10
  if(terrace){
-  line(c,74,y+h+23,1526,y+h+23,'#182a21')
-  word(c,'Терраса',74,y+h+147,67,'#182a21')
-  word(c,'Пример расстановки',74,y+h+224,35,'#182a21')
-  scaled(c,terrace,560,y+h+50,950,568)
-  return y+h+640
+  line(c,74,last,1526,last,'#182a21')
+  word(c,'Терраса',74,last+188,68,'#182a21')
+  word(c,'Пример расстановки',74,last+263,36,'#182a21')
+  scaled(c,terrace,694,last+25,806,478)
+  last+=515
  }
- return y+h+23
+ return last
 })
+
+// 360° panorama from six offline Cycles renders per position. Works without WebGL.
+;(()=>{
+ const tour=$('#tour'),area=$('#look'),pans=$('#pans'),lamp=$('#twilight')
+ const faces={f:'rotateY(0deg)',r:'rotateY(-90deg)',b:'rotateY(180deg)',l:'rotateY(90deg)',u:'rotateX(-90deg)',d:'rotateX(90deg)'}
+ let stop='day',evening=false,yaw=0,pitch=-7,lens=0,active,request='',id=0,loaded=false
+ let frame=0,grab,show=false,manual=false,first=0
+ const path=(room,dir='f')=>'img/pano/'+house+'-'+room+'-'+dir+'.webp'
+ function size(){
+  lens=Math.max(area.clientWidth*.498,area.clientHeight*.49)
+  pans.style.setProperty('--lens',lens+'px')
+ }
+ function pose(el){
+  if(el)el.style.transform='translateZ(var(--lens)) rotateX('+pitch+'deg) rotateY('+yaw+'deg)'
+ }
+ function draw(){pose(active?.rig)}
+ function stopPan(){
+  cancelAnimationFrame(frame);frame=0;grab=null
+  area.classList.remove('caught')
+ }
+ let rest
+ function reveal(){
+  clearTimeout(rest);tour.classList.remove('idle')
+  if(show)rest=setTimeout(()=>tour.classList.add('idle'),3150)
+ }
+ function handle(){stopGuide();manual=true;stopPan();tour.classList.add('moved');reveal()}
+ tour.addEventListener('pointermove',reveal,{passive:true})
+ tour.addEventListener('focusin',reveal)
+ tour.addEventListener('pointerdown',reveal,{passive:true})
+ function pan(delta,t=640){
+  stopPan()
+  if(motion.matches){yaw+=delta;return draw()}
+  const begin=performance.now(),from=yaw
+  function go(now){
+   const f=cap((now-begin)/t)
+   yaw=from+delta*(1-Math.pow(1-f,3));draw()
+   frame=f<1?requestAnimationFrame(go):0
+  }
+  frame=requestAnimationFrame(go)
+ }
+ function rename(){
+  const p=plans[house],inside=stop==='day',room=stop==='room'
+  $('#tourHeading').textContent=inside?'Гостиная':room?roles[role]:'Терраса'
+  $('#tourFact').textContent=inside?'Вместе с кухней '+p.k+' м²':room?p.room+' м² у террасы':'21 м² под навесом'
+  lamp.hidden=!inside
+  lamp.setAttribute('aria-pressed',String(evening))
+  $('span',lamp).textContent=evening?'День':'Вечер'
+  for(const btn of all('[data-stop]')){
+   const pos=btn.dataset.stop
+   btn.setAttribute('aria-pressed',String(pos===stop))
+   $('img',btn).src=path(pos==='room'?role:pos==='day'&&evening?'night':pos)
+   if(pos==='room')$('span',btn).textContent=roles[role]
+  }
+ }
+ function overview(){
+  if(!show||manual||motion.matches||!active||first)return
+  first=performance.now()
+  pan(12,6200)
+ }
+ async function load(){
+  const pos=stop==='room'?role:stop==='day'&&evening?'night':stop
+  const key=house+'-'+pos
+  if(request===key||!loaded)return
+  request=key
+  const check=++id
+  stopPan()
+  const changed=active?.stop!==stop
+  const layer=document.createElement('div'),lensEl=document.createElement('div'),rig=document.createElement('div')
+  layer.className='panoLayer';lensEl.className='lens';rig.className='camera'
+  lensEl.append(rig);layer.append(lensEl)
+  const status=$('.tourLoad')
+  status.textContent=''
+  if(!active)$('#panPoster').src=path(pos)
+  const timer=setTimeout(()=>{if(id===check)status.textContent='Открываем панораму…'},640)
+  try{
+   const pieces=Object.entries(faces).map(([side,rot])=>{
+    const img=new Image()
+    img.alt='';img.draggable=false;img.className='tile';img.style.transform=rot+' translateZ(-512px)'
+    img.src=path(pos,side)
+    rig.append(img)
+    return img
+   })
+   await Promise.all(pieces.map(img=>img.decode()))
+   if(id!==check)return
+   if(!CSS.supports('transform-style','preserve-3d'))throw Error()
+   stopPan();size()
+   const old=active
+   if(changed){yaw=stop==='room'?-4:stop==='deck'?3:-5;pitch=stop==='day'?-7:-9}
+   active={rig,layer,stop}
+   draw();pans.append(layer)
+   tour.classList.remove('flat');tour.dataset.view=key
+   status.textContent=''
+   if(!motion.matches){
+    const trans=layer.animate([{opacity:0,transform:changed&&old?'scale(1.05)':'none'},{opacity:1,transform:'none'}],{duration:old?690:340,easing:'cubic-bezier(.27,.55,.27,1)'})
+    trans.finished.then(()=>old?.layer.remove()).catch(()=>old?.layer.remove())
+   }else old?.layer.remove()
+   overview()
+  }catch{
+   if(id!==check)return
+   active=null;pans.replaceChildren();$('#panPoster').src=path(pos);tour.classList.add('flat');status.textContent='Вид комнаты';request=''
+  }finally{clearTimeout(timer)}
+ }
+ function choose(place){
+  handle()
+  if(stop===place&&active){yaw=0;pitch=-7;draw()}
+  stop=place;rename();load()
+ }
+ function light(){handle();evening=!evening;rename();load()}
+ lamp.onclick=light
+ bind('[data-stop]',b=>choose(b.dataset.stop))
+ bind('[data-jump]',b=>choose(b.dataset.jump))
+ bind('[data-turn]',b=>{handle();pan(52*Number(b.dataset.turn))})
+ area.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0||!active)return
+  handle()
+  area.setPointerCapture(e.pointerId)
+  grab={x:e.clientX,y:e.clientY,last:e.timeStamp,v:0}
+  area.classList.add('caught')
+ }
+ area.onpointermove=e=>{
+  if(!grab||!e.isPrimary)return
+  const ratio=58/lens,delta=cap((grab.x-e.clientX)*ratio,-30,30)
+  const dt=cap(e.timeStamp-grab.last,6,130)
+  yaw+=delta;pitch=cap(pitch+(e.clientY-grab.y)*ratio,-45,54)
+  grab={x:e.clientX,y:e.clientY,last:e.timeStamp,v:cap(.5*grab.v+.5*delta/dt,-.45,.45)}
+  draw()
+ }
+ area.onpointerup=e=>{
+  if(!grab)return
+  const {v,last}=grab
+  stopPan()
+  if(!motion.matches&&e.timeStamp-last<90&&Math.abs(v)>.012)pan(v*170,510)
+ }
+ area.onpointercancel=stopPan
+ area.addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Home'].includes(e.key))return
+  handle();e.preventDefault()
+  if(e.key==='Home'){yaw=0;pitch=-7;draw()}
+  else if(e.key==='ArrowRight'||e.key==='ArrowLeft')pan(e.key==='ArrowRight'?26:-26,350)
+  else{pitch=cap(pitch+(e.key==='ArrowUp'?10:-10),-45,54);draw()}
+ })
+ new ResizeObserver(size).observe(area)
+ const preload=new IntersectionObserver(([e])=>{if(e.isIntersecting){loaded=true;load();preload.disconnect()}},{rootMargin:'35% 0px'})
+ preload.observe(tour)
+ new IntersectionObserver(([e])=>{
+  show=e.isIntersecting
+  if(show){reveal();load();overview()}else if(frame)stopPan()
+ },{threshold:.35}).observe(tour)
+ window.tourSync=()=>{stopGuide();rename();load()}
+ motion.addEventListener('change',()=>{if(motion.matches){stopGuide();stopPan()}})
+
+ const clip=$('#approach'),guide=$('#guide')
+ let guideId=0,mode='',tick,transition,watchdog
+
+ function syncGuide(){
+  const control=$('span',guide)
+  guide.setAttribute('aria-pressed',String(!!mode))
+  control.textContent=mode==='door'?'Пропустить':mode?'Остановить':'Автотур'
+  tour.classList.toggle('guiding',!!mode)
+ }
+ function stopGuide(){
+  if(!mode)return
+  ++guideId;mode='';clip.pause();clip.onended=null;clip.onplaying=null
+  clearTimeout(watchdog);cancelAnimationFrame(tick)
+  transition?.cancel();tour.classList.remove('walking')
+  stopPan();syncGuide();reveal()
+ }
+ function animateStop(duration,delta,angle,run){
+  const begin=performance.now(),from=yaw,fromPitch=pitch
+  return new Promise(resolve=>{
+   function step(now){
+    if(guideId!==run)return resolve()
+    const f=cap((now-begin)/duration),u=.66*ease(f)+.34*f
+    yaw=from+delta*u;pitch=fromPitch+(angle-fromPitch)*u
+    draw()
+    if(f<1)tick=requestAnimationFrame(step)
+    else resolve()
+   }
+   tick=requestAnimationFrame(step)
+  })
+ }
+ async function startTour(full){
+  stopGuide();stopPan()
+  if(motion.matches)return
+  const run=++guideId
+  first=performance.now();mode=full?'all':'door'
+  if(full)tour.classList.add('moved')
+  syncGuide()
+  const valid=()=>guideId===run
+  stop='day';evening=false;rename();load();reveal()
+  const ms=full?21500:4060
+  transition=$('.pace i').animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:ms,fill:'forwards'})
+  let played=false
+  if(!navigator.connection?.saveData){
+   clip.muted=true
+   const src='img/walk'+house+'.mp4'
+   if(clip.getAttribute('src')!==src)clip.src=src
+   else clip.currentTime=0
+   await new Promise(resolve=>{
+    clip.onplaying=()=>{
+     if(!valid())return resolve()
+     if(played)return
+     played=true;clearTimeout(watchdog)
+     transition.currentTime=0
+     tour.classList.add('walking')
+     watchdog=setTimeout(resolve,4630)
+    }
+    clip.onended=resolve
+    clip.onerror=resolve
+    watchdog=setTimeout(resolve,1850)
+    clip.play().catch(resolve)
+   })
+   if(!valid())return
+   clearTimeout(watchdog);clip.onplaying=null;clip.pause()
+  }
+  if(!valid())return
+  yaw=played?21:-14;pitch=-7;draw()
+  tour.classList.remove('walking')
+  if(!full){
+   stopGuide()
+   if(!manual)pan(played?-24:18,4600)
+   return
+  }
+  // Give each view a different camera path, never a forced scroll.
+  for(const [scene,night,start,end,p,secs] of [
+   ['day',false,played?21:-21,played?-24:25,-6,4470],
+   ['room',false,-31,17,-14,4280],
+   ['deck',false,23,-23,-7,4240],
+   ['day',true,-19,13,-8,4560]
+  ]){
+   if(!valid())return
+   stop=scene;evening=night;rename()
+   await load()
+   if(!valid())return
+   yaw=start;pitch=-5;draw()
+   await animateStop(secs,end-start,p,run)
+  }
+  if(valid())stopGuide()
+ }
+ $('.portal').addEventListener('click',()=>{
+  if(motion.matches||navigator.connection?.saveData){choose('day');return}
+  manual=false;tour.classList.remove('moved');startTour(false)
+ })
+ guide.onclick=()=>mode?stopGuide():startTour(true)
+ window.addEventListener('keydown',e=>{if(e.key==='Escape')stopGuide()})
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopGuide()})
+ new IntersectionObserver(([e])=>{
+  if(!e.isIntersecting&&mode&&performance.now()-first>620)stopGuide()
+ },{threshold:.18}).observe(tour)
+
+ tourSync()
+})()
+
+follow('.deckIntro',t=>$('#porch').style.transform='scale('+(1.07-.07*t)+')')
+// Share only the displayed design. Never include the building location or written notes.
+;(()=>{
+ const btn=$('#sharePlan'),link=$('#shared'),label=$('#sharedStatus')
+ function makeURL(){
+  const url=new URL(location.pathname,location.origin)
+  url.searchParams.set('v','2')
+  url.searchParams.set('home',house)
+  url.searchParams.set('room',role)
+  if(deck.size)url.searchParams.set('out',all('[data-deck]').map((b,j)=>deck.has(b.dataset.deck)?j?'c':'t':'').join(''))
+  url.hash='tour'
+  return url.href
+ }
+ btn.onclick=async()=>{
+  link.hidden=true
+  try{
+   await navigator.clipboard.writeText(makeURL())
+   label.textContent='Ссылка скопирована. В ней только дом, комната и мебель на террасе.'
+  }catch{
+   link.hidden=false;link.value=makeURL();link.focus();link.select()
+   label.textContent='Скопируйте ссылку. Пожелания и место строительства в неё не входят.'
+  }
+ }
+ const params=new URLSearchParams(location.search)
+ if(['41','62'].includes(params.get('home'))){
+  house=Number(params.get('home'));decided=true
+  if(['sleep','kid','work'].includes(params.get('room'))){role=params.get('room');wantRole=true}
+  const out=params.get('out')||''
+  if(['t','c','tc'].includes(out)){
+   all('[data-deck]').forEach((b,j)=>{if(out.includes(j?'c':'t')){b.setAttribute('aria-pressed','true');deck.add(b.dataset.deck)}})
+  }
+  updateHome()
+ }
+})()
