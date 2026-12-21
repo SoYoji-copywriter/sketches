@@ -1,3 +1,17 @@
+// Use the original compact assets only on metered connections. The same
+// viewing direction and 90 degree field of view apply at every density.
+const economical=()=>!!navigator.connection?.saveData
+function detailLevel(){
+ if(economical())return 'pano'
+ const longSide=Math.max(innerWidth,innerHeight)
+ const touch=matchMedia('(pointer:coarse)').matches
+ const modest=navigator.deviceMemory&&navigator.deviceMemory<=4
+ if((touch&&longSide<=1190)||modest||longSide*devicePixelRatio<=1280)return 'fine'
+ return 'max'
+}
+function scenePic(name,room,side='f',level=detailLevel()){
+ return 'img/'+level+'/'+name+'-'+room+'-'+side+'.webp'
+}
 // The camera poses are independently decodable, so a change of scroll direction
 // never has to seek backwards to the previous video keyframe.
 ;(()=>{
@@ -5,7 +19,8 @@
  const sheet=$('#film'),bar=$('.spine b'),shadow=$('.ground')
  const ctx=sheet.getContext('2d',{alpha:true})
  const cache=new Map(),pending=new Set()
- let bytes,offsets,end=216,requesting=false,failed=false,near=false
+ const chunks=new Map(),fetching=new Set(),end=216
+ let stride=0,failed=false,near=false,within=false
  let goal=0,value=0,painted=-1,previous=0,raf=0,measuring=true,sign=1
  const limited=()=>motion.matches||navigator.connection?.saveData||!ctx||!window.createImageBitmap
  function wake(){if(!raf)raf=requestAnimationFrame(tick)}
@@ -15,33 +30,53 @@
   cache.clear()
  }
  function stillFrame(){
-  const url=motion.matches||goal>.31?'img/under.webp?v=3':'img/model.webp?v=3'
+  const url=motion.matches||goal>.31?'img/under.webp?v=4':'img/model.webp?v=4'
   if(still.getAttribute('src')!==url)still.src=url
   box.classList.remove('playing')
  }
  function fail(){failed=true;release();stillFrame()}
- async function load(){
-  requesting=true
+ async function load(group){
+  if(group<0||group*stride>end||chunks.has(group)||fetching.has(group))return
+  fetching.add(group)
   try{
-   const response=await fetch(sheet.dataset.src,{priority:'low'})
+   const url=stride===16?'img/turn/'+group+'.bin':sheet.dataset.src
+   const response=await fetch(url,{priority:'low'})
    if(!response.ok)throw Error()
-   bytes=await response.arrayBuffer()
+   const bytes=await response.arrayBuffer()
    const count=new DataView(bytes).getUint32(0,true)
-   if(count<2||count>512)throw Error()
-   offsets=new Uint32Array(bytes,4,count+1)
+   if(count!==Math.min(stride,end+1-stride*group))throw Error()
+   const offsets=new Uint32Array(bytes,4,count+1)
    if(offsets[count]!==bytes.byteLength)throw Error()
-   end=count-1;measure()
+   chunks.set(group,{bytes,offsets})
+   wake()
   }catch{fail()}
+  finally{fetching.delete(group)}
+ }
+ function prepare(i){
+  if(!stride)return
+  const group=Math.floor(i/stride)
+  load(group)
+  if(stride===16){
+   load(group+sign)
+   if(within){
+    load(group+2*sign)
+    load(group+3*sign)
+    load(group-sign)
+   }
+  }
  }
  async function decode(i){
   if(i<0||i>end||pending.has(i)||cache.has(i)||pending.size>=3)return
+  const chunk=chunks.get(Math.floor(i/stride))
+  if(!chunk)return
   pending.add(i)
   try{
-   const data=new Uint8Array(bytes,offsets[i],offsets[i+1]-offsets[i])
+   const {bytes,offsets}=chunk,j=i%stride
+   const data=new Uint8Array(bytes,offsets[j],offsets[j+1]-offsets[j])
    const image=await createImageBitmap(new Blob([data],{type:'image/webp'}))
    if(failed||!near||limited()){image.close();return}
    cache.set(i,image)
-   while(cache.size>12){
+   while(cache.size>(stride===16?8:12)){
     const far=[...cache.keys()].reduce((a,b)=>Math.abs(a-value*end)>Math.abs(b-value*end)?a:b)
     cache.get(far).close();cache.delete(far)
    }
@@ -91,7 +126,11 @@
    if(!wasNear||rect.top>=innerHeight||rect.bottom<=0)value=goal
    // Let the entrance film finish buffering before spending bandwidth here.
    const walking=$('#tour').classList.contains('walking')
-   if(!requesting&&(!walking||rect.top<innerHeight*.94))load()
+   within=rect.top<innerHeight*.89&&rect.bottom>0
+   if(!stride&&(!walking||within)){
+    const pixels=box.clientWidth*devicePixelRatio*1.21
+    stride=pixels>=890&&(!navigator.deviceMemory||navigator.deviceMemory>3)?16:217
+   }
   }
   if(!near||limited()||failed)return
   // Bound wheel jumps without hijacking native scrolling or adding momentum
@@ -105,8 +144,10 @@
    value+=cap(gap*(1-Math.exp(-dt/49)),-limit,limit)
    wake()
   }
-  if(!offsets){position(value);stillFrame();return}
   const index=Math.round(value*end),ahead=sign
+  if(!stride)return
+  prepare(index)
+  if(!chunks.size){position(value);stillFrame();return}
   if(cache.has(index))display(index)
   else{
    decode(index)
@@ -117,8 +158,8 @@
    }
   }
   if(value!==goal||index===0||index===end){
-   const stride=index===0?1:index===end?-1:ahead
-   for(let j=1;j<=7&&pending.size<3;j++)decode(index+stride*j)
+   const direction=index===0?1:index===end?-1:ahead
+   for(let j=1;j<=(stride===16?5:7)&&pending.size<3;j++)decode(index+direction*j)
   }
   if(value===goal)previous=0
   position(value)
@@ -149,7 +190,7 @@ function diagram(num,mini=false){
  const p=plans[num],h=p.height,d=10.72-h
  const shapes=p.night.map(([name,x,y,w,l],j)=>'<g class="night '+(j===p.night.length-1?'corner':'')+'"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+l+'"/></g>').join('')
  const labels=p.night.map(([name,x,y,w,l])=>'<b class="night" style="left:'+((x+w/2+.15)/8.8*100)+'%;top:'+((y+l/2+d)/15.06*100)+'%">'+name+'</b>').join('')
- return '<div class="diagram model'+num+'"><img src="img/'+(mini?footprint(num):'plan'+num)+'.webp" loading="lazy" alt="Вид сверху. Хвоя-'+num+', '+p.des.toLowerCase()+'"><svg viewBox="-.15 0 8.8 15.06" aria-hidden="true"><g transform="translate(0 '+d+')">'+shapes+'<path class="family" d="'+p.family+'"/><rect class="deck" x=".02" y="'+h+'" width="6.96" height="3"/></g></svg>'+(mini?'':labels+'<b class="family">≈ '+p.k+' м²</b><b class="deck">21 м²</b>')+'</div>'
+ return '<div class="diagram model'+num+'"><img src="img/'+(mini?footprint(num):'plan'+num)+'.webp?v=4" loading="lazy" alt="Вид сверху. Хвоя-'+num+', '+p.des.toLowerCase()+'"><svg viewBox="-.15 0 8.8 15.06" aria-hidden="true"><g transform="translate(0 '+d+')">'+shapes+'<path class="family" d="'+p.family+'"/><rect class="deck" x=".02" y="'+h+'" width="6.96" height="3"/></g></svg>'+(mini?'':labels+'<b class="family">≈ '+p.k+' м²</b><b class="deck">21 м²</b>')+'</div>'
 }
 for(const n of [41,62]){
  $('#compare'+n).innerHTML='<div class="planName"><button data-model="'+n+'">Хвоя-'+n+'</button><output></output></div>'+diagram(n)+'<button class="draft" data-image="source'+n+'" data-caption="Хвоя-'+n+' · чертёж TODA HOUSE">Открыть чертёж <span>↗</span></button>'
@@ -178,10 +219,10 @@ function summary(){
   'Какая сейчас стоимость дома с доставкой и монтажом? Что входит в комплект?',...messages].filter(Boolean).join('\n')
 }
 let gardenEdited=false
-function deckView(){return 'img/deck'+(deck.has('Обеденный стол')?'t':'')+(deck.has('Кресла для отдыха')?'c':'')+'.webp'}
+function deckView(){return 'img/deck'+(deck.has('Обеденный стол')?'t':'')+(deck.has('Кресла для отдыха')?'c':'')+'.webp?v=4'}
 function recap(){
  resetStatus()
- const src=deck.size||gardenEdited?deckView():'img/deckc.webp'
+ const src=deck.size||gardenEdited?deckView():'img/deckc.webp?v=4'
  $('#garden figcaption').textContent=deck.size?'Выбранная расстановка. Размеры мебели нужно уточнить.':gardenEdited?'Без мебели. Подбор можно изменить в любой момент.':'На плане показан пример с креслами. В запрос попадёт только ваш выбор.'
  $('#sharedStatus').textContent='';$('#shared').hidden=true
  if($('#arrange').getAttribute('src')!==src){
@@ -221,9 +262,9 @@ function updateHome(){
  $('#lastPlan').innerHTML=diagram(house,true)
  $('#axon').dataset.image='aerial'+house
  $('#axon').dataset.caption='Хвоя-'+house+' в разрезе · TODA HOUSE'
- $('#albumPhoto').src='img/pano/'+house+'-night-f.webp'
- $('#porch').src='img/pano/'+house+'-deck-f.webp'
- replaceFrame($('#roomEye'),'img/pano/'+house+'-'+role+'-f.webp',roles[role]+' · интерьер, визуализация')
+ $('#albumPhoto').src=scenePic(house,'night','f',economical()?'pano':'fine')
+ $('#porch').src=scenePic(house,'deck')
+ replaceFrame($('#roomEye'),scenePic(house,role),roles[role]+' · интерьер, визуализация')
  compare();recap();window.tourSync?.()
 }
 bind('[data-area]',b=>{section=b.dataset.area;compare()})
@@ -244,7 +285,7 @@ updateHome()
 finish('TODA HOUSE · Хвоя','#182a21',summary,async c=>{
  const p=plans[house],usedHouse=house,usedRole=role
  const [map,terrace,facade,work]=await Promise.all([
-  loadPicture('img/'+footprint(house)+'.webp'),
+  loadPicture('img/'+footprint(house)+'.webp?v=4'),
   deck.size?loadPicture(deckView()):null,loadPicture('img/outside'+house+'.webp'),loadPicture($('#roomEye').src)
  ])
  photo(c,facade,0,170,1600,528,.5,.5)
@@ -274,7 +315,8 @@ finish('TODA HOUSE · Хвоя','#182a21',summary,async c=>{
  const faces={f:'rotateY(0deg)',r:'rotateY(-90deg)',b:'rotateY(180deg)',l:'rotateY(90deg)',u:'rotateX(-90deg)',d:'rotateX(90deg)'}
  let stop='day',evening=false,yaw=0,pitch=-7,lens=0,active,request='',id=0,loaded=false
  let grab,show=false,manual=false,first=0
- const path=(room,dir='f')=>'img/pano/'+house+'-'+room+'-'+dir+'.webp'
+ const path=(room,dir='f')=>scenePic(house,room,dir)
+ const small=room=>scenePic(house,room,'f','pano')
  function size(){
   lens=Math.max(area.clientWidth,area.clientHeight)*.5
   pans.style.setProperty('--lens',lens+'px')
@@ -331,14 +373,14 @@ finish('TODA HOUSE · Хвоя','#182a21',summary,async c=>{
   for(const btn of all('[data-stop]')){
    const pos=btn.dataset.stop
    btn.setAttribute('aria-pressed',String(pos===stop))
-   $('img',btn).src=path(pos==='room'?role:pos==='day'&&evening?'night':pos)
+   $('img',btn).src=small(pos==='room'?role:pos==='day'&&evening?'night':pos)
    if(pos==='room')$('span',btn).textContent=roles[role]
   }
  }
  let prepared
  function prime(room){
   if(navigator.connection?.saveData)return
-  const name=house+'-'+room
+  const name=house+'-'+room+'-'+detailLevel()
   if(prepared?.name===name)return
   const photos=Object.keys(faces).map(face=>{
    const img=new Image()
@@ -376,16 +418,27 @@ finish('TODA HOUSE · Хвоя','#182a21',summary,async c=>{
   if(!active)$('#panPoster').src=path(pos)
   const timer=setTimeout(()=>{if(id===check)status.textContent='Открываем панораму…'},640)
   try{
-   const poised=prepared?.name===key?prepared.photos:null
+   const poised=prepared?.name===key+'-'+detailLevel()?prepared.photos:null
    if(poised)prepared=null
-   const pieces=Object.entries(faces).map(([side,rot],i)=>{
+   const sourceHouse=house
+   const pieces=Object.entries(faces).map(async([side,rot],i)=>{
     const img=poised?.[i]||new Image()
-    img.alt='';img.draggable=false;img.className='tile';img.style.transform=rot+' translateZ(-512px)'
+    img.alt='';img.draggable=false;img.className='tile';img.decoding='async'
     if(!poised)img.src=path(pos,side)
     rig.append(img)
-    return img
+    try{await img.decode()}catch{
+     img.src=scenePic(sourceHouse,pos,side,'pano');await img.decode()
+    }
+    // Keep the native CSS size. Chromium downsamples 3D images before projection if their box is smaller.
+    const compact=img.naturalWidth<1100
+    const px=img.naturalWidth
+    const radius=(px-(compact?0:2))/2
+    const extent=px+(compact?1.8:0)
+    img.style.width=img.style.height=extent+'px'
+    img.style.left=img.style.top=-extent/2+'px'
+    img.style.transform=rot+' translateZ('+(-radius)+'px)'
    })
-   await Promise.all(pieces.map(img=>img.decode()))
+   await Promise.all(pieces)
    if(id!==check)return
    if(!CSS.supports('transform-style','preserve-3d'))throw Error()
    stopPan();size()
@@ -472,10 +525,12 @@ finish('TODA HOUSE · Хвоя','#182a21',summary,async c=>{
  }
  function prepareFilm(){
   if(motion.matches||navigator.connection?.saveData)return
-  const src='img/walk'+house+'.mp4?v=3'
+  const landscape=area.clientWidth>=area.clientHeight*1.6&&area.clientWidth*devicePixelRatio>1300
+  const high=landscape&&detailLevel()==='max'
+  const src=high?'img/wide'+house+'.mp4':'img/walk'+house+'.mp4?v=3'
   if(clip.getAttribute('src')===src&&!clip.error)return
   clip.muted=true;clip.preload='auto'
-  clip.poster='img/entry'+house+'.webp'
+  clip.poster='img/'+(high?'wide':'entry')+house+'.webp'
   clip.src=src;clip.load()
  }
  $('.portal').addEventListener('pointerdown',prepareFilm,{passive:true})
@@ -497,8 +552,13 @@ finish('TODA HOUSE · Хвоя','#182a21',summary,async c=>{
     started=true
     clip.play().catch(()=>{if(!listeners.signal.aborted)end(false)})
    }
+   // Let the browser settle the full-screen layers after the anchor scroll.
+   // Keep the poster on screen while the decoder buffers the first frames.
+   let arrivedAt
    function aligned(now){
-    if(Math.abs(tour.getBoundingClientRect().top)<2||now-begin>1050){
+    if(Math.abs(tour.getBoundingClientRect().top)<1)arrivedAt??=now
+    else arrivedAt=undefined
+    if((arrivedAt!==undefined&&now-arrivedAt>=100)||now-begin>1150){
      settled=true;play()
     }else cleanup=requestAnimationFrame(aligned)
    }
@@ -592,7 +652,7 @@ finish('TODA HOUSE · Хвоя','#182a21',summary,async c=>{
  const btn=$('#sharePlan'),link=$('#shared'),label=$('#sharedStatus')
  function makeURL(){
   const url=new URL(location.pathname,location.origin)
-  url.searchParams.set('v','3')
+  url.searchParams.set('v','4')
   url.searchParams.set('home',house)
   url.searchParams.set('room',role)
   if(deck.size)url.searchParams.set('out',all('[data-deck]').map((b,j)=>deck.has(b.dataset.deck)?j?'c':'t':'').join(''))

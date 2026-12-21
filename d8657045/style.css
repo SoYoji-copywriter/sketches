@@ -368,9 +368,9 @@ h1,h2,.coverTitle{letter-spacing:-.059em;font-weight:470}
 #look:focus-visible{outline-offset:-4px}
 #look:after{content:'';pointer-events:none;background:linear-gradient(180deg,#0f0d0bdd,transparent 33%,transparent 57%,#0d0d0bc9),linear-gradient(120deg,#1d18124f,transparent 40%)}
 .lens{perspective:var(--lens);perspective-origin:50% 50%}
-.pivot{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transform:translateZ(var(--lens))}
+.pivot{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transform:translateZ(calc(var(--lens) - .1px))}
 .camera{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;will-change:transform}
-img.tile{position:absolute;left:-512.9px;top:-512.9px;width:1025.8px;height:1025.8px;max-width:none;backface-visibility:hidden;pointer-events:none;object-fit:fill}
+img.tile{position:absolute;max-width:none;backface-visibility:hidden;pointer-events:none;object-fit:fill}
 .tourHead,.tourFoot{position:absolute;left:var(--p);right:var(--p);display:flex;justify-content:space-between;align-items:flex-start;top:var(--edge);gap:1.2em;pointer-events:none}
 .tourHead button,.tourFoot button,.tourFoot a,.lookArrows button{pointer-events:auto}
 .tourHead h2{font-size:clamp(44px,5.21vw,148px);margin:.16em 0 .15em -.04em;line-height:1.04}
