@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#39281c">
+<title>Лексис · Мебель по вашему проекту · Ростов-на-Дону</title>
+<meta name="description" content="Страница для дизайнеров и прорабов. Соберите задание на мебель по комнатам.">
+<meta property="og:url" content="https://soyoji-copywriter.github.io/sketches/7599fa51/">
+<meta property="og:title" content="Лексис · Мебель по вашему проекту">
+<meta property="og:description" content="Страница для дизайнеров и прорабов. Соберите задание на мебель по комнатам.">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/7599fa51/img/share.jpg">
+<link rel="preload" href="img/text.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="img/font.css"><link rel="stylesheet" href="style.css">
+<script defer src="ui.js"></script><script defer src="app.js"></script>
+</head>
+<body id="top">
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M4 16v5h16v-5M12 2v14m-6-6 6 6 6-6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-8-8 8 8-8 8"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 2v19m-8-8 8 8 8-8"/></symbol></svg>
+<div class="credit"><span>Концепт сайта · Лексис</span><a href="tel:+79048221677">Максим <span>+7 904 822-16-77</span></a></div>
+<main>
+<section class="apartment">
+ <img src="img/room.webp" fetchpriority="high" id="roomPhoto" alt="Кухня с боковой витриной до пола, мебель студии Лексис">
+ <header><b>Лексис</b><span>Ростов-на-Дону</span><nav><a href="#examples">Работы</a><button class="helpLink" type="button" data-assist>Помощник</button></nav><a href="#contact" class="under">Обсудить проект</a></header>
+ <div class="lead">
+  <p>Дизайнерам и прорабам</p>
+  <h1>Мебель по вашему <br>проекту</h1>
+  <p>Соберите в одном задании список мебели, примеры работ и комнаты для замера.</p>
+ </div>
+ <a href="#map" class="drawing"><div class="mini"></div><span>Открыть план <svg><use href="#arrow"/></svg></span></a>
+</section>
+<section class="briefing">
+ <div><h2>От кухни<br>до гардеробной</h2><p>«Лексис» берётся и за одну комнату, и за обстановку всей квартиры. По ходу работы к проекту можно добавить мебель из других помещений.</p></div>
+ <figure><img src="img/bar.webp" alt="Высокие шкафы и посадочные места у острова"><figcaption>Остров на два места</figcaption></figure>
+</section>
+<section id="map">
+ <div class="mapTitle"><h2>Какие комнаты<br>обставляем?</h2><p>Выберите комнату на плане и отметьте предметы. Они появятся на чертеже.</p></div>
+ <div class="workspace">
+  <div class="paper"><div id="floor"></div><div class="row"><small>Условная планировка</small><span id="amount"></span></div></div>
+  <div class="panel">
+   <h3 id="focusName"></h3>
+   <div id="options"></div>
+   <label>Своя деталь<input type="text" maxlength="86" id="wish" placeholder="Например, ниша под кофемашину"></label>
+   <div class="row"><button id="nextRoom">Другая комната <svg><use href="#arrow"/></svg></button><a href="#finish" class="under">К заданию</a></div>
+  </div>
+ </div>
+ <div class="mapFoot"><a href="#examples" class="btn">Добавить примеры</a><a href="#steps" class="under">Уточнить замеры</a></div>
+</section>
+<section id="examples">
+ <div class="reelTitle"><h2>Что показать<br>мастеру?</h2><p>Это разные работы студии. Выберите деталь и укажите, в какой комнате хотели бы её повторить.</p><div class="arrows"><button aria-label="Предыдущий пример" id="prev"><svg><use href="#arrow"/></svg></button><button aria-label="Следующий пример" id="next"><svg><use href="#arrow"/></svg></button></div></div>
+ <div class="reel"></div>
+ <div class="caption"><div><h3 id="refName"></h3><span id="refDesc"></span></div><div class="apply"><select aria-label="В какую комнату" id="forRoom"></select><button class="btn" id="attach"></button></div></div>
+ <div class="pinned"></div>
+</section>
+<section id="steps">
+ <div><h2>Где нужен замер?</h2><p>Укажите, какие комнаты уже на чертежах. Если обмеры только предстоят, это тоже попадёт в задание.</p><a class="under" href="#map">Вернуться к плану</a></div>
+ <div id="roomList"></div>
+</section>
+<section id="brief">
+ <div class="stamp"><h2>К выезду<br>на объект</h2><div class="mini"></div></div>
+ <div><p id="agenda"></p><label>Что учесть при монтаже?<textarea id="install" rows="3" maxlength="210" placeholder="Например, в спальне уже стоит плинтус"></textarea></label><p class="small">Чертёж или фото можно приложить позже, в переписке со студией.</p></div>
+</section>
+<section id="finish">
+ <div class="folio">
+  <div class="row"><b>Лексис</b><span>Комплектация квартиры</span></div>
+  <div class="summary"><div><h2>Задание<br>для студии</h2><div class="mini"></div></div>
+   <div><div id="roomText"></div><p id="extra"></p><a href="#map" class="under">Изменить состав</a></div>
+  </div>
+  <div class="actions"><button type="button" class="btn" id="copy">Скопировать задание</button><a class="openApp" rel="noopener" target="_blank" href="https://wa.me/79885352068">Открыть WhatsApp <svg><use href="#external"/></svg></a>
+ <button type="button" class="saveDoc" id="save"><svg><use href="#download"/></svg>Скачать задание</button><p class="feedback" aria-live="polite"></p><textarea id="manual" readonly hidden aria-label="Текст для копирования" rows="6"></textarea></div>
+ </div>
+</section>
+<footer id="contact"><div><h2>Сотрудничество<br>с «Лексис»</h2><p>Дизайнеры, прорабы и частные мастера могут обсудить условия напрямую со студией.</p></div>
+ <div><a href="tel:+79885352068">+7 988 535-20-68</a><div class="actions"><a href="https://wa.me/79885352068" class="under">WhatsApp</a><a class="under" href="https://t.me/LEKSIS_MEBEL">Telegram</a><a href="https://vk.me/leksis_mebel" class="under">ВК</a></div></div></footer>
+</main>
+
+<div class="endnote"><span>Демо. Сообщение вы отправляете сами.</span><button class="helpLink" type="button" data-assist>Помощник</button><button type="button" id="inspect">Как увидит менеджер</button><a href="#top">Наверх</a></div>
+<dialog id="helper" aria-labelledby="helpTitle"><button class="quit" aria-label="Закрыть">×</button><small>Демо помощника</small><h3 id="helpTitle">Что у вас уже есть?</h3><div><a href="#map">Перечень комнат</a><a href="#examples">Примеры мебели</a><a href="#steps">Рабочие чертежи</a><a href="#finish">Проверить запрос</a></div><p>Выбор остаётся в этом окне. Можно сразу <a href="https://wa.me/79885352068" rel="noopener" target="_blank">обратиться в WhatsApp</a>.</p></dialog>
+<dialog id="desk" aria-labelledby="crmTitle"><button class="quit" aria-label="Закрыть">×</button><small>Демо CRM · Лексис</small><h3 id="crmTitle">Запрос по проекту квартиры</h3><p>Пример записи для менеджера. Данные не отправлены.</p><div id="crmText"></div><label>Следующий шаг<select><option>Уточнить детали</option><option>Согласовать замер</option><option>Подготовить расчёт</option></select></label></dialog>
+</body></html>

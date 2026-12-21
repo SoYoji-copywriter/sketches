@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#064738">
+<title>Кухни Интегро · Хватит ли места для острова? · Казань</title>
+<meta name="description" content="Две расстановки по ширине вашей кухни и три работы салона на Ямашева.">
+<meta property="og:url" content="https://soyoji-copywriter.github.io/sketches/6788a642/">
+<meta property="og:title" content="Кухни Интегро · Хватит ли места для острова?">
+<meta property="og:description" content="Две расстановки по ширине вашей кухни и три работы салона на Ямашева.">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/6788a642/img/share.jpg">
+<link rel="preload" href="img/text.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="img/font.css"><link rel="stylesheet" href="style.css">
+<script defer src="ui.js"></script><script defer src="app.js"></script>
+</head>
+<body id="top">
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M4 16v5h16v-5M12 2v14m-6-6 6 6 6-6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-8-8 8 8-8 8"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 2v19m-8-8 8 8 8-8"/></symbol></svg>
+<div class="credit"><span>Концепт сайта · Кухни Интегро</span><a href="tel:+79048221677">Максим <span>+7 904 822-16-77</span></a></div>
+<main>
+<section class="orleans">
+ <header><b>Кухни Интегро</b><span>Казань</span><nav><a href="#collection">Три проекта</a><button class="helpLink" type="button" data-assist>Помощник</button></nav><a href="#contact" class="under">Связаться с салоном</a></header>
+ <h1>Хватит места<br>для острова?</h1>
+ <figure class="framed"><img src="img/orleans.webp" fetchpriority="high" alt="Кухня Орлеан с тёмным островом и белыми шкафами до потолка"><figcaption>«Орлеан» <span>Казань</span></figcaption></figure>
+ <div class="opening"><p>Укажите ширину кухни и посмотрите, сколько места останется по обе стороны острова.</p><a class="btn ts-button" href="#plan">Примерить остров</a></div>
+ <a href="#film" class="rulerJump"><i></i>От фотографии к плану <svg><use href="#down"/></svg></a>
+</section>
+<section class="travel" id="film">
+ <div class="pin">
+  <div class="scene">
+   <canvas id="island" width="1160" height="836" aria-label="Объёмный эскиз острова и вид кухни сверху"></canvas>
+   <div class="legend"><span>«Орлеан»</span><span>Эскиз по фото</span></div>
+  </div>
+  <div class="story"><h2>Остров<br>в деталях</h2><p>Тёмная столешница продолжается до самого пола. Между боковинами виден утопленный ребристый фасад.</p><a class="under" href="#plan">Вид сверху</a></div>
+  <div class="controls">
+   <h2>Ваша кухня <br>сверху</h2>
+   <div class="roomWidth"><label for="exact">Ширина комнаты</label><div><input id="exact" value="3800" type="number" inputmode="numeric" min="2200" max="5500"> мм</div></div><input type="range" aria-label="Ширина комнаты" min="2200" max="5500" step="1" value="3800" id="width">
+   <label>Длина острова <output id="rl"></output><input type="range" min="900" max="2000" step="10" value="1400" aria-label="Длина острова, мм" id="length"></label>
+   <label>Сдвиг острова <button type="button" class="under" id="center">По центру</button><input aria-label="Сдвиг острова" id="shift" type="range" min="0" max="100" step="1" value="50"></label>
+   <div class="meters"><span id="one"></span><span id="two"></span></div>
+   <p class="small" id="warning"></p>
+   <button id="mode" class="under">Убрать остров</button><a href="#finish" class="jump">К планам <svg><use href="#down"/></svg></a>
+  </div>
+ </div>
+ <span id="plan"></span>
+</section>
+<section class="alt" id="corner">
+ <div><h2>Если оставить центр свободным</h2>
+ <p>У «Лучано» две рабочие линии вдоль стен. Здесь есть витражные фасады, а духовой шкаф встроен в высокий пенал.</p>
+ <div class="scale"><span>Свободная ширина по вашему плану</span><strong id="openSpace"></strong><i></i></div>
+ <p class="small">Из ширины комнаты вычли 600 мм на один ряд у стены. Это условная схема. Для проекта нужны ещё длина комнаты, открывание дверей и расположение выводов.</p>
+ <button class="btn" id="chooseCorner">Выбрать угловую</button></div>
+ <figure><img src="img/luciano.webp" loading="lazy" alt="Пудровые фасады и подвесной светильник кухни Лучано"><figcaption>«Лучано» · 3990 × 1621 мм</figcaption></figure>
+</section>
+<section class="crown" id="height">
+ <img src="img/lilith.webp" loading="lazy" alt="Кухня Лилит с рельефным фасадом и объёмным карнизом">
+ <div><h2>Где закончится верхний ряд?</h2>
+ <p>У «Лилит» над филёнчатыми фасадами идёт карниз высотой 70 мм. Сравните общую высоту двух кухонь со своим потолком.</p>
+ <div class="elev"><div><i></i>«Лучано»<br>2725 мм</div><div><i></i>«Лилит»<br>2900 мм</div><div id="ceilingLine"></div></div>
+ <label>Ваш потолок <output id="ceil"></output><input type="range" id="high" aria-label="Высота потолка, мм" min="2400" max="3400" step="5" value="2950"></label>
+ <div class="small" id="topNote"></div></div>
+</section>
+<section id="collection">
+ <h2>Три кухни из каталога</h2><p>Цены указаны для показанных проектов. Размеры и стоимость вашей кухни дизайнер уточнит отдельно.</p>
+ <div id="projects"></div>
+</section>
+<section id="finish">
+ <div class="plans"><h2>Два плана для дизайнера</h2>
+  <div class="paper"><canvas id="strip" width="1320" height="585" aria-label="Сравнение ширины с островом и без него"></canvas></div>
+  <a href="#plan" class="under">Изменить ширину</a></div>
+ <div class="letter"><h3>Какую кухню обсудим?</h3>
+ <div class="choice"><button data-pick="0">Сравнить обе</button><button data-pick="1">С островом</button><button data-pick="2">Угловую</button></div>
+ <p id="mail"></p>
+ <div class="actions"><button type="button" class="btn" id="copy">Скопировать вопрос</button><a class="openApp" rel="noopener" target="_blank" href="https://t.me/integro_k">Открыть Telegram <svg><use href="#external"/></svg></a>
+ <button type="button" class="saveDoc" id="save"><svg><use href="#download"/></svg>Скачать два плана</button><p class="feedback" aria-live="polite"></p><textarea id="manual" readonly hidden aria-label="Текст для копирования" rows="6"></textarea></div></div>
+</section>
+<footer id="contact"><div><h2>Кухни Интегро</h2><p>Казань, проспект Ямашева, 45А</p></div><div><a href="tel:+79534808888">+7 953 480-88-88</a><div class="actions"><a href="https://t.me/integro_k" class="under">Telegram</a><a href="https://wa.me/79534808888" class="under">WhatsApp</a></div></div></footer>
+</main>
+
+<div class="endnote"><span>Демо. Сообщение вы отправляете сами.</span><button class="helpLink" type="button" data-assist>Помощник</button><button type="button" id="inspect">Как увидит менеджер</button><a href="#top">Наверх</a></div>
+<dialog id="helper" aria-labelledby="helpTitle"><button class="quit" aria-label="Закрыть">×</button><small>Демо помощника</small><h3 id="helpTitle">С какой планировки начнём?</h3><div><a href="#plan">Кухня с островом</a><a href="#corner">Свободный центр</a><a href="#height">Высота до потолка</a><a href="#finish">Проверить запрос</a></div><p>Выбор остаётся в этом окне. Можно сразу <a href="https://t.me/integro_k" rel="noopener" target="_blank">обратиться в Telegram</a>.</p></dialog>
+<dialog id="desk" aria-labelledby="crmTitle"><button class="quit" aria-label="Закрыть">×</button><small>Демо CRM · Кухни Интегро</small><h3 id="crmTitle">Запрос по кухне</h3><p>Пример записи для менеджера. Данные не отправлены.</p><div id="crmText"></div><label>Следующий шаг<select><option>Уточнить детали</option><option>Согласовать замер</option><option>Подготовить расчёт</option></select></label></dialog>
+</body></html>

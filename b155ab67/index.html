@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#78203e">
+<title>Елена Кулумаева · Метр в глубину · Красноярск</title>
+<meta name="description" content="Гардеробная на заказ. Загляните за раздвижные двери и проверьте глубину своей ниши.">
+<meta property="og:url" content="https://soyoji-copywriter.github.io/sketches/b155ab67/">
+<meta property="og:title" content="Елена Кулумаева · Метр в глубину">
+<meta property="og:description" content="Гардеробная на заказ. Загляните за раздвижные двери и проверьте глубину своей ниши.">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/b155ab67/img/share.jpg">
+<link rel="preload" href="img/text.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="img/font.css"><link rel="stylesheet" href="style.css">
+<script defer src="ui.js"></script><script defer src="app.js"></script>
+</head>
+<body id="top">
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M4 16v5h16v-5M12 2v14m-6-6 6 6 6-6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-8-8 8 8-8 8"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 2v19m-8-8 8 8 8-8"/></symbol></svg>
+<div class="credit"><span>Концепт сайта · Елена Кулумаева</span><a href="tel:+79048221677">Максим <span>+7 904 822-16-77</span></a></div>
+<main>
+<header class="row"><b>Мебель от Елены Кулумаевой</b><span>Красноярск</span><nav><a href="#size">Мои размеры</a><button class="helpLink" type="button" data-assist>Помощник</button></nav><a class="under" href="#finish">Обсудить проект</a></header>
+<section class="hero">
+ <div class="title"><p>Гардеробные на заказ</p><h1>Метр<br> в глубину</h1></div>
+ <figure class="original"><img fetchpriority="high" src="img/actual.webp" alt="Гардеробная со светлыми дверями, чёрной рамкой и графитовым зеркалом"><figcaption>Работа Елены в Красноярске</figcaption></figure>
+ <div class="spec"><div><p>Размер ниши</p><b>2140 × 1000 <small>мм</small></b></div><p>Здесь поместились две колонны с ящиками и штанга для одежды. Сколько места останется вам?</p>
+ <a class="btn ts-button" href="#room">Открыть гардеробную</a><a href="#size" class="under">Проверить мою нишу</a></div>
+</section>
+<section id="room">
+ <div class="stage">
+  <div class="roomCopy"><h2>За зеркалом</h2><p>Три двери на двух направляющих. Сдвиньте одну, чтобы рассмотреть секцию.</p></div>
+  <div class="facade">
+   <img src="img/closet.webp" alt="Объёмный эскиз. Полки и ящики по краям, штанга в центре">
+   <div class="leaf left"></div><div class="leaf mid"></div><div class="leaf right"></div>
+  </div>
+  <div class="options">
+   <div class="rails"><button data-open="0">Слева</button><button data-open="1">Центр</button><button data-open="2">Справа</button><button data-open="-1">Закрыть</button></div>
+   <p id="reveal"></p><small>3D-эскиз по фотографии. Наполнение показано для примера.</small>
+   <a class="under" href="#check">Фото из квартиры <svg><use href="#down"/></svg></a>
+  </div>
+ </div>
+</section>
+<section id="check">
+ <div class="checkIntro"><h2>Как сделали<br>в квартире</h2><p>Для дверей выбрали «Белый экспо» и зеркало «Графит». По краям идёт матовый чёрный профиль в форме буквы Н.</p></div>
+ <div class="strip">
+  <figure><img src="img/shelves.webp" alt="Левая секция" loading="lazy"><figcaption>Слева полки уходят вглубь ниши.</figcaption></figure>
+  <figure><img src="img/rail.webp" alt="Штанга с чёрной опорой" loading="lazy"><figcaption>Посередине стойка поддерживает штангу.</figcaption></figure>
+  <figure><img src="img/boxes.webp" alt="Правая колонна с внутренними ящиками" loading="lazy"><figcaption>Справа два ящика на уровне рук.</figcaption></figure>
+ </div>
+</section>
+<section id="size">
+ <h2>Сколько останется<br>для прохода?</h2>
+ <div class="layout">
+  <figure class="view"><canvas id="plan" width="1000" height="670" role="img" aria-label="Вид сверху. Расстояние от секций до раздвижных дверей"></canvas><figcaption>Вид сверху. Закладываем 80 мм на двери и направляющие для примера. Точный размер зависит от системы.</figcaption></figure>
+  <div class="dims">
+   <label>Ширина ниши, мм<input type="number" id="width" value="2140" min="1000" max="5000" inputmode="numeric"></label>
+   <label>Глубина ниши, мм<input type="number" id="depth" value="1000" min="400" max="2500" inputmode="numeric"></label>
+   <p id="error" role="alert"></p>
+   <label for="storage">Глубина секций <output for="storage" id="sval">450 мм</output></label>
+   <input type="range" min="300" max="700" step="10" value="450" id="storage">
+   <div class="depths"><button data-depth="400">400 мм</button><button data-depth="550">550 мм</button><button id="restart">Вернуть пример</button></div>
+   <div class="output" aria-live="polite"><b id="gap"></b><p id="calc"></p></div>
+   <a href="#wardrobe" class="under">Подобрать наполнение <svg><use href="#down"/></svg></a>
+  </div>
+ </div>
+</section>
+<section id="wardrobe">
+ <div class="materials"><h2>Что будет<br>внутри?</h2><div class="variants"><button data-set="0">Больше вешалок</button><button data-set="1">Больше полок</button></div>
+ <p id="description"></p><label>Что самое длинное?<input type="text" id="length" maxlength="70" placeholder="Например, пальто 125 см"></label></div>
+ <figure><canvas id="sketch" width="1080" height="880" role="img" aria-label="Иллюстрация наполнения выбранного варианта"></canvas><figcaption>Эскиз для обсуждения. Высоту, ширину секций и выдвижение ящиков мастер проверит на замере.</figcaption></figure>
+</section>
+<section id="compare">
+ <figure class="other"><img src="img/full.webp" alt="Другой заказ. Шкаф до потолка" loading="lazy"><div class="change"><button data-view="0">Снаружи</button><button data-view="1">За зеркалом</button><button data-view="2">Полки</button></div></figure>
+ <div><p>Ещё одна работа Елены</p><h2>Шкаф до потолка</h2><p>В узкой нише можно поставить шкаф и подходить к полкам из комнаты. У этого шкафа одна часть закрывается зеркальными дверями, другая распашными.</p>
+ <button id="also" aria-pressed="false">Добавить шкаф для сравнения</button><small>Елена получит просьбу рассмотреть оба варианта, если вы отправите запрос.</small></div>
+</section>
+<section id="finish">
+ <div class="row"><h2>Моя ниша</h2><a href="#size" class="under">Изменить размеры</a></div>
+ <div class="draft"><figure><canvas id="stack" width="1000" height="1530" aria-label="Вид сверху и наполнение гардеробной"></canvas><canvas id="preview" width="1600" height="740" aria-label="Эскизы вида сверху и спереди"></canvas><figcaption>Оба рисунка предварительные. По ним нельзя заказывать распил или монтаж.</figcaption></figure>
+ <div><h3 id="measure"></h3><p id="want"></p><p id="review"></p><label>Ещё пожелания<textarea id="comment" rows="2" maxlength="240" placeholder="Например, место для чемодана"></textarea></label>
+ <div class="actions"><button type="button" class="btn" id="copy">Скопировать запрос</button><a class="openApp" rel="noopener" target="_blank" href="https://vk.me/mebelotelena">Открыть ВК <svg><use href="#external"/></svg></a>
+ <button type="button" class="saveDoc" id="save"><svg><use href="#download"/></svg>Скачать эскиз</button><p class="feedback" aria-live="polite"></p><textarea id="manual" readonly hidden aria-label="Текст для копирования" rows="6"></textarea></div></div></div>
+</section>
+<footer id="contact"><div><b>Мебель от Елены Кулумаевой</b><p>Красноярск, проспект 60 лет образования СССР, 31</p></div><a href="tel:+73912717160">+7 391 271-71-60</a><a href="https://vk.me/mebelotelena" class="under">Сообщения ВК</a></footer>
+</main>
+
+<div class="endnote"><span>Демо. Сообщение вы отправляете сами.</span><button class="helpLink" type="button" data-assist>Помощник</button><button type="button" id="inspect">Как увидит менеджер</button><a href="#top">Наверх</a></div>
+<dialog id="helper" aria-labelledby="helpTitle"><button class="quit" aria-label="Закрыть">×</button><small>Демо помощника</small><h3 id="helpTitle">Что хотите проверить?</h3><div><a href="#room">Что за зеркалом</a><a href="#size">Глубину прохода</a><a href="#compare">Вариант со шкафом</a><a href="#finish">Проверить запрос</a></div><p>Выбор остаётся в этом окне. Можно сразу <a href="https://vk.me/mebelotelena" rel="noopener" target="_blank">обратиться в ВК</a>.</p></dialog>
+<dialog id="desk" aria-labelledby="crmTitle"><button class="quit" aria-label="Закрыть">×</button><small>Демо CRM · Елена Кулумаева</small><h3 id="crmTitle">Запрос по гардеробной</h3><p>Пример записи для менеджера. Данные не отправлены.</p><div id="crmText"></div><label>Следующий шаг<select><option>Уточнить детали</option><option>Согласовать замер</option><option>Подготовить расчёт</option></select></label></dialog>
+</body></html>
