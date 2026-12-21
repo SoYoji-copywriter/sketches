@@ -10,35 +10,49 @@
 <meta property="og:url" content="https://soyoji-copywriter.github.io/sketches/7599fa51/">
 <meta property="og:title" content="Лексис · Мебель по вашему проекту">
 <meta property="og:description" content="Страница для дизайнеров и прорабов. Соберите задание на мебель по комнатам.">
-<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/7599fa51/img/share.jpg">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/7599fa51/img/share.jpg?v=2">
 <link rel="preload" href="img/text.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="img/font.css"><link rel="stylesheet" href="style.css">
-<script defer src="ui.js"></script><script defer src="app.js"></script>
+<link rel="stylesheet" href="img/font.css"><link rel="stylesheet" href="style.css?v=2">
+<script defer src="ui.js?v=2"></script><script defer src="app.js?v=2"></script>
 </head>
 <body id="top">
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
 <symbol id="download" viewBox="0 0 24 24"><path d="M4 16v5h16v-5M12 2v14m-6-6 6 6 6-6"/></symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-8-8 8 8-8 8"/></symbol>
 <symbol id="down" viewBox="0 0 24 24"><path d="M12 2v19m-8-8 8 8 8-8"/></symbol></svg>
-<div class="credit"><span>Концепт сайта · Лексис</span><a href="tel:+79048221677">Максим <span>+7 904 822-16-77</span></a></div>
+<div class="credit"><span>Прототип сайта · Ростов-на-Дону</span><a href="tel:+79048221677">Максим <span>+7 904 822-16-77</span></a></div>
 <main>
 <section class="apartment">
- <img src="img/room.webp" fetchpriority="high" id="roomPhoto" alt="Кухня с боковой витриной до пола, мебель студии Лексис">
- <header><b>Лексис</b><span>Ростов-на-Дону</span><nav><a href="#examples">Работы</a><button class="helpLink" type="button" data-assist>Помощник</button></nav><a href="#contact" class="under">Обсудить проект</a></header>
+<header><a href="#top" class="lexmark" aria-label="Лексис">Лексис</a><span>Ростов-на-Дону</span><nav><a href="#examples">Работы</a><button class="helpLink" type="button" data-assist>Помощник</button></nav><a href="#contact" class="under">Обсудить проект <svg><use href="#external"/></svg></a></header>
+<div class="apSpread">
  <div class="lead">
-  <p>Дизайнерам и прорабам</p>
-  <h1>Мебель по вашему <br>проекту</h1>
-  <p>Соберите в одном задании список мебели, примеры работ и комнаты для замера.</p>
+  <div class="kicker">Дизайнерам и прорабам</div>
+  <h1>Из эскиза<br><em>в интерьер</em></h1>
  </div>
- <a href="#map" class="drawing"><div class="mini"></div><span>Открыть план <svg><use href="#arrow"/></svg></span></a>
+ <figure class="drafting">
+  <div class="tracing">
+   <img src="img/room.webp" fetchpriority="high" id="roomPhoto" alt="Кухня с боковой витриной до пола, мебель студии Лексис">
+   <img src="img/study.webp" fetchpriority="high" id="study" alt="Иллюстрация на основе фотографии">
+   <span class="seam" aria-hidden="true"><b>↔</b></span>
+   <input type="range" id="unwrap" aria-label="Доля рисунка над фотографией" value="44" min="0" max="100">
+  </div>
+  <figcaption><button data-ruler="100">Рисунок по фото</button><button data-ruler="44" aria-label="Показать оба вида">↔</button><button data-ruler="0">Работа «Лексис»</button></figcaption>
+ </figure>
+ <div class="outline"><p>Мебель на заказ для всей квартиры. Отметьте комнаты на плане, а мы соберём задание для мастерской.</p>
+  <a href="#map" class="drawing">Открыть план <svg><use href="#arrow"/></svg></a>
+ </div>
+ <div class="folioEdge" aria-hidden="true">Студия мебели «Лексис» <i></i> Ростов-на-Дону</div>
+</div>
 </section>
 <section class="briefing">
- <div><h2>От кухни<br>до гардеробной</h2><p>«Лексис» берётся и за одну комнату, и за обстановку всей квартиры. По ходу работы к проекту можно добавить мебель из других помещений.</p></div>
- <figure><img src="img/bar.webp" alt="Высокие шкафы и посадочные места у острова"><figcaption>Остров на два места</figcaption></figure>
+ <div><h2>Одна кухня.<br><em>Два места.</em></h2><p>У острова столешница выступает со стороны стульев. Так можно сесть вдвоём и оставить место для ног.</p>
+ <button class="under" id="pinBar" aria-pressed="false">Добавить остров к заданию <span>+</span></button></div>
+ <figure><img src="img/bar.webp" alt="Высокие шкафы и посадочные места у острова"><button data-image="bar" aria-label="Открыть фото острова" data-caption="Студия «Лексис» · Остров на два места"><svg><use href="#external"/></svg></button></figure>
+ <div class="detailCrop"><img src="img/bar.webp" alt="Свес столешницы над стульями"></div>
 </section>
 <section id="map">
- <div class="mapTitle"><h2>Какие комнаты<br>обставляем?</h2><p>Выберите комнату на плане и отметьте предметы. Они появятся на чертеже.</p></div>
+ <div class="mapTitle"><h2>Какие комнаты<br><em>обставляем?</em></h2><p>Выберите комнату на плане и отметьте предметы. Они появятся на чертеже.</p></div>
  <div class="workspace">
   <div class="paper"><div id="floor"></div><div class="row"><small>Условная планировка</small><span id="amount"></span></div></div>
   <div class="panel">
@@ -51,7 +65,7 @@
  <div class="mapFoot"><a href="#examples" class="btn">Добавить примеры</a><a href="#steps" class="under">Уточнить замеры</a></div>
 </section>
 <section id="examples">
- <div class="reelTitle"><h2>Что показать<br>мастеру?</h2><p>Это разные работы студии. Выберите деталь и укажите, в какой комнате хотели бы её повторить.</p><div class="arrows"><button aria-label="Предыдущий пример" id="prev"><svg><use href="#arrow"/></svg></button><button aria-label="Следующий пример" id="next"><svg><use href="#arrow"/></svg></button></div></div>
+ <div class="reelTitle"><h2>Детали <em>работ</em></h2><p>Это разные работы студии. Выберите деталь и укажите, в какой комнате хотели бы её повторить.</p><div class="arrows"><button aria-label="Предыдущий пример" id="prev"><svg><use href="#arrow"/></svg></button><button aria-label="Следующий пример" id="next"><svg><use href="#arrow"/></svg></button></div></div>
  <div class="reel"></div>
  <div class="caption"><div><h3 id="refName"></h3><span id="refDesc"></span></div><div class="apply"><select aria-label="В какую комнату" id="forRoom"></select><button class="btn" id="attach"></button></div></div>
  <div class="pinned"></div>
@@ -61,13 +75,13 @@
  <div id="roomList"></div>
 </section>
 <section id="brief">
- <div class="stamp"><h2>К выезду<br>на объект</h2><div class="mini"></div></div>
+ <div class="stamp"><h2>К выезду<br><em>на объект</em></h2><div class="mini"></div></div>
  <div><p id="agenda"></p><label>Что учесть при монтаже?<textarea id="install" rows="3" maxlength="210" placeholder="Например, в спальне уже стоит плинтус"></textarea></label><p class="small">Чертёж или фото можно приложить позже, в переписке со студией.</p></div>
 </section>
 <section id="finish">
  <div class="folio">
   <div class="row"><b>Лексис</b><span>Комплектация квартиры</span></div>
-  <div class="summary"><div><h2>Задание<br>для студии</h2><div class="mini"></div></div>
+  <div class="summary"><div><h2>Задание<br><em>для студии</em></h2><div id="plates"></div><div class="mini"></div></div>
    <div><div id="roomText"></div><p id="extra"></p><a href="#map" class="under">Изменить состав</a></div>
   </div>
   <div class="actions"><button type="button" class="btn" id="copy">Скопировать задание</button><a class="openApp" rel="noopener" target="_blank" href="https://wa.me/79885352068">Открыть WhatsApp <svg><use href="#external"/></svg></a>

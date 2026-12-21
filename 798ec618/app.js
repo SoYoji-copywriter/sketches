@@ -17,7 +17,7 @@ const saved=new Set(),imgPath=i=>'img/'+items[i][1]+'.webp'
 let shape=2,doorTouched=false,showHall=false
 bind('.diptych button',b=>{
  const show=b.getAttribute('aria-pressed')!=='true'
- $('.spread').style.setProperty('--share',!show?'50%':b.matches('.straight')?'65%':'35%')
+ $('.spread').dataset.wide=show?(b.matches('.straight')?'morning':'evening'):''
  setButtons('.diptych button',n=>n===b&&show)
 })
 function door(on){
@@ -82,12 +82,13 @@ function badge(){
 }
 new IntersectionObserver(es=>{near=es[0].isIntersecting;badge()},{rootMargin:'0px 0px 40px'}).observe($('#finish'))
 function board(){
- marks();badge();resetStatus()
+ marks();badge();resetStatus();syncLights()
  const o=$('#board')
  o.replaceChildren()
+ o.dataset.size=Math.min(4,saved.size)
  const groups=new Set([...saved].map(i=>i<4?0:i<10?1:2))
  $('.notes p').hidden=groups.size<2
- if(!saved.size)o.innerHTML='<p>Кнопка «+» у фотографии добавит деталь сюда. Можно сразу обсудить размеры кухни.</p>'
+ if(!saved.size)o.innerHTML='<div class="starter"><img src="img/line.webp" alt=""><img src="img/warm.webp" alt=""><div><h3>С чего начнём?</h3><p>Добавьте детали из фотографий или сразу обсудите размеры кухни.</p><div><a class="under" href="#inside">Прямая кухня</a><a class="under" href="#lit">Угловая кухня</a></div></div></div>'
  for(const i of saved){
   const fig=document.createElement('figure')
   fig.innerHTML='<div><img alt=""></div><figcaption></figcaption><button type="button">×</button>'
@@ -131,8 +132,27 @@ function summary(){
   return choices.length?[name+'. Хочу повторить '+choices.join(', ')+'.']:[]
  }),$('#idea').value.trim().replace(/\s+/g,' '),'Подскажите, что получится разместить и какие размеры ещё нужны для расчёта?'].filter(Boolean).join('\n')
 }
+function syncLights(){
+ const choices=all('[data-lamp]').flatMap((b,i)=>b.getAttribute('aria-pressed')==='true'?[i?6:4]:[])
+ const added=choices.every(i=>saved.has(i))
+ const btn=$('.takeLights')
+ btn.disabled=!choices.length
+ btn.textContent=!choices.length?'Свет выключен':added?'В подборке ✓':'Добавить этот свет +'
+ btn.setAttribute('aria-pressed',String(added&&choices.length>0))
+ return choices
+}
+bind('[data-lamp]',b=>{
+ const on=b.getAttribute('aria-pressed')==='true'
+ b.setAttribute('aria-pressed',String(!on))
+ $('.lightEdition').classList.toggle(b.dataset.lamp+'Off',on);syncLights()
+})
+bind('.takeLights',b=>{
+ const vals=syncLights(),remove=vals.every(i=>saved.has(i))
+ for(const i of vals)remove?saved.delete(i):saved.add(i)
+ board()
+})
 board();sync()
-finish('Формула Уюта. Моя подборка','#302f29',summary,async c=>{
+finish('Формула Уюта. Моя подборка','#303b2f',summary,async c=>{
  const list=[...saved]
  if(!list.length){word(c,measures(),72,275,48);return 330}
  const photos=await Promise.all(list.map(i=>loadPicture(imgPath(i))))

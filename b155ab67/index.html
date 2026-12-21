@@ -10,52 +10,64 @@
 <meta property="og:url" content="https://soyoji-copywriter.github.io/sketches/b155ab67/">
 <meta property="og:title" content="Елена Кулумаева · Метр в глубину">
 <meta property="og:description" content="Гардеробная на заказ. Загляните за раздвижные двери и проверьте глубину своей ниши.">
-<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/b155ab67/img/share.jpg">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/b155ab67/img/share.jpg?v=2">
 <link rel="preload" href="img/text.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="img/font.css"><link rel="stylesheet" href="style.css">
-<script defer src="ui.js"></script><script defer src="app.js"></script>
+<link rel="stylesheet" href="img/font.css"><link rel="stylesheet" href="style.css?v=2">
+<script defer src="ui.js?v=2"></script><script defer src="app.js?v=2"></script>
 </head>
 <body id="top">
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
 <symbol id="download" viewBox="0 0 24 24"><path d="M4 16v5h16v-5M12 2v14m-6-6 6 6 6-6"/></symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-8-8 8 8-8 8"/></symbol>
 <symbol id="down" viewBox="0 0 24 24"><path d="M12 2v19m-8-8 8 8 8-8"/></symbol></svg>
-<div class="credit"><span>Концепт сайта · Елена Кулумаева</span><a href="tel:+79048221677">Максим <span>+7 904 822-16-77</span></a></div>
+<div class="credit"><span>Прототип сайта · Красноярск</span><a href="tel:+79048221677">Максим <span>+7 904 822-16-77</span></a></div>
 <main>
-<header class="row"><b>Мебель от Елены Кулумаевой</b><span>Красноярск</span><nav><a href="#size">Мои размеры</a><button class="helpLink" type="button" data-assist>Помощник</button></nav><a class="under" href="#finish">Обсудить проект</a></header>
-<section class="hero">
- <div class="title"><p>Гардеробные на заказ</p><h1>Метр<br> в глубину</h1></div>
- <figure class="original"><img fetchpriority="high" src="img/actual.webp" alt="Гардеробная со светлыми дверями, чёрной рамкой и графитовым зеркалом"><figcaption>Работа Елены в Красноярске</figcaption></figure>
- <div class="spec"><div><p>Размер ниши</p><b>2140 × 1000 <small>мм</small></b></div><p>Здесь поместились две колонны с ящиками и штанга для одежды. Сколько места останется вам?</p>
- <a class="btn ts-button" href="#room">Открыть гардеробную</a><a href="#size" class="under">Проверить мою нишу</a></div>
-</section>
+<header class="row"><a class="byline" href="#top">Елена Кулумаева</a><span>Мебель на заказ · Красноярск</span><nav><a href="#check">Фото работы</a><a href="#size">Мои размеры</a><button class="helpLink" type="button" data-assist>Помощник</button></nav><a class="under" href="#finish">Обсудить проект <svg><use href="#external"/></svg></a></header>
 <section id="room">
  <div class="stage">
-  <div class="roomCopy"><h2>За зеркалом</h2><p>Три двери на двух направляющих. Сдвиньте одну, чтобы рассмотреть секцию.</p></div>
-  <div class="facade">
-   <img src="img/closet.webp" alt="Объёмный эскиз. Полки и ящики по краям, штанга в центре">
-   <div class="leaf left"></div><div class="leaf mid"></div><div class="leaf right"></div>
+  <div class="roomCopy">
+   <div class="kicker">Гардеробная на заказ</div>
+   <h1>Метр<br> в глубину</h1>
+   <p>В нише 2140 × 1000 мм поместились две колонны с ящиками и штанга под длинные вещи.</p>
+   <a class="btn ts-button" href="#size">Проверить мою нишу <svg><use href="#down"/></svg></a>
+  </div>
+  <div class="port">
+   <div class="facade">
+    <img src="img/alcove.webp" fetchpriority="high" alt="Визуализация гардеробной Елены с зеркальной дверью">
+    <div class="leaf left"></div><div class="leaf mid"></div><div class="leaf right"></div>
+    <div class="doorButtons"><button data-open="0" aria-label="Открыть левую секцию"></button><button data-open="1" aria-label="Открыть центральную секцию"></button><button data-open="2" aria-label="Открыть правую секцию"></button></div>
+   </div>
+   <p class="renderNote"><span>2140 × 1000 мм · Визуализация</span><button data-image="actual" data-caption="Гардеробная в Красноярске · работа Елены Кулумаевой">Фото в квартире <svg><use href="#external"/></svg></button></p>
   </div>
   <div class="options">
-   <div class="rails"><button data-open="0">Слева</button><button data-open="1">Центр</button><button data-open="2">Справа</button><button data-open="-1">Закрыть</button></div>
-   <p id="reveal"></p><small>3D-эскиз по фотографии. Наполнение показано для примера.</small>
-   <a class="under" href="#check">Фото из квартиры <svg><use href="#down"/></svg></a>
+   <div class="kicker">За дверями</div>
+   <div class="rails">
+    <button data-open="0"><svg viewBox="0 0 42 39"><path d="M1 1h40v37H1ZM14 1v37m14-37v37"/></svg>Полки</button>
+    <button data-open="1"><svg viewBox="0 0 42 39"><path d="M1 1h40v37H1ZM14 1v37m14-37v37"/></svg>Штанга</button>
+    <button data-open="2"><svg viewBox="0 0 42 39"><path d="M1 1h40v37H1ZM14 1v37m14-37v37"/></svg>Ящики</button>
+    <button data-open="-1">Закрыть</button></div>
+   <p id="reveal"></p>
+   <button class="built" data-image="actual" data-caption="Гардеробная в Красноярске · работа Елены Кулумаевой"><img src="img/actual.webp" alt="Установленная гардеробная"><span>Фото из квартиры <svg><use href="#external"/></svg></span></button>
   </div>
+  <a class="btn pocket" href="#size">Проверить мою нишу <svg><use href="#down"/></svg></a>
  </div>
 </section>
 <section id="check">
- <div class="checkIntro"><h2>Как сделали<br>в квартире</h2><p>Для дверей выбрали «Белый экспо» и зеркало «Графит». По краям идёт матовый чёрный профиль в форме буквы Н.</p></div>
- <div class="strip">
+ <div class="checkIntro"><h2>Та же ниша<br>после монтажа</h2><p>Для дверей выбрали «Белый экспо» и зеркало «Графит». По краям идёт матовый чёрный профиль в форме буквы Н.</p></div>
+ <div class="strip"><figure><img src="img/actual.webp" loading="lazy" alt="Общий вид гардеробной с закрытыми дверями"><figcaption>За зеркальной дверью помещается длинная одежда.</figcaption></figure>
   <figure><img src="img/shelves.webp" alt="Левая секция" loading="lazy"><figcaption>Слева полки уходят вглубь ниши.</figcaption></figure>
   <figure><img src="img/rail.webp" alt="Штанга с чёрной опорой" loading="lazy"><figcaption>Посередине стойка поддерживает штангу.</figcaption></figure>
   <figure><img src="img/boxes.webp" alt="Правая колонна с внутренними ящиками" loading="lazy"><figcaption>Справа два ящика на уровне рук.</figcaption></figure>
  </div>
 </section>
 <section id="size">
- <h2>Сколько останется<br>для прохода?</h2>
+ <div class="planIntro"><h2>Сколько места<br>для прохода?</h2><div class="clearance"><span>Перед полками</span><b id="pass">470 мм</b></div></div>
  <div class="layout">
-  <figure class="view"><canvas id="plan" width="1000" height="670" role="img" aria-label="Вид сверху. Расстояние от секций до раздвижных дверей"></canvas><figcaption>Вид сверху. Закладываем 80 мм на двери и направляющие для примера. Точный размер зависит от системы.</figcaption></figure>
+  <figure class="view">
+ <div class="perspective"><button data-angle="model" aria-pressed="true">Под углом</button><button data-angle="plan" aria-pressed="false">План сверху</button></div>
+ <canvas id="axon" width="1160" height="910" role="img" aria-label="Объёмный эскиз ниши с выделенным местом для прохода"></canvas>
+ <canvas hidden id="plan" width="1000" height="670" role="img" aria-label="Вид сверху. Расстояние от секций до раздвижных дверей"></canvas><figcaption>Вид без дверей. На створки и направляющие условно отведено 80 мм. Точный размер зависит от системы.</figcaption></figure>
   <div class="dims">
    <label>Ширина ниши, мм<input type="number" id="width" value="2140" min="1000" max="5000" inputmode="numeric"></label>
    <label>Глубина ниши, мм<input type="number" id="depth" value="1000" min="400" max="2500" inputmode="numeric"></label>

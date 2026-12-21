@@ -10,25 +10,30 @@
 <meta property="og:url" content="https://soyoji-copywriter.github.io/sketches/6788a642/">
 <meta property="og:title" content="Кухни Интегро · Хватит ли места для острова?">
 <meta property="og:description" content="Две расстановки по ширине вашей кухни и три работы салона на Ямашева.">
-<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/6788a642/img/share.jpg">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/6788a642/img/share.jpg?v=2">
 <link rel="preload" href="img/text.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="img/font.css"><link rel="stylesheet" href="style.css">
-<script defer src="ui.js"></script><script defer src="app.js"></script>
+<link rel="stylesheet" href="img/font.css"><link rel="stylesheet" href="style.css?v=2">
+<script defer src="ui.js?v=2"></script><script defer src="app.js?v=2"></script>
 </head>
 <body id="top">
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
 <symbol id="download" viewBox="0 0 24 24"><path d="M4 16v5h16v-5M12 2v14m-6-6 6 6 6-6"/></symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-8-8 8 8-8 8"/></symbol>
 <symbol id="down" viewBox="0 0 24 24"><path d="M12 2v19m-8-8 8 8 8-8"/></symbol></svg>
-<div class="credit"><span>Концепт сайта · Кухни Интегро</span><a href="tel:+79048221677">Максим <span>+7 904 822-16-77</span></a></div>
+<div class="credit"><span>Прототип сайта · Казань</span><a href="tel:+79048221677">Максим <span>+7 904 822-16-77</span></a></div>
 <main>
 <section class="orleans">
- <header><b>Кухни Интегро</b><span>Казань</span><nav><a href="#collection">Три проекта</a><button class="helpLink" type="button" data-assist>Помощник</button></nav><a href="#contact" class="under">Связаться с салоном</a></header>
- <h1>Хватит места<br>для острова?</h1>
- <figure class="framed"><img src="img/orleans.webp" fetchpriority="high" alt="Кухня Орлеан с тёмным островом и белыми шкафами до потолка"><figcaption>«Орлеан» <span>Казань</span></figcaption></figure>
- <div class="opening"><p>Укажите ширину кухни и посмотрите, сколько места останется по обе стороны острова.</p><a class="btn ts-button" href="#plan">Примерить остров</a></div>
- <a href="#film" class="rulerJump"><i></i>От фотографии к плану <svg><use href="#down"/></svg></a>
+ <img src="img/perspective.webp" fetchpriority="high" id="vista" alt="Визуализация по кухне «Орлеан» с островом из тёмного камня">
+ <header><a href="#top" class="signature" aria-label="Кухни Интегро"><svg viewBox="0 0 52 46"><path d="M2 44V13L26 2l24 11v31L26 33zm24-11V2M14 39V8m24 31V8"/></svg>Интегро</a>
+ <nav><a href="#collection">Проекты</a><a href="#plan">Планировка</a><button class="helpLink" type="button" data-assist>Помощник</button></nav><a href="#contact" class="reach">Связаться с салоном <svg><use href="#external"/></svg></a></header>
+ <div class="type"><p class="kicker">Кухни на заказ <span></span> Казань</p>
+  <h1>Кухня<br><em>с островом</em></h1>
+  <p>Хватит ли места? Примерьте остров к ширине своей кухни и сравните два плана.</p>
+  <a class="btn ts-button" href="#plan">Примерить остров <svg><use href="#arrow"/></svg></a>
+ </div>
+ <div class="introRail"><a href="#film" class="rulerJump"><svg><use href="#down"/></svg> От объёма к плану</a>
+ <button data-image="orleans" data-caption="«Орлеан» · фотография из каталога «Кухни Интегро»" class="photoTip"><img src="img/orleans.webp" alt="Фото кухни «Орлеан»"><span>«Орлеан» · визуализация<b>Смотреть фото <svg><use href="#external"/></svg></b></span></button></div>
 </section>
 <section class="travel" id="film">
  <div class="pin">
@@ -36,7 +41,7 @@
    <canvas id="island" width="1160" height="836" aria-label="Объёмный эскиз острова и вид кухни сверху"></canvas>
    <div class="legend"><span>«Орлеан»</span><span>Эскиз по фото</span></div>
   </div>
-  <div class="story"><h2>Остров<br>в деталях</h2><p>Тёмная столешница продолжается до самого пола. Между боковинами виден утопленный ребристый фасад.</p><a class="under" href="#plan">Вид сверху</a></div>
+  <div class="story"><p class="kicker">Модель «Орлеан»</p><h2>Остров<br><em>в деталях</em></h2><p>Тёмная столешница продолжается до самого пола. Между боковинами виден утопленный ребристый фасад.</p><a class="under" href="#plan">Вид сверху</a></div>
   <div class="controls">
    <h2>Ваша кухня <br>сверху</h2>
    <div class="roomWidth"><label for="exact">Ширина комнаты</label><div><input id="exact" value="3800" type="number" inputmode="numeric" min="2200" max="5500"> мм</div></div><input type="range" aria-label="Ширина комнаты" min="2200" max="5500" step="1" value="3800" id="width">
@@ -50,7 +55,7 @@
  <span id="plan"></span>
 </section>
 <section class="alt" id="corner">
- <div><h2>Если оставить центр свободным</h2>
+ <div><div class="kicker">Угловая «Лучано»</div><h2>Свободный <em>центр</em></h2>
  <p>У «Лучано» две рабочие линии вдоль стен. Здесь есть витражные фасады, а духовой шкаф встроен в высокий пенал.</p>
  <div class="scale"><span>Свободная ширина по вашему плану</span><strong id="openSpace"></strong><i></i></div>
  <p class="small">Из ширины комнаты вычли 600 мм на один ряд у стены. Это условная схема. Для проекта нужны ещё длина комнаты, открывание дверей и расположение выводов.</p>
@@ -59,21 +64,21 @@
 </section>
 <section class="crown" id="height">
  <img src="img/lilith.webp" loading="lazy" alt="Кухня Лилит с рельефным фасадом и объёмным карнизом">
- <div><h2>Где закончится верхний ряд?</h2>
+ <div><div class="kicker">Верхний ряд «Лилит»</div><h2>До самого <em>потолка?</em></h2>
  <p>У «Лилит» над филёнчатыми фасадами идёт карниз высотой 70 мм. Сравните общую высоту двух кухонь со своим потолком.</p>
  <div class="elev"><div><i></i>«Лучано»<br>2725 мм</div><div><i></i>«Лилит»<br>2900 мм</div><div id="ceilingLine"></div></div>
  <label>Ваш потолок <output id="ceil"></output><input type="range" id="high" aria-label="Высота потолка, мм" min="2400" max="3400" step="5" value="2950"></label>
  <div class="small" id="topNote"></div></div>
 </section>
 <section id="collection">
- <h2>Три кухни из каталога</h2><p>Цены указаны для показанных проектов. Размеры и стоимость вашей кухни дизайнер уточнит отдельно.</p>
+ <h2>Проекты <em>салона</em></h2><p>Цены указаны для показанных проектов. Размеры и стоимость вашей кухни дизайнер уточнит отдельно.</p>
  <div id="projects"></div>
 </section>
 <section id="finish">
- <div class="plans"><h2>Два плана для дизайнера</h2>
+ <div class="plans"><h2>Ваши <em>планы</em></h2>
   <div class="paper"><canvas id="strip" width="1320" height="585" aria-label="Сравнение ширины с островом и без него"></canvas></div>
   <a href="#plan" class="under">Изменить ширину</a></div>
- <div class="letter"><h3>Какую кухню обсудим?</h3>
+ <div class="letter"><div class="kicker">Консультация в салоне</div><h3>Какую кухню обсудим?</h3>
  <div class="choice"><button data-pick="0">Сравнить обе</button><button data-pick="1">С островом</button><button data-pick="2">Угловую</button></div>
  <p id="mail"></p>
  <div class="actions"><button type="button" class="btn" id="copy">Скопировать вопрос</button><a class="openApp" rel="noopener" target="_blank" href="https://t.me/integro_k">Открыть Telegram <svg><use href="#external"/></svg></a>

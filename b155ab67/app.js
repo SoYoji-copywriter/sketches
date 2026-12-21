@@ -18,24 +18,25 @@ function move(to){
  notify(to)
  const delay=before.some((n,i)=>n>.001&&i!==to)?480:0
  function frame(now){
-  const t=motion.matches?1800:now-from
+  const t=motion.matches?1950:now-from
   leaves.forEach((el,i)=>{
-   at[i]=i===to?lerp(before[i],1,ease(t,delay,delay+685)):before[i]*(1-ease(t,0,480))
+   at[i]=i===to?lerp(before[i],1,ease(t,delay,delay+815)):before[i]*(1-ease(t,0,480))
    el.style.transform='translate3d('+(i?-100:100)*at[i]+'%,0,0)'
   })
-  if(t<delay+700)anim=requestAnimationFrame(frame)
+  if(t<delay+835)anim=requestAnimationFrame(frame)
  }
  frame(from)
 }
 notify(-1)
-follow('#room',t=>{
- if(manual)return
- const p=matchMedia('(max-height:680px)').matches?1:ease(t,.03,.77)
- at=[0,p,0];place(1,p)
- if((p>.32?1:-1)!==position)notify(p>.32?1:-1)
-},true,1)
-bind('[data-open]',b=>move(+b.dataset.open))
-bind('.ts-button',()=>move(1))
+let touchedDoor=false
+function chooseDoor(b){
+ touchedDoor=true
+ const n=+b.dataset.open
+ move(n===position&&b.closest('.doorButtons')?-1:n)
+}
+bind('[data-open]',chooseDoor)
+if(motion.matches){notify(1);place(1,1);at=[0,1,0]}
+else setTimeout(()=>{if(!touchedDoor&&$('#room').getBoundingClientRect().bottom>0)move(1)},940)
 function picture(i){
  photos=i
  replaceFrame($('.other img'),'img/'+['full','reach','tall'][i]+'.webp',['Шкаф до потолка','Отсек за зеркальной дверью','Распашная секция с полками'][i])
@@ -163,7 +164,7 @@ function sync(){
  resetStatus()
  $('#error').textContent=valid?'':'Введите ширину от 1000 до 5000 мм и глубину от 400 до 2500 мм. Нужны целые числа.'
  $('#sval').textContent=mm(s)
- $('#gap').textContent=!valid?'Нужны размеры':gap>0?mm(gap):'Нет прохода'
+ $('#pass').textContent=$('#gap').textContent=!valid?'Нужны размеры':gap>0?mm(gap):'Нет прохода'
  $('#calc').textContent=!valid?'Мастер может помочь с замером.':gap>0?
   d+' − '+s+' − 80 = '+mm(gap)+'. '+(gap<400?'Сравните со шкафом, к которому можно подойти из комнаты.':'Нужно проверить, хватит ли места перед открытым ящиком.'):
   'Секции и двери занимают всю глубину. Попробуйте уменьшить глубину секций или обсудите шкаф.'
@@ -172,7 +173,7 @@ function sync(){
  $('#also').textContent=extra?'Шкаф добавлен к сравнению':'Добавить шкаф для сравнения'
  setButtons('[data-depth]',b=>+b.dataset.depth===s)
  setButtons('[data-set]',b=>+b.dataset.set===active)
- drawPlan(values);front()
+ drawPlan(values);front();drawVolume(values)
  const c=ctxFit($('#preview'),1600,740)
  scaled(c,$('#plan'),0,90,807);scaled(c,$('#sketch'),840,45,755)
  const small=ctxFit($('#stack'),1000,1530)
@@ -197,3 +198,103 @@ finish('Елена Кулумаева. Моя ниша',plum,summary,async c=>{
  word(c,'Иллюстрации для обсуждения. Высота и разбивка на секции условные.',72,913,32,plum)
  return 961
 })
+all('.strip figure').forEach(el=>{
+ const image=$('img',el),button=document.createElement('button')
+ button.setAttribute('aria-label','Открыть фотографию. '+image.alt)
+ button.dataset.image=image.getAttribute('src').split('/')[1].split('.')[0]
+ image.before(button);button.append(image)
+})
+function activateSwipe(){
+ const target=$('.doorButtons')
+ let press
+ target.addEventListener('pointerdown',e=>{press={x:e.clientX,y:e.clientY}})
+ target.addEventListener('pointerup',e=>{
+  if(!press)return
+  const dx=e.clientX-press.x,dy=e.clientY-press.y
+  press=null
+  if(Math.abs(dx)>Math.max(Math.abs(dy)*1.5,35)){
+   touchedDoor=true
+   move(dx>0?0:2)
+   const guard=e=>{e.preventDefault();e.stopImmediatePropagation()}
+   target.addEventListener('click',guard,{once:true,capture:true})
+   setTimeout(()=>target.removeEventListener('click',guard,true),180)
+  }
+ })
+ target.onpointercancel=()=>{press=null}
+}
+activateSwipe()
+bind('[data-angle]',b=>{
+ const top=b.dataset.angle==='plan'
+ setButtons('[data-angle]',x=>x===b)
+ $('#axon').hidden=top;$('#plan').hidden=!top
+ if(!motion.matches)(top?$('#plan'):$('#axon')).animate([{opacity:0,translate:'0 12px'},{opacity:1,translate:'0 0'}],{duration:380,easing:'ease-out'})
+})
+function drawVolume({w,d,s,gap,valid}){
+ const c=ctxFit($('#axon'),1160,910)
+ if(!valid){word(c,'Уточните размеры ниши',580,410,50,plum,500,'center');return}
+ // Horizontal projection in millimetres. Upright panels are illustrative.
+ const h=2270,depth=Math.min(d-80,s),rx=.92,ry=.19,fx=-.51,fy=.426
+ const scale=Math.min(996/(w*rx-d*fx),748/(w*ry+d*fy+h*.784))
+ const ox=580-(w*rx+d*fx)*scale/2,oy=410+(h*.784-w*ry-d*fy)*scale/2
+ const p=(x,y,z)=>[ox+scale*(x*rx+y*fx),oy+scale*(x*ry+y*fy-.784*z)]
+ const edge='#6b594b'
+ function poly(ps,paint,border=edge,stroke=1){
+  c.beginPath();ps.forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y));c.closePath()
+  c.fillStyle=paint;c.fill()
+  if(border){c.strokeStyle=border;c.lineWidth=stroke;c.stroke()}
+ }
+ function tile(x,y,z,a,b,col,outline=null){
+  poly([p(x,y,z),p(x+a,y,z),p(x+a,y+b,z),p(x,y+b,z)],col,outline)
+ }
+ function slab(x,y,z,a,b,t,f='#e5d7c6',side='#af9682',up='#fff8e9',border=edge){
+  const u=x+a,v=y+b,q=z+t
+  poly([p(u,y,z),p(u,v,z),p(u,v,q),p(u,y,q)],side,border)
+  poly([p(x,v,z),p(u,v,z),p(u,v,q),p(x,v,q)],f,border)
+  tile(x,y,q,a,b,up,border)
+ }
+ const L=(a,b,t,width=2)=>line(c,...a,...b,t,width)
+ c.save();c.shadowColor='#492b2540';c.shadowBlur=23;c.shadowOffsetX=10;c.shadowOffsetY=20
+ tile(0,0,0,w,d,'#856d54')
+ c.restore()
+ slab(0,0,-40,w,d,40)
+ for(let x=0;x<w;x+=213)tile(x,0,2,Math.min(w-x,211),d,(x/213)%2?'#e1c4a4':'#e9d2b8')
+ if(gap>0)tile(0,s,2,w,gap,'#b5637654',plum)
+ tile(0,d-80,4,w,80,gap>0?'#423431':'#ab2c36')
+ L(p(0,d-42,6),p(w,d-42,6),'#ece0cf',2)
+ slab(0,0,0,w,18,h,'#c7b5a2')
+ const bounds=(active?[0,.22,.46,.74,1]:[0,.24,.76,1]).map((v,i)=>Math.round(v*(w-22)))
+ const clothes=active?2:1
+ for(let j=0;j<bounds.length-1;j++){
+  const l=bounds[j],r=bounds[j+1],a=r-l
+  slab(l,0,0,22,depth,h)
+  slab(l+22,20,60,a-22,depth-22,32)
+  if(j===clothes){
+   const railY=depth*.55
+   L(p(l+22,railY,1800),p(r,railY,1800),'#3e302c',6)
+   const count=cap(Math.floor(a/90),3,18)
+   for(let q=0;q<count;q++){
+    const x=l+22+(a-22)*(q+.5)/count,z=229+(q%5)*88
+    const front=p(x,depth*.937,1640),hem=p(x+21,depth*.976,z)
+    L(p(x,railY,1800),front,'#594e41',2)
+    poly([p(x,depth*.14,1640),p(x,railY,1750),front,hem,p(x-32,depth*.57,z-42),p(x,depth*.14,z)],['#70384a','#9a7661','#eee3d9','#c7aa91','#504742'][q%5],'#746350')
+    L(front,hem,'#f9d8bd90',3)
+   }
+  }else{
+   for(let z=482;z<1870;z+=355)slab(l+21,21,z,a-22,depth-25,24)
+   for(let i=0;i<2;i++)slab(l+25,20,110+i*180,a-30,depth-12,166,'#55433b','#372e28','#897063')
+   for(let i=0;i<3;i++)slab(l+47,53,878+i*83,Math.max(a*.69,77),depth-84,69,['#eee4d0','#bb9075','#994e55'][i],'#9c8875','#dbc2ac')
+  }
+ }
+ slab(w-22,0,0,22,depth,h)
+ slab(0,0,1942,w,depth,24)
+ slab(0,0,h-24,w,depth,24)
+ if(gap>0){
+  const a=p(w*.44,s,4),b=p(w*.44,d-80,4)
+  L(a,b,plum,4)
+  for(const [x,y] of [a,b])line(c,x-13,y-3,x+13,y+3,plum,4)
+  const x=b[0]-45,y=b[1]+52
+  line(c,b[0],b[1],x,y-12,plum,2)
+  fill(c,x-145,y-7,290,64,plum)
+  word(c,mm(gap),x,y+24,39,'white',590,'center')
+ }else word(c,'Нет прохода',580,853,44,plum,650,'center')
+}

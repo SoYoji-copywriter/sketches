@@ -49,6 +49,9 @@ function plan(out=false,visit=false){
  return h+'</svg>'
 }
 const description=i=>[...Array.from(data[i].selected,j=>items[i][j]),data[i].wish.trim()].filter(Boolean).join(', ')
+function locationTag(j){
+ return data.filter(r=>r.refs.has(j)).map(r=>r.name).join(', ')
+}
 const refs=i=>Array.from(data[i].refs,j=>album[j][1]).join(', ')
 const summary=()=>{
  const order=entries()
@@ -88,6 +91,12 @@ function card(i){
 }
 function refresh(){
  resetStatus();drawMap()
+ const picked=data[0].refs.has(1)
+ $('#pinBar').setAttribute('aria-pressed',String(picked))
+ $('#pinBar').innerHTML=picked?'Остров добавлен в кухню <span>✓</span>':'Добавить остров к заданию <span>+</span>'
+ const refs=[...new Set(data.flatMap(r=>Array.from(r.refs)))]
+ $('#plates').innerHTML=refs.map(j=>'<figure><img loading="lazy" src="img/'+album[j][0]+'.webp" alt=""><figcaption><b>'+locationTag(j)+'</b><br>'+album[j][1]+'</figcaption></figure>').join('')
+ $('.summary .mini').hidden=refs.length>0
  setButtons('[data-unit]',b=>data[focus].selected.has(+b.dataset.unit))
  const list=entries()
  $('#amount').textContent=started?'Комнат в задании · '+list.length:'Для примера выбрана кухня'
@@ -135,7 +144,38 @@ $('#prev').onclick=()=>selectRef(idx-1);$('#next').onclick=()=>selectRef(idx+1)
 let timer
 reel.onscroll=()=>{clearTimeout(timer);timer=setTimeout(()=>caption(cap(Math.round(reel.scrollLeft/(reel.children[1].offsetLeft-reel.children[0].offsetLeft)),0,album.length-1)),120)}
 all('.reel button').forEach((b,j)=>b.onclick=()=>selectRef(j))
-follow('.apartment',t=>{$('#roomPhoto').style.transform='scale('+(1+.125*ease(t,.47,1))+')'},false,0)
+let usingRuler=false
+function revealStudy(v){
+ $('#unwrap').value=v
+ $('.tracing').style.setProperty('--divide',v+'%')
+ $('#unwrap').setAttribute('aria-valuetext','Рисунок '+v+'%, фото '+(100-v)+'%')
+}
+$('#unwrap').oninput=e=>{usingRuler=true;revealStudy(e.target.value)}
+$('#unwrap').onpointerdown=()=>{usingRuler=true}
+function sweep(goal){
+ const el=$('#unwrap')
+ const from=+el.value, start=performance.now()
+ if(motion.matches)return revealStudy(goal)
+ function frame(t){
+  if(usingRuler)return
+  const p=ease(t-start,0,970)
+  revealStudy(Math.round(lerp(from,goal,p)))
+  if(p<1)requestAnimationFrame(frame)
+ }
+ requestAnimationFrame(frame)
+}
+bind('[data-ruler]',b=>{usingRuler=true;revealStudy(+b.dataset.ruler)})
+if(!motion.matches){
+ revealStudy(88)
+ setTimeout(()=>{if(!usingRuler)sweep(42)},330)
+}
+$('#pinBar').onclick=()=>{
+ begin()
+ const a=data[0].refs
+ if(a.has(1))a.delete(1);else a.add(1)
+ refresh()
+}
+follow('.briefing',t=>{$('.detailCrop img').style.transform='scale('+(1.93+ease(t,.14,.8)*.48)+')'},false,.5)
 follow('#map',t=>{const v=innerWidth<761?1:ease(t,.06,.47);$('.paper').style.transform='perspective(1400px) rotateY('+(-29*(1-v))+'deg) rotate('+(4*(1-v))+'deg) translateY('+(60*(1-v))+'px)'})
 openRoom(0);caption(0)
 finish('Лексис · Проект квартиры','#41291d',summary,async c=>{
@@ -146,7 +186,8 @@ finish('Лексис · Проект квартиры','#41291d',summary,async c
  let y=1242
  for(let j=0;j<refs.length;j++){
   const a=album[refs[j]],x=74+j%3*489
-  photo(c,await loadPicture('img/'+a[0]+'.webp'),x,y,458,284,.5,a[3]);word(c,a[1],x,y+323,31,'#41291d',570,'left',451)
+  photo(c,await loadPicture('img/'+a[0]+'.webp'),x,y,458,284,.5,a[3]);word(c,locationTag(refs[j]),x,y+309,24,'#903920',640,'left',452)
+  word(c,a[1],x,y+344,29,'#41291d',570,'left',451)
   if(j%3===2||j===refs.length-1)y+=377
  }
  return y

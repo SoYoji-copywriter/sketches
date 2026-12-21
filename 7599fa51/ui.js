@@ -98,3 +98,20 @@ function finish(name,color,summary,art){
   finally{this.disabled=false}
  }
 }
+
+document.addEventListener('DOMContentLoaded',()=>{
+ const pics=all('[data-image]')
+ if(!pics.length)return
+ const d=document.createElement('dialog')
+ d.className='portrait'
+ d.innerHTML='<div><img alt=""><small></small></div><button aria-label="Закрыть фото">×</button>'
+ document.body.appendChild(d)
+ for(const el of pics)el.addEventListener('click',()=>{
+  const text=el.dataset.caption||$('img',el)?.alt||'Фото мастерской'
+  $('img',d).src='img/'+el.dataset.image+'.webp'
+  $('img',d).alt=$('small',d).textContent=text
+  d.setAttribute('aria-label',text)
+  d.showModal()
+ })
+ d.onclick=()=>d.close()
+})

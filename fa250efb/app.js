@@ -22,10 +22,16 @@ function summary(){
  return ['Здравствуйте! '+(!qty.some(Boolean)?'Помогите подобрать мебель для бизнеса.':'Хочу обсудить такой комплект.'),!personal?'Пока это пример.':'',qty.slice(0,4).some(Boolean)?'\nКлиника':'',...[0,1,2,3].map(line),qty[4]?'\nПарикмахерская':'',line(4),notes()].filter(Boolean).join('\n')
 }
 function update(){
- resetStatus()
+ resetStatus();playChange()
+ const side=$('#where').selectedIndex
+ const point=['справа','слева','справа','по центру'][side]
+ const imgName=['right','left','right','mid'][side]+'-wash'
+ replaceFrame($('#tapView'),'img/'+imgName+'.webp','Визуализация. Мойка '+point)
+ $('#whereLabel').textContent=side?'Ваш выбор · мойка '+point+' · эскиз':'Пример · мойка справа'
+ setButtons('[data-side]',el=>+el.dataset.side===side)
  document.body.classList.toggle('isOne',view===1)
  setButtons('[data-seats]',b=>+b.dataset.seats===view&&qty[0]===view)
- $('#intro').textContent=view===1?'Один стол с закруглённым вырезом и тумбой под рукой.':'Два стола для клиники. У каждого своё место для посадки.'
+ $('#intro').textContent=view===1?'Один стол с закруглённым вырезом и тумбой под рукой.':'Два стола для клиники с зеркальными вырезами. У каждого специалиста своя тумба под рукой.'
  all('[data-counter]').forEach(n=>{
   const i=+n.dataset.counter
   $('output',n).textContent=qty[i]
@@ -43,19 +49,53 @@ $('#led').onclick=()=>{led=!led;update()}
 $('#where').onchange=()=>{begin();if(!qty[3])qty[3]=1;personal=true;update()}
 $('#comment').oninput=()=>{begin();update()}
 $('#clear').onclick=()=>{qty.fill(0);personal=true;$('#where').selectedIndex=0;$('#comment').value='';update()}
-follow('.buro',t=>{
- const p=ease(t,.47,.86)
- $('.render').style.translate='0 '+p*8+'%'
- $('.render').style.scale=1+.09*p
-},false,0)
+function chosenPhoto(i){
+ if(i===0)return qty[0]===1?'solo':'duo'
+ if(i===2)return led?'lit':'dark'
+ const side=$('#where').selectedIndex
+ if(i===3&&side)return ['right','left','right','mid'][side]+'-wash'
+ return photos[i]
+}
+let shot=2,sequence=0
+function playChange(){
+ $('#pieces').textContent=qty.reduce((x,y)=>x+y)
+ $('#how').textContent=view===1?'одного':'двоих'
+ const show=$('#rack')
+ show.replaceChildren()
+ for(const [i,num] of qty.entries())if(num){
+  const fig=document.createElement('figure')
+  const pic=chosenPhoto(i)
+  fig.innerHTML='<img class="pic'+i+'" alt="'+names[i]+'" src="img/'+pic+'.webp"><figcaption>'+num+' × '+names[i]+'</figcaption>'
+  show.appendChild(fig)
+ }
+ show.hidden=!qty.some(Boolean)
+ if(shot===view)return
+ shot=view
+ const movie=$('#switch'),poster=$('#pairPoster'),v=++sequence
+ movie.onended=movie.onerror=movie.onplaying=null
+ movie.pause()
+ movie.hidden=true
+ poster.alt=view===1?'Визуализация одного рабочего места':'Визуализация двух рабочих мест'
+ const done=()=>{
+  if(sequence!==v)return
+  poster.src='img/'+(shot===1?'solo':'duo')+'.webp'
+  poster.decode().catch(()=>{}).then(()=>{if(sequence===v)movie.hidden=true})
+ }
+ if(motion.matches||!$('.render').getBoundingClientRect().bottom||$('.render').getBoundingClientRect().bottom<0){done();return}
+ const src='img/to-'+(view===1?'one':'two')+'.mp4'
+ if(src!==movie.getAttribute('src'))movie.src=src
+ movie.currentTime=0
+ movie.onplaying=()=>{if(v===sequence)movie.hidden=false}
+ movie.onended=movie.onerror=done
+ movie.play().catch(done)
+}
 update()
 finish('БЮРО+ · Ведомость','#193eb8',summary,async c=>{
  const ids=[0,1,2,3,4].filter(i=>qty[i])
  for(const [j,i] of ids.entries()){
   const y=207+j*222
-  const im=await loadPicture('img/'+(i===2?led?'lit':'dark':i===0&&qty[0]===1?'left':photos[i])+'.webp')
-  if(i===2)scaled(c,im,62,y,242,202)
-  else if(i===0&&qty[0]===1)c.drawImage(im,im.width*.15,im.height*.074,im.width*.47,im.height*.78,62,y,205,196)
+  const im=await loadPicture('img/'+chosenPhoto(i)+'.webp')
+  if(i===0||i===2||i===3)scaled(c,im,62,y,242,202)
   else photo(c,im,62,y,242,196,.52,.5)
   word(c,names[i],350,y+89,51,'#163675',650)
   word(c,qty[i]+' шт.',1518,y+89,43,'#163675',550,'right')
@@ -63,3 +103,4 @@ finish('БЮРО+ · Ведомость','#193eb8',summary,async c=>{
  }
  return 224+ids.length*222
 })
+bind('[data-side]',b=>{$('#where').selectedIndex=+b.dataset.side;$('#where').onchange()})

@@ -5,7 +5,7 @@ const catalog=[
  ['Лучано','490 000 ₽','luciano','Казань, ЖК «Арт-Сити». Фасады из МДФ 19 мм в эмали, направляющие Blum. Стороны 3990 и 1621 мм. Высота 2725 мм.'],
  ['Лилит','630 000 ₽','lilith','Рельефные фасады, карниз и пилястры. Выдвижная сушка в нижнем ряду. Две стороны 4142 и 2440 мм. Высота 2900 мм.']
 ]
-$('#projects').innerHTML=catalog.map(([a,b,c,d],j)=>'<details><summary>'+a+'<span>'+b+'</span></summary><div><img loading="lazy" src="img/'+c+'.webp" alt="Кухня '+a+'"><div><p>'+d+'</p><a href="#finish" data-model="'+j+'" class="under">Обсудить «'+a+'»</a></div></div></details>').join('')
+$('#projects').innerHTML=catalog.map(([a,b,c,d],j)=>'<details><summary><img src="img/'+c+'.webp" loading="lazy" alt="">'+a+'<span>'+b+'</span></summary><div><img loading="lazy" src="img/'+c+'.webp" alt="Кухня '+a+'"><div><p>'+d+'</p><a href="#finish" data-model="'+j+'" class="under">Обсудить «'+a+'»</a></div></div></details>').join('')
 function sizes(){
  const w=+$('#width').value,l=+$('#length').value,h=+$('#high').value,d=w-600-l
  const a=d>=0?Math.round(d*$('#shift').value/100):Math.floor(d/2)
@@ -123,23 +123,48 @@ function model(){
 }
 const strip=$('#strip')
 function planSheet(){
- const {w,l,d,a,b}=sizes(),c=ctxFit(strip,1320,585),k=1170/w
- fill(c,0,0,1320,585,'#fff')
- function bar(y,show){
-  word(c,show?'С островом':'Свободный центр',74,y,42)
-  word(c,mm(w),1246,y,36,'#494a44',530,'right')
-  fill(c,75,y+53,1170,126,'#efece4');fill(c,1245-600*k,y+53,600*k,126,'#d4c9b8')
-  word(c,'600',1245-300*k,y+116,33,'#3b3e31',520,'center')
-  if(!show){word(c,mm(w-600),75+(w-600)*k/2,y+116,41,'#124536',650,'center');return}
-  fill(c,75+a*k,y+53,l*k,126,d<0?'#903c17':'#153f31')
-  word(c,mm(l),75+a*k+l*k/2,y+116,36,'white',590,'center',l*k-10)
-  if(d<0)word(c,'Не хватает '+mm(-d),75,y+216,31,'#903c17')
-  else {
-   word(c,'Слева '+mm(a),75,y+218,31)
-   word(c,'Справа '+mm(b),1245,y+218,31,'#162f25',500,'right')
+ const {w,l,d,a,b}=sizes(),c=ctxFit(strip,1320,862),k=1170/w
+ const ink='#332e27',copper='#91583e',len=600*k
+ fill(c,0,0,1320,862,'#fffcf6')
+ function section(y,show){
+  word(c,show?'С островом':'Свободный центр',74,y,40,ink)
+  word(c,mm(w),1246,y,36,ink,490,'right')
+  y+=44
+  const by=y+207,edge=1245-len
+  fill(c,75,y,1170,207,'#ede7dd')
+  for(let i=75;i<edge;i+=Math.max(28,k*164))line(c,i,y,i,by,'#b4a69433',2)
+  fill(c,edge,y,len,207,'#c5b19a')
+  for(let j=0;j<3;j++)line(c,edge,y+47+j*57,1245,y+47+j*57,'#614531',2)
+  fill(c,edge-5,y,len+7,16,ink)
+  fill(c,edge,y+190,len,17,'#806e60')
+  word(c,'600',edge+len/2,y+78,30,ink,640,'center')
+  function measure(x,z,y,label,color){
+   const big=z-x>151
+   if(z>x){
+    line(c,x,y,x,y+34,color);line(c,z,y,z,y+34,color);line(c,x,y+17,z,y+17,color,1.8)
+   }
+   if(big){fill(c,(x+z)/2-79,y-4,158,43,'#ede7dd');word(c,mm(label),(x+z)/2,y+17,30,color,650,'center',152)}
   }
+  if(show&&d>=0){
+   const X=75+a*k,wide=l*k
+   c.save();c.shadowColor='#492f1e65';c.shadowBlur=15;c.shadowOffsetY=6
+   fill(c,X,y+27,wide,174,'#352f2b');c.restore()
+   for(let j=9;j<wide-7;j+=8)line(c,X+j,y+32,X+j,by-9,'#776f64',4)
+   c.drawImage(topMap,X,y+18,wide,31)
+   fill(c,X+wide/2-78,y+88,156,43,'#302d29')
+   word(c,mm(l),X+wide/2,y+109,30,'white',590,'center',145)
+   measure(77,X-3,y+99,a,ink);measure(X+wide+3,edge-3,y+99,b,ink)
+  }else if(show){
+   word(c,'Остров не помещается',75+(w-600)*k/2,y+98,39,copper,650,'center')
+  }else measure(78,edge-4,y+86,w-600,ink)
+  line(c,74,by,1246,by,ink,4)
+  if(show&&d<0)word(c,'Не хватает '+mm(-d),75,by+48,33,copper)
+  else if(show){
+   word(c,'Слева '+mm(a),75,by+48,32,copper,600)
+   word(c,'Справа '+mm(b),1245,by+48,32,copper,600,'right')
+  }else word(c,'Вдоль правой стены оставили 600 мм под шкафы',75,by+48,31,ink,500)
  }
- bar(67,true);bar(373,false)
+ section(65,true);line(c,75,431,1245,431,'#bfa994',2);section(504,false)
 }
 let ref=''
 function summary(){
@@ -155,7 +180,9 @@ function refresh(){
  if(document.activeElement!==$('#exact'))$('#exact').value=w;$('#rl').textContent=mm(l)
  $('#one').textContent=withIsland?d>=0?'Слева '+mm(a):'Не хватает '+mm(-d):'Без острова '+mm(w-600)
  $('#two').textContent=withIsland&&d>=0?'Справа '+mm(b):''
- $('#warning').textContent=withIsland?(d<=0?'Для прохода места нет. Измените размеры или уберите остров.':'Размеры условные. У правой стены оставили 600 мм под шкафы. Перетащите остров или измените сдвиг.'):'Верните остров, чтобы скорректировать его длину и положение.'
+ $('#one').classList.toggle('stop',withIsland&&(a<=0||d<0))
+ $('#two').classList.toggle('stop',withIsland&&(b<=0||d<0))
+ $('#warning').textContent=withIsland&&(d>0&&(!a||!b))?(a?'Справа':'Слева')+' нет прохода. Сдвиньте остров или верните его в центр.':withIsland?(d<=0?'Для прохода места нет. Измените размеры или уберите остров.':'Размеры условные. У правой стены оставили 600 мм под шкафы. Перетащите остров или измените сдвиг.'):'Верните остров, чтобы скорректировать его длину и положение.'
  $('#shift').disabled=$('#center').disabled=!withIsland||d<=0
  $('#length').disabled=!withIsland
  $('#mode').textContent=withIsland?'Убрать остров':'Вернуть остров'
@@ -192,7 +219,7 @@ island.onpointerup=island.onlostpointercapture=island.onpointercancel=()=>{drag=
 follow('.travel',p=>{
  t=p
  const v=ease(t,.55,.88);active=v>.66
- $('.pin').style.backgroundColor='#ece5d9'
+ $('.pin').style.setProperty('--shift',v)
  $('.story').inert=v>.35;$('.controls').inert=!active
  island.classList.toggle('drag',active&&withIsland)
  $('.story').style.opacity=1-ease(t,.35,.6);$('.controls').style.opacity=v
@@ -201,4 +228,11 @@ follow('.travel',p=>{
  model()
 },true)
 refresh()
-finish('Кухни Интегро','#004f3c',summary,async c=>215+scaled(c,strip,0,215,1600))
+finish('Кухни Интегро','#322d29',summary,async c=>215+scaled(c,strip,0,215,1600))
+
+follow('.orleans',v=>{
+ const m=ease(v,.5,1)
+ $('#vista').style.transform='scale('+(1+.14*m)+')'
+ $('.type').style.translate='0 '+(-m*12)+'%'
+},false,0)
+document.fonts.ready.then(refresh)

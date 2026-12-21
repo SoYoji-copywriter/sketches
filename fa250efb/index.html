@@ -10,31 +10,35 @@
 <meta property="og:url" content="https://soyoji-copywriter.github.io/sketches/fa250efb/">
 <meta property="og:title" content="БЮРО+ · Мебель для бизнеса">
 <meta property="og:description" content="Подберите рабочие места и шкафы для клиники или мебель для парикмахерской.">
-<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/fa250efb/img/share.jpg">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/fa250efb/img/share.jpg?v=2">
 <link rel="preload" href="img/text.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="img/font.css"><link rel="stylesheet" href="style.css">
-<script defer src="ui.js"></script><script defer src="app.js"></script>
+<link rel="stylesheet" href="img/font.css"><link rel="stylesheet" href="style.css?v=2">
+<script defer src="ui.js?v=2"></script><script defer src="app.js?v=2"></script>
 </head>
 <body id="top">
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
 <symbol id="download" viewBox="0 0 24 24"><path d="M4 16v5h16v-5M12 2v14m-6-6 6 6 6-6"/></symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-8-8 8 8-8 8"/></symbol>
 <symbol id="down" viewBox="0 0 24 24"><path d="M12 2v19m-8-8 8 8 8-8"/></symbol></svg>
-<div class="credit"><span>Концепт сайта · БЮРО+</span><a href="tel:+79048221677">Максим <span>+7 904 822-16-77</span></a></div>
+<div class="credit"><span>Прототип сайта · Тюмень</span><a href="tel:+79048221677">Максим <span>+7 904 822-16-77</span></a></div>
 <main>
 <section class="buro">
- <header class="row"><b>БЮРО+</b><span>Тюмень</span><nav><a href="#salon">Парикмахерская</a><button class="helpLink" type="button" data-assist>Помощник</button></nav><a class="call" href="#contact">Связаться <svg><use href="#external"/></svg></a></header>
- <h1>Мебель для бизнеса</h1>
- <div class="deskStage">
-  <div class="render"><img src="img/left.webp" fetchpriority="high" alt="Левая половина пары столов с вырезом"><img src="img/right.webp" fetchpriority="high" alt="Правый стол с вырезом"></div>
-  <div class="pickSeat"><div class="modes"><button data-seats="1">Одно место</button><button data-seats="2" aria-pressed="true">Два места</button></div><small>Эскиз по фото из клиники</small></div>
-  <figure class="notch"><img src="img/edge.webp" alt="Скруглённый край стола в кабинете клиники"><figcaption>Вырез в столешнице</figcaption></figure>
-  <div class="intro"><p id="intro">Два стола для клиники. У каждого своё место для посадки.</p><a class="btn ts-button" href="#pair">Собрать комплект</a></div>
+ <header class="row"><a href="#top" class="wordlogo">БЮРО<b>+</b></a><span>Тюмень</span><nav><a href="#pair">Клиника</a><a href="#salon">Парикмахерская</a><button class="helpLink" type="button" data-assist>Помощник</button></nav><a class="call" href="#finish">Мой комплект <b id="pieces">2</b></a></header>
+ <div class="exhibit">
+  <div class="btitle"><div class="kicker">Мебель для бизнеса</div>
+  <h1>Кабинет<br>на <span id="how">двоих</span></h1></div>
+  <figure class="render"><img src="img/duo.webp" fetchpriority="high" id="pairPoster" alt="Визуализация пары столов с двумя креслами"><video playsinline muted id="switch" preload="auto" src="img/to-one.mp4" hidden></video></figure>
+  <div class="pickSeat"><div class="modes">
+   <button data-seats="1"><svg viewBox="0 0 34 29"><path d="M7 3h20v23H16V15a4 4 0 0 0-4-4H7Z"/></svg>Одно место</button>
+   <button data-seats="2" aria-pressed="true"><svg viewBox="0 0 52 29"><path d="M2 3h48v8h-8a4 4 0 0 0-4 4v11H14V15a4 4 0 0 0-4-4H2ZM26 3v23"/></svg>Два места</button>
+  </div><small>Визуализация по фото из клиники</small></div>
+  <div class="intro"><p id="intro"></p><a class="btn ts-button" href="#pair">Собрать комплект</a></div>
  </div>
+ <div class="walk"><button data-image="tables" data-caption="Столы в клинике · фото БЮРО+"><img src="img/tables.webp" alt="">Фото с установки <svg><use href="#external"/></svg></button><a href="#salon">Мебель для салона <svg><use href="#down"/></svg></a><a href="#contact">Связаться с БЮРО+ <svg><use href="#arrow"/></svg></a></div>
 </section>
 <section class="pair" id="pair">
- <div class="row"><h2>Где сядут двое?</h2><p>Места разнесли по краям. У каждого свой вырез в столешнице и своя тумба.</p></div>
+ <div class="row"><h2>По обе стороны стола</h2><p>Места разнесли по краям. У каждого свой вырез в столешнице и своя тумба.</p></div>
  <div class="pairGrid">
   <figure><img src="img/tables.webp" alt="Столы стоят вплотную с вырезами с внешних сторон"><figcaption>Косметологическая клиника · Тюмень</figcaption></figure>
   <div class="seatPlan"><svg viewBox="0 0 450 310" role="img" aria-label="Два стола с видом сверху, кресла у вырезов">
@@ -45,20 +49,24 @@
  </div>
 </section>
 <section class="storage" id="safe">
- <div class="spec"><h2>Под ключ</h2><p>В клинике документы и одежду сотрудников хранят за закрытыми дверцами. Под шкафом оставили место для уборки.</p>
+ <div class="spec"><div class="kicker">Хранение в клинике</div><h2>Под замком</h2><p>В клинике документы и одежду сотрудников хранят за закрытыми дверцами. Под шкафом оставили место для уборки.</p>
  <div class="modes"><button data-door="locker" aria-pressed="true">Фасады</button><button data-door="open">Внутри</button></div><div data-counter="1"></div></div>
  <div class="framed locker"><img id="locker" loading="lazy" src="img/locker.webp" alt="Закрытый шкаф в клинике"></div>
 </section>
 <section id="light">
  <div class="shine"><img loading="lazy" src="img/light.webp" alt="Верхняя часть стеклянной витрины в клинике"></div>
- <div class="lightText"><h2>За стеклом</h2><p>Косметику видно сквозь прозрачные дверцы. Четыре светильника сверху освещают полки. Стеклянные дверцы тоже запираются.</p>
+ <div class="lightText"><div class="kicker">Витрина с подсветкой</div><h2>За стеклом</h2><p>Косметику видно сквозь прозрачные дверцы. Четыре светильника сверху освещают полки. Стеклянные дверцы тоже запираются.</p>
  <button id="led" aria-pressed="true">Выключить свет</button><div data-counter="2"></div></div>
  <div class="glassbox"><div><img src="img/dark.webp" loading="lazy" alt="Визуализация витрины для косметики"><img src="img/lit.webp" loading="lazy" alt=""></div><small>Визуализация</small></div>
 </section>
 <section id="water" class="storage">
- <div class="framed locker"><img src="img/sink.webp" loading="lazy" alt="Тумба под раковину и шкаф со стеклом"></div>
- <div class="spec"><h2>Место<br>для воды</h2><p>У раковины своя тумба. Перед расчётом важно знать, где будет мойка, если стоять лицом к мебели.</p>
- <label>Расположение мойки<select id="where"><option>Уточню позже</option><option>Слева</option><option>Справа</option><option>По центру</option></select></label>
+ <div class="washModel"><div>
+  <img src="img/right-wash.webp" id="tapView" alt="Пример тумбы с мойкой справа">
+  <small id="whereLabel">Пример · мойка справа</small></div>
+  <div class="choices"><button data-side="1">Слева</button><button data-side="3">По центру</button><button data-side="2">Справа</button></div>
+ </div>
+ <div class="spec"><div class="kicker">Тумба под раковину</div><h2>Где будет<br>мойка?</h2><p>У раковины своя тумба. Перед расчётом важно знать, где будет мойка, если стоять лицом к мебели.</p>
+ <button class="visitSink" data-image="sink" data-caption="Тумба под раковину · фото БЮРО+"><img src="img/sink.webp" loading="lazy" alt="">В клинике мойка справа <svg><use href="#external"/></svg></button><label>Расположение мойки<select id="where"><option>Уточню позже</option><option>Слева</option><option>Справа</option><option>По центру</option></select></label>
  <div data-counter="3"></div></div>
 </section>
 <section id="salon">
@@ -82,7 +90,7 @@
  <div class="salonEnd"><img loading="lazy" src="img/corner.webp" alt="Угловая тумба со скосом у кресла"><p>У кресла срезали выступающий угол тумбы. Теперь край столешницы повторяет линию прохода.</p><div data-counter="4"></div></div>
 </section>
 <section id="finish">
- <div><h2>Ваш комплект</h2><p>Проверьте количество. В одном запросе можно обсудить оба помещения.</p><label>Что ещё учесть?<textarea id="comment" rows="3" maxlength="260" placeholder="Например, в двух кабинетах мойки слева"></textarea></label><div class="actions"><button type="button" class="btn" id="copy">Скопировать перечень</button><a class="openApp" rel="noopener" target="_blank" href="https://vk.me/buroplus">Открыть ВК <svg><use href="#external"/></svg></a>
+ <div><h2>Ваш комплект</h2><div id="rack"></div><p>Проверьте количество. В одном запросе можно обсудить оба помещения.</p><label>Что ещё учесть?<textarea id="comment" rows="3" maxlength="260" placeholder="Например, в двух кабинетах мойки слева"></textarea></label><div class="actions"><button type="button" class="btn" id="copy">Скопировать перечень</button><a class="openApp" rel="noopener" target="_blank" href="https://vk.me/buroplus">Открыть ВК <svg><use href="#external"/></svg></a>
  <button type="button" class="saveDoc" id="save"><svg><use href="#download"/></svg>Скачать ведомость</button><p class="feedback" aria-live="polite"></p><textarea id="manual" readonly hidden aria-label="Текст для копирования" rows="6"></textarea></div></div>
  <div class="order"><div id="contents"></div><strong id="total"></strong><p id="detail"></p><button class="under" id="clear">Убрать всё</button></div>
 </section>
