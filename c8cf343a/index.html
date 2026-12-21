@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Банный Мастер · Отделка парных в Казани</title>
+<meta name="description" content="Примерьте полок по росту и выберите детали отделки на фотографиях парных в Казани."><meta name="robots" content="noindex,nofollow,noarchive">
+<meta property="og:type" content="website"><meta property="og:title" content="Банный Мастер · Отделка парных в Казани"><meta property="og:description" content="Примерьте полок по росту и выберите детали отделки на фотографиях парных в Казани."><meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/c8cf343a/img/share.jpg?v=1">
+<link rel="icon" href="data:,">
+<link rel="preload" href="img/onest.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="img/font.css"><link rel="stylesheet" href="style.css?v=1">
+<script src="tools.js?v=1" defer></script><script src="main.js?v=1" defer></script>
+</head>
+<body id="top">
+<div class="credit"><span>Прототип сайта · Казань</span><a href="tel:+79048221677">Максим +7 904 822-16-77</a></div>
+<main>
+<section id="steam">
+ <header><a href="#top" class="signature">Банный Мастер</a><nav><a href="#fit">Примерка</a><a href="#style">Отделка</a><a href="#size">Замеры</a></nav><a href="#finish" class="contact">Обсудить парную <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M4 4h16v16"/></svg></a></header>
+ <figure class="par">
+  <img src="img/par.webp" fetchpriority="high" id="heroShot" alt="Парная с тёмными полками по трём сторонам и светом под спинкой">
+  <button data-image="par" data-caption="Полки по трём сторонам · Банный Мастер">Полки по трём сторонам <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M4 4h16v16"/></svg></button>
+ </figure>
+ <div class="front">
+  <p>Отделка парных в Казани<br> и до 50 км от города</p>
+  <h1>В полный <br>рост</h1>
+  <img class="frond" src="img/venik.webp" alt="">
+ </div>
+ <div class="invite">
+  <p>Как вы любите париться?</p>
+  <div class="modes">
+   <a class="ts-button" data-pose="lie" href="#fit"><span>Лечь на полок</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3 13l9 9 9-9"/></svg></a>
+   <a data-pose="sit" href="#fit">Сесть втроём <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3 13l9 9 9-9"/></svg></a>
+  </div>
+ </div>
+</section>
+<section id="fit">
+ <div class="trytop"><h2>Хватит ли длины?</h2>
+  <div class="modes"><button data-pose="lie">Лёжа</button><button data-pose="sit">Втроём</button></div>
+ </div>
+ <div class="tryview">
+  <div class="canvasWrap">
+   <canvas width="1400" height="920" id="scene" role="img" aria-label="Примерка полка"></canvas>
+   <span id="benchNumber"></span>
+  </div>
+  <div class="dimensions">
+   <div class="answer" aria-live="polite"><strong id="answer"></strong><p id="verdict"></p></div>
+   <div><label for="bench">Длина полка <output id="blabel"></output></label><input id="bench" type="range" min="135" max="280" step="1" value="200"></div>
+   <div id="bodySize"><label for="height">Ваш рост <output id="hlabel"></output></label><input id="height" type="range" min="145" max="210" step="1" value="178"></div>
+   <div class="tryAction"><button id="restart">Вернуть пример</button><button id="agree">Взять для расчёта</button></div>
+   <p class="explain" id="scaleInfo"></p>
+  </div>
+ </div>
+</section>
+<section id="lines">
+ <button class="lightphoto" data-image="honey" data-caption="Свет под спинкой · Банный Мастер"><img loading="lazy" src="img/honey.webp" alt="Спинка и полок под настенным светильником на фото мастера"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M4 4h16v16"/></svg></span></button>
+ <div class="whisk">
+  <img src="img/venik.webp" alt="" class="broom" loading="lazy">
+  <h2>А если<br>с веником?</h2>
+  <p>Тогда мастеру важно знать, с какой стороны к полку будет подходить парильщик. Пригодится фото комнаты от двери, с печью и свободным проходом в кадре.</p>
+  <button data-option="broom" class="add">Нужен подход с веником</button>
+ </div>
+</section>
+<section id="style" class="dark">
+ <div class="stylesText">
+  <span class="by">Работы мастера</span>
+  <h2>Какая отделка <br>вам ближе?</h2>
+  <div class="finishes">
+   <button data-wood="light"><span class="sample"><img src="img/sand.webp" alt="" loading="lazy"></span><span>Светлая классика</span></button>
+   <button data-wood="dark"><span class="sample"><img src="img/char.webp" alt="" loading="lazy"></span><span>В стиле «Леший»</span></button>
+  </div>
+  <p id="woodinfo"></p>
+  <button id="include" class="add">Выбрать эту отделку</button>
+ </div>
+ <figure class="grain">
+  <div class="louver">
+   <img id="baseWood" loading="lazy" alt="Стиль Леший" src="img/char.webp">
+   <div id="blades" aria-hidden="true"></div>
+  </div>
+  <button id="largeWood" class="enlarge" aria-label="Открыть фотографию целиком" data-image="sand" data-caption="Светлая отделка"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M4 4h16v16"/></svg></button>
+ </figure>
+</section>
+<section id="detail">
+ <div class="bigCut"><figure><img loading="lazy" src="img/wood.webp" alt="Потолочное панно из спилов с подсветкой по краю"></figure><figcaption>Панно на потолке парной в стиле «Леший»</figcaption></div>
+ <div class="detailSpread">
+  <div><h2>От спилов<br>до камня</h2><p>На потолке свет идёт по краю деревянного панно. У печи он падает вдоль стены и подчёркивает её рельеф. Отметьте детали, которые хотите обсудить.</p>
+   <div class="smallPicks"><button data-option="ceiling" class="add">Панно из спилов</button><button data-option="stove" class="add">Рельеф за печью</button></div>
+  </div>
+  <button class="lightphoto" data-image="stone" data-caption="Рельефная отделка вокруг печи · Банный Мастер"><img loading="lazy" src="img/stone.webp" alt="Отделка вокруг печи с верхним светом"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M4 4h16v16"/></svg></span></button>
+ </div>
+</section>
+<section id="shower">
+ <button class="lightphoto" data-image="shower" data-caption="Пример с душем в парной · Банный Мастер"><img loading="lazy" src="img/shower.webp" alt="Душ у стены напротив полков"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M4 4h16v16"/></svg></span></button>
+ <div class="showerText"><span class="by">Планировка</span><h2>Душ <br>в парной?</h2>
+  <p>В этой работе душ находится слева от двери, напротив полков. Если хотите совместить две зоны, с мастером нужно обсудить расположение печи, отвод воды и просушку.</p>
+  <div class="choiceRow"><button data-option="water" class="add">Рассмотреть душ в парной</button></div>
+  <a href="#size">К моим размерам <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3 13l9 9 9-9"/></svg></a>
+ </div>
+</section>
+<section id="size">
+ <div class="sizeIntro"><h2>Ваша парная</h2><p>Для первого разговора достаточно примерных размеров. Если ещё не измерили, оставьте поля пустыми.</p></div>
+ <div class="note">
+  <div class="roomSheet"><svg id="box" viewBox="0 0 640 445" role="img" aria-label="Схема замеров комнаты"></svg></div>
+  <div class="fields">
+   <label>Длина стены, см<input type="number" inputmode="numeric" id="depth" min="1" max="9999" placeholder="Длина"></label>
+   <label>Ширина, см<input type="number" inputmode="numeric" id="width" min="1" max="9999" placeholder="Ширина"></label>
+   <label>Высота, см<input type="number" inputmode="numeric" id="ceiling" min="1" max="9999" placeholder="Высота"></label>
+   <div id="hint" role="status"></div>
+  </div>
+ </div>
+ <div class="memo"><button data-image="entry" data-caption="Дверь в парную · работа мастера"><img src="img/entry.webp" alt="Вход в парную" loading="lazy"></button><p><strong>Какое фото приложить?</strong>Снимите парную от входа, чтобы в кадр попали стены и место под печь. Добавьте фото в переписку ВК. Здесь оно не загружается.</p></div>
+</section>
+<section id="finish">
+ <div class="requestTitle"><h2>Запрос мастеру</h2><a href="#fit">Изменить полок ↑</a></div>
+ <div class="finalGrid">
+  <div class="order">
+   <div id="miniView"><img src="img/par.webp" id="sample" alt="Выбранная парная" loading="lazy"><div><p id="what"></p><span id="tone"></span><a href="#style" class="edit">К отделке ↑</a></div></div>
+   <label>Где находится баня?<input id="where" placeholder="Населённый пункт" maxlength="80"></label>
+   <label>Что ещё важно?<textarea rows="2" id="wish" placeholder="Например, печь уже стоит" maxlength="420"></textarea></label>
+  </div>
+  <div class="letter">
+   <canvas id="receipt" width="1040" height="580" aria-hidden="true"></canvas>
+   <p id="request"></p><div class="send"><button id="copy">Скопировать запрос</button><a id="open" target="_blank" rel="noopener" href="https://vk.me/bathhouse_pro">Открыть ВК <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M4 4h16v16"/></svg></a><button type="button" id="save"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1v15M6 10l6 6 6-6M3 16v5h18v-5"/></svg> Сохранить JPG</button><div class="feedback" aria-live="polite"></div><textarea hidden readonly rows="6" aria-label="Скопируйте запрос вручную" id="manual"></textarea></div>
+   <small>Вставьте запрос в диалог с мастером. Сообщение отправляете вы.</small>
+  </div>
+ </div>
+</section>
+</main>
+<footer><a href="#top" class="signature">Банный Мастер</a><a href="tel:+79033073079">+7 903 307-30-79</a><a href="https://vk.me/bathhouse_pro" target="_blank" rel="noopener">Сообщения ВК <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M4 4h16v16"/></svg></a><span>Казань и окрестности</span></footer>
+
+<div class="stamp"><span>Демо. Вы сами отправляете сообщение.</span><button data-assist>Помощник</button><button id="inspect">Как увидит менеджер</button><a href="#top">Наверх ↑</a></div>
+<dialog id="helper" aria-labelledby="help"><button aria-label="Закрыть" class="quit">×</button><small>Демо помощника</small><h3 id="help">Что важно в вашей парной?</h3><a href="#fit">Место для отдыха</a><a href="#style">Дерево и свет</a><a href="#size">Размеры помещения</a><a href="#finish">Проверить запрос</a><p>Выбор остаётся в этом окне. Можно сразу <a href="https://vk.me/bathhouse_pro" target="_blank" rel="noopener">написать в ВК</a>.</p></dialog>
+<dialog id="desk" aria-labelledby="crm"><button aria-label="Закрыть" class="quit">×</button><small>Демо CRM · Банный Мастер</small><h3 id="crm">Отделка парной</h3><div id="crmText"></div><label>Следующий шаг<select><option>Уточнить детали</option><option>Подготовить расчёт</option><option>Перезвонить</option></select></label><p>Пример для менеджера. Данные не отправлены.</p></dialog>
+</body></html>
