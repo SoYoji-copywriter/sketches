@@ -1,32 +1,143 @@
-const motionCut=$('.cut'),film=$('#film'),still=$('#still')
-function adjustMovie(){
- const rect=$('#model').getBoundingClientRect()
- const t=motion.matches?1:cap(-rect.top/Math.max(1,rect.height-$('.hinge').offsetHeight))
- motionCut.style.setProperty('--zoom',1+.21*(1-ease(t,0,.79)))
- $('.hinge').style.setProperty('--load',(100*t)+'%')
- motionCut.style.setProperty('--base-alpha',1-t)
- motionCut.style.setProperty('--topfade',cap((t-.155)*13,0,1)*cap((.46-t)*10,0,1)*13+'%')
- if(motion.matches){
-  still.src="img/under.webp";motionCut.classList.remove('playing');return
+// The camera poses are independently decodable, so a change of scroll direction
+// never has to seek backwards to the previous video keyframe.
+;(()=>{
+ const section=$('#model'),sticky=$('.hinge'),box=$('.cut'),still=$('#still')
+ const sheet=$('#film'),bar=$('.spine b'),shadow=$('.ground')
+ const ctx=sheet.getContext('2d',{alpha:true})
+ const cache=new Map(),pending=new Set()
+ let bytes,offsets,end=216,requesting=false,failed=false,near=false
+ let goal=0,value=0,painted=-1,previous=0,raf=0,measuring=true,sign=1
+ const limited=()=>motion.matches||navigator.connection?.saveData||!ctx||!window.createImageBitmap
+ function wake(){if(!raf)raf=requestAnimationFrame(tick)}
+ function measure(){measuring=true;wake()}
+ function release(){
+  for(const image of cache.values())image.close()
+  cache.clear()
  }
- if(!film.dataset.status&&rect.top<innerHeight*1.53&&!navigator.connection?.saveData){
-  film.dataset.status='loading'
-  fetch(film.dataset.src).then(r=>{if(!r.ok)throw Error();return r.blob()}).then(b=>{
-   film.src=URL.createObjectURL(b);film.preload='auto';film.load()
-  }).catch(()=>{film.dataset.status='error'})
+ function stillFrame(){
+  const url=motion.matches||goal>.31?'img/under.webp?v=3':'img/model.webp?v=3'
+  if(still.getAttribute('src')!==url)still.src=url
+  box.classList.remove('playing')
  }
- if(film.readyState>0&&Number.isFinite(film.duration)){
-  if(!film.seeking&&Math.abs(film.currentTime-t*2)>.011)film.currentTime=t*2
-  if(film.readyState>=2)motionCut.classList.add('playing')
- }else if(t>.31&&still.getAttribute('src')!=='img/under.webp')still.src='img/under.webp'
- else if(t<=.31&&still.getAttribute('src')!=='img/model.webp')still.src='img/model.webp'
-}
-film.addEventListener('loadeddata',adjustMovie)
-film.addEventListener('seeked',adjustMovie)
-film.addEventListener('error',()=>motionCut.classList.remove('playing'))
-motion.addEventListener('change',adjustMovie)
-for(const name of ['scroll','resize','pageshow'])window.addEventListener(name,adjustMovie,{passive:true})
-adjustMovie()
+ function fail(){failed=true;release();stillFrame()}
+ async function load(){
+  requesting=true
+  try{
+   const response=await fetch(sheet.dataset.src,{priority:'low'})
+   if(!response.ok)throw Error()
+   bytes=await response.arrayBuffer()
+   const count=new DataView(bytes).getUint32(0,true)
+   if(count<2||count>512)throw Error()
+   offsets=new Uint32Array(bytes,4,count+1)
+   if(offsets[count]!==bytes.byteLength)throw Error()
+   end=count-1;measure()
+  }catch{fail()}
+ }
+ async function decode(i){
+  if(i<0||i>end||pending.has(i)||cache.has(i)||pending.size>=3)return
+  pending.add(i)
+  try{
+   const data=new Uint8Array(bytes,offsets[i],offsets[i+1]-offsets[i])
+   const image=await createImageBitmap(new Blob([data],{type:'image/webp'}))
+   if(failed||!near||limited()){image.close();return}
+   cache.set(i,image)
+   while(cache.size>12){
+    const far=[...cache.keys()].reduce((a,b)=>Math.abs(a-value*end)>Math.abs(b-value*end)?a:b)
+    cache.get(far).close();cache.delete(far)
+   }
+   wake()
+  }catch{fail()}
+  finally{pending.delete(i)}
+ }
+ function display(i){
+  const image=cache.get(i)
+  if(!image)return
+  if(painted!==i){
+   if(sheet.width!==image.width||sheet.height!==image.height){
+    sheet.width=image.width;sheet.height=image.height
+   }
+   ctx.globalCompositeOperation='copy'
+   ctx.drawImage(image,0,0)
+   painted=i
+  }
+  if(!box.classList.contains('playing'))box.classList.add('playing')
+  box.classList.toggle('lifting',i<end*.5)
+ }
+ let located=-1
+ function position(t){
+  if(t===located)return
+  located=t
+  box.style.transform='scale('+(1+.21*(1-ease(t,0,.79)))+')'
+  bar.style.transform='scaleX('+t+')'
+  shadow.style.opacity=1-t
+ }
+ function tick(now){
+  raf=0
+  if(measuring){
+   measuring=false
+   const rect=section.getBoundingClientRect()
+   const next=motion.matches?1:cap(-rect.top/Math.max(1,rect.height-sticky.offsetHeight))
+   if(next!==goal)sign=next>goal?1:-1
+   goal=next
+   const wasNear=near
+   near=rect.top<innerHeight*1.58&&rect.bottom>-innerHeight*.55
+   if(!near&&!wasNear&&!limited()&&!failed){value=goal;return}
+   if(!near||limited()||failed){
+    if(wasNear||cache.size)release()
+    value=goal;previous=0;position(value)
+    if(near||limited()||failed)stillFrame()
+    return
+   }
+   if(!wasNear||rect.top>=innerHeight||rect.bottom<=0)value=goal
+   // Let the entrance film finish buffering before spending bandwidth here.
+   const walking=$('#tour').classList.contains('walking')
+   if(!requesting&&(!walking||rect.top<innerHeight*.94))load()
+  }
+  if(!near||limited()||failed)return
+  // Bound wheel jumps without hijacking native scrolling or adding momentum
+  // to the document. The settling time is independent of the refresh rate.
+  const dt=previous?cap(now-previous,1,32):8
+  previous=now
+  const gap=goal-value
+  if(Math.abs(gap)<.0008)value=goal
+  else{
+   const limit=dt*(.00091+Math.max(0,Math.abs(gap)-.17)*.007)
+   value+=cap(gap*(1-Math.exp(-dt/49)),-limit,limit)
+   wake()
+  }
+  if(!offsets){position(value);stillFrame();return}
+  const index=Math.round(value*end),ahead=sign
+  if(cache.has(index))display(index)
+  else{
+   decode(index)
+   for(let j=1;j<=4;j++){
+    const candidate=index-j*ahead
+    if(painted>=0&&(candidate-painted)*ahead<=0)break
+    if(cache.has(candidate)){display(candidate);break}
+   }
+  }
+  if(value!==goal||index===0||index===end){
+   const stride=index===0?1:index===end?-1:ahead
+   for(let j=1;j<=7&&pending.size<3;j++)decode(index+stride*j)
+  }
+  if(value===goal)previous=0
+  position(value)
+ }
+
+ const seen=new IntersectionObserver(measure,{rootMargin:'60% 0px'})
+ seen.observe(section)
+ window.addEventListener('scroll',measure,{passive:true})
+ window.addEventListener('resize',measure,{passive:true})
+ window.addEventListener('pageshow',measure)
+ $('#approach').addEventListener('ended',measure)
+ $('#approach').addEventListener('pause',measure)
+ new ResizeObserver(measure).observe(sticky)
+ motion.addEventListener('change',measure)
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){near=false;release()}else measure()
+ })
+ measure()
+})()
 let house=62,section='family',role='work',deck=new Set(),messages=new Set(),entrance=false,decided=false,wantRole=false
 const roles={sleep:'Спальня',kid:'Детская',work:'Кабинет'}
 const plans={
@@ -162,19 +273,43 @@ finish('TODA HOUSE · Хвоя','#182a21',summary,async c=>{
  const tour=$('#tour'),area=$('#look'),pans=$('#pans'),lamp=$('#twilight')
  const faces={f:'rotateY(0deg)',r:'rotateY(-90deg)',b:'rotateY(180deg)',l:'rotateY(90deg)',u:'rotateX(-90deg)',d:'rotateX(90deg)'}
  let stop='day',evening=false,yaw=0,pitch=-7,lens=0,active,request='',id=0,loaded=false
- let frame=0,grab,show=false,manual=false,first=0
+ let grab,show=false,manual=false,first=0
  const path=(room,dir='f')=>'img/pano/'+house+'-'+room+'-'+dir+'.webp'
  function size(){
-  lens=Math.max(area.clientWidth*.498,area.clientHeight*.49)
+  lens=Math.max(area.clientWidth,area.clientHeight)*.5
   pans.style.setProperty('--lens',lens+'px')
  }
- function pose(el){
-  if(el)el.style.transform='translateZ(var(--lens)) rotateX('+pitch+'deg) rotateY('+yaw+'deg)'
+ function rotation(y,p){return 'rotateX('+p+'deg) rotateY('+y+'deg)'}
+ function draw(){if(active)active.rig.style.transform=rotation(yaw,pitch)}
+ let move=null
+ function freeze(){
+  if(!move)return
+  const {animation,fromY,fromP,toY,toP}=move
+  const progress=animation.effect.getComputedTiming().progress??0
+  yaw=lerp(fromY,toY,progress);pitch=lerp(fromP,toP,progress)
+  draw();move=null;animation.cancel()
  }
- function draw(){pose(active?.rig)}
  function stopPan(){
-  cancelAnimationFrame(frame);frame=0;grab=null
+  freeze();grab=null
   area.classList.remove('caught')
+ }
+ // Keep the entire turn on the compositor. On pointerdown, freeze at the
+ // interpolated angle, including when a previous gesture is still coasting.
+ async function glide(toY,toP,duration,easing='cubic-bezier(.36,0,.4,1)'){
+  if(!active)return
+  freeze()
+  if(motion.matches||!active.rig.animate){yaw=toY;pitch=toP;draw();return}
+  const animation=active.rig.animate(
+   [{transform:rotation(yaw,pitch)},{transform:rotation(toY,toP)}],
+   {duration,easing,fill:'both'}
+  )
+  const task=move={animation,fromY:yaw,fromP:pitch,toY,toP}
+  try{await animation.finished}catch{return}
+  if(move!==task)return
+  yaw=toY;pitch=toP;draw();move=null;animation.cancel()
+ }
+ function pan(delta,t=680,easing='cubic-bezier(.22,.62,.31,1)'){
+  freeze();return glide(yaw+delta,pitch,t,easing)
  }
  let rest
  function reveal(){
@@ -185,17 +320,7 @@ finish('TODA HOUSE · Хвоя','#182a21',summary,async c=>{
  tour.addEventListener('pointermove',reveal,{passive:true})
  tour.addEventListener('focusin',reveal)
  tour.addEventListener('pointerdown',reveal,{passive:true})
- function pan(delta,t=640){
-  stopPan()
-  if(motion.matches){yaw+=delta;return draw()}
-  const begin=performance.now(),from=yaw
-  function go(now){
-   const f=cap((now-begin)/t)
-   yaw=from+delta*(1-Math.pow(1-f,3));draw()
-   frame=f<1?requestAnimationFrame(go):0
-  }
-  frame=requestAnimationFrame(go)
- }
+
  function rename(){
   const p=plans[house],inside=stop==='day',room=stop==='room'
   $('#tourHeading').textContent=inside?'Гостиная':room?roles[role]:'Терраса'
@@ -210,12 +335,31 @@ finish('TODA HOUSE · Хвоя','#182a21',summary,async c=>{
    if(pos==='room')$('span',btn).textContent=roles[role]
   }
  }
+ let prepared
+ function prime(room){
+  if(navigator.connection?.saveData)return
+  const name=house+'-'+room
+  if(prepared?.name===name)return
+  const photos=Object.keys(faces).map(face=>{
+   const img=new Image()
+   img.decoding='async';img.src=path(room,face)
+   img.decode().catch(()=>{})
+   return img
+  })
+  prepared={name,photos}
+ }
  function overview(){
   if(!show||manual||motion.matches||!active||first)return
   first=performance.now()
-  pan(12,6200)
+  glide(yaw+12,pitch,6200)
  }
- async function load(){
+ let openingView
+ function load(){
+  const view=stop==='room'?role:stop==='day'&&evening?'night':stop
+  if(request===house+'-'+view)return openingView
+  return openingView=openView()
+ }
+ async function openView(){
   const pos=stop==='room'?role:stop==='day'&&evening?'night':stop
   const key=house+'-'+pos
   if(request===key||!loaded)return
@@ -225,16 +369,19 @@ finish('TODA HOUSE · Хвоя','#182a21',summary,async c=>{
   const changed=active?.stop!==stop
   const layer=document.createElement('div'),lensEl=document.createElement('div'),rig=document.createElement('div')
   layer.className='panoLayer';lensEl.className='lens';rig.className='camera'
-  lensEl.append(rig);layer.append(lensEl)
+  const pivot=document.createElement('div')
+  pivot.className='pivot';pivot.append(rig);lensEl.append(pivot);layer.append(lensEl)
   const status=$('.tourLoad')
   status.textContent=''
   if(!active)$('#panPoster').src=path(pos)
   const timer=setTimeout(()=>{if(id===check)status.textContent='Открываем панораму…'},640)
   try{
-   const pieces=Object.entries(faces).map(([side,rot])=>{
-    const img=new Image()
+   const poised=prepared?.name===key?prepared.photos:null
+   if(poised)prepared=null
+   const pieces=Object.entries(faces).map(([side,rot],i)=>{
+    const img=poised?.[i]||new Image()
     img.alt='';img.draggable=false;img.className='tile';img.style.transform=rot+' translateZ(-512px)'
-    img.src=path(pos,side)
+    if(!poised)img.src=path(pos,side)
     rig.append(img)
     return img
    })
@@ -249,7 +396,7 @@ finish('TODA HOUSE · Хвоя','#182a21',summary,async c=>{
    tour.classList.remove('flat');tour.dataset.view=key
    status.textContent=''
    if(!motion.matches){
-    const trans=layer.animate([{opacity:0,transform:changed&&old?'scale(1.05)':'none'},{opacity:1,transform:'none'}],{duration:old?690:340,easing:'cubic-bezier(.27,.55,.27,1)'})
+    const trans=layer.animate([{opacity:0},{opacity:1}],{duration:old?530:230,easing:'cubic-bezier(.3,0,.4,1)'})
     trans.finished.then(()=>old?.layer.remove()).catch(()=>old?.layer.remove())
    }else old?.layer.remove()
    overview()
@@ -260,14 +407,14 @@ finish('TODA HOUSE · Хвоя','#182a21',summary,async c=>{
  }
  function choose(place){
   handle()
-  if(stop===place&&active){yaw=0;pitch=-7;draw()}
+  if(stop===place&&active){glide(360*Math.round(yaw/360),-7,540);return}
   stop=place;rename();load()
  }
  function light(){handle();evening=!evening;rename();load()}
  lamp.onclick=light
  bind('[data-stop]',b=>choose(b.dataset.stop))
  bind('[data-jump]',b=>choose(b.dataset.jump))
- bind('[data-turn]',b=>{handle();pan(52*Number(b.dataset.turn))})
+ bind('[data-turn]',b=>{handle();pan(43*Number(b.dataset.turn),790)})
  area.onpointerdown=e=>{
   if(!e.isPrimary||e.button!==0||!active)return
   handle()
@@ -287,7 +434,7 @@ finish('TODA HOUSE · Хвоя','#182a21',summary,async c=>{
   if(!grab)return
   const {v,last}=grab
   stopPan()
-  if(!motion.matches&&e.timeStamp-last<90&&Math.abs(v)>.012)pan(v*170,510)
+  if(!motion.matches&&e.timeStamp-last<90&&Math.abs(v)>.012)pan(v*131,442,'cubic-bezier(.18,.61,.27,1)')
  }
  area.onpointercancel=stopPan
  area.addEventListener('keydown',e=>{
@@ -302,96 +449,128 @@ finish('TODA HOUSE · Хвоя','#182a21',summary,async c=>{
  preload.observe(tour)
  new IntersectionObserver(([e])=>{
   show=e.isIntersecting
-  if(show){reveal();load();overview()}else if(frame)stopPan()
+  if(show){reveal();load();overview()}else if(move&&!mode)stopPan()
  },{threshold:.35}).observe(tour)
  window.tourSync=()=>{stopGuide();rename();load()}
  motion.addEventListener('change',()=>{if(motion.matches){stopGuide();stopPan()}})
-
  const clip=$('#approach'),guide=$('#guide')
- let guideId=0,mode='',tick,transition,watchdog
+ let guideId=0,mode='',transition,abortFilm
+ const durations={62:6400,41:5600}
+ const arrival={yaw:38,pitch:-11}
 
  function syncGuide(){
-  const control=$('span',guide)
   guide.setAttribute('aria-pressed',String(!!mode))
-  control.textContent=mode==='door'?'Пропустить':mode?'Остановить':'Автотур'
+  $('span',guide).textContent=mode==='door'?'Пропустить':mode?'Остановить':'Автотур'
   tour.classList.toggle('guiding',!!mode)
  }
  function stopGuide(){
   if(!mode)return
-  ++guideId;mode='';clip.pause();clip.onended=null;clip.onplaying=null
-  clearTimeout(watchdog);cancelAnimationFrame(tick)
+  ++guideId;mode=''
+  abortFilm?.(false);clip.pause()
   transition?.cancel();tour.classList.remove('walking')
   stopPan();syncGuide();reveal()
  }
- function animateStop(duration,delta,angle,run){
-  const begin=performance.now(),from=yaw,fromPitch=pitch
+ function prepareFilm(){
+  if(motion.matches||navigator.connection?.saveData)return
+  const src='img/walk'+house+'.mp4?v=3'
+  if(clip.getAttribute('src')===src&&!clip.error)return
+  clip.muted=true;clip.preload='auto'
+  clip.poster='img/entry'+house+'.webp'
+  clip.src=src;clip.load()
+ }
+ $('.portal').addEventListener('pointerdown',prepareFilm,{passive:true})
+ guide.addEventListener('pointerdown',()=>{if(!mode)prepareFilm()},{passive:true})
+ function approach(full){
   return new Promise(resolve=>{
-   function step(now){
-    if(guideId!==run)return resolve()
-    const f=cap((now-begin)/duration),u=.66*ease(f)+.34*f
-    yaw=from+delta*u;pitch=fromPitch+(angle-fromPitch)*u
-    draw()
-    if(f<1)tick=requestAnimationFrame(step)
-    else resolve()
+   let cleanup,timer,settled=full,started=false,ready=false
+   const begin=performance.now()
+   const listeners=new AbortController()
+   function listen(name,cb){clip.addEventListener(name,cb,{signal:listeners.signal})}
+   function end(done){
+    clearTimeout(timer);cancelAnimationFrame(cleanup)
+    listeners.abort();abortFilm=null;clip.pause()
+    resolve(done)
    }
-   tick=requestAnimationFrame(step)
+   function timeout(ms){clearTimeout(timer);timer=setTimeout(()=>end(false),ms)}
+   function play(){
+    if(!settled||!ready||started)return
+    started=true
+    clip.play().catch(()=>{if(!listeners.signal.aborted)end(false)})
+   }
+   function aligned(now){
+    if(Math.abs(tour.getBoundingClientRect().top)<2||now-begin>1050){
+     settled=true;play()
+    }else cleanup=requestAnimationFrame(aligned)
+   }
+   abortFilm=end
+   prepareFilm()
+   if(clip.currentTime>0)clip.currentTime=0
+   listen('error',()=>end(false))
+   listen('ended',()=>end(true))
+   listen('canplay',()=>{ready=true;play()})
+   listen('waiting',()=>{transition.pause();timeout(3750)})
+   listen('playing',()=>{
+    transition.currentTime=clip.currentTime*1000
+    transition.play();timeout(Math.max(0,clip.duration-clip.currentTime)*1000+3250)
+   })
+   // The video stays at frame zero during the scroll to the entrance.
+   tour.classList.add('walking')
+   timeout(3850)
+   ready=clip.readyState>=3
+   if(settled)play()
+   else cleanup=requestAnimationFrame(aligned)
   })
  }
  async function startTour(full){
   stopGuide();stopPan()
   if(motion.matches)return
-  const run=++guideId
+  const run=++guideId,valid=()=>guideId===run
+  const walking=!navigator.connection?.saveData
   first=performance.now();mode=full?'all':'door'
   if(full)tour.classList.add('moved')
+  tour.classList.remove('joined')
   syncGuide()
-  const valid=()=>guideId===run
-  stop='day';evening=false;rename();load();reveal()
-  const ms=full?21500:4060
-  transition=$('.pace i').animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:ms,fill:'forwards'})
-  let played=false
-  if(!navigator.connection?.saveData){
-   clip.muted=true
-   const src='img/walk'+house+'.mp4'
-   if(clip.getAttribute('src')!==src)clip.src=src
-   else clip.currentTime=0
-   await new Promise(resolve=>{
-    clip.onplaying=()=>{
-     if(!valid())return resolve()
-     if(played)return
-     played=true;clearTimeout(watchdog)
-     transition.currentTime=0
-     tour.classList.add('walking')
-     watchdog=setTimeout(resolve,4630)
-    }
-    clip.onended=resolve
-    clip.onerror=resolve
-    watchdog=setTimeout(resolve,1850)
-    clip.play().catch(resolve)
-   })
-   if(!valid())return
-   clearTimeout(watchdog);clip.onplaying=null;clip.pause()
-  }
+  stop='day';evening=false;rename();loaded=true
+  const opening=load()
+  reveal()
+  const route=[
+   ['day',false,arrival.yaw,-10,-7,4840],
+   ['room',false,-31,17,-14,4470],
+   ['deck',false,23,-23,-7,4440],
+   ['day',true,-19,13,-8,4520]
+  ]
+  const length=(walking?durations[house]:0)+(full?route.reduce((n,x)=>n+x[5],0):0)
+  transition=$('.pace i').animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:length,fill:'both'})
+  transition.pause()
+  const played=walking&&await approach(full)
   if(!valid())return
-  yaw=played?21:-14;pitch=-7;draw()
+  await opening
+  if(!valid())return
+  stopPan()
+  yaw=played?arrival.yaw:-14;pitch=played?arrival.pitch:-7;draw()
+  if(played)tour.classList.add('joined')
   tour.classList.remove('walking')
   if(!full){
    stopGuide()
-   if(!manual)pan(played?-24:18,4600)
+   if(!manual)glide(played?0:5,-7,played?4360:3800,'cubic-bezier(.34,0,.43,1)')
    return
   }
-  // Give each view a different camera path, never a forced scroll.
-  for(const [scene,night,start,end,p,secs] of [
-   ['day',false,played?21:-21,played?-24:25,-6,4470],
-   ['room',false,-31,17,-14,4280],
-   ['deck',false,23,-23,-7,4240],
-   ['day',true,-19,13,-8,4560]
-  ]){
+  transition.currentTime=walking?durations[house]:0
+  if(!played)route[0][2]=-21
+  for(let i=0;i<route.length;i++){
    if(!valid())return
+   const [scene,night,start,end,p,secs]=route[i]
+   transition.pause()
    stop=scene;evening=night;rename()
    await load()
    if(!valid())return
-   yaw=start;pitch=-5;draw()
-   await animateStop(secs,end-start,p,run)
+   yaw=start;pitch=i===0&&played?arrival.pitch:-6;draw()
+   if(i+1<route.length){
+    const [next,dusk]=route[i+1]
+    prime(next==='room'?role:dusk?'night':next)
+   }
+   transition.play()
+   await glide(end,p,secs,'cubic-bezier(.33,.04,.55,1)')
   }
   if(valid())stopGuide()
  }
@@ -405,17 +584,15 @@ finish('TODA HOUSE · Хвоя','#182a21',summary,async c=>{
  new IntersectionObserver(([e])=>{
   if(!e.isIntersecting&&mode&&performance.now()-first>620)stopGuide()
  },{threshold:.18}).observe(tour)
-
  tourSync()
 })()
-
-follow('.deckIntro',t=>$('#porch').style.transform='scale('+(1.07-.07*t)+')')
+ follow('.deckIntro',t=>$('#porch').style.transform='scale('+(1.07-.07*t)+')')
 // Share only the displayed design. Never include the building location or written notes.
 ;(()=>{
  const btn=$('#sharePlan'),link=$('#shared'),label=$('#sharedStatus')
  function makeURL(){
   const url=new URL(location.pathname,location.origin)
-  url.searchParams.set('v','2')
+  url.searchParams.set('v','3')
   url.searchParams.set('home',house)
   url.searchParams.set('room',role)
   if(deck.size)url.searchParams.set('out',all('[data-deck]').map((b,j)=>deck.has(b.dataset.deck)?j?'c':'t':'').join(''))
