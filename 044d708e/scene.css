@@ -1,0 +1,57 @@
+:root{--ink:#17201f;--paper:#f0f1eb;--accent:#ffbe28;--title:Golos,Onest,sans-serif;--gutter:clamp(18px,3.8vw,95px)}
+body{font-family:Onest,sans-serif;color:var(--ink);background:var(--paper)}
+#imCover{padding:0 var(--gutter) clamp(26px,3vw,82px)}
+#imCover header,.imBrand,#imCover nav,.imLevels,.imControl a,.imHand button,.imField figure a,.imDoor{display:flex;align-items:center}
+#imCover header{padding:1.55em 0;gap:4.7vw;font-size:clamp(14px,1.08vw,24px)}
+.imBrand{gap:.42em;font:700 clamp(23px,2.1vw,56px)/1 var(--title);letter-spacing:-.06em}
+.imBrand svg{width:1.45em}
+#imCover a,.imControl a{text-decoration:none;min-height:44px}
+#imCover nav{gap:2.5em;margin-left:auto}
+#imCover nav a{display:flex;align-items:center;font-weight:500}
+#imCover nav a:last-child{padding:.75em 1.2em;border:1px solid}
+.imField{display:grid;grid-template-columns:37% 63%;min-height:clamp(570px,82svh,69vw)}
+.imField figure{position:relative;background:#405053;min-width:0}
+.imField figure img{inset:0;position:absolute;object-fit:cover;height:100%;width:100%}
+.imField figure a,.imField figure figcaption{position:absolute;background:var(--paper);bottom:0;left:0;padding:1.08em 1.5em;gap:1em;font-size:clamp(15px,1.38vw,36px);font-weight:550;letter-spacing:-.022em}
+.imField figure a svg{width:1.55em;height:auto}
+.imField figure figcaption{left:auto;top:1.5em;bottom:auto;right:1.5em;background:#142022c9;color:white;font-size:clamp(12px,.94vw,20px);padding:.4em .72em;font-weight:400}
+.imText{display:flex;flex-direction:column;background:var(--accent);padding:3.1vw 2.45vw 2.45vw;align-items:flex-start}
+.imText h1,.imLevels h2{font:600 clamp(54px,8.05vw,218px)/.87 var(--title);letter-spacing:-.079em}
+.imText>p{font-size:clamp(18px,1.64vw,39px);max-width:18.4em;line-height:1.21;letter-spacing:-.03em}
+.imStripe{background:repeating-linear-gradient(116deg,var(--ink) 0 2px,transparent 2.5px 8px);height:clamp(12px,1.3vw,38px);width:29%;margin:2.45vw 0 1.4vw}
+.imShortcut{margin-top:auto;padding-top:2.1em;width:100%;font-size:clamp(15px,1.25vw,28px);letter-spacing:-.015em}
+.imShortcut>div{display:grid;grid-template-columns:1fr 1fr;border-top:1.5px solid;margin-top:.7em}
+.imShortcut a{display:flex;align-items:center;justify-content:space-between;font:600 clamp(56px,6.65vw,169px)/.94 var(--title);transition:padding .24s;letter-spacing:-.06em;margin-top:.14em;padding:0 .23em 0 0}
+.imShortcut a:last-child{border-left:1.5px solid;padding:0 0 0 .24em}
+.imShortcut svg{width:.36em;height:auto;transition:transform .28s}
+.imShortcut a:hover svg{transform:translate(.04em,.04em)}
+#imCover nav a:hover,.imField figure a:hover,.imControl a:hover{text-decoration:underline}
+.imFloor{background:var(--ink);color:var(--paper);padding:clamp(48px,5.4vw,145px) var(--gutter) clamp(52px,6.4vw,148px);display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:2vw 5vw}
+.imLevels{grid-column:1/-1;justify-content:space-between;border-bottom:1px solid #ffffff47;padding-bottom:2.6vw;align-items:end}
+.imLevels h2{font-size:7vw;font-weight:500;line-height:1}
+.imLevels p,.imControl,.imDrawing{font-size:clamp(16px,1.42vw,35px);line-height:1.36;letter-spacing:-.018em}
+.imDrawing{align-self:start;position:sticky;top:4svh}
+.imDrawing small,.imNote{display:block;color:#bbc4bf;font-size:.81em;line-height:1.46}
+.imSheet{position:relative;background:var(--paper);aspect-ratio:4/3;width:100%;overflow:hidden}
+.imSheet img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;transition:opacity .42s}
+.imSheet [aria-hidden=true]{opacity:0}
+.imSheet.imRight img{transform:scaleX(-1)}
+.imEdge{position:relative;height:3.55em;padding-block:.87em}
+.imDoor{position:absolute;left:21%;transform:translateX(-50%);gap:.45em;color:var(--accent);transition:left .44s cubic-bezier(.3,0,.2,1)}
+.imSheet.imRight+.imEdge .imDoor{left:79%}
+.imControl h3{font-size:1.05em;letter-spacing:-.024em;font-weight:500}
+.imCapacity,.imHand{display:grid;grid-template-columns:1fr 1fr;border:1px solid #ffffff60;margin-top:.7em}
+.imControl button{color:inherit;background:transparent;border:none;height:auto;min-height:46px;transition:color .25s,background .25s}
+.imControl [aria-pressed=true]{color:var(--ink);background:var(--accent)}
+.imCapacity button{font:600 clamp(54px,6.95vw,154px)/1.2 var(--title);letter-spacing:-.06em;padding:.1em 0}
+.imHand button{font-size:.92em;justify-content:center;gap:.56em;padding:1em .3em}
+.imHand svg{width:2em;height:auto}
+#imFact{margin:1em 0 1.82em}
+.imNote{margin:1.14em 0 2.2em}
+.imControl a{color:var(--ink);background:var(--paper);padding:1.05em 1.1em;justify-content:space-between;font-weight:500}
+@media(min-width:881px) and (max-width:1120px){.imField{min-height:530px}.imText>p{font-size:17px}#imCover header{gap:2vw}#imCover nav{gap:1.1em}}
+@media(max-width:880px){#imCover nav a:first-child{display:none}#imCover header{gap:1em}#imCover header p{display:none}.imField{display:flex;flex-direction:column;min-height:0}.imField figure{aspect-ratio:1.6}.imText{display:grid;grid-template-columns:1fr .75fr;align-items:end;gap:22px;padding:4.2vw}.imStripe{display:none}.imText h1{font-size:12vw}.imText>p{font-size:clamp(16px,2.82vw,23px)}.imShortcut{padding-top:0;grid-column:1/-1}.imShortcut a{font-size:11vw}.imFloor{display:flex;flex-direction:column;gap:25px}.imDrawing{position:static;width:100%}.imLevels h2{font-size:10vw}.imLevels p{font-size:14px}.imControl{display:grid;grid-template-columns:1fr 1fr;gap:24px}.imCapacity button{font-size:48px}.imHand button{min-height:67px}#imFact,.imNote{margin:0}.imControl a{grid-column:1/-1}.imControl>div{grid-row:1}}
+@media(max-width:560px){#imCover header{padding:1em 0}#imCover nav a:last-child{font-size:12px;padding:.3em .76em;max-width:12em;text-align:right}.imBrand{font-size:clamp(19px,5.55vw,28px)}.imText{display:flex;align-items:flex-start;gap:19px;padding:6vw 5vw}.imText h1{font-size:17.2vw}.imText>p{font-size:17px;max-width:none}.imShortcut a{font-size:15vw}.imField figure{aspect-ratio:1.15}.imField figure a{padding:.72em .9em;font-size:14px}.imField figure figcaption{top:1.2em;right:1.2em}.imControl{display:flex;flex-direction:column;gap:16px}.imLevels{display:block}.imLevels h2{font-size:12vw}.imLevels p{margin-block:10px 6px}.imHand button{min-height:52px;padding:.67em}.imDrawing small{font-size:13px}.imFloor{gap:18px}}
+@media(prefers-reduced-motion:reduce){.imSheet img,.imDoor,.imControl button,.imShortcut svg{transition:none}}
+@media(min-width:881px){.imDrawing{width:100%;max-width:103svh;justify-self:center;align-self:center;top:2svh}.imFloor{padding-top:clamp(40px,3.8vw,105px)}.imLevels{padding-bottom:1.6vw}.imLevels h2{font-size:6.2vw}}
+@media(max-width:560px){.imDrawing small{font-size:12px}.imControl h3{font-size:16px}.imControl{gap:12px}.imLevels{padding-bottom:0}.imFloor{padding-top:39px}.imCapacity button{font-size:42px}.imEdge{height:3.05em}.imDoor{font-size:14px}}

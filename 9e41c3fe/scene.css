@@ -1,0 +1,45 @@
+:root{--ink:#1d3729;--paper:#f5f2e7;--accent:#ac5525;--title:Brygada,Georgia,serif;--gutter:clamp(20px,5vw,142px)}
+body{font-family:Onest,sans-serif;background:var(--paper);color:var(--ink)}
+#grove{position:relative;min-height:max(610px,97svh);display:flex;flex-direction:column;isolation:isolate;color:#fff9e6;background:#374232;padding:0 var(--gutter)}
+#grove>img,#grove:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+#grove:before{content:'';z-index:-1;background:linear-gradient(180deg,#091c13ad,#091c1352 35%,transparent 55%,#061810cb),radial-gradient(ellipse at 0% 50%,#1a25186b,transparent 61%)}
+#grove header,.ivMark,#grove nav,.ivDock,.ivDock a{display:flex;align-items:center}
+#grove header{justify-content:space-between;padding:1.55em 0;border-bottom:1px solid #fff9e670}
+.ivMark{font-size:clamp(21px,1.9vw,50px);gap:.41em;letter-spacing:-.05em;font-weight:600}
+.ivMark svg{width:1.55em}
+#grove nav{gap:2.6vw;font-size:clamp(15px,1.2vw,26px)}
+#grove a,.ivPick a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+#grove nav a:last-child{padding:0 1.3em;border:1px solid;border-radius:4em}
+.ivName{padding:5svh 0 10svh;margin-bottom:auto}
+.ivName p,.ivStart p{font-size:clamp(16px,1.4vw,36px);letter-spacing:-.02em}
+.ivName h1,.ivDock strong,.ivStart h2{font-family:var(--title);line-height:.96;font-weight:400;letter-spacing:-.055em}
+.ivName h1{font-size:clamp(80px,11.8vw,340px)}
+.ivDock{gap:2vw;padding:1em 0 2.25em;font-size:clamp(16px,1.45vw,36px);line-height:1.25}
+.ivDock strong{font-size:clamp(56px,6.6vw,180px);white-space:nowrap;line-height:1}
+.ivDock a,.ivPick a{font-size:.92em;gap:2em;padding:1.1em 1.35em;background:#f8edc6;color:var(--ink);border-radius:8em;margin-left:auto;justify-content:space-between}
+#grove small{position:absolute;bottom:.85em;right:var(--gutter)}
+#grove nav a:hover{text-decoration:underline}
+.ivDock a:hover{background:#ffdfa4}
+.ivStudio{display:grid;grid-template-columns:1.32fr 1fr;grid-template-rows:auto 1fr;gap:2vw 6vw;padding:clamp(64px,7vw,185px) var(--gutter);align-items:start}
+.ivMap{grid-column:1;grid-row:1/3;position:sticky;top:3svh;max-width:95svh;align-self:start;overflow:hidden}
+.ivMap>svg{display:block;width:100%;height:auto}
+.ivMap small{display:block;position:absolute;top:6%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#dce1cb;padding:.27em .56em;border-radius:4em;color:#253722;font-size:clamp(12px,1.1vw,22px)}
+.ivWays{display:flex;position:absolute;bottom:7%;inset-inline:6%;justify-content:space-between}
+.ivStudio button{border:0;background:#faf7ec;font-size:clamp(14px,1.34vw,30px);padding:.73em 1.2em;line-height:1.1;border-radius:4em;min-height:44px}
+.ivWays button{box-shadow:0 2px 6px #29482b26}
+.ivWays [aria-pressed=true]{background:var(--accent);color:white}
+.ivStart p{margin-bottom:1.05em;color:var(--accent)}
+.ivStart h2{font-size:clamp(54px,6.2vw,178px)}
+.ivPick{font-size:clamp(17px,1.5vw,35px)}
+.ivDoors{display:flex;gap:.45em}
+.ivDoors button{background:transparent;border:1px solid var(--ink)}
+.ivDoors [aria-pressed=true],.ivPick a{color:var(--paper);background:var(--ink)}
+.ivPick figure{margin:1em 0;position:relative}
+.ivPick img{display:block;aspect-ratio:1.94;object-fit:cover;width:100%}
+.ivPick figcaption{font-size:.72em;position:absolute;right:.7em;bottom:.7em;background:#182f22db;color:white;padding:.3em .6em;border-radius:2px}
+.ivNote{font-size:.78em;color:#526357;margin-top:.7em;line-height:1.45}
+.ivPick a{margin-top:1.2em}
+@media(min-width:861px){.ivStart,.ivPick{grid-column:2}}
+@media(max-width:860px){.ivStudio{display:flex;flex-direction:column;gap:25px}.ivStart h2 br{display:none}.ivMap{position:relative;top:0;width:100%;margin:auto}.ivPick{width:100%}}
+@media(max-width:660px){#grove{min-height:max(555px,97svh)}#grove>img{object-position:86% 50%}#grove header{padding:1em 0}#grove nav a:not(:last-child){display:none}#grove nav a:last-child{padding:0 .92em;font-size:14px}.ivName{padding-top:4svh}.ivName h1{font-size:24vw}.ivDock{display:grid;grid-template-columns:auto 1fr;gap:22px 4vw;font-size:clamp(14px,4vw,21px);padding-bottom:2.65em}.ivDock strong{font-size:14vw}.ivDock a{grid-column:1/-1;width:100%;font-size:16px}.ivWays button{padding:.68em .9em}.ivWays{inset-inline:4%;bottom:4%}.ivStart h2{font-size:13.9vw}.ivPick a{width:100%;justify-content:center}.ivPick img{aspect-ratio:1.4}}
+@media(max-width:860px){.ivStart h2{line-height:.98}.ivMap small{font-size:11.5px}}

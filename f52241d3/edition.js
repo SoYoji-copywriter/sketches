@@ -1,0 +1,376 @@
+/* A decision sheet stays on the visitor's device. No form submission or analytics. */
+;(()=>{
+'use strict'
+const $=(s,root=document)=>root.querySelector(s), all=(s,root=document)=>Array.from(root.querySelectorAll(s))
+const main=$('#order'), mode=Number(document.body.dataset.edition)
+const info=main.dataset,pic=$('.picked',main),frame=pic.parentElement,items=$('.lineitems',main)
+const receipt=$('.check-text',main),raw=$('textarea',receipt),note=$('.post-note textarea',main)
+const wishes=$('.wishes'),uploads=all('.attach',main),fields=all('.measure',main),live=$('.live',main)
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+const btn=$('.download',main),clipboard=$('.copy-request',main)
+const intro=info.begin.startsWith('Хочу')||info.begin.startsWith('Прошу')||info.begin.startsWith('Нужен')?'Здравствуйте! ':''
+const color=key=>getComputedStyle(document.documentElement).getPropertyValue('--'+key).trim()
+const ink=color('ink'),paper=color('paper')
+let generated='',lastText='',dual='',pin=null,updatedRevision=0
+const put=(element,text)=>{if(element.textContent!==text)element.textContent=text}
+function message(text){live.textContent=text}
+function forget(){
+ if(generated)URL.revokeObjectURL(generated)
+ generated=''
+ live.replaceChildren()
+}
+function visibleFiles(){return uploads.filter(x=>!x.hidden&&$('input',x).files?.length&&x.dataset.ready==='yes')}
+function values(){
+ const fromScene={...window.choice}
+ const opts=all('button[aria-pressed=true]',wishes).map(b=>b.textContent.trim())
+ if(opts.length)fromScene[wishes.dataset.label]=opts.join(', ')
+ for(const field of fields)if(field.value.trim()){
+  let unit=field.placeholder.endsWith('в см')&&/^\d+(?:[.,]\d+)?$/.test(field.value.trim())?' см':''
+  fromScene[field.dataset.key]=field.value.trim()+unit
+ }
+ if(note.value.trim())fromScene['Пожелания']=note.value.trim()
+ if(visibleFiles().length)fromScene['Фото для обсуждения']=visibleFiles().map(x=>$('.filelabel',x).textContent.toLowerCase()).join(', ')
+ return Object.entries(fromScene).filter(([a,b])=>!!a&&String(b).trim()).map(([a,b])=>[a,String(b)])
+}
+function text(){
+ const data=values()
+ const lines=[intro+info.begin,...data.map(([key,value])=>key+': '+value),info.finish]
+ return lines.join('\n')
+}
+function resetFile(row){
+ const img=$('img',row)
+ if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src)
+ img.hidden=true;img.removeAttribute('src');$('button',row).hidden=true
+ $('input',row).value='';delete row.dataset.ready
+}
+function refresh(){
+ const c=window.choice||{}
+ const chosen=window.choiceImage||'img/hero.webp'
+ const kitchen=mode===3&&c['Решение']==='Спроектировать заново'
+ if(mode===2){
+  uploads.forEach((row,i)=>{
+   const key=['Кухня','Санузел 1','Санузел 2'][i]
+   row.hidden=!Object.keys(c).some(k=>k.startsWith(key))
+  })
+  $('.upload',main).hidden=uploads.every(row=>row.hidden)
+ }
+ if(mode===3){
+  const first=$('.filelabel',uploads[0])
+  const label=kitchen?'План помещения':'Кухня целиком'
+  if(first.textContent!==label){resetFile(uploads[0]);put(first,label);$('input',uploads[0]).setAttribute('aria-label',label)}
+  uploads[1].hidden=kitchen
+  const wishButtons=all('button',wishes)
+  const names=kitchen?['Встроенная техника','Рабочая поверхность','Хранение']:['Только фасады','Новые петли','Ручки']
+  wishButtons.forEach((b,j)=>{if(b.textContent!==names[j]){put(b,names[j]);b.setAttribute('aria-pressed','false')}})
+  put($('.follow-head h2'),kitchen?'План помещения':'Дверца с изнанки')
+  put($('#variable-note'),kitchen?'На плане нужны длина и высота стен. Отметьте окно и дверной проём. Если уже выбрали технику, укажите её ширину в пожеланиях.':'На общем снимке виден весь ряд. Второй кадр нужен крупнее, чтобы мастер увидел крепление и торец корпуса. Только после осмотра станет ясно, что получится оставить.')
+ }
+ if(mode===6)put($('[data-metric]'),c['Под хранение сбоку']?.split(' по')[0]||'')
+ if(mode===8){
+  const pt=$('#kvPin')?.getAttribute('transform')?.match(/[\d.]+/g)
+  pin=c['Метка на эскизе']&&pt?[+pt[0]/800,+pt[1]/600]:null
+  let marker=$('.rec-pin',frame)
+  if(!marker){marker=document.createElement('span');marker.className='rec-pin';marker.textContent='+';marker.ariaHidden='true';frame.append(marker)}
+  marker.hidden=!pin
+  if(pin){marker.style.left=pin[0]*100+'%';marker.style.top=pin[1]*100+'%'}
+ }
+ if(mode===5)put($('.space-left'),c['Просвет между мебелью']||'')
+ if(mode===2||mode===13){
+  const strip=$('.room-strip')
+  const rooms=mode===13?window.gallery:['Кухня','Санузел 1','Санузел 2'].filter(name=>Object.keys(c).some(k=>k.startsWith(name))).map((name)=>[name,name==='Кухня'?'img/kitchen.webp':name==='Санузел 1'?'img/hero.webp':'img/open.webp'])
+  const stamp=JSON.stringify(rooms)
+  if(strip.dataset.stamp!==stamp){
+   strip.dataset.stamp=stamp;strip.replaceChildren()
+   for(const [label,source] of rooms){
+    const it=document.createElement('figure'),el=new Image(),txt=document.createElement('figcaption')
+    el.alt='';el.loading='lazy';el.src=source;txt.textContent=label
+    if(label==='Санузел 2')el.style.transform='scaleX(-1)'
+    it.append(el,txt);strip.append(it)
+   }
+  }
+ }
+ if(mode===9){
+  const line=$('.sample-list')
+  const graphite=c['Сочетания'].includes('Графит'),milk=c['Сочетания'].includes('Слоновая')
+  line.replaceChildren()
+  for(const [label,shade] of [...(graphite?[['Графит','#424749'],['Дуб','#bd966e'],['Камень','#e5dfd1']]:[]),...(milk?[['Слоновая кость','#f1e7cf'],['Песок','#cfae88']]:[])]){
+   const el=document.createElement('span');el.textContent=label;el.style.setProperty('--sw',shade)
+   line.append(el)
+  }
+ }
+ const preview=mode===14?'img/hero.webp':chosen
+ dual=''
+ if(mode===9&&c['Сочетания']?.includes(' / '))dual=c['Освещение на эскизе']==='Вечер'?'img/othernight.webp':'img/other.webp'
+ if(mode===13&&window.gallery?.length>1)dual=window.gallery[1][1]
+ if(mode===14){
+  dual=chosen
+  frame.style.setProperty('--chip',chosen.includes('olive')?'#31493c':'#debd90')
+ }
+ const front=mode===9&&dual?(dual.includes('night')?'img/night.webp':'img/hero.webp'):preview
+ const flip=!!window.choiceMirror||(mode===4&&c['Вход']==='Справа')||(mode===2&&$('#nvCurrent')?.textContent.endsWith('2')&&c['Санузел 2, шкаф над инсталляцией'])
+ const anyBath=mode===2&&Object.keys(c).some(k=>k.startsWith('Санузел'))
+ if(mode===2&&anyBath&&c['Кухня'])dual=front.includes('kitchen')?'img/open.webp':'img/kitchen.webp'
+ const url=mode===2&&!anyBath?'img/kitchen.webp':mode===2&&!c['Кухня']&&front.includes('kitchen')?'img/open.webp':front
+ pic.classList.toggle('flip',!!flip)
+ if(pic.getAttribute('src')!==url)pic.src=url
+ pic.classList.toggle('dual',!!dual)
+ let second=$('.second',frame)
+ if(dual&&!second){
+  second=new Image();second.className='second';second.alt=mode===14?'Шкаф в выбранной отделке':'Второе сочетание фасада и столешницы';second.loading='lazy'
+  pic.after(second)
+ }
+ if(!dual)second?.remove()
+ else if(second.getAttribute('src')!==dual)second.src=dual
+ const messageText=text()
+ const stamp=[messageText,url,dual,flip,...(pin||[])].join('|')
+ if(stamp!==lastText){lastText=stamp;updatedRevision++;forget()}
+ raw.value=messageText
+ items.replaceChildren()
+ for(const [k,v] of values()){
+  if(['Пожелания','Фото для обсуждения'].includes(k))continue
+  const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd')
+  dt.textContent=k;dd.textContent=v
+  row.append(dt,dd);items.append(row)
+ }
+ if(mode===13){
+  const phases=all('dd',items)
+  phases.forEach(el=>{el.textContent=el.textContent.replace(/\. (?=[А-ЯЁ])/g,'\n')})
+ }
+ drawExtra(c)
+}
+function number(v){return parseFloat(String(v).replace(',','.'))||0}
+const plan=document.createElement('canvas')
+plan.className='mini-map';plan.width=1200
+plan.height=mode===1?334:mode===7?377:mode===5?426:240
+if([1,5,7,10].includes(mode)){plan.setAttribute('role','img');plan.setAttribute('aria-label','Эскиз по выбранным параметрам');frame.append(plan)}
+function drawExtra(c){
+ if(!plan.isConnected)return
+ const ctx=plan.getContext('2d')
+ const h=plan.height
+ const box=(x,y,w,d,fill)=>{ctx.fillStyle=fill;ctx.fillRect(x,y,w,d)}
+ const type=(s,x,y,clr=ink,sz=31)=>{ctx.fillStyle=clr;ctx.font='540 '+sz+'px '+getComputedStyle(document.body).fontFamily;ctx.textAlign='center';ctx.fillText(s,x,y,530)}
+ box(0,0,1200,h,paper);box(0,0,1200,h,ink+'0b')
+ if(mode===1){
+  const side=c['Вход']==='Сбоку', start=({Слева:139,Прямо:600,Справа:1061})[c['Дорожка']]||600
+  box(295,36,610,137,ink)
+  for(let i=1;i<19;i++)box(295+i*32,42,1,122,paper+'59')
+  box(447,59,306,86,ink);type('Квадро  ·  5 м',600,112,paper,34)
+  const x=side?600:249,y=side?211:112
+  if(side)box(555,163,90,34,'#bd8e56');else box(259,68,42,79,'#bd8e56')
+  ctx.beginPath();ctx.moveTo(start,327);ctx.lineTo(start,258);ctx.lineTo(x,258);ctx.lineTo(x,y)
+  ctx.strokeStyle='#ac5525';ctx.lineWidth=7;ctx.setLineDash([14,11]);ctx.stroke();ctx.setLineDash([])
+  ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.fillStyle='#ac5525';ctx.fill()
+ }else if(mode===5){
+  const width=number(c['Между стенами']),gap=number(c['Просвет между мебелью']),bed=number(c['Кровать с обивкой'])
+  const scale=1060/Math.max(1,width)
+  const end=70+(40+bed)*scale,door=end+gap*scale
+  box(70,49,1060,295,'#dfcdb9');box(70+40*scale,57,bed*scale,282,'#a7644d')
+  box(door,49,1130-door,295,'#875d43')
+  ctx.beginPath();ctx.moveTo(door,79);ctx.arc(door,79,50*scale,Math.PI*.5,Math.PI);ctx.closePath()
+  ctx.fillStyle=gap<50?'#bc33127c':'#f3eddeaa';ctx.fill()
+  ctx.lineWidth=4;ctx.strokeStyle=ink;ctx.stroke()
+  type('Кровать',70+(40+bed/2)*scale,216,paper)
+  type('Шкаф',(1130+door)/2,216,paper,27)
+  type('Просвет '+c['Просвет между мебелью'],600,395)
+ }else if(mode===7){
+  const ps=Object.entries(c).filter(([k])=>k.startsWith('Остров'))
+  const dims=c['Кухня']?.match(/\d+/g)||[360,320]
+  ps.forEach(([k,v],i)=>{
+   const [a,d]=v.match(/\d+/g);const s=Math.min(470/dims[0],268/dims[1]);const mid=ps.length===1?600:300+i*600
+   box(mid-dims[0]*s/2,24,dims[0]*s,dims[1]*s,'#ead5b4')
+   box(mid-dims[0]*s/2,24,dims[0]*s,60*s,ink)
+   box(mid-a*s/2,24+(+dims[1]+60-d)*s/2,a*s,d*s,'#b0562d')
+   type(k+'  ·  '+a+' × '+d+' см',mid,342)
+  })
+ }else{
+  const labels=['Предбанник','Моечная','Парная']
+  let off=28
+  if(window.choiceMirror)labels.reverse()
+  for(const [j,l] of labels.entries()){
+   const len=number(c[l])*1144/6
+   box(off,28,len-4,178,l==='Парная'?'#84471e':l==='Моечная'?'#657357':'#dbbe88')
+   type(l,off+len/2,102,l==='Предбанник'?ink:paper,28)
+   type(c[l],off+len/2,157,l==='Предбанник'?ink:paper,34);off+=len
+  }
+ }
+}
+all('.wish').forEach(b=>b.addEventListener('click',()=>{
+ const on=b.getAttribute('aria-pressed')!=='true'
+ if(wishes.dataset.one==='1')all('button',wishes).forEach(o=>o.setAttribute('aria-pressed','false'))
+ b.setAttribute('aria-pressed',String(on));refresh()
+}))
+main.addEventListener('input',e=>{if(e.target.type!=='file'&&!e.target.readOnly)refresh()})
+uploads.forEach(row=>{
+ const el=$('input',row),preview=$('img',row)
+ el.addEventListener('change',async()=>{
+  const file=el.files[0]
+  forget();updatedRevision++
+  if(preview.src.startsWith('blob:'))URL.revokeObjectURL(preview.src)
+  delete row.dataset.ready
+  if(!file){resetFile(row);refresh();return}
+  if(!file.type.startsWith('image/')||file.type==='image/svg+xml'||file.size>26*1024*1024){
+   resetFile(row);refresh();message('Выберите фото JPG, PNG или WebP до 26 МБ.');return
+  }
+  const link=URL.createObjectURL(file)
+  preview.src=link
+  try{
+   await preview.decode()
+   if(preview.src!==link)return
+   row.dataset.ready='yes';preview.hidden=false;$('button',row).hidden=false
+   refresh()
+  }catch{if(preview.src===link){resetFile(row);refresh();message('Не удалось открыть фото. Попробуйте JPG или PNG.')}}
+ })
+ $('button',row).addEventListener('click',()=>{resetFile(row);refresh();el.focus()})
+})
+clipboard.addEventListener('click',async()=>{
+ refresh()
+ const payload=raw.value
+ try{
+  await navigator.clipboard.writeText(payload)
+  message('Текст скопирован. Его можно вставить в переписку.')
+ }catch{
+  receipt.open=true;raw.focus();raw.select()
+  message('Текст выделен. Скопируйте его и вставьте в переписку.')
+ }
+})
+window.addEventListener('choice',refresh)
+document.fonts.ready.then(refresh)
+refresh()
+
+async function makeSheet(){
+ const rev=updatedRevision
+ const photos=visibleFiles().map(row=>[$('.filelabel',row).textContent,$('img',row)])
+ const art=[pic,$('.second',frame)].filter(Boolean)
+ await Promise.all([document.fonts.ready,...art.map(el=>{el.loading='eager';return el.decode()})])
+ if(rev!==updatedRevision)return null
+ const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d')
+ const face=getComputedStyle(document.body).fontFamily
+ const font=(size,w=500)=>{ctx.font=w+' '+size+'px '+face}
+ const lines=(value,width)=>{
+  let stack=[]
+  for(const para of value.split('\n')){
+   let cur=''
+   for(const word of para.split(/\s+/)){
+    if(cur&&ctx.measureText(cur+' '+word).width>width){stack.push(cur);cur=''}
+    if(cur)cur+=' '
+    for(const ch of word){
+     if(ctx.measureText(cur+ch).width>width){stack.push(cur);cur=''}
+     cur+=ch
+    }
+   }
+   if(cur)stack.push(cur)
+  }
+  return stack
+ }
+ const left=64,W=1440,X=W-left*2,ph=dual?488:984
+ const mapH=plan.isConnected?Math.round(plan.height*X/plan.width):0
+ const rows=values().map(([key,v])=>{
+  font(29,540);const terms=lines(key,385)
+  font(34,590);const parts=lines(v,875)
+  return [terms,parts,Math.max(terms.length,parts.length)*48+46]
+ })
+ const start=205+ph+mapH+42
+ canvas.width=W;canvas.height=start+rows.reduce((s,r)=>s+r[2],0)+(photos.length?506:0)+103
+ const fill=(tone,x,y,w,h)=>{ctx.fillStyle=tone;ctx.fillRect(x,y,w,h)}
+ const label=(s,x,y,sz,width,weight=590,tone='#24231e')=>{
+  font(sz,weight);ctx.fillStyle=tone;ctx.fillText(s,x,y,width)
+ }
+ const show=(el,x,y,w,h,mirror=false,fit=false)=>{
+  const a=el.naturalWidth,d=el.naturalHeight
+  const factor=fit?Math.min(w/a,h/d):Math.max(w/a,h/d)
+  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip()
+  ctx.translate(x+w/2,y+h/2)
+  if(mirror)ctx.scale(-1,1)
+  ctx.drawImage(el,-a*factor/2,-d*factor/2,a*factor,d*factor);ctx.restore()
+ }
+ fill('#fbf9f4',0,0,W,canvas.height)
+ fill(ink,0,0,W,12)
+ label(info.name,left,103,67,874,660)
+ label(info.city,left+918,102,36,394)
+ label($('.result-heading h2').textContent.trim(),left,162,36,X,490)
+ art.forEach((el,j)=>show(el,left+j*662,205,dual?650:X,ph,j===0&&el.classList.contains('flip')))
+ if(pin){
+  ctx.beginPath();ctx.arc(left+pin[0]*X,205+pin[1]*ph,22,0,Math.PI*2)
+  ctx.fillStyle='#ed4f22';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=6;ctx.stroke()
+ }
+ if(mapH)ctx.drawImage(plan,left,205+ph,X,mapH)
+ let y=start
+ for(const [keys,parts,h] of rows){
+  fill('#c9c4b8',left,y,X,2)
+  keys.forEach((part,j)=>label(part,left,y+53+j*48,29,395,540,'#615e51'))
+  parts.forEach((part,j)=>label(part,left+437,y+53+j*48,34,875))
+  y+=h
+ }
+ if(photos.length){
+  const cell=(X+22)/photos.length
+  photos.forEach(([key,el],j)=>{
+   const x=left+cell*j
+   label(key,x,y+44,27,cell-28)
+   show(el,x,y+75,cell-22,394,false,true)
+  })
+  y+=506
+ }
+ fill('#c9c4b8',left,y,X,2)
+ label('Эскиз для обсуждения  /  3D-визуализация',left,y+61,28,X,500,'#615e51')
+ return new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.93))
+}
+btn.addEventListener('click',async()=>{
+ refresh()
+ const rev=updatedRevision
+ btn.disabled=true
+ try{
+  if(!generated){
+   const blob=await makeSheet()
+   if(rev!==updatedRevision){message('Параметры изменились. Сохраните эскиз ещё раз.');return}
+   if(!blob)throw Error()
+   generated=URL.createObjectURL(blob)
+  }
+  const link=document.createElement('a')
+  link.download=info.name+' - эскиз.jpg';link.href=generated
+  link.textContent='Скачать ещё раз'
+  const view=document.createElement('a');view.textContent='Открыть эскиз'
+  view.href=generated;view.target='_blank';view.rel='noopener'
+  message('Эскиз готов. ');live.append(view,link);link.click()
+ }catch{message('Не удалось собрать эскиз. Можно скопировать текст ниже.')}
+ finally{btn.disabled=false}
+})
+if(mode===15){
+ const film=$('#install'),toggle=$('#watch')
+ toggle.onclick=async()=>{
+  if(!film.paused){film.pause();return}
+  try{if(film.ended)film.currentTime=0;await film.play()}catch{toggle.textContent='Повторить загрузку';film.controls=true}
+ }
+ film.onplay=()=>put(toggle,'Пауза')
+ film.onpause=()=>put(toggle,'Продолжить')
+ film.onended=()=>put(toggle,'Повторить сборку')
+}
+if(mode===2){
+ const door=$('#nvOpen'),image=$('#nvPic')
+ const shortcut=$('a[href="#nvBath"]',document.querySelector('#detail'))
+ shortcut?.addEventListener('click',()=>{
+  if(door.hidden)$('[data-zone="1"]').click()
+  if(door.getAttribute('aria-pressed')!=='true')door.click()
+ })
+ let active=null
+ function stop(){
+  if(!active)return
+  const v=active;active=null
+  v.pause();v.remove()
+ }
+ for(const zone of all('.nvFlat button'))zone.addEventListener('click',stop,true)
+ door.addEventListener('click',()=>{
+  if(active){stop();return}
+  if(reduce.matches||navigator.connection?.saveData)return
+  const v=document.createElement('video');active=v
+  v.muted=true;v.playsInline=true;v.poster=image.src;v.setAttribute('aria-hidden','true')
+  v.src=door.getAttribute('aria-pressed')==='true'?'img/close.mp4':'img/open.mp4'
+  v.style.transform=image.style.transform
+  image.after(v)
+  const done=()=>{if(active===v)stop()}
+  v.addEventListener('ended',()=>image.decode().then(done,done))
+  v.addEventListener('error',done)
+  v.play().catch(done)
+ },true)
+ reduce.addEventListener('change',stop)
+}
+})()

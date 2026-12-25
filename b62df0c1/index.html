@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мия мебель · Поместится ли кухонный остров | Кострома</title>
+<meta name="description" content="Сравните два размера острова, узнайте ширину проходов и соберите вопросы для Ильи.">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Мия мебель · Поместится ли кухонный остров">
+<meta property="og:description" content="Сравните два размера острова, узнайте ширину проходов и соберите вопросы для Ильи.">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/b62df0c1/img/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Визуализация для Мия мебель, Кострома">
+<link rel="icon" href="data:,">
+<link rel="preload" href="img/Manrope.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="base.css?v=1"><link rel="stylesheet" href="scene.css?v=1"><link rel="stylesheet" href="edition.css?v=1">
+</head><body class="edition e7" id="top" data-edition="7">
+<div class="making"><span>Прототип<em style="font-style:normal"> сайта</em> · Мия мебель</span><a href="tel:+79048221677"><span>Максим</span>+7 904 822-16-77</a></div>
+<main>
+<div class="mi">
+ <header class="mi-nav">
+  <span class="mi-logo">мия<small>мебель</small></span>
+  <span>Кухни на заказ<br>Кострома</span>
+  <nav><a href="#studio">План кухни</a><a href="#detail">Детали</a></nav>
+  <a href="#order">Обсудить с Ильёй <span aria-hidden="true">↗</span></a>
+ </header>
+ <section class="mi-main">
+  <div class="mi-h">
+   <h1>Остров <em>на двоих</em></h1>
+   <p>Кухни на заказ в Костроме. Проверьте, сколько места останется для прохода.</p>
+  </div>
+  <figure class="mi-set">
+   <img id="miMain" fetchpriority="high" src="img/hero.webp" alt="Два стула рядом с дубовым островом">
+   <img id="miFood" loading="lazy" src="img/cook.webp" alt="Рабочая поверхность" aria-hidden="true">
+   <img id="miStore" loading="lazy" src="img/storage.webp" alt="Выдвинутый ящик" aria-hidden="true">
+   <div class="mi-uses" role="group" aria-label="Как вы будете пользоваться островом">
+    <button type="button" aria-pressed="true" data-mi-mode="sit">Сесть вдвоём</button>
+    <button type="button" aria-pressed="false" data-mi-mode="cook">Готовить</button>
+    <button type="button" aria-pressed="false" data-mi-mode="storage">Убрать посуду</button>
+   </div>
+   <a class="mi-dial" href="#studio"><svg width="37" aria-hidden="true" viewBox="0 0 42 39"><path d="M1 1h40v15H1zm8 24a6 6 0 1 0 .1 0m24 0a6 6 0 1 0 .1 0" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>Прикинуть<br>размеры</a>
+   <figcaption>Визуализация</figcaption>
+  </figure>
+  <div class="mi-legend"><span id="miLife">За завтраком</span><p id="miHint">Проверяйте проход с выдвинутыми стульями. Когда они под столешницей, места кажется больше.</p></div>
+ </section>
+ <section id="studio" class="mi-studio">
+  <div class="mi-caption">
+   <h2>Сколько места<br><em>для прохода?</em></h2>
+   <p>Задайте габариты комнаты и острова. На плане остров стоит по центру свободной зоны напротив линии кухни.</p>
+  </div>
+  <div class="mi-lab">
+   <div class="mi-draw">
+    <div class="mi-show">
+     <strong><output for="miD miRoomD" id="miGap">115</output> см</strong>
+     <span>от кухни<br>до острова</span>
+     <b id="miCase">Первый эскиз</b>
+    </div>
+    <svg id="miMap" role="img" aria-label="Эскиз кухни сверху с размерами проходов" viewBox="0 0 640 530"></svg>
+    <div class="mi-do" role="group" aria-label="Назначение острова">
+     <button type="button" data-mi-mode="sit" aria-pressed="true">Сесть вдвоём</button>
+     <button type="button" data-mi-mode="cook" aria-pressed="false">Готовить</button>
+     <button type="button" data-mi-mode="storage" aria-pressed="false">Убрать посуду</button>
+    </div>
+    <p id="miRoom" aria-live="polite"></p>
+   </div>
+   <div class="mi-edit">
+    <div class="mi-day" role="group" aria-label="Редактируемый эскиз">
+     <button type="button" aria-pressed="true" data-mi-sk="0">Эскиз 1 <span id="miSize0"></span></button>
+     <button type="button" aria-pressed="false" data-mi-sk="1">Эскиз 2 <span id="miSize1"></span></button>
+    </div>
+    <fieldset><legend>Остров</legend>
+     <label for="miW">Длина <output for="miW">160 см</output></label><input id="miW" type="range" min="100" max="220" step="5" value="160">
+     <label for="miD">Глубина <output for="miD">80 см</output></label><input id="miD" type="range" min="60" max="110" step="5" value="80">
+    </fieldset>
+    <fieldset><legend>Одна кухня для двух эскизов</legend>
+     <label for="miRoomW">Ширина <output for="miRoomW">410 см</output></label><input id="miRoomW" type="range" min="260" max="580" step="10" value="410">
+     <label for="miRoomD">Глубина <output for="miRoomD">380 см</output></label><input id="miRoomD" type="range" min="250" max="480" step="10" value="380">
+    </fieldset>
+    <div class="mi-send">
+     <label><input id="miBoth" type="checkbox" checked>Включить оба эскиза в запрос</label>
+     <a id="miNext" href="#order">Обсудить оба варианта <span>↗</span></a>
+    </div>
+   </div>
+  </div>
+  <p class="mi-small">Пример расстановки, все размеры в сантиметрах. Глубина линии кухни 60 см. На стулья и выдвижной ящик отведено по 45 см. Для проекта нужно уточнить размер мебели, расположение дверей и техники.</p>
+ </section>
+</div>
+
+<section class="follow window" id="detail"><div class="follow-head"><span>Стул у острова</span><h2>Примерка на полу</h2></div><div class="close-study"><figure class="inset"><img loading="lazy" src="img/detail.webp" width="1888" height="1416" alt="Вылет столешницы у кухонного стула"><figcaption>Визуализация</figcaption></figure></div><div class="follow-copy"><p id="variable-note">Выложите контур острова малярной лентой. Поставьте свой стул и отодвиньте его, как после завтрака. Пройдите мимо, пока кто-то сидит за столом.</p><div class="wishes" data-label="Проверить" data-one="0"><h3>Что проверить со стулом?</h3><button type="button" class="wish" aria-pressed="false">Открывание ящиков</button><button type="button" class="wish" aria-pressed="false">Место для ног</button><button type="button" class="wish" aria-pressed="false">Путь к холодильнику</button></div></div></section><section id="order" class="result serve" data-name="Мия мебель" data-city="Кострома" data-begin="Илья, здравствуйте! Хочу проверить остров на моей кухне." data-finish="Что изменится при открывании ящиков и расстановке стульев?"><div class="result-heading"><span>Мия мебель · Кострома</span><h2>Варианты для Ильи</h2></div><div class="selected-case"><h3>Остров в плане</h3><dl class="lineitems"></dl><a class="rethink" href="#studio">Изменить выбор ↑</a></div><div class="result-pic"><img class="picked" alt="Выбранный вариант" loading="lazy" src="img/hero.webp"><small>Визуализация</small></div><div class="options"><details class="upload" ><summary>Добавить фото или схему</summary><div class="attachments"><div class="attach" data-index="0"><label><span class="plus">+</span><span class="filelabel">План кухни</span><input type="file" accept="image/*" aria-label="План кухни"></label><img hidden alt="Ваше фото"><button type="button" hidden>Убрать</button></div><small>Фото останется на устройстве. В переписку его можно добавить вручную.</small></div></details><details class="comment-more"><summary>Добавить пожелания</summary><label class="typed post-note">Пожелания<textarea placeholder="Что ещё учесть?" rows="2" maxlength="350"></textarea></label></details></div><div class="act">
+ <button type="button" class="download">Сохранить план кухни<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2V16M5 9L12 16L19 9M3 16V21H21V16"/></svg></button><div class="outs"><button class="copy-request" type="button">Скопировать расчёт</button>
+ <a href="https://t.me/yarkin44" target="_blank" rel="noopener noreferrer">Открыть Telegram ↗</a></div>
+ <small class="send-tip">Сохраните JPG или скопируйте текст и добавьте в чат. Сообщение отправляете вы.</small>
+ <span class="live" role="status"></span>
+ <details class="check-text"><summary>Посмотреть текст</summary><textarea rows="7" readonly aria-label="Текст для мастера"></textarea></details></div></section><footer class="ending"><span>Мия мебель · Кострома</span><a href="#top">Наверх ↑</a></footer>
+</main>
+<script src="scene.js?v=1"></script><script src="edition.js?v=1"></script>
+</body></html>
