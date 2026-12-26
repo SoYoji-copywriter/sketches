@@ -63,16 +63,14 @@
  function show(animate){
   $('#nvFloor').classList.toggle('nvBathView',!!zone)
   $('#nvFloor').dataset.view=zone
-  const paths=['M25 160H240V289H25Z','M242 24H425V158H242Z','M242 160H425V289H242Z']
-  $('#nvActive').setAttribute('d',paths[zone])
   zones.forEach((el,i)=>el.setAttribute('aria-pressed',zone===i))
   open.hidden=!zone;$('#nvKitchen').hidden=!!zone
   open.textContent=unpack[zone]?'Закрыть шкаф':'Открыть шкаф'
   open.setAttribute('aria-pressed',unpack[zone])
   $('#nvCurrent').textContent=zones[zone].textContent
   $('#nvName').textContent=zone?(unpack[zone]?(zone===1?'Доступ к кранам':'Доступ к счётчикам'):(zone===1?'Высокие створки':'С открытой полкой')):'По длине вашей стены'
-  $('#nvHint').textContent=zone?'Выберите другую комнату на плане':'Выберите санузел и откройте шкаф'
-  const src=zone?'img/'+(unpack[zone]?opened:images)[zone]+'.webp':'img/story.webp'
+
+  const src='img/'+(unpack[zone]?opened:images)[zone]+'.webp'
   pic.alt=$('#nvCurrent').textContent+'. '+$('#nvName').textContent
   if(pic.getAttribute('src')!==src){
    pic.src=src
@@ -80,9 +78,65 @@
   }
   report()
  }
+ const floor=$('#nvFloor'),art=$('.nvArt'),play=$('#nvPlay'),film=$('#nvOrbit'),back=$('#nvReturn')
+ let running=false, beforeVisit=null
+ function endFlight(){
+  running=false
+  film.pause()
+  floor.classList.remove('flying','playing')
+  play.querySelector('span').textContent='Облететь квартиру'
+ }
+ play.onclick=async()=>{
+  if(running){endFlight();return}
+  running=true
+  play.querySelector('span').textContent='Загружаем вид…'
+  if(!film.getAttribute('src'))film.src='img/orbit.mp4'
+  try{
+   film.currentTime=0
+   await film.play()
+   if(!running)return
+   floor.classList.add('flying','playing')
+   play.querySelector('span').textContent='Остановить'
+  }catch{endFlight();play.querySelector('span').textContent='Повторить облет'}
+ }
+ film.onended=endFlight
+ film.onerror=endFlight
+ back.onclick=()=>{
+  endFlight()
+  floor.classList.remove('inside')
+  art.hidden=true
+  zones.forEach(el=>el.setAttribute('aria-pressed','false'))
+  ;(beforeVisit?.offsetWidth?beforeVisit:zones[zone]).focus({preventScroll:true})
+ }
+ floor.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!art.hidden)back.click();else endFlight()}})
+ document.querySelectorAll('[data-visit]').forEach((el,i)=>el.onclick=()=>zones[i].click())
+ const slider=$('.nvCompare input'),pair=$('.nvCompare'),shots=pair.querySelectorAll('img')
+ slider.oninput=()=>{
+  pair.style.setProperty('--split',slider.value+'%')
+  slider.setAttribute('aria-valuetext','Внутри на '+slider.value+'%')
+  const labels=pair.querySelectorAll('span')
+  labels[0].hidden=+slider.value<30
+  labels[1].hidden=+slider.value>69
+ }
+ slider.oninput()
+ const options=[...document.querySelectorAll('[data-compare]')]
+ options.forEach((btn,i)=>btn.onclick=()=>{
+  options.forEach(b=>b.setAttribute('aria-pressed',b===btn))
+  shots[0].src='img/'+images[i+1]+'.webp'
+  shots[1].src='img/'+opened[i+1]+'.webp'
+  shots[0].alt=i?'Шкаф с открытой полкой':'Шкаф с высокими створками'
+  shots[1].alt=i?'Счётчики за короткими дверцами':'Краны за высокими дверцами'
+  slider.value=i?65:47;slider.oninput()
+  if(innerWidth<=760&&pair.getBoundingClientRect().top<0)pair.scrollIntoView({block:'start'})
+ })
  zones.forEach((b,i)=>b.onclick=()=>{
+  if(art.hidden)beforeVisit=document.activeElement
+  endFlight()
+  floor.classList.add('inside')
+  art.hidden=false
   zone=i;if(i)bath=i;show(true)
-  if(matchMedia('(max-width:860px)').matches&&$('#nvFloor').getBoundingClientRect().top<-75)$('#nvFloor').scrollIntoView()
+  if(floor.getBoundingClientRect().top<-75)floor.scrollIntoView()
+  if(!b.matches(':focus'))back.focus({preventScroll:true})
  })
  open.onclick=()=>{unpack[zone]=!unpack[zone];show(false)}
  tabs.forEach((b,i)=>b.onclick=()=>{bath=i+1;syncAccess()})
@@ -94,4 +148,5 @@
  $('.inspection a').onclick=()=>zones[bath].click()
  list.addEventListener('input',report)
  show(false)
+ zones.forEach(b=>b.setAttribute('aria-pressed','false'))
 })()

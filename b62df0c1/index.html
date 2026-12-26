@@ -8,57 +8,96 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Мия мебель · Поместится ли кухонный остров">
 <meta property="og:description" content="Сравните два размера острова, узнайте ширину проходов и соберите вопросы для Ильи.">
-<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/b62df0c1/img/share.jpg?v=3">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/b62df0c1/img/share.jpg?v=4">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Визуализация для Мия мебель, Кострома">
 <link rel="icon" href="data:,">
 <link rel="preload" href="img/Manrope.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="base.css?v=3"><link rel="stylesheet" href="scene.css?v=3"><link rel="stylesheet" href="edition.css?v=3">
+<link rel="stylesheet" href="base.css?v=4"><link rel="stylesheet" href="scene.css?v=4"><link rel="stylesheet" href="edition.css?v=4">
 </head><body class="edition e7" id="top" data-edition="7">
 <div class="making"><span>Прототип<em style="font-style:normal"> сайта</em> · Мия мебель</span><a href="tel:+79048221677"><span>Максим</span>+7 904 822-16-77</a></div>
 <main>
 <div class="mi">
- <header class="mi-nav">
-  <span class="mi-logo">мия<small>мебель</small></span>
-  <span>Студия кухонь&nbsp; · &nbsp;Кострома</span>
-  <nav><a href="#studio">План кухни</a><a href="#miDiary">Один день</a></nav>
-  <a href="#order">Обсудить с Ильёй <span aria-hidden="true">↗</span></a>
- </header>
- <section class="mi-main">
-  <div class="mi-cover">
-   <img fetchpriority="high" src="img/story.webp" alt="Завтрак за деревянным островом на светлой кухне">
-   <span>Визуализация</span>
-   <div class="mi-name">
-    <p>Кухни на заказ &nbsp; · &nbsp; Кострома</p>
-    <h1>Остров<br><em>на двоих</em></h1>
+ <section class="mi-cover" id="miCover" data-light="sit">
+  <header class="mi-nav">
+   <span class="mi-logo" aria-label="Мия мебель">мия<small>мебель</small></span>
+   <span>Кухни на заказ <span>в Костроме</span></span>
+   <nav><a href="#miDiary">Завтрак</a><a href="#miCook">За готовкой</a><a href="#miEvening">После ужина</a></nav>
+   <a class="mi-contact" href="#order">Обсудить с Ильёй</a>
+  </header>
+  <div class="mi-display">
+   <div class="mi-copy">
+    <h1>Один день<br>за островом</h1>
+    <p>Посмотрите, как меняется кухня от завтрака до позднего ужина.</p>
    </div>
-   <div class="mi-links">
-    <a class="mi-pl" href="#studio">Примерить остров на плане <span>↓</span></a>
-    <a href="#miDiary">День за островом ↓</a>
-   </div>
-  </div>
-  <div id="miDiary" class="mi-diary">
-   <div class="mi-notes">
-    <div class="mi-clock">
-     <svg aria-hidden="true" viewBox="0 0 102 102"><circle cx="51" cy="51" r="48" stroke-width="1"/><circle cx="51" cy="51" r="42" stroke-width="4" stroke-dasharray="1 20.99"/><path id="miHour" d="M51 51V24"/><path id="miMinute" d="M51 51V13"/><circle cx="51" cy="51" r="2" fill="currentColor"/></svg>
-     <output id="miTime">08:30</output>
+   <figure class="mi-dial">
+    <div class="mi-frame">
+     <img id="miMain" fetchpriority="high" src="img/story.webp" alt="Утро за островом у большого окна">
+     <img id="miFood" decoding="async" src="img/cooking.webp" alt="На столешнице готовят свежую пасту" aria-hidden="true">
+     <img id="miStore" decoding="async" src="img/dusk.webp" alt="Вечер на кухне при свете подвесной лампы" aria-hidden="true">
+     <figcaption>Визуализация</figcaption>
     </div>
-    <h2 id="miLife">За завтраком</h2>
-    <p id="miHint">Проверяйте проход с выдвинутыми стульями.</p>
-    <div class="mi-uses" role="group" aria-label="Как вы будете пользоваться островом">
-     <button type="button" aria-pressed="true" data-mi-mode="sit">Сесть вдвоём <span>08:30</span></button>
-     <button type="button" aria-pressed="false" data-mi-mode="cook">Готовить <span>18:05</span></button>
-     <button type="button" aria-pressed="false" data-mi-mode="storage">Убрать посуду <span>20:15</span></button>
-    </div>
-    <a href="#studio" class="mi-measure">Проверить проход ↓</a>
-   </div>
-   <figure class="mi-daybook">
-    <img id="miMain" loading="lazy" src="img/hero.webp" alt="Пример острова с двумя стульями">
-    <img id="miFood" loading="lazy" src="img/cook.webp" alt="Рабочая поверхность" aria-hidden="true">
-    <img id="miStore" loading="lazy" src="img/storage.webp" alt="Выдвинутый ящик" aria-hidden="true">
-    <figcaption>Пример компоновки · Визуализация</figcaption>
+    <svg viewBox="-12 -12 524 524" id="miArc" aria-hidden="true">
+     <path d="M250 500A250 250 0 0 1 250 0"/>
+     <g id="miTicks"></g>
+     <g id="miSun"><circle cx="0" cy="250" r="10"/><circle cx="0" cy="250" r="5"/></g>
+    </svg>
    </figure>
+   <div class="mi-times" role="group" aria-label="Время суток и занятие на кухне">
+    <button type="button" aria-pressed="true" data-mi-mode="sit"><span>08:30</span>Завтрак</button>
+    <button type="button" aria-pressed="false" data-mi-mode="cook"><span>17:30</span>Готовим</button>
+    <button type="button" aria-pressed="false" data-mi-mode="storage"><span>21:00</span>После ужина</button>
+   </div>
+   <a class="mi-plan-link" href="#studio">
+    <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M2 28V4H30V28H23M2 11H30M2 28H13M9 17H23V23H9Z"/><circle cx="13" cy="26.5" r="1.75"/><circle cx="19" cy="26.5" r="1.75"/></svg>
+    Примерить остров на плане
+   </a>
   </div>
+ </section>
+ <section class="mi-break" id="miDiary">
+  <figure>
+   <img loading="lazy" decoding="async" src="img/morning.webp" alt="Утренняя сервировка на столешнице">
+   <figcaption>Визуализация</figcaption>
+  </figure>
+  <div class="mi-morning">
+   <div class="mi-hour"><svg aria-hidden="true" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/><path d="M20 20v13M20 20l-9 3"/></svg>08:30</div>
+   <h2>Завтрак<br><span>на двоих</span></h2>
+   <p>Сколько места достанется каждому? Меняйте длину столешницы и посмотрите, как поместятся две сервировки рядом.</p>
+   <div class="mi-linen">
+    <div class="mi-place"><span></span><span></span></div>
+    <output id="miPerson" for="miLength">По 80 см</output>
+   </div>
+   <label class="mi-select" for="miLength">Длина острова <output id="miLengthVal" for="miLength">160 см</output></label>
+   <input type="range" id="miLength" min="100" max="220" step="5" value="160" aria-label="Длина острова для завтрака вдвоём">
+   <a href="#studio" class="mi-more" data-mi-go="sit">Проверить место за стульями</a>
+  </div>
+ </section>
+ <section class="mi-pasta" id="miCook">
+  <figure><img loading="lazy" decoding="async" src="img/cooking.webp" alt="Тесто для домашней пасты на кухонном острове"><figcaption>Визуализация</figcaption></figure>
+  <div class="mi-recipe">
+   <div class="mi-hour"><svg aria-hidden="true" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/><path d="M20 20v13M20 20l3 10"/></svg>17:30</div>
+   <h2>Паста<br><span>с нуля</span></h2>
+   <p>Тесто удобнее раскатывать на широкой столешнице. Но сколько места останется между островом и плитой?</p>
+   <div class="mi-deep">
+    <label class="mi-select" for="miCounter">Глубина острова <output id="miCounterVal" for="miCounter">80 см</output></label>
+    <input type="range" id="miCounter" min="60" max="110" step="5" value="80">
+    <span>До кухонного ряда</span><strong id="miFree">120 см</strong>
+    <small id="miProof"></small>
+   </div>
+   <a class="mi-more" href="#studio" data-mi-go="cook">Подставить размеры кухни</a>
+  </div>
+ </section>
+ <section class="mi-night" id="miEvening">
+  <div class="mi-rest">
+   <div class="mi-hour"><svg aria-hidden="true" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/><path d="M20 20V7M20 20H10"/></svg>21:00</div>
+   <h2>Последняя<br><span>тарелка</span></h2>
+   <p>Куда убрать посуду после ужина? Примерьте ящик со стороны кухни и проверьте, можно ли пройти, пока он открыт.</p>
+   <a class="mi-more" href="#studio" data-mi-go="storage">Показать проход на плане</a>
+  </div>
+  <figure class="mi-lamp">
+   <img loading="lazy" src="img/dusk.webp" alt="Кухня в сумерках">
+   <figcaption>Визуализация</figcaption>
+  </figure>
  </section>
  <section id="studio" class="mi-studio">
   <div class="mi-caption">
@@ -117,7 +156,7 @@
   <div class="path-compare" id="path-compare"></div>
   <div><p id="miFit" aria-live="polite"></p><a href="#studio">Изменить размеры ↑</a>
   <div class="wishes ticks" data-label="Проверить при замере" data-one="0" role="group" aria-label="Проверить при замере"><button class="wish" type="button" aria-pressed="false">Стул у прохода</button><button class="wish" type="button" aria-pressed="false">Ящики напротив</button><button class="wish" type="button" aria-pressed="false">Путь к холодильнику</button></div></div></div></section>
- <section id="order" class="folio fin7" data-name="Мия мебель" data-city="Кострома" data-begin="Илья, здравствуйте! Хочу проверить остров на моей кухне." data-finish="Что изменится при открывании ящиков и расстановке стульев?"><div class="result-heading"><span>Мия мебель · Кострома</span><h2>Кухня в цифрах</h2></div><div class="photo-bundle"><div class="result-pic"><img class="picked" alt="Визуализация выбора" loading="lazy" src="img/hero.webp"><small>Визуализация</small></div><button type="button" class="download">Сохранить план <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2V16M5 9L12 16L19 9M3 16V21H21V16"/></svg></button></div><div class="selected-case"><dl class="lineitems"></dl><a class="rethink" href="#studio">↑ К островам</a></div><div class="act"><details class="tailor"><summary>Добавить план и заметки</summary>
+ <section id="order" class="folio fin7" data-name="Мия мебель" data-city="Кострома" data-begin="Илья, здравствуйте! Хочу проверить остров на моей кухне." data-finish="Что изменится при открывании ящиков и расстановке стульев?"><div class="result-heading"><span>Мия мебель · Кострома</span><h2>Ваш остров</h2></div><div class="photo-bundle"><div class="result-pic"><img class="picked" alt="Визуализация выбора" loading="lazy" src="img/hero.webp"><small>Визуализация</small></div><button type="button" class="download">Сохранить план <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2V16M5 9L12 16L19 9M3 16V21H21V16"/></svg></button></div><div class="selected-case"><dl class="lineitems"></dl><a class="rethink" href="#studio">↑ К островам</a></div><div class="act"><details class="tailor"><summary>Добавить план и заметки</summary>
   <div class="extras"><details class="upload" ><summary>План кухни</summary><div class="attachments"><div class="attach" data-index="0"><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg><span class="filelabel">План кухни</span><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="План кухни"></label><img hidden alt="Ваше фото"><button type="button" hidden>Убрать</button></div><small>Снимок попадёт в ваш JPG. На сервер ничего не загружается.</small></div></details><label class="typed post-note">Пожелания<textarea placeholder="О чём ещё спросить?" rows="2" maxlength="350"></textarea></label></div></details>
   <details class="check-text"><summary>Текст для Telegram</summary><textarea rows="7" readonly aria-label="Текст обращения"></textarea></details>
   <div class="send-line"><button type="button" class="copy-request">Скопировать текст</button><small>Вставьте текст в Telegram. Эскиз можно приложить отдельно.</small></div>
@@ -126,5 +165,5 @@
   <span class="live" role="status"></span></div></section>
  <footer class="ending"><span>Мия мебель · Кострома</span><a href="#top">Наверх ↑</a></footer>
 </main>
-<script src="scene.js?v=3"></script><script src="edition.js?v=3"></script>
+<script src="scene.js?v=4"></script><script src="edition.js?v=4"></script>
 </body></html>

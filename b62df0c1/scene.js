@@ -2,11 +2,6 @@
  const q=id=>document.getElementById('mi'+id)
  const all=s=>[...document.querySelectorAll('.mi '+s)]
  const presets=[{w:160,d:80,mode:'sit'},{w:120,d:65,mode:'sit'}]
- const themes={
-  sit:['За завтраком','Проверяйте проход с выдвинутыми стульями. Когда они под столешницей, места кажется больше.','Сесть вдвоём','hero'],
-  cook:['Перед ужином','Для разделочной доски и большой миски важна глубина столешницы. Посмотрите, сколько места она заберёт у прохода.','Готовить','cook'],
-  storage:['После ужина','Даже у небольшого острова можно предусмотреть хранение. Проверьте проход, когда ящик открыт.','Убрать посуду','storage']
- }
  let curr=0
  const num=v=>String(v).replace('.',',')
  const gap=()=>((+q('RoomD').value-60-presets[curr].d)/2)
@@ -102,6 +97,9 @@
  }
  function preview(){
   const v=modeNow(), rem=result(), sit=v==='sit',store=v==='storage',action=q('Try')
+  q('Question').textContent=sit?'А если отодвинуть':store?'Откроется ли':'Сколько места'
+  q('Subject').textContent=sit?'стулья?':store?'ящик?':'до плиты?'
+  q('Explain').textContent=sit?'Проверьте, сколько места останется за спиной.':store?'Откройте и закройте ящик на плане.':'Проверьте проход между плитой и островом.'
   q('Chair').hidden=!sit
   action.textContent=sit?(+pull.value<65?'Отодвинуть стулья':'Придвинуть стулья'):store?(drawer?'Закрыть ящик':'Открыть ящик'):'Проверить с открытым ящиком'
   q('Reach').value=pull.value
@@ -162,20 +160,40 @@
  }
  pull.addEventListener('input',e=>{if(e.isTrusted)cancelAnimationFrame(motion);if(modeNow()==='sit')preview()})
  q('Reach').addEventListener('input',()=>{cancelAnimationFrame(motion);pull.value=q('Reach').value;pull.dispatchEvent(new Event('input',{bubbles:true}))})
+ const timeThemes={sit:['Сесть вдвоём','story'],cook:['Готовить','cooking'],storage:['Убрать посуду','dusk']}
+ q('Ticks').innerHTML=Array.from({length:61},(_,i)=>'<path transform="rotate('+(i*3-90)+' 250 250)" d="M0 250h'+(i%10===0?17:i%5===0?11:5)+'"/>').join('')
+ function updateStory(v){
+  q('Cover').dataset.light=v.mode
+  const picker=document.getElementById('miPickedTime')
+  if(picker)picker.textContent={sit:'08:30',cook:'17:30',storage:'21:00'}[v.mode]
+  ;['Main','Food','Store'].forEach((el,i)=>q(el).setAttribute('aria-hidden',v.mode!==Object.keys(timeThemes)[i]))
+  q('Length').value=v.w
+  q('LengthVal').value=v.w+' см'
+  q('Person').value='По '+num(v.w*.5)+' см'
+  q('Diary').style.setProperty('--edge',(v.w/220*100)+'%')
+  q('Counter').value=v.d
+  q('CounterVal').value=v.d+' см'
+  q('Free').textContent=num(gap())+' см'
+  q('Proof').textContent='Кухня '+q('RoomW').value+' × '+q('RoomD').value+' см, глубина ряда 60 см. Остров по центру.'
+ }
+ function chooseMoment(mode){
+  cancelAnimationFrame(motion)
+  drawer=true
+  for(const item of presets)item.mode=mode
+  paint()
+ }
+ all('[data-mi-go]').forEach(a=>a.onclick=()=>chooseMoment(a.dataset.miGo))
+ q('Length').addEventListener('input',()=>{
+  presets[curr].w=+q('Length').value
+  chooseMoment('sit')
+ })
+ q('Counter').addEventListener('input',()=>{
+  presets[curr].d=+q('Counter').value
+  chooseMoment('cook')
+ })
  function paint(){
-  const v=presets[curr], theme=themes[v.mode]
-  ;['Main','Food','Store'].forEach((el,i)=>q(el).setAttribute('aria-hidden',v.mode!==Object.keys(themes)[i]))
-  const [stamp,hour,minute]={sit:['08:30',255,180],cook:['18:05',542.5,390],storage:['20:15',607.5,450]}[v.mode]
-  q('Time').value=stamp
-  q('Hour').style.transform='rotate('+hour+'deg)'
-  q('Minute').style.transform='rotate('+minute+'deg)'
-  q('Life').textContent=theme[0];q('Hint').textContent=theme[1]
-  const [question,subject,explain]={
-   sit:['А если отодвинуть','стулья?','Проверьте, сколько места останется за спиной.'],
-   cook:['Где удобнее','готовить?','Увеличьте глубину столешницы и посмотрите, как изменится проход.'],
-   storage:['А если выдвинуть','ящик?','Измерьте свободное место между ящиком и кухонным рядом.']
-  }[v.mode]
-  q('Question').textContent=question;q('Subject').textContent=subject;q('Explain').textContent=explain
+  const v=presets[curr],theme=timeThemes[v.mode]
+  updateStory(v)
   all('[data-mi-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.miMode===v.mode))
   all('[data-mi-sk]').forEach((b,i)=>{b.setAttribute('aria-pressed',i===curr);q('Size'+i).textContent=presets[i].w+' × '+presets[i].d})
   q('Case').textContent=curr?'Второй эскиз':'Первый эскиз'
@@ -187,13 +205,22 @@
   const both=q('Both').checked
   q('Next').firstChild.nodeValue=both?'Обсудить оба варианта ':'Обсудить эскиз '+(curr+1)+' '
   window.choice={'Кухня':q('RoomW').value+' × '+q('RoomD').value+' см'}
-  presets.forEach((s,j)=>{if(both||curr===j)window.choice['Остров '+(j+1)]=s.w+' × '+s.d+' см, '+themes[s.mode][2].toLowerCase()+', до кухни '+num((+q('RoomD').value-60-s.d)*.5)+' см, по бокам по '+num((+q('RoomW').value-s.w)*.5)+' см'+(s.mode==='storage'&&drawer?', с открытым ящиком '+span((+q('RoomD').value-60-s.d)*.5-45):'')})
+  presets.forEach((s,j)=>{if(both||curr===j)window.choice['Остров '+(j+1)]=s.w+' × '+s.d+' см, '+timeThemes[s.mode][0].toLowerCase()+', до кухни '+num((+q('RoomD').value-60-s.d)*.5)+' см, по бокам по '+num((+q('RoomW').value-s.w)*.5)+' см'+(s.mode==='storage'&&drawer?', с открытым ящиком '+span((+q('RoomD').value-60-s.d)*.5-45):'')})
   if(v.mode==='storage')window.choice['Ящик со стороны кухни']=drawer?'Выдвинут на 45 см':'Закрыт'
-  window.choiceImage='img/'+theme[3]+'.webp';window.dispatchEvent(new Event('choice'))
+  window.choiceImage='img/'+theme[1]+'.webp';window.dispatchEvent(new Event('choice'))
   preview()
  }
- all('[data-mi-mode]').forEach(b=>b.onclick=()=>{cancelAnimationFrame(motion);drawer=true;for(const item of presets)item.mode=b.dataset.miMode;paint()})
+ all('[data-mi-mode]').forEach(b=>b.onclick=()=>chooseMoment(b.dataset.miMode))
  all('[data-mi-sk]').forEach((b,i)=>b.onclick=()=>{cancelAnimationFrame(motion);curr=i;paint()})
- all('input:not(#miReach)').forEach(el=>el.addEventListener('input',()=>{presets[curr].w=+q('W').value;presets[curr].d=+q('D').value;paint()}))
+ all('.mi-studio input:not(#miReach)').forEach(el=>el.addEventListener('input',()=>{presets[curr].w=+q('W').value;presets[curr].d=+q('D').value;paint()}))
+ const photo=document.querySelector('#order .result-pic')
+ const picked=document.createElement('span')
+ picked.id='miPickedTime'
+ photo.prepend(picked)
+ const check=document.querySelector('.breakfast .wishes')
+ const title=document.createElement('p')
+ title.className='mi-check-label'
+ title.textContent='Что проверить на замере?'
+ check.before(title)
  paint()
 })()

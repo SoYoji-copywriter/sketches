@@ -1,13 +1,10 @@
 ;(()=>{
  const walk=document.querySelector('.fx-walk')
  const buttons=[...walk.querySelectorAll('.fx-pick button')]
- const fan=walk.querySelector('.fx-fan')
  const stage=walk.querySelector('.fx-change')
  const src=['img/closet.webp','img/olive.webp']
  const wood=['Светлое дерево','Оливковый, подобрать к кухонным фасадам']
  const reduced=matchMedia('(prefers-reduced-motion:reduce)')
- const hook=walk.querySelector('.fx-hook')
- const slot=walk.querySelector('.fx-slot')
  const slider=stage.querySelector('.fx-slide')
  const both=walk.querySelector('.fx-both')
  let position=32,frame=0
@@ -32,10 +29,9 @@
  }
  function choose(i){
   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
-  fan.classList.toggle('fx-dark',i===1)
   walk.classList.toggle('fx-olive',i===1)
   walk.querySelector('.fx-choice').textContent='В эскизе '+(i?'олива':'дерево')
-  window.choice={'Кухня':'Светлое дерево и оливковые фасады','Шкаф в прихожей':wood[i]}
+  window.choice={...window.choice,'Кухня':'Светлое дерево и оливковые фасады','Шкаф в прихожей':wood[i]}
   window.choiceImage=src[i]
   dispatchEvent(new Event('choice'))
  }
@@ -45,57 +41,69 @@
  slider.addEventListener('input',()=>{cancelAnimationFrame(frame);reveal(slider.valueAsNumber)})
  choose(0)
  reveal(32)
- // A cut piece of ash, drawn at the same scale on the moving swatch and the two selectors.
- let tex='<svg xmlns="http://www.w3.org/2000/svg" width="180" height="290" viewBox="0 0 180 290">'
- for(let i=0;i<122;i++){
-  const x=i*1.52-3,d=4*Math.sin(i/23)
-  tex+='<path d="M'+x+' -1q'+d+' 74 '+(d+Math.sin(i/6)*3)+' 105t'+3*Math.cos(.3*i)+' 107t'+d+' 86" stroke="'+(i%4?'#693910':'#fff1c8')+'" opacity="'+(.045+.085*Math.cos(i*.79)**2)+'" stroke-width="'+(.75+.34*Math.sin(i))+'" fill="none"/>'
+
+ const cover=walk.querySelector('.fx-cover'),door=walk.querySelector('.fx-primary'),next=walk.querySelector('.fx-open')
+ function setView(show){
+  cover.classList.toggle('fx-wide',show)
+  const copy=walk.querySelector('.fx-title')
+  copy.querySelector('h1').innerHTML=show?'Из кухни<br>в прихожую':'Шкаф в тон<br>кухне'
+  copy.querySelector('p').textContent=show?'А если повторить только дерево? Сравните два шкафа в одной прихожей.':'Делаем мебель на заказ в Чебоксарах. Подберём фасады и ручки к вашей кухне.'
+  if(!reduced.matches&&copy.animate)copy.animate([{opacity:.55},{opacity:1}],{duration:500,easing:'ease-out'})
+  door.querySelector('span').textContent=show?'Примерить фасады':'Открыть двери'
+  next.querySelector('span').textContent=show?'К фасадам':'К примерке'
+  next.href=show?'#top':'#studio'
  }
- walk.style.setProperty('--fx-pattern','url("data:image/svg+xml,'+encodeURIComponent(tex+'</svg>')+'")')
- // Set endpoints on layout changes only. The sample travels by the gutter, away from the copy.
- let x0,y0,x1,y1,top,mobile,raf=0
- function size(){
-  const base=walk.getBoundingClientRect(),h=hook.getBoundingClientRect(),s=slot.getBoundingClientRect()
-  x0=h.left-base.left;y0=h.top-base.top
-  x1=s.left-base.left;y1=s.top-base.top
-  top=scrollY+base.top;mobile=innerWidth<=760
-  move()
+ walk.querySelector('.fx-doorway').onclick=()=>setView(!cover.classList.contains('fx-wide'))
+ next.onclick=e=>{
+  if(cover.classList.contains('fx-wide')){e.preventDefault();setView(false)}
  }
- function paint(){
-  raf=0
-  const clip=x=>Math.min(1,Math.max(0,x))
-  const smooth=x=>x*x*(3-2*x)
-  let t=clip((scrollY-top+Math.min(innerHeight*.54,y0)-y0)/(y1-y0))
-  if(mobile)t=clip((scrollY-top)/Math.max(1,y1-.57*innerHeight))
-  if(reduced.matches)t=t<=.5?0:1
-  const ease=smooth(t)
-  let x=x0+(x1-x0)*ease
-  let y=y0+(y1-y0)*t
-  let scale=1-.4*t
-  if(!mobile){
-   const transit=smooth(clip((t-.21)/.57))
-   const gutter=innerWidth*.963
-   x=x0+(gutter-x0)*smooth(clip(t/.31))+(x1-gutter)*transit
-   y=y0+(y1-y0)*t
-   scale-=.44*Math.sin(t*Math.PI)
+ door.onclick=()=>{
+  if(cover.classList.contains('fx-wide')){
+   const studio=document.getElementById('studio')
+   studio.tabIndex=-1
+   studio.focus({preventScroll:true})
+   location.hash='studio'
+   studio.scrollIntoView()
+   return
   }
-  if(mobile){
-   // Let the two samples duck behind the paper edge while the text crosses the viewport.
-   const out=smooth(clip(t/.19)),back=smooth(clip((t-.8)/.2))
-   const edge=innerWidth+70
-   x=x0+(edge-x0)*out+(x1-edge)*back
-   y=y0+(y1-y0)*smooth(clip((t-.12)/.77))
-   scale=1-.62*out+.39*back
-  }
-  fan.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) scale('+scale+') rotate('+(-12+22*ease)+'deg)'
-  fan.style.visibility='visible'
+  setView(true)
  }
- function move(){if(!raf)raf=requestAnimationFrame(paint)}
- size()
- if(window.ResizeObserver)new ResizeObserver(size).observe(walk)
- document.fonts.ready.then(size)
- addEventListener('resize',size,{passive:true})
- addEventListener('scroll',move,{passive:true})
- addEventListener('pageshow',size)
- reduced.addEventListener('change',move)
+ cover.addEventListener('keydown',e=>{if(e.key==='Escape')setView(false)})
+ const materials=[...walk.querySelectorAll('.fx-parts button')]
+ const pins=[...walk.querySelectorAll('.fx-anchors button')]
+ const wishes=[...document.querySelectorAll('#detail .wish')]
+ const lens=walk.querySelector('.fx-lens')
+ const active=b=>b?.getAttribute('aria-pressed')==='true'
+ const mirror=i=>{
+  const on=active(wishes[i])
+  for(const item of [materials[i],pins[i]])item.setAttribute('aria-pressed',String(on))
+ }
+ function inspect(index){
+  if(!wishes[index])return
+  wishes[index].click()
+ }
+ function updateLens(index){
+  mirror(index)
+  const i=active(wishes[index])?index:wishes.findIndex(active)
+  lens.hidden=i<0
+  if(i<0)return
+  const p=pins[i]
+  for(const axis of ['x','y'])lens.style.setProperty('--l'+axis,p.style.getPropertyValue('--'+axis))
+  if(!reduced.matches&&lens.animate)lens.animate([{transform:'scale(.83)',opacity:.18},{transform:'scale(1)',opacity:1}],{duration:280,easing:'cubic-bezier(.12,.7,.21,1)'})
+ }
+ wishes.forEach((wish,i)=>{
+  if(!materials[i])return
+  materials[i].onclick=pins[i].onclick=()=>inspect(i)
+  new MutationObserver(()=>updateLens(i)).observe(wish,{attributes:true,attributeFilter:['aria-pressed']})
+  mirror(i)
+ })
+ const extra=walk.querySelector('.fx-request')
+ extra.onclick=()=>{
+  const next=!active(extra)
+  extra.setAttribute('aria-pressed',String(next))
+  extra.textContent=next?'Выкрасы в запросе':'Попросить выкрасы'
+  if(next)window.choice['На замере']='Хочу сравнить выкрасы в двух комнатах'
+  else delete window.choice['На замере']
+  dispatchEvent(new Event('choice'))
+ }
 })()

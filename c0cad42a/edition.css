@@ -327,7 +327,6 @@
 
 .porch-photo{overflow:hidden}.porch-photo img{object-position:72% 79%;transform:scale(1.7);transform-origin:72% 79%}
 
-
 /* Selected projects, December 26. */
 .ch2 .inspection {margin:0;min-height:clamp(340px,38vw,930px);background:#37251a;isolation:isolate;overflow:hidden}
 .ch2 .inspection img{object-position:center}
@@ -423,3 +422,26 @@
 .ch2[hidden]{display:none}
 .ch2 .inspection figure{margin:0}
 @media(max-width:360px){.nvTotal output{font-size:.95em}#nvHint{font-size:13px}}
+
+/* Last spread, back to the blue of the architectural model. */
+#nvFloor .nvIndex h1,.nvCompareText h2,.nvIntro h2,.e2 .chapter h2,.fin2 h2{letter-spacing:-.048em}
+.ch2{background:#e2e8e5;--hole:#e2e8e5}
+.ch2 .inspection a{border-radius:3em}
+.nvTotal a{border-radius:3em}
+.fin2,.e2 .ending{background:#10283a;color:#fff6e8;--line:#d6e1ea42;--ct:#f9e3c2;--on:#10283a;--rad:2em}
+.fin2 .result-heading{border-color:var(--line);border-width:1px}
+.fin2 .result-heading>span,.fin2 .live,.fin2 .lineitems dt,.fin2 .rethink{color:#f3d9b3}
+.fin2 .room-strip{gap:2px}
+.fin2 .room-strip figure{isolation:isolate;overflow:hidden}
+.fin2 .room-strip figcaption{position:absolute;inset:auto 0 0;background:linear-gradient(transparent,#05131ed9);color:white;padding:2.4em .86em .82em;font-size:max(13px,.92em)}
+.fin2 .room-strip img{aspect-ratio:.86;object-position:50% 30%}
+.fin2 .room-strip figure:only-child img{aspect-ratio:2}
+.fin2 .act textarea{color:#fcf4e9;background:#ffffff0b}
+.fin2 .act textarea::placeholder{color:#c2cccf}
+.fin2 .act .outs button,.fin2 .send-line .copy-request{border-radius:4em}
+@media(max-width:560px){
+ .nvTotal a{font-size:clamp(13px,3.8vw,16px);gap:.5em}
+ #nvFloor .nvIndex h1{font-size:10.9vw}
+ .fin2 .room-strip figcaption{letter-spacing:-.01em;font-size:clamp(12px,3.24vw,17px)}
+ .fin2 .room-strip img{aspect-ratio:.73}
+}
