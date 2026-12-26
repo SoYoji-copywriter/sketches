@@ -160,8 +160,8 @@
  }
  pull.addEventListener('input',e=>{if(e.isTrusted)cancelAnimationFrame(motion);if(modeNow()==='sit')preview()})
  q('Reach').addEventListener('input',()=>{cancelAnimationFrame(motion);pull.value=q('Reach').value;pull.dispatchEvent(new Event('input',{bubbles:true}))})
- const timeThemes={sit:['Сесть вдвоём','story'],cook:['Готовить','cooking'],storage:['Убрать посуду','dusk']}
- q('Ticks').innerHTML=Array.from({length:61},(_,i)=>'<path transform="rotate('+(i*3-90)+' 250 250)" d="M0 250h'+(i%10===0?17:i%5===0?11:5)+'"/>').join('')
+ const timeThemes={sit:['Сесть вдвоём','story'],cook:['Готовить','mid'],storage:['Убрать посуду','dusk']}
+ q('Ticks').innerHTML=Array.from({length:61},(_,i)=>'<path transform="rotate('+(i*3-90)+' 250 250)" d="M0 250h'+(i%10===0?15:i%5===0?11:5)+'"/>').join('')
  function updateStory(v){
   q('Cover').dataset.light=v.mode
   const picker=document.getElementById('miPickedTime')
@@ -170,19 +170,44 @@
   q('Length').value=v.w
   q('LengthVal').value=v.w+' см'
   q('Person').value='По '+num(v.w*.5)+' см'
-  q('Diary').style.setProperty('--edge',(v.w/220*100)+'%')
+  q('Top').setAttribute('width',v.w)
+  q('Top').setAttribute('x',110-v.w/2)
+  q('Left').setAttribute('x',110-v.w/4)
+  q('Right').setAttribute('x',110+v.w/4)
+  document.querySelector('.mi-strip').style.gridTemplateColumns='60fr '+gap()+'fr '+v.d+'fr '+gap()+'fr'
+  if(v.mode==='storage'){
+   q('Evening').classList.toggle('is-open',drawer)
+   q('ShowDrawer').setAttribute('aria-pressed',String(drawer))
+   q('ShowDrawer').textContent=drawer?'Закрыть ящик':'Открыть ящик'
+  }else{
+   q('Evening').classList.remove('is-open')
+   q('ShowDrawer').setAttribute('aria-pressed','false')
+   q('ShowDrawer').textContent='Открыть ящик'
+  }
+  q('Spare').value=span(gap()-(v.mode==='storage'&&drawer?45:0))
+  const idx=['sit','cook','storage'].indexOf(v.mode)
+  q('Clock').setAttribute('aria-valuenow',idx)
+  q('Clock').setAttribute('aria-valuetext',['Завтрак, 08:30','Готовим, 17:30','После ужина, 21:00'][idx])
+  q('Track').setAttribute('stroke-dashoffset',100-(idx*59+31)*100/180)
   q('Counter').value=v.d
   q('CounterVal').value=v.d+' см'
   q('Free').textContent=num(gap())+' см'
   q('Proof').textContent='Кухня '+q('RoomW').value+' × '+q('RoomD').value+' см, глубина ряда 60 см. Остров по центру.'
  }
- function chooseMoment(mode){
+ function chooseMoment(mode,open=true){
   cancelAnimationFrame(motion)
-  drawer=true
+  drawer=open
   for(const item of presets)item.mode=mode
   paint()
  }
- all('[data-mi-go]').forEach(a=>a.onclick=()=>chooseMoment(a.dataset.miGo))
+ all('[data-mi-go]').forEach(a=>a.onclick=()=>chooseMoment(a.dataset.miGo,a.dataset.miGo!=='storage'||q('Evening').classList.contains('is-open')))
+ q('ShowDrawer').onclick=()=>{
+  const show=q('Evening').classList.toggle('is-open')
+  q('ShowDrawer').setAttribute('aria-pressed',String(show))
+  q('ShowDrawer').textContent=show?'Закрыть ящик':'Открыть ящик'
+  chooseMoment('storage',show)
+  drawMovie()
+ }
  q('Length').addEventListener('input',()=>{
   presets[curr].w=+q('Length').value
   chooseMoment('sit')
@@ -222,5 +247,232 @@
  title.className='mi-check-label'
  title.textContent='Что проверить на замере?'
  check.before(title)
+
+ // Hour wheel. A slide across the image or a turn along the rim selects a use for the island.
+ const clamp=x=>Math.max(0,Math.min(x,1))
+ const ease=v=>{const x=clamp(v);return x*x*(3-2*x)}
+ const modes=['sit','cook','storage']
+ const clock=q('Clock'),cover=q('Cover'),frame=document.querySelector('.mi-frame')
+ const movie=document.querySelector('.mi-movie'),camera=document.querySelector('.mi-camera')
+ const label=q('Stamp'),action=q('StampText'),recipe=q('Cook'),evening=q('Evening')
+ const mobile=matchMedia('(max-width:840px)')
+ let press=null,stage=null,raf=0
+ const stills=['Main','Food','Store'].map(q)
+ const changeTime=index=>chooseMoment(modes[Math.min(2,Math.max(0,index))])
+ clock.addEventListener('keydown',e=>{
+  const current=modes.indexOf(modeNow())
+  const n=({Home:0,End:2,ArrowRight:current+1,ArrowLeft:current-1,ArrowDown:current+1,ArrowUp:current-1})[e.key]
+  if(n!==undefined){e.preventDefault();changeTime(n)}
+ })
+ function readDial(e){
+  const area=q('Arc').getBoundingClientRect()
+  const x=e.clientX-area.left-area.width/2,y=e.clientY-area.top-area.height/2
+  const degrees=(mobile.matches?Math.atan2(x,-y):Math.atan2(y,-x))*180/Math.PI
+  return {index:clamp((degrees+59)/118)*2,onRim:(mobile.matches?y:x)<0&&Math.hypot(x,y)>area.width*.37}
+ }
+ function dragTime(e){
+  if(!press||e.pointerId!==press.id)return
+  const dx=(e.clientX-press.x)/clock.clientWidth
+  if(!press.rim&&Math.abs(dx)<.019&&!press.moved)return
+  press.moved=true
+  const t=press.rim?readDial(e).index:clamp((press.initial+dx*3.1)/2)*2
+  press.time=t
+  cover.classList.add('mi-scrub')
+  cover.style.setProperty('--sun',((mobile.matches?1:-1)*59*(t-1))+'deg')
+  q('Track').style.strokeDashoffset=100-(t*59+31)*100/180
+  // Keep the architecture sharp between lighting states, with a short dissolve.
+  stills[0].style.opacity=1
+  stills[1].style.opacity=ease((t-.30)/.40)
+  stills[2].style.opacity=ease((t-1.30)/.40)
+  cover.dataset.light=modes[Math.round(t)]
+  for(const item of all('.mi-times button'))item.setAttribute('aria-pressed',String(item.dataset.miMode===modes[Math.round(t)]))
+ }
+ clock.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0||camera.classList.contains('mi-away')&&cover.inert)return
+  const {onRim}=readDial(e)
+  press={id:e.pointerId,x:e.clientX,initial:modes.indexOf(modeNow()),rim:onRim}
+  clock.setPointerCapture(e.pointerId)
+  if(onRim)dragTime(e)
+ })
+ clock.addEventListener('pointermove',dragTime)
+ function finishTime(e){
+  if(!press||press.id!==e.pointerId)return
+  const {initial,time,moved}=press
+  press=null
+  cover.classList.remove('mi-scrub')
+  cover.style.removeProperty('--sun')
+  q('Track').style.removeProperty('stroke-dashoffset')
+  stills.forEach(el=>el.style.removeProperty('opacity'))
+  if(e.type==='pointerup'){
+   if(moved)changeTime(Math.round(time))
+   else changeTime((initial+1)%3)
+  }else if(moved)changeTime(initial)
+ }
+ for(const evt of ['pointerup','pointercancel','lostpointercapture'])clock.addEventListener(evt,finishTime)
+
+ // The pinned camera is decorative. All text, sliders, links and buttons stay in document order.
+ const minHeight=matchMedia('(min-height:570px)')
+ function measureMovie(){
+  if(raf)cancelAnimationFrame(raf)
+  raf=0
+  stage=null
+  movie.classList.toggle('mi-film',!reduced.matches&&minHeight.matches)
+  camera.classList.remove('mi-away')
+  cover.inert=false
+  for(const property of ['--photo-w','--photo-h','--shiftx','--shifty','--border','--head','--back','--in','--one','--two','--three','--cue','--reveal','--leave'])camera.style.removeProperty(property)
+  if(!movie.classList.contains('mi-film'))return
+  const small=mobile.matches,a=camera.getBoundingClientRect(),b=frame.getBoundingClientRect()
+  const H=a.height,W=a.width
+  const relative=el=>el.getBoundingClientRect().top-movie.getBoundingClientRect().top
+  const naturalBottom=relative(document.querySelector('.mi-plan-link'))+document.querySelector('.mi-plan-link').clientHeight
+  if(naturalBottom>H+20){movie.classList.remove('mi-film');return}
+  const shotHeight=small?Math.min(H*.37,W*.78):H
+  const shotWidth=small?W:W*(W>1120?.54:.49)
+  stage={H,W,small,shotWidth,shotHeight,x:b.left-a.left,y:b.top-a.top,w:b.width,h:b.height,
+   first:relative(q('Diary')),second:relative(recipe),third:relative(evening),last:relative(q('Diary'))+document.querySelector('.mi-pages').offsetHeight}
+  drawMovie()
+ }
+ function drawMovie(){
+  raf=0
+  if(!stage)return
+  const {H,W,small,shotHeight,shotWidth,x,y,w,h,first,second,third,last}=stage
+  const top=-movie.getBoundingClientRect().top
+  const t=Math.max(0,top/H)
+  if(t>last/H+.1){if(!cover.inert){cover.inert=true;camera.classList.add('mi-away')}return}
+  const expand=ease(t/(small?.4:.52)),open=ease((t-(small?.42:.54))/(small?.58:.62))
+  const target=small?(H+shotHeight)*.5:H*.50
+  const chapter=top+target
+  const dissolve=H*(small?.13:.16)
+  const midday=ease((chapter-second+dissolve*.5)/dissolve)
+  const night=ease((chapter-third+dissolve*.5)/dissolve)
+  const hold=first-H
+  const reveal=ease((top-hold-H*.08)/(H*.38))
+  const exit=1-ease(t/(small?.176:.21))
+  const props={
+   '--head':exit,'--leave':-W*.064*(1-exit)+'px',
+   '--photo-w':w+(W-w)*expand+(shotWidth-W)*open+'px',
+   '--photo-h':h+(H-h)*expand+(shotHeight-H)*open+'px',
+   '--border':(small?w:h)*.5*(1-expand)+'px',
+   '--shiftx':-x*expand+(W-shotWidth)*open+'px','--shifty':-y*expand+'px',
+   '--in':1+.059*expand-.036*open+.032*clamp((chapter-first)/(third-first)),
+   '--one':reveal,'--two':midday,'--three':night,'--cue':ease((t-.28)/.17)*(1-reveal),
+   '--reveal':evening.classList.contains('is-open')&&night>.8?1:0,'--back':1-open
+  }
+  camera.classList.toggle('mi-away',t>.001)
+  if(cover.inert!==(t>.25))cover.inert=t>.25
+  if(t<1.24){
+   const current=modeNow()
+   const hour=current==='cook'?'17:30':current==='storage'?'21:00':'08:30'
+   if(label.textContent!==hour){
+    label.textContent=hour
+    action.textContent=current==='cook'?'Готовим':current==='storage'?'После ужина':'Завтрак'
+   }
+  }
+  for(const [key,value] of Object.entries(props))camera.style.setProperty(key,String(value))
+ }
+ function requestMovie(){
+  if(stage&&!raf)raf=requestAnimationFrame(drawMovie)
+ }
+ addEventListener('scroll',requestMovie,{passive:true})
+ let pageWidth=innerWidth,layoutH=innerHeight,resizeFrame=0
+ function resized(force){
+  if(!force&&mobile.matches&&pageWidth===innerWidth&&Math.abs(layoutH-innerHeight)<134)return
+  if(resizeFrame)cancelAnimationFrame(resizeFrame)
+  pageWidth=innerWidth;layoutH=innerHeight
+  resizeFrame=requestAnimationFrame(measureMovie)
+ }
+ addEventListener('resize',()=>resized(false))
+ reduced.addEventListener('change',()=>resized(true))
+ minHeight.addEventListener('change',()=>resized(true))
  paint()
+ measureMovie()
+ document.fonts.ready.then(measureMovie)
+
+
+ // Same room dimensions and scenario in the page preview and the downloadable sheet.
+ window.miyaSheet=function(plan){
+  const count=q('Both').checked?2:1,mode=modeNow()
+  const W=+q('RoomW').value,H=+q('RoomD').value
+  if(plan.height!==566)plan.height=566
+  const ctx=plan.getContext('2d')
+  const box=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+  const circle=(x,y,r,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+  const line=(x,y,xx,yy,color,width=1)=>{
+   ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(xx,yy);ctx.stroke()
+  }
+  const write=(text,x,y,color,size,face='Manrope',weight='560',max=530)=>{
+   ctx.fillStyle=color;ctx.font=weight+' '+size+'px '+face+', sans-serif';ctx.textAlign='center';ctx.fillText(text,x,y,max)
+  }
+  const brown='#512226',dark='#4f2e21',cream='#fff5e3',jade='#185347',red='#972b1d',shadow='#411a0f36'
+  const unit=Math.min((count===2?478:664)/W,328/H)
+  const label=[]
+  ctx.save()
+  box(0,0,1200,566,'#f8f1e4')
+  if(count===2)line(600,33,600,528,'#c7af91',1)
+  presets.forEach(({w,d},i)=>{
+   if(count===1&&i!==curr)return
+   const c=count===1?600:300+600*i
+   const space=(H-60-d)/2,right=(W-w)/2,depth=space-claim()
+   const inset=claim(),reach=Math.min(space,inset)
+   const seat=mode==='sit',cook=mode==='cook',store=mode==='storage'&&drawer
+   const outcome=seat?'За стульями':store?'До ящика':'До кухни'
+   const short=depth<0,kind=short?red:jade
+   const gapText=short?'Не хватает '+num(-depth)+' см':outcome+' '+num(depth)+' см'
+   label.push('Остров '+(i+1)+', '+w+' на '+d+' см. '+gapText)
+   write('Остров '+(i+1)+'   ·   '+w+' × '+d+' см',c,57,brown,38,'Brygada','510')
+   ctx.save()
+   ctx.translate(c-W*unit/2,80+(328-H*unit)/2)
+   ctx.scale(unit,unit)
+   const ix=right,iy=60+space,C=W/2,base=iy+d
+   const a=seat?base+reach:60,b=seat?H:iy-reach
+   box(4,6,W,H,shadow)
+   box(0,0,W,H,'#c9a580')
+   ctx.save()
+   ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip()
+   ctx.save();ctx.translate(C,H/2);ctx.rotate(-.64)
+   const length=W+H
+   for(let j=-Math.ceil(length/32);j<length/32;j++){
+    box(32*j,-length,31,length*2,['#edcfab','#eac5a0','#f0d7b6','#e6bf9a'][(j+1000)%4])
+    line(32*j+8,-length,32*j+8,length,'#79441d16',.9)
+    for(let k=-3;k<=3;k++)box(32*j,k*148+(j%2)*73,32,1,'#cda37b')
+   }
+   ctx.restore()
+   box(0,0,W,67,shadow);box(0,0,W,60,'#86644b')
+   for(let j=58;j<W;j+=58)box(j,0,1.3,60,'#b8997a')
+   box(15,9,52,43,'#382724')
+   for(const x of [30,51])for(const y of [20,39]){circle(x,y,7,'#967957');circle(x,y,5.3,'#382724')}
+   box(W-84,8,66,42,'#584134');box(W-81,10,60,37,'#d7c0a3')
+   box(W-54,5,4,22,'#745643')
+   if(b>a)box(ix,a,w,b-a,'#25766965')
+   if(short)box(ix,seat?H-10:60,w,10,red)
+   if(store){
+    box(C-39,iy-reach,78,reach,'#714422')
+    if(reach>6)box(C-36,iy-reach+3,72,reach-6,'#d69451')
+    for(const x of [C-17,C+17]){circle(x,iy-reach+22,15,cream);circle(x,iy-reach+22,11,'#ebdcc9')}
+   }
+   if(seat)for(const x of [C-w/4,C+w/4]){
+    const y=base+reach-22
+    circle(x+3,y+4,21,shadow);circle(x,y,21,'#784421');circle(x,y,18,'#c27838')
+    ctx.beginPath();ctx.arc(x,y,19,.1*Math.PI,.9*Math.PI);ctx.strokeStyle='#5e3320';ctx.lineWidth=3.4;ctx.stroke()
+   }
+   box(ix+5,iy+7,w,d,shadow);box(ix,iy,w,d,'#9b7955');box(ix+1.5,iy+1.5,w-3,d-3,'#fff5dc')
+   if(seat)for(const x of [C-w/4,C+w/4]){
+    circle(x,base-22,15,'#b99973');circle(x,base-22,13,'#fffefa');circle(x,base-22,9,'#ebdcca')
+    circle(x+14,base-40,6,'#75401d')
+   }
+   if(cook){
+    box(ix+11,iy+d*.22,41,31,'#af7642')
+    for(let j=0;j<3;j++)circle(ix+20+j*10,iy+d*.22+11+(j%2)*8,5.2,'#ac3b21')
+    circle(ix+w*.77,iy+d*.5,14,'#efe0c4');circle(ix+w*.77,iy+d*.5,10,'#636d3d')
+   }
+   if(b>a)for(const [x,y,xx,yy] of [[C,a,C,b],[C-7,a,C+7,a],[C-7,b,C+7,b]])line(x,y,xx,yy,kind,2.1)
+   ctx.restore()
+   ctx.lineWidth=2;ctx.strokeStyle='#6c4a34';ctx.strokeRect(0,0,W,H)
+   ctx.restore()
+   write(gapText,c,469,kind,37,'Manrope','660')
+   write('По бокам по '+num(right)+' см',c,516,dark,31,'Manrope','510')
+  })
+  ctx.restore()
+  plan.setAttribute('aria-label',label.join('. '))
+ }
 })()

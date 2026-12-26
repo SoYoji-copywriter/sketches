@@ -27,12 +27,16 @@
   }
   frame=requestAnimationFrame(tick)
  }
+ let base=0
  function choose(i){
+  base=i
+  if(!document.getElementById('fxRemove').hidden)document.getElementById('fxRemove').click()
   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
   walk.classList.toggle('fx-olive',i===1)
   walk.querySelector('.fx-choice').textContent='В эскизе '+(i?'олива':'дерево')
   window.choice={...window.choice,'Кухня':'Светлое дерево и оливковые фасады','Шкаф в прихожей':wood[i]}
   window.choiceImage=src[i]
+  if(window.fxBase)window.fxBase()
   dispatchEvent(new Event('choice'))
  }
  buttons.forEach((b,i)=>b.addEventListener('click',()=>{choose(i);slideTo(i===0?100:0)}))
@@ -43,7 +47,7 @@
  reveal(32)
 
  const cover=walk.querySelector('.fx-cover'),door=walk.querySelector('.fx-primary'),next=walk.querySelector('.fx-open')
- function setView(show){
+ function setCaption(show){
   cover.classList.toggle('fx-wide',show)
   const copy=walk.querySelector('.fx-title')
   copy.querySelector('h1').innerHTML=show?'Из кухни<br>в прихожую':'Шкаф в тон<br>кухне'
@@ -53,6 +57,60 @@
   next.querySelector('span').textContent=show?'К фасадам':'К примерке'
   next.href=show?'#top':'#studio'
  }
+ // The browser keeps native scroll. Only the stage sticks during the short reveal.
+ const threshold=cover.parentElement
+ const stageWide=matchMedia('(min-height:640px) and (min-aspect-ratio:1/3)')
+ const fronts=[...cover.querySelectorAll('.fx-front')]
+ const setting=cover.querySelector('.fx-setting')
+ const clamp=v=>Math.max(0,Math.min(1,v))
+ const ease=v=>v*v*(3-2*v)
+ let distance=0,top=0,manual=false,queued=0,step=0,progress=0
+ function paint(v){
+  progress=v
+  const part=ease(clamp(v*1.35))
+  const swing=87*part
+  fronts[0].style.transform='rotateY('+(-swing)+'deg)'
+  fronts[1].style.transform='rotateY('+swing+'deg)'
+  const glide=ease(clamp((v-.13)/.87))
+  setting.style.transform='scale('+(1.01+.13*glide)+')'
+  if((v>.49)!==cover.classList.contains('fx-wide'))setCaption(v>.49)
+ }
+ function arrange(){
+  const allowed=!reduced.matches&&stageWide.matches&&cover.offsetHeight<=innerHeight+1
+  threshold.classList.toggle('fx-scroll',allowed)
+  distance=allowed?threshold.offsetHeight-cover.offsetHeight:0
+  top=threshold.getBoundingClientRect().top+scrollY
+  if(!manual)paint(distance?clamp((scrollY-top)/distance):progress>.49?1:0)
+ }
+ function sync(){
+  queued=0
+  if(!distance)return
+  const current=clamp((scrollY-top)/distance)
+  if(manual){
+   if(current===0&&scrollY<=top&&progress<.01&&!step)manual=false
+   if(current===1){cancelAnimationFrame(step);step=0;manual=false;paint(1)}
+   return
+  }
+  if(Math.abs(progress-current)>.0001)paint(current)
+ }
+ function setView(show){
+  manual=true
+  cancelAnimationFrame(step);step=0
+  const start=performance.now(),from=progress,to=show?1:0
+  const duration=1280*Math.abs(to-from)
+  if(reduced.matches||duration<12){paint(to);return}
+  function animate(now){
+   const t=clamp((now-start)/duration)
+   paint(from+(to-from)*t)
+   step=t===1?0:requestAnimationFrame(animate)
+  }
+  step=requestAnimationFrame(animate)
+ }
+ addEventListener('scroll',()=>{if(!queued)queued=requestAnimationFrame(sync)},{passive:true})
+ addEventListener('resize',arrange)
+ if(reduced.addEventListener)reduced.addEventListener('change',arrange)
+ document.fonts.ready.then(arrange)
+ arrange()
  walk.querySelector('.fx-doorway').onclick=()=>setView(!cover.classList.contains('fx-wide'))
  next.onclick=e=>{
   if(cover.classList.contains('fx-wide')){e.preventDefault();setView(false)}
@@ -106,4 +164,205 @@
   else delete window.choice['На замере']
   dispatchEvent(new Event('choice'))
  }
+
+ // A pair of renders with an identical camera supplies the actual falloff on each door.
+ // Coordinates below are in the native 1888 × 1416 render space.
+ const detail=document.querySelector('#detail')
+ const order=document.querySelector('#order')
+ const match=detail.querySelector('.match')
+ match.append(document.getElementById('fx-dye-kit').content.cloneNode(true))
+ order.append(document.getElementById('fx-slip').content.cloneNode(true))
+ const fan=[...order.querySelectorAll('.fx-fan i')]
+ const proof=detail.querySelector('.fx-proof')
+ const canvas=proof.querySelector('canvas'),original=proof.querySelector('img')
+ const ctx=canvas.getContext('2d',{alpha:false})
+ const handles=[...detail.querySelectorAll('.fx-hardware button')]
+ const zoom=detail.querySelector('.fx-zoom')
+ const samples=[...detail.querySelectorAll('.fx-samples button[aria-pressed]')]
+ const source=detail.querySelector('.eyedrop')
+ detail.querySelector('h2').innerHTML='Возьмите цвет <i>с фото</i>'
+ detail.querySelector('.match-copy>p').textContent='Коснитесь снимка, чтобы перекрасить шкаф. Для верхних дверец выберите «Верх» и укажите второй цвет.'
+ detail.querySelector('.upload summary').textContent='Взять за основу свою кухню'
+ detail.querySelector('.filelabel').textContent='Выбрать снимок кухни'
+ order.querySelector('.result-heading h2').textContent='Ваша пара'
+ order.querySelector('.rethink').textContent='↑ Сравнить фасады'
+ const ux=detail.querySelector('.upload')
+ ux.open=true
+ ux.querySelector('summary').hidden=true
+ ux.querySelector('.attachments small').textContent='Фото останется на устройстве и войдёт в эскиз.'
+ detail.querySelector('.colour-reading small').textContent='Цвет для обсуждения'
+ const repeat=detail.querySelector('.wishes')
+ const options=document.createElement('details')
+ options.className='fx-repeat'
+ options.innerHTML='<summary>Что повторить с кухни</summary>'
+ match.append(options)
+ repeat.before(options)
+ options.append(repeat)
+ options.open=true
+ ux.querySelector('input').setAttribute('aria-label','Выберите снимок кухни для примерки')
+ samples[1].lastChild.textContent='Верх'
+ source.setAttribute('aria-label','Образец для выбора цвета')
+ const glass=document.getElementById('sampleglass')
+ new MutationObserver(()=>{
+  window.choice['Кухня']=ux.querySelector('.attach[data-ready]')?'Моя кухня на фото':'Светлое дерево и оливковые фасады'
+  dispatchEvent(new Event('choice'))
+ }).observe(ux.querySelector('.attach'),{attributes:true,attributeFilter:['data-ready']})
+ new MutationObserver(()=>source.style.setProperty('--photo-ratio',glass.width/glass.height)).observe(glass,{attributes:true,attributeFilter:['width','height']})
+ const rect={x:0,y:0,w:1325,h:1364}
+ const path=xy=>{
+  const p=new Path2D()
+  p.moveTo(xy[0],xy[1])
+  for(let i=2;i<xy.length;i+=2)p.lineTo(xy[i],xy[i+1])
+  p.closePath()
+  return p
+ }
+ const face=path([0,265.5,1324.8,367.1,1324.8,1042,1322.5,1046,1322.5,1206.5,0,1362])
+ const above=path([0,0,312,0,1323.7,131,1323.7,362.2,0,260.5])
+ const grip=new Path2D()
+ for(const quad of [
+  [239.7,708.4,249.1,708.5,250,968.7,240,969],
+  [300.6,708.3,309.7,708.5,310.6,966.1,301.3,966.4],
+  [830.8,707.2,843,707.6,843.1,938.5,831,939],
+  [878.3,707.1,891.1,707.3,891.4,936.2,878.7,936.8],
+  [1304.1,706.2,1320.7,706.9,1320.4,914.8,1303.8,914.5]
+ ])grip.addPath(path(quad))
+ const full=stage.querySelectorAll('img')
+ const woodImage=full[1],greenImage=full[0]
+ let model=null
+ async function prepare(){
+  for(const image of full)image.loading='eager'
+  await Promise.all([...full].map(image=>image.decode()))
+  const buffer=document.createElement('canvas')
+  buffer.width=rect.w;buffer.height=rect.h
+  const g=buffer.getContext('2d',{willReadFrequently:true})
+  const read=image=>{
+   g.drawImage(image,0,0)
+   return g.getImageData(0,0,rect.w,rect.h).data
+  }
+  const dark=read(greenImage),light=read(woodImage)
+  const surface=new Uint8Array(rect.w*rect.h)
+  const film=g.createImageData(rect.w,rect.h)
+  for(let i=0,p=0;i<surface.length;i++,p+=4){
+   const D=(dark[p]+dark[p+1]*2+dark[p+2])*.25
+   const L=(light[p]+light[p+1]*2+light[p+2])*.25
+   const up=i<rect.w*369&&((i/rect.w)|0)<263+(i%rect.w)*.077
+   surface[i]=Math.min(255,Math.round(up?L*.73:D*.56+L*.604))
+   film.data[p+3]=255
+  }
+  return {surface,film,g,buffer}
+ }
+ const tint=(hex,mask,start,end,data)=>{
+  const {surface,film,g,buffer}=data
+  const rgb=hex.match(/[a-f0-9]{2}/ig).map(v=>parseInt(v,16))
+  const table=new Uint8ClampedArray(256*4)
+  for(let j=0;j<256;j++){
+   const a=j/145,shine=Math.max(0,j-148)*.42
+   for(let c=0;c<3;c++){
+    const component=(rgb[c]*.94+6)*[1.035,1,.955][c]
+    table[j*4+c]=component*Math.pow(a,1.26)+shine
+   }
+   table[j*4+3]=255
+  }
+  const map=new Uint32Array(table.buffer),pixels=new Uint32Array(film.data.buffer)
+  for(let i=start*rect.w;i<end*rect.w;i++)pixels[i]=map[surface[i]]
+  g.putImageData(film,0,0,0,start,rect.w,end-start)
+  ctx.save();ctx.clip(mask);ctx.drawImage(buffer,0,0);ctx.restore()
+ }
+ // Retain the five original bevels and contact shadows, even in the close-up.
+ function render(data){
+  const backdrop=base?greenImage:woodImage
+  ctx.drawImage(backdrop,0,0)
+  if(tones[0])tint(tones[0],face,262,rect.h,data)
+  if(tones[1])tint(tones[1],above,0,366,data)
+  ctx.save();ctx.clip(grip)
+  ctx.drawImage(tones[0]?woodImage:backdrop,0,0)
+  if(graphite){
+   ctx.globalCompositeOperation='multiply'
+   ctx.fillStyle='#3873ce';ctx.fillRect(237,703,1088,270)
+   ctx.globalCompositeOperation='screen'
+   ctx.fillStyle='#0c1015';ctx.fillRect(237,703,1088,270)
+  }
+  ctx.restore()
+ }
+ let tones=['',''],graphite=false,request=0,painted='',file='',pending=Promise.resolve()
+ function setFile(url){
+  if(file===url)return
+  const old=file
+  file=url
+  window.choiceImage=url
+  dispatchEvent(new Event('choice'))
+  if(old.startsWith('blob:'))URL.revokeObjectURL(old)
+ }
+ function update(){
+  const rev=++request
+  const any=tones.some(Boolean)
+  const custom=any||graphite
+  const fallback=src[base]
+  const key=JSON.stringify([base,tones,graphite])
+  const choice=window.choice
+  choice['Кухня']=ux.querySelector('.attach[data-ready]')?'Моя кухня на фото':'Светлое дерево и оливковые фасады'
+  choice['Шкаф в прихожей']=tones[0]?'Фасады в цвет с образца':wood[base]
+  choice['Верхние дверцы']=tones[1]?'Второй оттенок с образца':'Светлое дерево'
+  choice['Ручки']=graphite?'Графит':'Латунь'
+  original.src=fallback
+  fan[0].style.background=tones[0]||''
+  fan[0].classList.toggle('is-olive',Boolean(base))
+  fan[1].style.background=tones[1]||''
+  fan[2].classList.toggle('is-dark',graphite)
+  const what=any?'В эскизе цвета со снимка. Выбор фасада сбросит палитру.':'В эскизе '+(base?'олива':'дерево')
+  walk.querySelector('.fx-choice').textContent=what
+  handles.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===+graphite)))
+  proof.setAttribute('aria-busy',String(custom))
+  if(!custom){
+   painted=key
+   canvas.hidden=true;original.hidden=false
+   setFile(fallback)
+   window.choiceImage=fallback
+   dispatchEvent(new Event('choice'))
+   pending=Promise.resolve()
+   return
+  }
+  if(key===painted&&file.startsWith('blob:')){
+   window.choiceImage=file
+   proof.setAttribute('aria-busy','false')
+   dispatchEvent(new Event('choice'))
+   return
+  }
+  model??=prepare()
+  pending=model.then(data=>{
+   if(rev!==request)return
+   render(data)
+   original.hidden=true;canvas.hidden=false
+   proof.setAttribute('aria-busy','false')
+   return new Promise(resolve=>{
+    canvas.toBlob(blob=>{
+     if(rev===request&&blob){
+      painted=key
+      setFile(URL.createObjectURL(blob))
+     }
+     resolve()
+    },'image/jpeg',.965)
+   })
+  }).catch(()=>{
+   if(rev!==request)return
+   proof.setAttribute('aria-busy','false')
+   detail.querySelector('.fx-preview figcaption').textContent='Не удалось обновить вид. Образцы сохранятся в эскизе.'
+  })
+ }
+ window.fxSwatches=(values,selected)=>{
+  if(values[0]===tones[0]&&values[1]===tones[1])return
+  tones=values.slice()
+  update()
+ }
+ window.fxBase=update
+ window.fxPrepareSheet=()=>pending
+ handles.forEach((btn,i)=>btn.onclick=()=>{graphite=!!i;update()})
+ zoom.onclick=()=>{
+  const closer=!active(zoom)
+  zoom.setAttribute('aria-pressed',String(closer))
+  zoom.setAttribute('aria-label',closer?'Вернуться к общему виду шкафа':'Рассмотреть ручки крупно')
+  zoom.querySelector('span').textContent=closer?'Целиком':'Ближе'
+  proof.classList.toggle('is-close',closer)
+ }
+ update()
 })()

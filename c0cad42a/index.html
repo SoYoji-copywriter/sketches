@@ -8,39 +8,46 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="NVRSK Мебель · Кухня и шкафы для санузлов">
 <meta property="og:description" content="Отметьте три зоны квартиры и соберите задание на мебель с размерами и фотографиями.">
-<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/c0cad42a/img/share.jpg?v=4">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/c0cad42a/img/share.jpg?v=5">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Визуализация для NVRSK Мебель, Раевская и Новороссийск">
 <link rel="icon" href="data:,">
 <link rel="preload" href="img/Onest.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="base.css?v=4"><link rel="stylesheet" href="scene.css?v=4"><link rel="stylesheet" href="edition.css?v=4">
+<link rel="stylesheet" href="base.css?v=5"><link rel="stylesheet" href="scene.css?v=5"><link rel="stylesheet" href="edition.css?v=5">
 </head><body class="edition e2" id="top" data-edition="2">
 <div class="making"><span>Прототип<em style="font-style:normal"> сайта</em> · NVRSK Мебель</span><a href="tel:+79048221677"><span>Максим</span>+7 904 822-16-77</a></div>
 <main>
-<section id="nvFloor"><div id="nvBath"></div>
+<div id="nvWalk"><div id="nvBath"></div><section id="nvFloor">
  <header><span class="nvBrand"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 32V10L21 2l18 8v22l-5 2-13-6V14L8 8m31 2-18 8M3 32l12 6V21L3 15m12 23 11-5"/></svg><b>NVRSK</b>мебель</span><p>Раевская и Новороссийск</p><nav><a href="#cabinet">За фасадом</a><a href="#studio">Собрать проект <span>↘</span></a></nav></header>
  <div class="nvTour">
   <div class="nvIndex">
    <p class="nvCity">Раевская и Новороссийск</p>
    <h1>Мебель <br>для всей <br>квартиры</h1>
-   <p id="nvHint">Кухня и два шкафа для санузлов на заказ. Выберите комнату, чтобы заглянуть внутрь.</p>
-   <button id="nvPlay"><svg viewBox="0 0 26 26" width="24" height="24" fill="none" aria-hidden="true"><path d="M10 8l8 5-8 5Z" fill="currentColor"/><circle cx="13" cy="13" r="11.5" stroke="currentColor" stroke-width="1.5"/></svg><span>Облететь квартиру</span></button>
+   <p id="nvHint">Кухня и два шкафа для санузлов. Загляните внутрь и соберите свой заказ.</p>
+   <div class="nvLaunch"><button id="nvDive">Войти на кухню <span>↗</span></button>
+   <button id="nvPlay"><svg viewBox="0 0 26 26" width="24" height="24" fill="none" aria-hidden="true"><path d="M10 8l8 5-8 5Z" fill="currentColor"/><circle cx="13" cy="13" r="11.5" stroke="currentColor" stroke-width="1.5"/></svg><span>Облёт</span></button></div>
   </div>
   <div class="nvModel">
-   <img id="nvPlan" alt="Модель квартиры в разрезе. Слева кухня с обеденным столом, справа два санузла" src="img/flat.webp" fetchpriority="high" width="2160" height="1350">
+   <img id="nvPlan" alt="Модель квартиры в разрезе. Слева кухня с обеденным столом, справа два санузла" src="img/suite.webp" fetchpriority="high" width="2432" height="1520">
    <video id="nvOrbit" playsinline muted preload="none" aria-hidden="true"></video>
    <div class="nvFlat" role="group" aria-label="Войти в комнату">
     <button data-zone="0"><span>Кухня</span></button><button data-zone="1"><span>Санузел 1</span></button><button data-zone="2"><span>Санузел 2</span></button>
    </div>
   </div>
   <div class="nvArt" hidden>
-   <figure><img id="nvPic" fetchpriority="low" src="img/kitchen.webp" alt="Кухня в квартире"><figcaption>Визуализация</figcaption></figure>
+   <figure><img id="nvPic" fetchpriority="low" src="img/hob.webp" alt="Кухня в квартире"><figcaption>Визуализация</figcaption></figure>
    <button id="nvReturn">← К квартире</button>
-   <div class="nvSlide"><div aria-live="polite"><p id="nvCurrent">Кухня</p><strong id="nvName">По длине вашей стены</strong></div><button id="nvOpen" aria-pressed="false">Открыть шкаф</button><a id="nvKitchen" href="#studio" hidden>К замерам ↓</a></div>
+   <div class="nvSlide"><div aria-live="polite"><p id="nvCurrent">Кухня</p><strong id="nvName">По длине вашей стены</strong></div><div id="nvHobTools">
+     <button id="nvDrawer" aria-pressed="false">Выдвинуть секцию</button>
+     <button id="nvWant" aria-pressed="false">Включить в расчёт</button></div><button id="nvOpen" aria-pressed="false">Открыть шкаф</button><a id="nvKitchen" href="#studio" hidden>К замерам ↓</a></div>
   </div>
-  <div class="nvCompass"><span>Комнаты <small>3D-визуализация</small></span><button data-visit="0"><img alt="" src="img/kitchen.webp">Кухня <i>↗</i></button><button data-visit="1"><img alt="" src="img/hero.webp">Санузел 1 <i>↗</i></button><button data-visit="2"><img alt="" src="img/guest.webp">Санузел 2 <i>↗</i></button></div>
+  <div class="nvBridge" hidden>
+   <video playsinline muted id="nvMovie" preload="none" aria-hidden="true"></video>
+   <button id="nvSkip">К кухне сразу ↗</button>
+  </div>
+  <div class="nvCompass"><span>Комнаты <small>3D-визуализация</small></span><button data-visit="0"><img alt="" src="img/dining.webp">Кухня <i>↗</i></button><button data-visit="1"><img alt="" src="img/hero.webp">Санузел 1 <i>↗</i></button><button data-visit="2"><img alt="" src="img/guest.webp">Санузел 2 <i>↗</i></button></div>
  </div>
-</section>
+</section></div>
 <section id="cabinet">
  <div class="nvCompare" style="--split:47%">
   <img loading="lazy" src="img/hero.webp" alt="Закрытый шкаф из светлого дерева">
@@ -78,5 +85,5 @@
   <span class="live" role="status"></span></div></section>
  <footer class="ending"><span>NVRSK Мебель · Раевская и Новороссийск</span><a href="#top">Наверх ↑</a></footer>
 </main>
-<script src="scene.js?v=4"></script><script src="edition.js?v=4"></script>
+<script src="scene.js?v=5"></script><script src="edition.js?v=5"></script>
 </body></html>

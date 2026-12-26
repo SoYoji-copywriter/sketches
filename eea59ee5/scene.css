@@ -237,3 +237,36 @@ body{background:var(--paper);color:var(--ink);font-family:Onest,sans-serif}
  .fx-front-a:before{background-size:380% 100%}
  .fx-front-b:before{background-size:270% 100%}
 }
+
+/* Скролл меняет точку наблюдения. Скорость страницы остаётся нативной. */
+.fx-threshold{position:relative;background:var(--ink)}
+.fx-threshold.fx-scroll:after{content:'';display:block;height:clamp(270px,66svh,840px)}
+.fx-scroll .fx-cover{position:sticky;top:0;min-height:max(calc(100svh - 1px),565px)}
+.fx-cover .fx-front,.fx-cover .fx-setting{transition:none;transform-origin:72% 54%}
+.fx-cover .fx-front-a{transform-origin:0 50%}
+.fx-cover .fx-front-b{transform-origin:100% 50%}
+.fx-cover .fx-setting{transform:scale(1.01)}
+.fx-cover .fx-doorway:after{background:linear-gradient(180deg,#12110bc2,transparent 23%,transparent 73%,#16140773),linear-gradient(90deg,#0d130e66,transparent 67%)}
+.fx-cover.fx-wide .fx-doorway:after{background:linear-gradient(90deg,#0811099c,transparent 74%),linear-gradient(180deg,#07180db3,transparent 21%,transparent 81%,#07140b77)}
+.fx-ideas h2{line-height:.96}
+.fx-ideas p{max-width:35ch}
+.fx-look .fx-parts i,.fx-pick img{object-position:0 30%}
+.fx-look .fx-parts i{background-position:0 36%;background-size:380%}
+.fx-look .fx-parts button:last-child i{background-size:100%}
+.fx-pick button{position:relative}
+.fx-pick button:after{content:'';position:absolute;top:0;right:0;width:1em;height:1em;border-radius:50%;margin:.75em;background:var(--ink);border:2px solid #fff;opacity:0}
+.fx-pick button[aria-pressed=true]:after{opacity:1}
+.fx-pick img{object-position:54% 26%}
+@media(max-width:760px){
+ .fx-threshold.fx-scroll:after{height:clamp(240px,50svh,540px)}
+ .fx-scroll .fx-cover{min-height:100svh}
+ .fx-scroll .fx-head{padding-top:.85em}
+ .fx-scroll .fx-switch{padding-bottom:calc(50px + env(safe-area-inset-bottom))}
+ .fx-cover .fx-doorway:after{background:linear-gradient(#071709a8,transparent 17%,transparent 32%,#0b150375 46%,#081508c4 76%,#09130779)}
+ .fx-cover.fx-wide .fx-doorway:after{background:linear-gradient(#091306ad,transparent 25%,#09130733 34%,#041707ad 60%,#09140e88)}
+ .fx-cover .fx-setting{object-position:60% center}
+}
+@media(prefers-reduced-motion:reduce){
+ .fx-threshold.fx-scroll:after{display:none}
+ .fx-scroll .fx-cover{position:relative}
+}

@@ -145,6 +145,7 @@ plan.height=mode===1?334:mode===7?442:mode===5?426:240
 if([1,5,7,10].includes(mode)){plan.setAttribute('role','img');plan.setAttribute('aria-label','Эскиз по выбранным параметрам');frame.append(plan)}
 function drawExtra(c){
  if(!plan.isConnected)return
+ if(mode===7&&typeof window.miyaSheet==='function'){window.miyaSheet(plan);return}
  const ctx=plan.getContext('2d')
  const h=plan.height
  const box=(x,y,w,d,fill)=>{ctx.fillStyle=fill;ctx.fillRect(x,y,w,d)}
@@ -332,7 +333,7 @@ function afterChoice(c,kitchen){
   }
   if(mode===14){
    swatches.forEach((sw,j)=>{
-    if(sw)add[(source?'Оттенок с фото':'Оттенок с примера')+' · '+(j?'деталь':'фасад')]=sw.hex
+    if(sw)add[(source?'Оттенок с фото':'Оттенок с примера')+' · '+(j?'верхние дверцы':'фасад')]=sw.hex
    })
    if(source)add['Сравнить с кухней']='См. приложенный снимок'
   }
@@ -404,9 +405,10 @@ function renderSwatches(){
   if(!sw)return
   const tile=document.createElement('span')
   tile.style.backgroundColor=sw.hex
-  tile.setAttribute('aria-label',(j?'Деталь ':'Фасад ')+sw.hex)
+  tile.setAttribute('aria-label',(j?'Верхние дверцы ':'Фасад ')+sw.hex)
   stamp.append(tile)
  })
+ window.fxSwatches?.(swatches.map(s=>s?.hex||''),sampling)
 }
 if(mode===14){
  all('.fx-samples button[aria-pressed]').forEach((btn,i)=>btn.onclick=()=>{
@@ -529,7 +531,7 @@ async function makeSheet(){
   }
   const y=243+j*197
   fill('#fff',648,y,144,180);fill(sw.hex,655,y+7,130,124)
-  label(j?'Деталь':'Фасад',667,y+163,26,111)
+  label(j?'Верх':'Фасад',667,y+163,26,111)
  })
  if(pin){
   ctx.beginPath();ctx.arc(left+pin[0]*X,205+pin[1]*ph,22,0,Math.PI*2)
@@ -564,6 +566,9 @@ async function makeSheet(){
  return new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.93))
 }
 btn.addEventListener('click',async()=>{
+ if(mode===14){
+  try{await window.fxPrepareSheet?.()}catch{message('Не удалось подготовить цвет. Попробуйте выбрать его ещё раз.');return}
+ }
  refresh()
  const rev=updatedRevision
  btn.disabled=true

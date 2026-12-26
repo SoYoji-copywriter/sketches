@@ -445,3 +445,113 @@
  .fin2 .room-strip figcaption{letter-spacing:-.01em;font-size:clamp(12px,3.24vw,17px)}
  .fin2 .room-strip img{aspect-ratio:.73}
 }
+
+/* Camera landing. One normal scroll track, with the three direct room links always available. */
+#nvWalk{position:relative;background:#10283a}
+#nvWalk.guided:after{content:'';display:block;height:clamp(280px,64svh,740px)}
+#nvWalk.guided #nvFloor{position:sticky;top:0}
+#nvFloor{overflow:clip}
+#nvFloor .nvIndex h1{font-size:6.52vw;font-weight:520;letter-spacing:-.052em}
+.nvIndex #nvHint{max-width:22em;text-wrap:pretty;margin:1.55em 0}
+#nvPlan{position:relative}
+.nvLaunch{display:flex;align-items:center;gap:1.7em;font-weight:550}
+#nvFloor #nvDive{color:#10283a;padding:.92em 1.26em .92em 1.42em;display:inline-flex;align-items:center;gap:1.2em;line-height:1.34;min-height:50px;background:#ffe1b3;border-radius:4em;transition:background .28s,transform .28s}
+#nvDive span{font-size:1.33em;line-height:1}
+#nvFloor #nvDive:hover{background:#ffefd6;transform:translateY(-2px)}
+#nvFloor #nvDive[aria-busy=true]{background:#fff0d6}
+#nvFloor #nvDive[aria-busy=true] span{animation:nvPulse 1s ease-in-out infinite alternate}
+@keyframes nvPulse{from{opacity:.1}to{opacity:1}}
+#nvFloor #nvPlay{color:#fce7bf;background:transparent;padding:.34em 0;gap:.47em;font-weight:500;min-height:44px}
+#nvFloor #nvPlay:hover{color:white;background:transparent}
+#nvFloor #nvDive:focus-visible,#nvFloor #nvDrawer:focus-visible{outline-color:#fff1cf}
+#nvFloor:not(.inside) .nvFlat button:before{background:#fff3dd;color:#10283a;box-shadow:0 2px 6px #0e233782,0 0 0 6px #ffffff57;font-weight:550}
+#nvFloor:not(.inside) .nvFlat button:is(:hover,:focus-visible):before{background:#10283a;color:white}
+.nvModel:before{content:'';position:absolute;inset:-1.6% -1.6% -2% -2%;background:radial-gradient(closest-side,#5373864a,transparent);z-index:-1}
+.nvCompass img{border-radius:1px}
+.nvBridge{animation:nvFade .32s ease;position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;background:#10283a}
+#nvFloor .nvBridge video{position:absolute;display:block;max-width:none;transform-origin:center}
+#nvFloor #nvSkip{position:absolute;bottom:2.4em;right:var(--gutter);padding:.9em 1.3em;background:#10283ae6;pointer-events:auto;border-radius:5em}
+#nvFloor header{transition:opacity .32s}
+#nvFloor.inflight header{opacity:0;pointer-events:none}
+#nvFloor .nvArt figure{background:#10283a}
+#nvFloor[data-view="0"] .nvArt :is(img,video){object-position:50% 50%}
+#nvFloor.inside .nvArt figure:after{background:linear-gradient(180deg,#061522c4,transparent 30%,transparent 55%,#04121adb 96%)}
+#nvFloor .nvSlide{justify-content:start;gap:2.6vw}
+#nvFloor .nvSlide :is(#nvKitchen,#nvOpen){margin-left:auto}
+#nvFloor .nvSlide #nvKitchen{padding:.86em 0;background:none;color:white;text-decoration:underline;text-underline-offset:.42em}
+#nvHobTools{display:flex;gap:.7em}
+#nvFloor .nvSlide #nvWant{background:#10283ada;box-shadow:inset 0 0 0 1px #fff8;color:#fff4df}
+#nvFloor .nvSlide #nvWant[aria-pressed=true]{background:#f9d79e;color:#10283a}
+#nvFloor :is(.nvSlide,#nvReturn,.nvFlat){animation:nvFade .4s ease both}
+@keyframes nvFade{from{opacity:0}to{opacity:1}}
+#nvFloor .nvModel{animation:nvEnter .88s cubic-bezier(.17,.8,.25,1) both}
+@keyframes nvEnter{from{opacity:.76;transform:translateY(1.3em)}to{opacity:1;transform:none}}
+.nvRebuild{position:relative;max-width:100%}
+.nvParts{position:relative;isolation:isolate;width:100%;aspect-ratio:1.6}
+.fin2 .nvParts img{position:absolute;inset:0;width:100%;height:auto;object-fit:contain;transition:opacity .52s,transform .84s cubic-bezier(.18,.75,.22,1)}
+.fin2 .nvParts img.omitted{opacity:.16;transform:translateY(2.4%)}
+.nvRebuild.assembling:not(.complete) .nvParts img:first-child{transform:translate(-5%,4%);opacity:.2}
+.nvRebuild.assembling:not(.complete) .nvParts img:nth-child(2){transform:translateY(-8%);opacity:.2}
+.nvRebuild.assembling:not(.complete) .nvParts img:nth-child(3){transform:translate(5%,3%);opacity:.2}
+.fin2 .nvPartsList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.64em;margin:.48em 0 .85em}
+.fin2 .nvPartsList button{padding:.72em .4em .72em .84em;border-left:2px solid #fff4;color:#d4dde2;line-height:1.3;letter-spacing:-.025em;font-size:max(15px,1em)}
+.fin2 .nvPartsList button[aria-pressed=true]{border-color:#f8cc92;color:#ffe1b3;background:#ffffff0b}
+.fin2 .nvPartsList strong{font-weight:550;color:white}
+.fin2 .nvPartsList span{font-size:.77em;display:block;margin-top:.37em}
+.fin2 .nvPartsList strong:after{content:'+';padding-left:.56em;color:#f8d49f;font-weight:400}
+.fin2 .nvPartsList button[aria-pressed=true] strong:after{content:'✓'}
+.fin2 .nvRebuild small{color:#c6d3db;font-size:max(12px,.74em)}
+.fin2 .room-strip{display:none}
+.fin2{align-items:start;grid-template-columns:1.21fr 1fr}
+.fin2 .act{align-self:start;padding-top:1.12em}
+@media(min-width:861px){
+ .fin2 .act{position:sticky;top:2.1em}
+ .fin2 .nvParts{max-width:min(100%,69svh);margin-inline:auto}
+ .nvModel{margin-right:1.26vw}
+ .nvIndex{padding-block:3.1vw}
+ .nvLaunch{font-size:max(14px,1.15vw);gap:1.42em}
+}
+@media(max-width:1100px){
+ #nvFloor .nvSlide :is(button,a){padding:.98em 1.06em}
+ #nvHobTools{gap:.42em}
+}
+@media(max-width:860px){
+ #nvFloor .nvIndex h1{font-size:min(10.75vw,72px);line-height:1.02}
+ .nvIndex #nvHint{margin:1.1em auto 1.4em;max-width:24em;text-align:center;padding:0 12px}
+ .nvLaunch{grid-row:5;justify-self:center;gap:1.35em}
+ #nvFloor .nvSlide{justify-content:space-between;gap:.85em}
+ #nvFloor .nvSlide :is(#nvOpen,#nvKitchen){margin-left:0}
+ #nvFloor[data-view="0"] .nvSlide{display:grid;grid-template-columns:1fr auto;gap:1.1em .5em;padding-bottom:2.85em}
+ #nvFloor[data-view="0"] .nvSlide p{font-size:2.19em}
+ #nvFloor[data-view="0"] .nvSlide strong{font-size:1.06em}
+ #nvHobTools{grid-row:2;grid-column:1/-1;justify-self:stretch}
+ #nvHobTools button{flex:1;text-align:center}
+ #nvFloor[data-view="0"].inside .nvArt figure:after{background:linear-gradient(#051623bc,transparent 30%,transparent 56%,#061724f2 92%)}
+ #nvFloor #nvReturn{font-size:13px}
+ #nvFloor .nvSlide #nvKitchen{align-self:end}
+ .fin2 .nvPartsList{gap:4px}
+ .fin2 .nvPartsList button{font-size:clamp(12px,3.55vw,19px);padding:.85em .38em}
+ .fin2 .nvPartsList button span{font-size:max(11px,.82em)}
+ .fin2 .nvPartsList strong:after{padding-left:.31em}
+}
+@media(max-width:380px){
+ #nvFloor .nvSlide #nvHobTools button{font-size:12px;padding:1em .67em}
+ .nvLaunch{font-size:14px}
+ .fin2 .nvPartsList strong:after{font-size:.89em}
+}
+
+
+@media(min-width:1040px){
+ .fin2{grid-template-areas:'title title' 'info act';grid-template-columns:1.04fr 1fr;gap:2vw 5vw}
+ .fin2 .selected-case{display:contents}
+ .fin2 .nvRebuild{grid-area:info;align-self:start;position:sticky;top:1.6em}
+ .fin2 .act{position:static;align-self:start}
+ .fin2:has(.lineitems) .act{grid-row:3;grid-column:2;padding-top:0}
+ .fin2 .nvRebuild{grid-row:2/4}
+ .fin2 .selected-case .lineitems{grid-column:2;grid-row:2;margin:0}
+ .fin2 .selected-case .rethink{grid-row:4;grid-column:1;justify-self:start}
+}
+#nvFloor .nvBridge{pointer-events:auto}
+#nvFloor .nvBridge[hidden]{display:none}
+#nvFloor.inflight .nvTour>.nvModel:before{display:none}
+@media(min-width:861px){.nvIndex #nvHint{max-width:21em}}
