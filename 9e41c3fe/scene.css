@@ -1,25 +1,52 @@
 :root{--ink:#1d3729;--paper:#f5f2e7;--accent:#ac5525;--title:Brygada,Georgia,serif;--gutter:clamp(20px,5vw,142px)}
 body{font-family:Onest,sans-serif;background:var(--paper);color:var(--ink)}
-#grove{position:relative;min-height:max(610px,97svh);display:flex;flex-direction:column;isolation:isolate;color:#fff9e6;background:#374232;padding:0 var(--gutter)}
+
+#grove{position:relative;min-height:max(635px,calc(100svh - 34px));display:flex;flex-direction:column;isolation:isolate;color:#fdf8e8;background:#223629;padding:0 var(--gutter);overflow:clip;letter-spacing:-.02em}
 #grove>img,#grove:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
-#grove:before{content:'';z-index:-1;background:linear-gradient(180deg,#091c13ad,#091c1352 35%,transparent 55%,#061810cb),radial-gradient(ellipse at 0% 50%,#1a25186b,transparent 61%)}
-#grove header,.ivMark,#grove nav,.ivDock,.ivDock a{display:flex;align-items:center}
-#grove header{justify-content:space-between;padding:1.55em 0;border-bottom:1px solid #fff9e670}
-.ivMark{font-size:clamp(21px,1.9vw,50px);gap:.41em;letter-spacing:-.05em;font-weight:600}
+#grove>img{object-position:67% 55%}
+#grove:before{content:'';z-index:-1;background:linear-gradient(180deg,#0714098c,transparent 28%,transparent 55%,#0a1a0af2 103%),linear-gradient(90deg,#0b1809b8,transparent 68%)}
+#grove header,.ivMark,#grove nav,.ivDock{display:flex;align-items:center}
+#grove header{justify-content:space-between;padding:1.55em 0;border-bottom:1px solid #fff9e64f}
+.ivMark{font-size:clamp(21px,1.9vw,50px);gap:.41em;letter-spacing:-.054em;font-weight:600}
 .ivMark svg{width:1.55em}
-#grove nav{gap:2.6vw;font-size:clamp(15px,1.2vw,26px)}
+#grove header nav{gap:2.6vw;font-size:clamp(15px,1.2vw,26px)}
 #grove a,.ivPick a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
-#grove nav a:last-child{padding:0 1.3em;border:1px solid;border-radius:4em}
-.ivName{padding:5svh 0 10svh;margin-bottom:auto}
-.ivName p,.ivStart p{font-size:clamp(16px,1.4vw,36px);letter-spacing:-.02em}
-.ivName h1,.ivDock strong,.ivStart h2{font-family:var(--title);line-height:.96;font-weight:400;letter-spacing:-.055em}
-.ivName h1{font-size:clamp(80px,11.8vw,340px)}
-.ivDock{gap:2vw;padding:1em 0 2.25em;font-size:clamp(16px,1.45vw,36px);line-height:1.25}
-.ivDock strong{font-size:clamp(56px,6.6vw,180px);white-space:nowrap;line-height:1}
-.ivDock a,.ivPick a{font-size:.92em;gap:2em;padding:1.1em 1.35em;background:#f8edc6;color:var(--ink);border-radius:8em;margin-left:auto;justify-content:space-between}
-#grove small{position:absolute;bottom:.85em;right:var(--gutter)}
-#grove nav a:hover{text-decoration:underline}
-.ivDock a:hover{background:#ffdfa4}
+#grove header nav a:last-child{padding:0 1.3em;border:1px solid;border-radius:4em}
+.ivName{padding:7svh 0 8svh;margin:auto 0}
+.ivName p,.ivStart p{font-size:clamp(16px,1.3vw,34px);letter-spacing:-.02em;line-height:1.3}
+.ivName h1,.ivDock p,.ivStart h2{font-family:var(--title);line-height:.96;font-weight:400;letter-spacing:-.054em}
+.ivName h1{font-size:clamp(92px,12vw,325px);margin:.04em 0 .28em -.04em;display:flex;align-items:flex-start;gap:.12em}
+.ivName h1 span{display:inline-block;font:450 .19em/1.1 Onest,sans-serif;letter-spacing:-.03em;padding-bottom:.3em;border-bottom:1px solid;margin-top:.58em}
+.ivName p:last-child{font-size:clamp(19px,1.72vw,42px);font-weight:420}
+.ivDock{gap:3.4vw;margin-bottom:clamp(50px,7svh,108px);width:max-content;max-width:100%;align-items:center}
+.ivDock p{font-size:clamp(28px,2.4vw,60px);letter-spacing:-.034em}
+.ivDock nav{background:#fffae8ef;color:#183223;font-size:clamp(15px,1.33vw,34px);padding:.75em 0;border-radius:4em}
+.ivDock a{justify-content:center;gap:1em;padding:.6em 1.7em;font-weight:540;border-right:1px solid #3343224d}
+.ivDock a:last-child{border:0}
+.ivDock svg{height:1.44em;width:2em;stroke:currentColor;fill:none;stroke-width:2}
+.ivDock svg path{stroke-dasharray:3 2}
+.ivDock a:hover svg path{stroke-dasharray:0}
+.ivDock a:hover{color:#98561e;text-decoration:underline;text-underline-offset:.4em}
+#grove small{position:absolute;bottom:1.1em;right:var(--gutter);color:#fffde8cb;font-size:max(12px,.86vw)}
+#grove header a:hover{text-decoration:underline}
+.ivInfo{display:flex;align-items:center;gap:.6em;font-size:.73em;color:#435343;margin-bottom:1.4em}
+.ivInfo svg{width:22px}
+.ivPick a{font-size:.92em;gap:2em;padding:1em 1.4em;border-radius:4em;margin-left:auto;justify-content:space-between}
+@media(min-width:861px){.ivInfo{margin-top:-.6vw}}
+@media(max-width:1030px){.ivDock{flex-direction:column;align-items:start;gap:22px}.ivDock a{padding:.32em 1.35em}}
+@media(max-width:660px){
+ #grove{min-height:max(561px,calc(100svh - 40px))}
+ #grove>img{object-position:71% center}
+ #grove:before{background:linear-gradient(180deg,#101d12b8 0%,#111d1264 35%,transparent 52%,#0b18099e 72%,#0b1809f2 100%)}
+ #grove header{padding:1em 0}#grove header nav a:not(:last-child){display:none}
+ #grove header nav a:last-child{padding:0 .92em;font-size:14px}
+ .ivName{padding:4svh 0 15svh;margin:0 0 auto}.ivName h1{font-size:21.8vw}.ivName p:last-child{font-size:17px}
+ .ivDock{gap:18px;width:100%;margin-bottom:3.6em}
+ .ivDock p{font-size:clamp(24px,7vw,41px)}
+ .ivDock nav{width:100%;padding:.4em .2em;justify-content:space-between;font-size:clamp(13px,3.8vw,20px)}
+ .ivDock a{padding:.45em 0;gap:.47em;flex:1}
+ .ivDock svg{width:1.6em}
+}
 .ivStudio{display:grid;grid-template-columns:1.32fr 1fr;grid-template-rows:auto 1fr;gap:2vw 6vw;padding:clamp(64px,7vw,185px) var(--gutter);align-items:start}
 .ivMap{grid-column:1;grid-row:1/3;position:sticky;top:3svh;max-width:95svh;align-self:start;overflow:hidden}
 .ivMap>svg{display:block;width:100%;height:auto}
@@ -41,5 +68,10 @@ body{font-family:Onest,sans-serif;background:var(--paper);color:var(--ink)}
 .ivPick a{margin-top:1.2em}
 @media(min-width:861px){.ivStart,.ivPick{grid-column:2}}
 @media(max-width:860px){.ivStudio{display:flex;flex-direction:column;gap:25px}.ivStart h2 br{display:none}.ivMap{position:relative;top:0;width:100%;margin:auto}.ivPick{width:100%}}
-@media(max-width:660px){#grove{min-height:max(555px,97svh)}#grove>img{object-position:86% 50%}#grove header{padding:1em 0}#grove nav a:not(:last-child){display:none}#grove nav a:last-child{padding:0 .92em;font-size:14px}.ivName{padding-top:4svh}.ivName h1{font-size:24vw}.ivDock{display:grid;grid-template-columns:auto 1fr;gap:22px 4vw;font-size:clamp(14px,4vw,21px);padding-bottom:2.65em}.ivDock strong{font-size:14vw}.ivDock a{grid-column:1/-1;width:100%;font-size:16px}.ivWays button{padding:.68em .9em}.ivWays{inset-inline:4%;bottom:4%}.ivStart h2{font-size:13.9vw}.ivPick a{width:100%;justify-content:center}.ivPick img{aspect-ratio:1.4}}
-@media(max-width:860px){.ivStart h2{line-height:.98}.ivMap small{font-size:11.5px}}
+
+.ivMap{box-shadow:0 1.28em 3.2em #31412219;border-radius:48% 48% 1.2% 1.2% / 25% 25% 1.2% 1.2%}
+.ivStart h2{line-height:.98}
+.ivStart p{font-size:clamp(14px,1.07vw,29px)}
+.ivPick p#ivHint{min-height:3em;line-height:1.34}
+@media(max-width:860px){.ivMap small{font-size:11.5px}.ivPick p#ivHint{min-height:0}}
+@media(max-width:660px){.ivWays button{padding:.68em .9em}.ivWays{inset-inline:4%;bottom:4%}.ivStart h2{font-size:12vw}.ivPick a{width:100%;justify-content:center}.ivPick img{aspect-ratio:1.4}.ivPick{font-size:17px}.ivStart p{margin-bottom:.76em}.ivStudio{padding-block:3.1em}}

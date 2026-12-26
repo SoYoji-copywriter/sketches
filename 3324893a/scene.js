@@ -7,6 +7,7 @@
   ['Спальня','bed',['Шкаф для одежды','Тумбы у кровати'],[202,4,207,239]],
   ['Балкон','balcony',['Шкаф для хранения'],[417,4,79,239]]
  ]
+ const shortcuts=[...studio.querySelectorAll('.lf-index a')]
  const controls=[...studio.querySelectorAll('.lf-locations button')]
  const title=studio.querySelector('.lf-step h2'),pic=studio.querySelector('.lf-pic')
  const lines=studio.querySelector('.lf-lines')
@@ -47,7 +48,7 @@
   top(410,244,90,138,2,'#b8cdbb')
   for(let n=0;n<rooms.length;n++){
    s+='<g data-zone="'+n+'">'
-   top(...rooms[n][3],2,'#ffbd68')
+   top(...rooms[n][3],2,'#e77e42')
    s+='</g>'
   }
   wall(0,0,498,6)
@@ -121,6 +122,10 @@
   const stages=[[],[]]
   chosen.forEach((rv,i)=>{
    controls[i].dataset.picked=String(rv.some(Boolean))
+   const marker=rv.includes(1)?rv.includes(2)?'both':'first':rv.includes(2)?'second':'empty'
+   shortcuts[i].dataset.stage=controls[i].dataset.stage=marker
+   const detail=['К переезду','Вторым этапом'].filter((_,j)=>rv.includes(j+1)).join(', ')
+   for(const node of [controls[i],shortcuts[i]])node.setAttribute('aria-label',rooms[i][0]+(detail?'. '+detail:''))
    for(let t=1;t<=2;t++){
     const inRoom=rooms[i][2].filter((_,j)=>rv[j]===t)
     if(inRoom.length){
@@ -148,6 +153,8 @@
  }
  function openRoom(i){
   index=i
+  studio.querySelector('.lf-chapter b').textContent='0'+(index+1)
+  shortcuts.forEach((a,j)=>a.setAttribute('aria-current',i===j?'location':'false'))
   controls.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
   floor.querySelectorAll('[data-zone]').forEach((g,j)=>g.classList.toggle('lf-current',j===i))
   const [name,photo,items]=rooms[i]
@@ -189,6 +196,7 @@
   })
   summary()
  }
+ shortcuts.forEach((a,i)=>a.addEventListener('click',()=>openRoom(i)))
  controls.forEach((b,i)=>b.addEventListener('click',()=>openRoom(i)))
  floor.querySelectorAll('[data-section]').forEach((g,i)=>g.addEventListener('click',()=>openRoom(i)))
  studio.querySelectorAll('.lf-step button').forEach((b,i)=>b.addEventListener('click',()=>openRoom((index+(i?1:rooms.length-1))%rooms.length)))

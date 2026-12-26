@@ -8,25 +8,44 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="КухниВариант · Кухня для сложного угла">
 <meta property="og:description" content="Отметьте трубы, короб или выступ на стене и подготовьте фото для замера угловой кухни.">
-<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/c18c7aa5/img/share.jpg">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/c18c7aa5/img/share.jpg?v=2">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Визуализация для КухниВариант, Коммунарка">
 <link rel="icon" href="data:,">
 <link rel="preload" href="img/Golos.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="base.css?v=1"><link rel="stylesheet" href="scene.css?v=1"><link rel="stylesheet" href="edition.css?v=1">
+<link rel="stylesheet" href="base.css?v=2"><link rel="stylesheet" href="scene.css?v=2"><link rel="stylesheet" href="edition.css?v=2">
 </head><body class="edition e8" id="top" data-edition="8">
 <div class="making"><span>Прототип<em style="font-style:normal"> сайта</em> · КухниВариант</span><a href="tel:+79048221677"><span>Максим</span>+7 904 822-16-77</a></div>
 <main>
 <div class="kv">
  <header class="kv-nav">
-  <span class="kv-brand"><svg width="33" viewBox="0 0 42 39" aria-hidden="true"><path d="M4 35V5l17 14L38 4v31H26V25l-5 5-6-5v10Z" fill="currentColor"/></svg>КухниВариант</span>
+  <span class="kv-brand"><svg width="33" viewBox="0 0 42 39" aria-hidden="true"><path d="M3 3H11V36H3ZM15 16L29 3H40L24 19L40 36H28L15 22Z" fill="currentColor"/></svg>КухниВариант</span>
   <span>Своя мастерская в Коммунарке</span>
   <nav><a href="#kvHelp">Что измерить</a><a href="#order">Обсудить кухню <span aria-hidden="true">↗</span></a></nav>
  </header>
+ <section class="kv-opener">
+  <figure class="kv-built">
+   <img fetchpriority="high" src="img/story.webp" alt="Деревянная кухня с открытой медной трубой в углу">
+   <figcaption>Визуализация</figcaption>
+  </figure>
+  <div class="kv-prologue">
+   <span>Мебель на заказ &nbsp;·&nbsp; Коммунарка</span>
+   <h1>Кухня<br>со сложным<br><em>углом</em></h1>
+   <p>Труба, короб или выступ? Покажите, что мешает поставить шкафы вплотную к стене.</p>
+   <a href="#studio">Разметить свой угол <span>↘</span></a>
+  </div>
+  <div class="kv-elbows" aria-hidden="true">
+   <svg viewBox="0 0 170 150" fill="none" stroke="currentColor">
+    <g stroke-width="1" opacity=".8" stroke-dasharray="3 4"><path d="M66 3V146M5 80H164"/></g>
+    <g stroke-width="4"><path d="M8 68H66Q78 68 78 80V145M8 92H50Q54 92 54 96V145"/><path d="M24 64H36V96H24ZM50 111H82V123H50Z" fill="#141819"/></g>
+    <path d="M8 28H66M8 25V31M66 25V31M134 80V145M131 80H137M131 145H137"/>
+   </svg>
+  </div>
+ </section>
  <section class="kv-field" id="studio">
   <div class="kv-heading">
-   <h1>Кухня для<br>сложного<br><em>угла</em><svg aria-hidden="true" viewBox="0 0 104 86"><path d="M2 14h80v70M2 35h59v49M25 7v36m28 17h36" fill="none" stroke="currentColor" stroke-width="4"/><path d="M13 1v84M1 73h102" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4"/></svg></h1>
-   <p>Что выступает из стены? Выберите деталь и коснитесь её места на кухне.</p>
+   <h2>Где проходит<br><em>труба?</em></h2>
+   <p>Выберите деталь и коснитесь её места на примере. Можно убрать шкафы, чтобы была видна стена.</p>
   </div>
   <div class="kv-tools" role="group" aria-label="Что находится в углу">
    <button type="button" data-kv="pipe" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 48 48"><path d="M7 6v20q0 12 12 12h24M17 6v17q0 5 5 5h21M3 13h18m8 11v18"/></svg><span>Труба</span></button>
@@ -35,7 +54,7 @@
   </div>
   <figure class="kv-stage">
    <div class="kv-capture" id="kvCapture">
-    <img id="kvFitted" src="img/hero.webp" alt="Угловая кухня, пример компоновки" fetchpriority="high">
+    <img id="kvFitted" loading="lazy" src="img/hero.webp" alt="Угловая кухня, пример компоновки">
     <img id="kvBare" src="img/bare.webp" alt="Стена до установки кухни" aria-hidden="true" loading="lazy">
     <svg id="kvMask" viewBox="0 0 800 600" aria-hidden="true" preserveAspectRatio="none">
      <defs>
@@ -65,7 +84,12 @@
    <figcaption>Визуализация · пример компоновки</figcaption>
   </figure>
   <div class="kv-legend">
-   <div class="kv-current"><span id="kvObstacle">Труба</span><strong id="kvPlace">В углу на уровне фартука</strong></div>
+   <div class="kv-level" role="group" aria-label="На какой высоте находится деталь">
+    <button type="button" data-kv-level="0">Сверху</button>
+    <button type="button" data-kv-level="1">У фартука</button>
+    <button type="button" data-kv-level="2">У пола</button>
+   </div>
+   <div class="kv-current" aria-live="polite"><span id="kvObstacle">Труба</span><strong id="kvPlace">В углу на уровне фартука</strong><button id="kvClear" type="button" hidden>Снять метку</button></div>
    <a class="kv-go" href="#kvHelp">Что измерить <span aria-hidden="true">↓</span></a>
   </div>
  </section>
@@ -82,13 +106,21 @@
  </section>
 </div>
 
-<section class="follow ledger" id="detail"><div class="follow-head"><span>Метки на стене</span><h2>Точка отсчёта</h2></div><div class="walltrace"><figure class="inset"><img loading="lazy" src="img/detail.webp" width="1888" height="1416" alt="Стык столешниц у короба"><figcaption>Визуализация</figcaption></figure><svg viewBox="0 0 600 440" fill="none" stroke="white" stroke-width="2"><path d="M480 12V363H176V206" stroke-dasharray="7 5"/><path d="M175 354v20m305-20v20M186 363h281"/><circle cx="480" cy="363" r="8" fill="#ed5a2c"/></svg></div><div class="follow-copy"><p id="variable-note">Запишите расстояние от угла до ближайшего края препятствия. Отдельно укажите, насколько оно выступает вперёд. Все размеры мастер проверит на месте.</p><div class="wishes" data-label="Стена" data-one="1"><h3>В какой стене сложность?</h3><button type="button" class="wish" aria-pressed="false">Левая</button><button type="button" class="wish" aria-pressed="false">Правая</button><button type="button" class="wish" aria-pressed="false">Обе</button></div></div></section><section id="order" class="result mark" data-name="КухниВариант" data-city="Коммунарка" data-begin="Хочу обсудить кухню в Коммунарке." data-finish="Как обыграть угол и сохранить доступ к коммуникациям?"><div class="result-heading"><span>КухниВариант · Коммунарка</span><h2>Угол для замера</h2></div><div class="result-pic"><img class="picked" alt="Выбранный вариант" loading="lazy" src="img/hero.webp"><small>Визуализация</small></div><div class="selected-case"><h3>Место на стене</h3><dl class="lineitems"></dl><a class="rethink" href="#studio">Изменить выбор ↑</a></div><div class="options"><label class="typed">От угла до препятствия<input class="measure" data-key="От угла до препятствия" maxlength="80" placeholder="Примерно, в см" autocomplete="off"></label><label class="typed">Выступ от стены<input data-key="Глубина выступа" maxlength="27" class="measure" placeholder="Примерно, в см" autocomplete="off"></label><details class="upload" open><summary>Добавить фото или схему</summary><div class="attachments"><div class="attach" data-index="0"><label><span class="plus">+</span><span class="filelabel">Обе стены одним кадром</span><input type="file" accept="image/*" aria-label="Обе стены одним кадром"></label><img hidden alt="Ваше фото"><button type="button" hidden>Убрать</button></div><small>Фото останется на устройстве. В переписку его можно добавить вручную.</small></div></details><label class="typed post-note">Пожелания<textarea placeholder="Что ещё учесть?" rows="2" maxlength="350"></textarea></label></div><div class="act">
- <button class="copy-request" type="button">Скопировать замеры<svg width="20" height="21" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="6" width="12" height="14" rx="1"/><path d="M4 16H2V2H15V4"/></svg></button>
- <div class="outs"><button type="button" class="download">Сохранить эскиз с отметкой</button>
- <a href="https://wa.me/79263247172" target="_blank" rel="noopener noreferrer">Открыть WhatsApp ↗</a></div>
- <small class="send-tip">Вставьте запрос в чат с мастером. На сайте ничего не отправляется.</small>
- <span class="live" role="status"></span>
- <details class="check-text"><summary>Посмотреть текст</summary><textarea rows="7" readonly aria-label="Текст для мастера"></textarea></details></div></section><footer class="ending"><span>КухниВариант · Коммунарка</span><a href="#top">Наверх ↑</a></footer>
+<section class="chapter ch8" id="detail"><div class="depth-sheet"><div><h2>Два размера<br>от угла</h2><p>Покажите на фото сразу обе стены. Если размеры известны, отметьте их на схеме.</p>
+  <div class="wishes switch-wall" data-label="На какой стене" data-one="1" role="group" aria-label="На какой стене"><button class="wish" type="button" aria-pressed="false">Левая</button><button class="wish" type="button" aria-pressed="false">Правая</button><button class="wish" type="button" aria-pressed="false">Обе</button></div><details class="upload" ><summary>Фото угла</summary><div class="attachments"><div class="attach" data-index="0"><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg><span class="filelabel">Обе стены одним кадром</span><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Обе стены одним кадром"></label><img hidden alt="Ваше фото"><button type="button" hidden>Убрать</button></div><small>Снимок попадёт в ваш JPG. На сервер ничего не загружается.</small></div></details></div>
+  <figure class="caliper"><svg viewBox="0 0 600 385" role="img" aria-label="Вид сверху. Расстояние от угла до препятствия и глубина"><defs><pattern id="rays" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="4" height="12" fill="#fc763c"/></pattern></defs>
+  <g fill="none" stroke="currentColor"><path d="M28 105H546V369M31 115H536V369" stroke-width="3"/><path d="M24 312H355V366M355 312V115M24 321H345V367" stroke-dasharray="8 8"/>
+  <path d="M248 94V27M535 94V27M248 40H535M260 34l-12 6 12 6M523 34l12 6-12 6M39 115V234M31 115H56M31 234H136M33 127l6-12 6 12M33 222l6 12 6-12"/></g><rect x="149" y="117" width="98" height="117" fill="url(#rays)" stroke="#ff662f" stroke-width="3"/>
+  <g fill="currentColor" font-weight="580" font-size="26"><text id="a-dim" x="391" text-anchor="middle" y="80">А</text><text id="b-dim" x="94" text-anchor="middle" y="188">Б</text></g></svg>
+  <div><label class="typed">А · От угла, см<input class="measure" data-key="От угла" data-unit="см" maxlength="7" inputmode="decimal" placeholder="Например, 45"></label><label class="typed">Б · Выступ, см<input class="measure" data-key="Глубина выступа" data-unit="см" maxlength="7" inputmode="decimal" placeholder="Например, 12"></label></div><figcaption>Вид сверху · пример для одной стены, без масштаба</figcaption></figure></div></section>
+ <section id="order" class="folio fin8" data-name="КухниВариант" data-city="Коммунарка" data-begin="Хочу обсудить кухню в Коммунарке." data-finish="Как обыграть угол и сохранить доступ к коммуникациям?"><div class="result-heading"><span>КухниВариант · Коммунарка</span><h2>К замеру</h2></div><div class="result-pic"><img class="picked" alt="Визуализация выбора" loading="lazy" src="img/hero.webp"><small>Визуализация</small></div><div class="selected-case"><dl class="lineitems"></dl><a class="rethink" href="#studio">↑ К отметке</a></div><div class="act"><details class="tailor"><summary>Добавить комментарий</summary>
+  <div class="extras"><label class="typed post-note">Пожелания<textarea placeholder="О чём ещё спросить?" rows="2" maxlength="350"></textarea></label></div></details>
+  <div class="outs"><button type="button" class="download">Скачать схему <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2V16M5 9L12 16L19 9M3 16V21H21V16"/></svg></button>
+  <a href="https://wa.me/79263247172" target="_blank" rel="noopener noreferrer">Вопрос о замере ↗</a></div>
+  <details class="check-text"><summary>Текст для WhatsApp</summary><textarea rows="7" readonly aria-label="Текст обращения"></textarea></details>
+  <div class="send-line"><button type="button" class="copy-request">Скопировать текст</button><small>Вставьте его в WhatsApp и отправьте сами.</small></div>
+  <span class="live" role="status"></span></div></section>
+ <footer class="ending"><span>КухниВариант · Коммунарка</span><a href="#top">Наверх ↑</a></footer>
 </main>
-<script src="scene.js?v=1"></script><script src="edition.js?v=1"></script>
+<script src="scene.js?v=2"></script><script src="edition.js?v=2"></script>
 </body></html>

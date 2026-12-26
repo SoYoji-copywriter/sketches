@@ -3,10 +3,15 @@
  let stack=true
  const see=q('#svSee'), front=q('#svFront'), span=q('#svSpan'), toggles=all('[data-sv]')
  see.onclick=()=>{
-  const open=front.classList.toggle('open')
-  see.setAttribute('aria-pressed',open);see.querySelector('span').textContent=open?'Вернуть фасады':'Заглянуть внутрь'
-  all('.sv-frame img').forEach((el,i)=>el.setAttribute('aria-hidden',i===Number(open)?'false':'true'))
+  const shut=front.classList.toggle('shut')
+  see.setAttribute('aria-pressed',String(shut))
+  see.querySelector('span').textContent=shut?'Открыть створки':'Закрыть створки'
+  q('.sv-frame img').setAttribute('aria-hidden',String(shut))
  }
+ front.addEventListener('click',e=>{
+  if(e.target.closest('button,figcaption'))return
+  see.click()
+ })
  function plan(w,x,wishes){
   const height=211, extr=w-x
   function machine(a,b){return `<g transform="translate(${a} ${b})"><rect y="0" x="0" width="61" height="82" rx="3" fill="#faf8ef"/><circle cx="30" cy="47" r="22" fill="#bdd0bd"/><circle cx="30" cy="47" r="17" fill="#53715f"/><path d="M7 8h13M1 15h59"/><circle cx="31" cy="8" r="4"/></g>`}
@@ -27,6 +32,10 @@
   q('#svNote').textContent=extra<32?'Узкий остаток, стоит обсудить верхние полки.':stack?'Под высокую секцию и полки.':'Ещё есть место над техникой.'
   q('#svPhoto').setAttribute('aria-hidden',!stack);q('#svOther').setAttribute('aria-hidden',stack)
   toggles.forEach(t=>t.setAttribute('aria-pressed',stack===(t.dataset.sv==='stack')))
+  q('#svAlt').textContent=stack?'рядом':'в колонну'
+  q('#svDelta').value=(w-(stack?130:65))+' см'
+  if(wish.includes('Доска для глажки')&&extra<24)q('#svNote').textContent='Для доски стоит проверить узкую выдвижную секцию.'
+  else if(wish.includes('Корзины')&&extra-(wish.includes('Доска для глажки')?18:0)<32)q('#svNote').textContent='Корзины лучше примерить над техникой.'
   plan(w,x,wish)
   window.choice={'Ниша':w+' см','Техника':'Стиральная и сушильная машины '+(stack?'в колонну':'рядом'),'Под хранение сбоку':extra+' см по эскизу'}
   if(wish.length)window.choice['Предусмотреть']=wish.join(', ').toLowerCase()

@@ -8,24 +8,43 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="24Декор · Два облика одной кухни">
 <meta property="og:description" content="Сравните фасады и столешницы днём и вечером. Сохраните один вариант или обсудите оба.">
-<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/8631ad45/img/share.jpg">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/8631ad45/img/share.jpg?v=2">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Визуализация для 24Декор, Клин">
 <link rel="icon" href="data:,">
 <link rel="preload" href="img/Onest.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="base.css?v=1"><link rel="stylesheet" href="scene.css?v=1"><link rel="stylesheet" href="edition.css?v=1">
+<link rel="stylesheet" href="base.css?v=2"><link rel="stylesheet" href="scene.css?v=2"><link rel="stylesheet" href="edition.css?v=2">
 </head><body class="edition e9" id="top" data-edition="9">
 <div class="making"><span>Прототип<em style="font-style:normal"> сайта</em> · 24Декор</span><a href="tel:+79048221677"><span>Максим</span>+7 904 822-16-77</a></div>
 <main>
 <div class="dk">
- <section id="studio" class="dk-studio" aria-labelledby="dkTitle">
+ <section class="dk-sampleset">
   <header class="dk-head">
    <span class="dk-mark"><span>24</span>Декор</span>
    <span>Студия мебели · Клин</span>
    <a href="#order">Обсудить с Еленой <span aria-hidden="true">↗</span></a>
   </header>
+  <div class="dk-sheet">
+   <div class="dk-caption">
+    <span>Студия мебели · Клин</span>
+    <h1>Фактура <i>кухни</i></h1>
+   </div>
+   <figure id="dkTile">
+    <img fetchpriority="high" src="img/story.webp" alt="Дерево, камень и выкрасы для гарнитура в косом дневном свете">
+    <span id="dkLens" aria-hidden="true"></span>
+    <button id="dkGlass" type="button" aria-label="Рассмотреть текстуру. Клавиши со стрелками перемещают лупу" aria-pressed="false"></button>
+    <figcaption>Визуализация</figcaption>
+   </figure>
+   <div class="dk-paper">
+    <p>Приложите образцы друг к другу. А потом посмотрите, как они выглядят на всей кухне.</p>
+    <button id="dkZoom" type="button" aria-pressed="false"><svg width="26" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="13" cy="13" r="10"/><path d="M20 20L30 30M8 13h10M13 8v10"/></svg><span>Рассмотреть вблизи</span></button>
+    <a class="dk-apply" href="#studio">Сравнить на кухне <span>↓</span></a>
+   </div>
+  </div>
+ </section>
+ <section id="studio" class="dk-studio" aria-labelledby="dkTitle">
   <div class="dk-title">
-   <h1 id="dkTitle">Два облика <i>одной кухни</i></h1>
+   <h2 id="dkTitle">Два облика <i>одной кухни</i></h2>
    <div class="dk-light" role="group" aria-label="Освещение кухни">
     <button type="button" aria-pressed="true" data-dk-hour="day"><svg width="22" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 0v4m0 16v4M0 12h4m16 0h4M3 3l3 3m12 12 3 3M3 21l3-3M18 6l3-3"/></svg>День</button>
     <button type="button" aria-pressed="false" data-dk-hour="night"><svg width="22" aria-hidden="true" viewBox="0 0 24 24"><path d="M13 2a10 10 0 1 0 9 14A10 10 0 0 1 13 2Z"/></svg>Вечер</button>
@@ -34,11 +53,11 @@
   <figure class="dk-view">
    <div id="dkCanvas">
     <div class="dk-pair dk-back">
-     <img fetchpriority="high" src="img/other.webp" alt="Светлая кухня с песочной столешницей">
+     <img loading="lazy" src="img/other.webp" alt="Светлая кухня с песочной столешницей">
      <img id="dkBackDark" loading="lazy" src="img/othernight.webp" alt="Светлая кухня вечером" aria-hidden="true">
     </div>
     <div class="dk-pair dk-over">
-     <img fetchpriority="high" src="img/hero.webp" alt="Кухня с дубовыми верхними шкафами и графитовыми фасадами снизу">
+     <img loading="lazy" src="img/hero.webp" alt="Кухня с дубовыми верхними шкафами и графитовыми фасадами снизу">
      <img id="dkFrontDark" loading="lazy" src="img/night.webp" alt="Кухня с графитовыми фасадами вечером" aria-hidden="true">
     </div>
     <span class="dk-line" aria-hidden="true"><span><svg width="30" viewBox="0 0 36 22"><path d="M12 2 2 11l10 9M24 2l10 9-10 9" stroke="currentColor" fill="none" stroke-width="1.8"/></svg></span></span>
@@ -79,12 +98,19 @@
  </section>
 </div>
 
-<section class="follow vista" id="detail"><div class="follow-head"><span>При встрече с дизайнером</span><h2>Как выглядит стык</h2></div><div class="close-study"><figure class="inset"><img loading="lazy" src="img/detail.webp" width="1888" height="1416" alt="Столешница при включённой подсветке"><figcaption>Визуализация</figcaption></figure></div><div class="follow-copy"><p id="variable-note">Приложите образец дверцы к столешнице и посмотрите на торец. Поверните оба образца к окну. Так видны блик и разница в фактуре, которую экран передаёт условно.</p><div class="wishes" data-label="Сверить цвет" data-one="0"><h3>С чем сверим цвет?</h3><button type="button" class="wish" aria-pressed="false">Пол</button><button type="button" class="wish" aria-pressed="false">Фартук</button><button type="button" class="wish" aria-pressed="false">Стены</button></div></div></section><section id="order" class="result set" data-name="24Декор" data-city="Клин" data-begin="Прошу подобрать образцы для кухни." data-finish="Хочу сравнить сочетания при дневном и вечернем свете."><div class="result-heading"><span>24Декор · Клин</span><h2>Образцы к встрече</h2></div><div class="result-pic"><img class="picked" alt="Выбранный вариант" loading="lazy" src="img/hero.webp"><small>Визуализация</small></div><div class="selected-case"><h3>Подборка для студии</h3><div class="sample-list"></div><dl class="lineitems"></dl><a class="rethink" href="#studio">Изменить выбор ↑</a></div><div class="options"><details class="upload" ><summary>Добавить фото или схему</summary><div class="attachments"><div class="attach" data-index="0"><label><span class="plus">+</span><span class="filelabel">Отделка помещения</span><input type="file" accept="image/*" aria-label="Отделка помещения"></label><img hidden alt="Ваше фото"><button type="button" hidden>Убрать</button></div><small>Фото останется на устройстве. В переписку его можно добавить вручную.</small></div></details><details class="comment-more"><summary>Добавить пожелания</summary><label class="typed post-note">Пожелания<textarea placeholder="Что ещё учесть?" rows="2" maxlength="350"></textarea></label></details></div><div class="act">
- <button type="button" class="download">Сохранить палитру<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2V16M5 9L12 16L19 9M3 16V21H21V16"/></svg></button><div class="outs"><button class="copy-request" type="button">Скопировать подборку</button>
- <a href="https://wa.me/79800045867" target="_blank" rel="noopener noreferrer">Открыть WhatsApp ↗</a></div>
- <small class="send-tip">Сохраните JPG или скопируйте текст и добавьте в чат. Сообщение отправляете вы.</small>
- <span class="live" role="status"></span>
- <details class="check-text"><summary>Посмотреть текст</summary><textarea rows="7" readonly aria-label="Текст для мастера"></textarea></details></div></section><footer class="ending"><span>24Декор · Клин</span><a href="#top">Наверх ↑</a></footer>
+<section class="chapter ch9" id="detail"><div class="palette-head"><h2>Принесите<br><i>свой цвет</i></h2>
+  <div><p>Положите рядом с выбранными материалами снимок своей отделки. Что важно сохранить в новой кухне?</p>
+  <div class="wishes ticks" data-label="Сверить цвет" data-one="0" role="group" aria-label="Сверить цвет"><button class="wish" type="button" aria-pressed="false">Пол</button><button class="wish" type="button" aria-pressed="false">Фартук</button><button class="wish" type="button" aria-pressed="false">Стены</button></div></div></div>
+  <div class="palette-tray"><figure><img class="" loading="lazy" decoding="async" src="img/story.webp" alt="Подборка образцов отделки"><figcaption>Материалы · пример</figcaption></figure><div class="sample-list"></div>
+  <div class="your-finish"><details class="upload" open><summary>Снимок при дневном свете</summary><div class="attachments"><div class="attach" data-index="0"><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg><span class="filelabel">Отделка помещения</span><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Отделка помещения"></label><img hidden alt="Ваше фото"><button type="button" hidden>Убрать</button></div><small>Снимок попадёт в ваш JPG. На сервер ничего не загружается.</small></div></details><small>Окончательный цвет лучше сравнить на реальных образцах у окна.</small></div></div></section>
+ <section id="order" class="folio fin9" data-name="24Декор" data-city="Клин" data-begin="Прошу подобрать образцы для кухни." data-finish="Хочу сравнить сочетания при дневном и вечернем свете."><div class="result-heading"><span>24Декор · Клин</span><h2>Для встречи в студии</h2></div><div class="result-pic"><img class="picked" alt="Визуализация выбора" loading="lazy" src="img/hero.webp"><small>Визуализация</small></div><div class="selected-case"><dl class="lineitems"></dl><a class="rethink" href="#studio">↑ К материалам</a></div><div class="act"><details class="tailor"><summary>Пожелания дизайнеру</summary>
+  <div class="extras"><label class="typed post-note">Пожелания<textarea placeholder="О чём ещё спросить?" rows="2" maxlength="350"></textarea></label></div></details>
+  <div class="outs"><button type="button" class="download">Скачать палитру <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2V16M5 9L12 16L19 9M3 16V21H21V16"/></svg></button>
+  <a href="https://wa.me/79800045867" target="_blank" rel="noopener noreferrer">Показать Елене ↗</a></div>
+  <details class="check-text"><summary>Текст для WhatsApp</summary><textarea rows="7" readonly aria-label="Текст обращения"></textarea></details>
+  <div class="send-line"><button type="button" class="copy-request">Скопировать текст</button><small>Вставьте его в WhatsApp и отправьте сами.</small></div>
+  <span class="live" role="status"></span></div></section>
+ <footer class="ending"><span>24Декор · Клин</span><a href="#top">Наверх ↑</a></footer>
 </main>
-<script src="scene.js?v=1"></script><script src="edition.js?v=1"></script>
+<script src="scene.js?v=2"></script><script src="edition.js?v=2"></script>
 </body></html>

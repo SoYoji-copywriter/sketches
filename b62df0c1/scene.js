@@ -55,6 +55,10 @@
  function paint(){
   const v=presets[curr], theme=themes[v.mode]
   ;['Main','Food','Store'].forEach((el,i)=>q(el).setAttribute('aria-hidden',v.mode!==Object.keys(themes)[i]))
+  const [stamp,hour,minute]={sit:['08:30',255,180],cook:['18:05',542.5,390],storage:['20:15',607.5,450]}[v.mode]
+  q('Time').value=stamp
+  q('Hour').style.transform='rotate('+hour+'deg)'
+  q('Minute').style.transform='rotate('+minute+'deg)'
   q('Life').textContent=theme[0];q('Hint').textContent=theme[1]
   all('[data-mi-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.miMode===v.mode))
   all('[data-mi-sk]').forEach((b,i)=>{b.setAttribute('aria-pressed',i===curr);q('Size'+i).textContent=presets[i].w+' × '+presets[i].d})
@@ -64,6 +68,9 @@
   q('Gap').value=num(gap())
   const g=gap()-45
   q('Room').textContent='По бокам по '+num(side())+' см. '+(v.mode==='sit'?(g>0?'За стульями останется '+num(g)+' см.':'Для стульев нужна дополнительная глубина.'):v.mode==='cook'?'С обратной стороны ещё '+num(gap())+' см.':g>0?'С открытым ящиком в проходе останется '+num(g)+' см.':'У ящика не останется места для прохода.')
+  const best=presets[0].d<=presets[1].d?0:1, diff=Math.abs(presets[0].d-presets[1].d)*.5
+  const sideDiff=Math.abs(presets[0].w-presets[1].w)*.5
+  q('Advantage').textContent=(diff?'В эскизе '+(best+1)+' проход у кухни шире на '+num(diff)+' см.':'Проход у кухни одинаковый.')+' '+(sideDiff?'По бокам на '+num(sideDiff)+' см свободнее в эскизе '+(presets[0].w<presets[1].w?1:2)+'.':'По бокам одинаково.')
   const both=q('Both').checked
   q('Next').firstChild.nodeValue=both?'Обсудить оба варианта ':'Обсудить эскиз '+(curr+1)+' '
   window.choice={'Кухня':q('RoomW').value+' × '+q('RoomD').value+' см'}

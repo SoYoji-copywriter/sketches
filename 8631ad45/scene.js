@@ -2,6 +2,46 @@
  const scene=document.querySelector('.dk')
  const all=q=>[...scene.querySelectorAll(q)], slider=document.getElementById('dkCompare'), stage=document.getElementById('dkCanvas')
  const options=['Графит, дуб и светлый камень','Слоновая кость и песочный камень']
+ const tile=document.getElementById('dkTile'),glass=document.getElementById('dkGlass'),zoom=document.getElementById('dkZoom')
+ const lens=document.getElementById('dkLens'),surface=tile.querySelector('img')
+ let focus=false, fx=.48,fy=.47
+ function locate(){
+  const tw=tile.clientWidth,th=tile.clientHeight
+  const factor=Math.max(tw/(surface.naturalWidth||1500),th/(surface.naturalHeight||1000))
+  const sw=(surface.naturalWidth||1500)*factor,sh=(surface.naturalHeight||1000)*factor
+  const scale=1.86
+  const u=tw*fx,v=th*fy
+  tile.style.setProperty('--tx',u+'px')
+  tile.style.setProperty('--ty',v+'px')
+  lens.style.backgroundSize=sw*scale+'px '+sh*scale+'px'
+  lens.style.backgroundPosition=(lens.clientWidth/2-scale*(u+(sw-tw)/2))+'px '+(lens.clientHeight/2-scale*(v+(sh-th)/2))+'px'
+ }
+ function position(e){
+  const r=tile.getBoundingClientRect()
+  fx=Math.max(.08,Math.min(.92,(e.clientX-r.left)/r.width))
+  fy=Math.max(.1,Math.min(.90,(e.clientY-r.top)/r.height))
+  locate()
+ }
+ function inspect(active){
+  focus=active;tile.classList.toggle('dk-inspect',focus)
+  for(const b of [zoom,glass])b.setAttribute('aria-pressed',String(focus))
+  zoom.querySelector('span').textContent=focus?'Убрать лупу':'Рассмотреть вблизи'
+  if(focus)locate()
+ }
+ zoom.onclick=()=>inspect(!focus)
+ glass.onclick=e=>{
+  if(e.detail&&e.pointerType==='touch'){position(e);inspect(true);return}
+  if(e.detail&&!focus)position(e)
+  inspect(!focus)
+ }
+ glass.onpointermove=e=>{if(focus)position(e)}
+ glass.onkeydown=e=>{
+  const delta={ArrowLeft:[-.08,0],ArrowRight:[.08,0],ArrowDown:[0,.09],ArrowUp:[0,-.09]}[e.key]
+  if(delta){e.preventDefault();fx=Math.max(.08,Math.min(.92,fx+delta[0]));fy=Math.max(.1,Math.min(.90,fy+delta[1]));inspect(true)}
+  if(e.key==='Escape')inspect(false)
+ }
+ window.addEventListener('resize',()=>{if(focus)locate()})
+ surface.addEventListener('load',locate)
  let evening=false,picks=[true,true]
  function update(){
   const both=picks[0]&&picks[1]

@@ -41,11 +41,25 @@
   const message=remain<0?'Створка упрётся в кровать. До полного открытия не хватает '+cm(-remain)+'.':remain===0?'При полном открытии створка коснётся кровати. Запаса нет.':'На эскизе створка открывается полностью. В самом узком месте остаётся '+cm(remain)+'.'
   el('Note').textContent=message+' При ширине кровати '+cm(width===160?180:160)+' до закрытого шкафа будет '+cm(gap+(width===160?-20:20))+'.'
   window.choice={'Между стенами':cm(room),'Кровать с обивкой':width+' × '+cm(length),'Глубина шкафа':cm(depth),'Просвет между мебелью':cm(gap),'Проверка створки 50 см':message,'Отступ кровати слева':'40 см на эскизе'}
-  window.choiceImage='img/hero.webp'
+  window.choiceImage='img/story.webp'
+  el('Distance').textContent=cm(gap)
+  document.querySelector('.rmRibbon').style.setProperty('--width',Math.min(14,Math.max(4,gap*.106))+'vw')
+  el('Quick').textContent='На эскизе комната '+cm(room)+', проход '+cm(gap)+'.'
+  const max=room-depth-40-160-50
+  document.querySelectorAll('[data-compare]').forEach((el,i)=>{
+   const delta=max-i*20
+   el.setAttribute('aria-pressed',+el.dataset.compare===width)
+   el.style.setProperty('--len',Math.max(0,delta)/Math.max(1,max)*100+'%')
+   el.querySelector('output').textContent=delta<0?'Упор в кровать':cm(delta)
+  })
+  document.querySelectorAll('[data-rm-choose]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.rmChoose===width))
   dispatchEvent(new Event('choice'))
  }
  for(const id of fields)el(id).oninput=()=>measure()
  beds.forEach(b=>b.onclick=()=>{width=+b.dataset.bed;measure()})
+ document.querySelectorAll('[data-rm-choose],[data-compare]').forEach(b=>b.onclick=()=>{
+  width=Number(b.dataset.rmChoose||b.dataset.compare);measure()
+ })
  toggle.onclick=()=>{opening=!opening;measure(true)}
  const hinge=el('Wing').parentNode
  hinge.style.cursor='pointer'

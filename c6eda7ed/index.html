@@ -8,38 +8,36 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="SVOI · Постирочная за фасадами">
 <meta property="og:description" content="Машины в колонну или рядом. Сравните, сколько места останется для белья и гладильной доски.">
-<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/c6eda7ed/img/share.jpg">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/c6eda7ed/img/share.jpg?v=2">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Визуализация для SVOI, Нальчик">
 <link rel="icon" href="data:,">
 <link rel="preload" href="img/Onest.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="base.css?v=1"><link rel="stylesheet" href="scene.css?v=1"><link rel="stylesheet" href="edition.css?v=1">
+<link rel="stylesheet" href="base.css?v=2"><link rel="stylesheet" href="scene.css?v=2"><link rel="stylesheet" href="edition.css?v=2">
 </head><body class="edition e6" id="top" data-edition="6">
 <div class="making"><span>Прототип<em style="font-style:normal"> сайта</em> · SVOI</span><a href="tel:+79048221677"><span>Максим</span>+7 904 822-16-77</a></div>
 <main>
 <div class="sv">
- <header class="sv-nav">
-  <span class="sv-brand"><svg aria-hidden="true" viewBox="0 0 46 36" width="46"><g fill="none" stroke="currentColor" stroke-width="4"><circle cx="18" cy="18" r="15"/><circle cx="28" cy="18" r="15"/></g></svg>SVOI</span>
-  <span>Мебель на заказ <i></i> Нальчик</span>
-  <nav><a href="#studio">Компоновка</a><a href="#detail">Хранение</a></nav>
-  <a href="#order">Запросить расчёт</a>
- </header>
- <section class="sv-lead">
+ <section class="sv-show">
+  <header class="sv-nav">
+   <span class="sv-brand"><svg aria-hidden="true" viewBox="0 0 46 36" width="46"><g fill="none" stroke="currentColor" stroke-width="3"><circle cx="18" cy="18" r="15"/><circle cx="28" cy="18" r="15"/></g></svg>SVOI</span>
+   <a href="#order">Запросить расчёт ↗</a>
+  </header>
   <div class="sv-copy">
-   <div>Свои <i></i> Нальчик</div>
-   <h1>Постирочная<br>за <em>фасадами</em></h1>
-   <p>Две машины, корзины для белья и гладильная доска. Закройте двери, и перед вами снова ровная стена.</p>
-   <a class="sv-main" href="#studio">Примерить к своей нише <span>↓</span></a>
+   <span>Мебель на заказ &nbsp; / &nbsp; Нальчик</span>
+   <h1>Постирочная<br><em>за дверями</em></h1>
+   <p>Стиральная машина, сушилка, полки для белья. Достаточно закрыть створки, чтобы всё это исчезло из виду.</p>
+   <a class="sv-start" href="#studio">Примерить к своей нише <span>↓</span></a>
   </div>
-  <figure class="sv-frame" id="svFront">
-   <img fetchpriority="high" src="img/hero.webp" alt="Постирочная за светлыми фасадами">
-   <img loading="lazy" src="img/stack.webp" alt="Стиральная и сушильная машины в колонну" aria-hidden="true">
-   <button id="svSee" type="button" aria-pressed="false"><svg aria-hidden="true" width="21" viewBox="0 0 24 24"><path d="M12 2H3v20h18V2zM12 2v20M8.5 10v4m7-4v4" stroke="currentColor" fill="none" stroke-width="1.5"/></svg><span>Заглянуть внутрь</span></button>
+  <figure id="svFront" class="sv-frame">
+   <img fetchpriority="high" src="img/story.webp" alt="Внутреннее устройство постирочной за мебельными фасадами">
+   <div class="sv-joinery" aria-hidden="true"><div class="sv-sides"><span></span><span></span></div><div class="sv-panels"><i></i><i></i></div></div>
+   <button id="svSee" type="button" aria-pressed="false"><svg aria-hidden="true" width="20" viewBox="0 0 24 24"><path d="M12 2H3v20h18V2zM12 2v20M8.5 10v4m7-4v4" stroke="currentColor" fill="none" stroke-width="1.5"/></svg><span>Закрыть створки</span></button>
    <figcaption>Визуализация</figcaption>
   </figure>
  </section>
  <section class="sv-room" id="studio">
-  <div class="sv-intro"><h2>Одна ниша.<br><em>Два решения.</em></h2><p>Если машины рядом, над ними поместятся полки на уровне глаз. Если одна над другой, сбоку останется место для высокого шкафа.</p></div>
+  <div class="sv-intro"><h2>Сколько места<br><em>для белья?</em></h2><p>Если машины рядом, над ними поместятся полки на уровне глаз. Если одна над другой, сбоку останется место для высокого шкафа.</p></div>
   <div class="sv-grid">
    <figure class="sv-view">
     <img id="svPhoto" loading="lazy" src="img/stack.webp" alt="Вариант с машинами в колонну">
@@ -59,25 +57,32 @@
      <svg id="svPlan" viewBox="0 0 320 144" role="img" aria-label="Схема размещения техники и хранения, вид спереди"></svg>
      <div><small>На хранение сбоку</small><output id="svRest"></output><p id="svNote"></p></div>
     </div>
-    <div class="sv-picks" role="group" aria-label="Что предусмотреть">
+    <div class="sv-difference"><span>Если поставить <b id="svAlt"></b></span><output id="svDelta"></output></div>
+    <div class="sv-picks"  role="group" aria-label="Что предусмотреть">
      <label><input type="checkbox" checked value="Корзины">Корзины</label>
      <label><input type="checkbox" value="Доска для глажки">Доска для глажки</label>
      <label><input type="checkbox" checked value="Выдвижная полка">Выдвижная полка</label>
     </div>
     <p class="sv-caveat">Эскиз для обсуждения. На каждую машину заложено 65 см по ширине. Реальные размеры, зазоры и петли проверит мастер.</p>
-    <a class="sv-main" href="#order">К запросу на расчёт <span>↓</span></a>
+    <a class="sv-main" href="#order">Сохранить компоновку <span>↓</span></a>
    </div>
   </div>
  </section>
 </div>
 
-<section class="follow cabinet" id="detail"><div class="follow-head"><span>За дверью постирочной</span><h2>От корзины до полки</h2></div><div class="samples"><figure class="inset"><img loading="lazy" src="img/detail.webp" width="1888" height="1416" alt="Полка для средств и стопки полотенец"><figcaption>Визуализация</figcaption></figure><span><b data-metric></b> для хранения сбоку по эскизу</span></div><div class="follow-copy"><p id="variable-note">Откройте люк и представьте, куда поставите корзину с мокрым бельём. Удобно, когда до нужной полки легко дотянуться одной рукой.</p><div class="wishes" data-label="Бельё" data-one="1"><h3>На какой высоте держать бельё?</h3><button type="button" class="wish" aria-pressed="false">Внизу</button><button type="button" class="wish" aria-pressed="false">На уровне рук</button><button type="button" class="wish" aria-pressed="false">На верхней полке</button></div></div></section><section id="order" class="result fold" data-name="SVOI" data-city="Нальчик" data-begin="Хочу спланировать постирочную." data-finish="Проверьте габариты, зазоры, подключение и открывание люков."><div class="result-heading"><span>SVOI · Нальчик</span><h2>Ниша под технику</h2></div><div class="result-pic"><img class="picked" alt="Выбранный вариант" loading="lazy" src="img/hero.webp"><small>Визуализация</small></div><div class="selected-case"><h3>Схема хранения</h3><dl class="lineitems"></dl><a class="rethink" href="#studio">Изменить выбор ↑</a></div><div class="options"><label class="typed">Модели техники<input class="measure" data-key="Модели техники" maxlength="80" placeholder="Например, марка и глубина машин" autocomplete="off"></label><details class="upload" ><summary>Добавить фото или схему</summary><div class="attachments"><div class="attach" data-index="0"><label><span class="plus">+</span><span class="filelabel">Ниша</span><input type="file" accept="image/*" aria-label="Ниша"></label><img hidden alt="Ваше фото"><button type="button" hidden>Убрать</button></div><small>Фото останется на устройстве. В переписку его можно добавить вручную.</small></div></details><label class="typed post-note">Пожелания<textarea placeholder="Что ещё учесть?" rows="2" maxlength="350"></textarea></label></div><div class="act">
- <button class="copy-request" type="button">Скопировать запрос<svg width="20" height="21" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="6" width="12" height="14" rx="1"/><path d="M4 16H2V2H15V4"/></svg></button>
- <div class="outs"><button type="button" class="download">Сохранить компоновку</button>
- <a href="https://t.me/svoi_mebel" target="_blank" rel="noopener noreferrer">Открыть Telegram ↗</a></div>
- <small class="send-tip">Вставьте запрос в чат с мастером. На сайте ничего не отправляется.</small>
- <span class="live" role="status"></span>
- <details class="check-text"><summary>Посмотреть текст</summary><textarea rows="7" readonly aria-label="Текст для мастера"></textarea></details></div></section><footer class="ending"><span>SVOI · Нальчик</span><a href="#top">Наверх ↑</a></footer>
+<section class="chapter ch6" id="detail"><div class="laundry-head"><h2>До корзины<br>одной рукой</h2><p>После стирки удобнее складывать бельё на разной высоте. Примерьте три положения и отметьте своё.</p>
+  <div class="wishes shelf-pick" data-label="Корзина для белья" data-one="1" role="group" aria-label="Корзина для белья"><button class="wish" type="button" aria-pressed="false">У пола</button><button class="wish" type="button" aria-pressed="false">На уровне рук</button><button class="wish" type="button" aria-pressed="false">На верхней полке</button></div></div><div class="cabinet-cut"><div><img class="" loading="lazy" decoding="async" src="img/story.webp" alt="Открытая постирочная с полками и корзиной"><small>Визуализация</small></div>
+  <div class="shelf"><span>Под хранение</span><strong data-metric></strong>
+  <svg viewBox="0 0 240 430" fill="none" stroke="currentColor" stroke-width="2" role="img" aria-label="Три высоты размещения корзины">
+  <path d="M18 10H222V420H18ZM26 18H214V411H26ZM18 146h204v8H18ZM18 280h204v8H18Z"/><g id="basket"><path d="M41 320L55 408H183L199 320Z" fill="#b77948"/><path d="M47 340H194M50 357H191M53 374H188M55 391H186M45 329H197M82 321L91 407M121 321v86M160 321l-8 86"/><rect x="97" y="340" width="46" height="15" rx="6" fill="currentColor"/></g></svg><small>Идея расположения</small></div></div></section>
+ <section id="order" class="folio fin6" data-name="SVOI" data-city="Нальчик" data-begin="Хочу спланировать постирочную." data-finish="Проверьте габариты, зазоры, подключение и открывание люков."><div class="result-heading"><span>SVOI · Нальчик</span><h2>Внутри ниши</h2></div><div class="result-pic"><img class="picked" alt="Визуализация выбора" loading="lazy" src="img/hero.webp"><small>Визуализация</small></div><div class="selected-case"><dl class="lineitems"></dl><a class="rethink" href="#studio">↑ К расстановке</a></div><div class="act"><details class="tailor"><summary>Указать модели машин</summary>
+  <div class="extras"><div class="measure-pair"><label class="typed">Модели техники<input class="measure" data-key="Модели техники" data-unit="" maxlength="72" inputmode="text" placeholder="Например, марка и глубина машин"></label></div><details class="upload" ><summary>Снимок ниши</summary><div class="attachments"><div class="attach" data-index="0"><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg><span class="filelabel">Ниша</span><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Ниша"></label><img hidden alt="Ваше фото"><button type="button" hidden>Убрать</button></div><small>Снимок попадёт в ваш JPG. На сервер ничего не загружается.</small></div></details><label class="typed post-note">Пожелания<textarea placeholder="О чём ещё спросить?" rows="2" maxlength="350"></textarea></label></div></details>
+  <div class="outs"><button type="button" class="download">Сохранить проект <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2V16M5 9L12 16L19 9M3 16V21H21V16"/></svg></button>
+  <a href="https://t.me/svoi_mebel" target="_blank" rel="noopener noreferrer">Расчёт постирочной ↗</a></div>
+  <details class="check-text"><summary>Текст для Telegram</summary><textarea rows="7" readonly aria-label="Текст обращения"></textarea></details>
+  <div class="send-line"><button type="button" class="copy-request">Скопировать текст</button><small>Вставьте его в Telegram и отправьте сами.</small></div>
+  <span class="live" role="status"></span></div></section>
+ <footer class="ending"><span>SVOI · Нальчик</span><a href="#top">Наверх ↑</a></footer>
 </main>
-<script src="scene.js?v=1"></script><script src="edition.js?v=1"></script>
+<script src="scene.js?v=2"></script><script src="edition.js?v=2"></script>
 </body></html>

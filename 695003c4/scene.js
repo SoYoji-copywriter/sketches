@@ -1,4 +1,10 @@
 ;(()=>{
+ const toggle=document.querySelector('.re-power'),room=document.querySelector('.re-dusk')
+ toggle.addEventListener('click',()=>{
+  const dark=room.classList.toggle('re-dark')
+  toggle.setAttribute('aria-checked',String(!dark))
+  toggle.querySelector('span').textContent=dark?'Включить свет':'Выключить свет'
+ })
  const panel=document.querySelector('.re-show')
  const zones=[...panel.querySelectorAll('.re-keys button')]
  const off=panel.querySelector('#re-off')
@@ -28,6 +34,7 @@
  function reflect(){
   zones.forEach((b,i)=>b.setAttribute('aria-pressed',String(!!(mask&(1<<i)))))
   const on=names.filter((_,i)=>mask&(1<<i))
+  document.querySelectorAll('.re-lines path[data-zone]').forEach((el,j)=>el.classList.toggle('re-burning',!!(mask&(1<<j))))
   label.textContent=mask===7?'Свет во всех секциях':mask?'Подсветка '+on.join(' и '):'Свет с потолка'
   off.setAttribute('aria-pressed',String(!mask))
   off.querySelector('span').textContent=mask?'Только потолочный свет':'Вернуть подсветку'
@@ -46,6 +53,14 @@
   if(mask){last=mask;mask=0}else mask=last
   reflect()
  })
+ const logo=document.querySelector('.re-lines')
+ logo.lastElementChild.remove()
+ for(let n=0;n<3;n++){
+  const bar=document.createElementNS('http://www.w3.org/2000/svg','path')
+  bar.dataset.zone=n
+  bar.setAttribute('d','M'+(6+24*n)+' 6 h12')
+  logo.append(bar)
+ }
  reflect()
  if('IntersectionObserver' in window&&!navigator.connection?.saveData){
   const io=new IntersectionObserver(entries=>{

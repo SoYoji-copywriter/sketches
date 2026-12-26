@@ -4,7 +4,7 @@
  const fan=walk.querySelector('.fx-fan')
  const stage=walk.querySelector('.fx-change')
  const src=['img/closet.webp','img/olive.webp']
- const wood=['Светлое дерево','Зелёный в тон акценту кухни']
+ const wood=['Светлое дерево','Оливковый в тон кухонным фасадам']
  const reduced=matchMedia('(prefers-reduced-motion:reduce)')
  const hook=walk.querySelector('.fx-hook')
  const slot=walk.querySelector('.fx-slot')
@@ -12,7 +12,9 @@
  function choose(i){
   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
   fan.classList.toggle('fx-dark',i===1)
-  window.choice={'Кухня':'Светлое дерево и зелёная деталь','Шкаф в прихожей':wood[i]}
+  walk.classList.toggle('fx-olive',i===1)
+  walk.querySelector('.fx-choice').textContent=i?'Шкаф в оливковом тоне':'Шкаф под дерево'
+  window.choice={'Кухня':'Светлое дерево и оливковые фасады','Шкаф в прихожей':wood[i]}
   window.choiceImage=src[i]
   dispatchEvent(new Event('choice'))
   const n=++rev
@@ -57,11 +59,18 @@
   const ease=smooth(t)
   let x=x0+(x1-x0)*ease
   let y=y0+(y1-y0)*t
-  let scale=1-.23*t
+  let scale=1-.4*t
+  if(!mobile){
+   const transit=smooth(clip((t-.35)/.6))
+   const gutter=innerWidth*.963
+   x=x0+(gutter-x0)*smooth(clip(t/.31))+(x1-gutter)*transit
+   y=y0+(y1-y0)*t
+   scale-=.44*Math.sin(t*Math.PI)
+  }
   if(mobile){
    // Let the two samples duck behind the paper edge while the text crosses the viewport.
    const out=smooth(clip(t/.19)),back=smooth(clip((t-.8)/.2))
-   const edge=innerWidth+5
+   const edge=innerWidth+70
    x=x0+(edge-x0)*out+(x1-edge)*back
    y=y0+(y1-y0)*smooth(clip((t-.12)/.77))
    scale=1-.62*out+.39*back

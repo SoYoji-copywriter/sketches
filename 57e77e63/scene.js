@@ -47,6 +47,13 @@
  }
  function move(){
   const n=+size.value,st=480-n
+  root.style.setProperty('--rest',String(n))
+  root.style.setProperty('--par',String(st))
+  q('Min').disabled=n<=+size.min
+  q('Plus').disabled=n>=+size.max
+  const difference=Math.abs(n-st)
+  q('Balance').textContent=!difference?'У парной и предбанника одинаковая длина.':(st>n?'Парная длиннее на ':'Предбанник длиннее на ')+difference+' см.'
+  all('[data-bn-start]').forEach(a=>{if(+a.dataset.bnStart===n)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})
   q('Lounge').textContent=length(n);q('Steam').textContent=length(st)
   q('LoungeArea').textContent=area(n);q('SteamArea').textContent=area(st)
   q('Result').textContent='Предбанник '+length(n)+', моечная 1,2 м, парная '+length(st)+'. Вход '+(right?'справа.':'слева.')
@@ -59,8 +66,11 @@
   all('[data-bn-size]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.bnSize===n))
   plan(n)
   window.choice={'Габариты':'2 × 6 м, пример планировки','Предбанник':length(n),'Моечная':'1,2 м','Парная':length(st),'Вход':right?'справа, если смотреть с дорожки':'слева, если смотреть с дорожки'}
-  window.choiceImage='img/exterior.webp';window.choiceMirror=right;window.dispatchEvent(new Event('choice'))
+  window.choiceImage='img/outside-art.webp';window.choiceMirror=right;window.dispatchEvent(new Event('choice'))
  }
+ all('[data-bn-start]').forEach(a=>a.onclick=()=>{size.value=a.dataset.bnStart;move()})
+ q('Min').onclick=()=>{size.value=+size.value-10;move()}
+ q('Plus').onclick=()=>{size.value=+size.value+10;move()}
  size.oninput=move
  all('[data-bn-door]').forEach(b=>b.onclick=()=>{right=b.dataset.bnDoor==='right';move()})
  all('[data-bn-size]').forEach(b=>b.onclick=()=>{size.value=b.dataset.bnSize;move()})

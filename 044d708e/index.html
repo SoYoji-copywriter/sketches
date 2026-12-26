@@ -8,38 +8,45 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="ИнМодуль · Штаб стройки на четыре или восемь мест">
 <meta property="og:description" content="Сравните расстановку рабочих мест, укажите, где нужен вход, и подготовьте задание для проектировщика.">
-<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/044d708e/img/share.jpg">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/044d708e/img/share.jpg?v=2">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Визуализация для ИнМодуль, Красное Поле">
 <link rel="icon" href="data:,">
 <link rel="preload" href="img/Onest.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="base.css?v=1"><link rel="stylesheet" href="scene.css?v=1"><link rel="stylesheet" href="edition.css?v=1">
+<link rel="stylesheet" href="base.css?v=2"><link rel="stylesheet" href="scene.css?v=2"><link rel="stylesheet" href="edition.css?v=2">
 </head><body class="edition e4" id="top" data-edition="4">
 <div class="making"><span>Прототип<em style="font-style:normal"> сайта</em> · ИнМодуль</span><a href="tel:+79048221677"><span>Максим</span>+7 904 822-16-77</a></div>
 <main>
 <section id="imCover">
  <header><span class="imBrand"><svg aria-hidden="true" viewBox="0 0 56 34" width="56" fill="currentColor"><path d="M0 33V2h8v20L20 2h8v31h-8V14L8 33zM33 33V2h22v31h-7V9h-8v24z"/></svg>ИнМодуль</span>
  <p>Красное Поле, Челябинская область</p>
- <nav><a href="#detail">Площадка</a><a href="#order">Задание проектировщику</a></nav></header>
+ <nav><a href="#detail">Подъезд</a><a href="#order">Обсудить проект ↗</a></nav></header>
+
  <div class="imField">
-  <div class="imText">
-   <h1>Штаб<br>стройки</h1>
-   <div class="imStripe" aria-hidden="true"></div>
-   <p>Модульный офис на объекте. Примерьте рабочие места и выберите сторону входа.</p>
-   <div class="imShortcut"><p>Сколько человек в смене?</p>
-    <div><a href="#studio" data-crew="4">4<svg width="37" height="37" viewBox="0 0 32 32" stroke="currentColor" stroke-width="2.4" fill="none" aria-hidden="true"><path d="M6 6l20 20M7 26h19V7"/></svg></a>
-    <a href="#studio" data-crew="8">8<svg width="37" height="37" viewBox="0 0 32 32" stroke="currentColor" stroke-width="2.4" fill="none" aria-hidden="true"><path d="M6 6l20 20M7 26h19V7"/></svg></a></div>
-   </div>
+  <div class="imTitle">
+    <h1>Штаб стройки</h1>
+    <p>Модульный офис <br>для вашей бригады</p>
   </div>
-  <figure><img fetchpriority="high" src="img/hero.webp" alt="Вид модульного штаба снаружи"><figcaption>Визуализация</figcaption><a href="#studio"><svg width="30" height="27" viewBox="0 0 30 27" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 25h26V11H2Zm0-17V2h26v6M13 11v9h5m5 5v-6h5"/></svg>План без крыши</a></figure>
+  <figure>
+   <img fetchpriority="high" src="img/story.webp" alt="Модульный офис на строительной площадке">
+   <figcaption>Визуализация</figcaption>
+  </figure>
+  <div class="imShortcut">
+   <p>Сколько рабочих мест <br>нужно в штабе?</p>
+   <nav aria-label="Открыть план нужной вместимости">
+    <a href="#studio" data-crew="4" aria-label="План на четыре места">4<svg width="37" height="37" viewBox="0 0 32 32" stroke="currentColor" stroke-width="2.4" fill="none" aria-hidden="true"><path d="M6 6l20 20M7 26h19V7"/></svg></a>
+    <a href="#studio" data-crew="8" aria-label="План на восемь мест">8<svg width="37" height="37" viewBox="0 0 32 32" stroke="currentColor" stroke-width="2.4" fill="none" aria-hidden="true"><path d="M6 6l20 20M7 26h19V7"/></svg></a>
+   </nav>
+  </div>
  </div>
 </section>
 <section class="imFloor" id="studio">
- <div class="imLevels"><h2>Расстановка</h2><p>Вид сверху</p></div>
+ <div class="imLevels"><h2>Внутри штаба</h2><p>План без крыши</p></div>
  <div class="imDrawing">
   <div class="imSheet">
    <img id="imFour" src="img/top4.webp" alt="Пример расположения четырёх столов" loading="lazy">
    <img id="imEight" src="img/top8.webp" alt="Пример расположения восьми столов" loading="lazy" aria-hidden="true">
+   <span id="imDesk" aria-hidden="true"></span>
   </div>
   <div class="imEdge"><div class="imDoor"><svg width="22" height="23" viewBox="0 0 22 23" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 22V2M2 11l9-9 9 9"/></svg><span>Вход</span></div></div>
   <small>Эскиз для обсуждения. Подъезд к модулю со стороны нижней кромки плана.</small>
@@ -51,21 +58,32 @@
   </div>
   <p id="imFact" aria-live="polite">При четырёх местах остаётся больше свободной площади для работы с чертежами.</p>
   <div role="group" aria-labelledby="imGate">
-   <h3 id="imGate">Вход со стороны подъезда</h3>
+   <h3 id="imGate">С какой стороны вход?</h3>
    <div class="imHand"><button data-im-door="0" aria-pressed="true"><svg width="46" height="36" viewBox="0 0 46 36" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 28V7h42v21H21m-4 0H7V12a16 16 0 0 1 16 16"/></svg>Слева</button>
    <button data-im-door="1" aria-pressed="false"><svg width="46" height="36" viewBox="0 0 46 36" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M44 28V7H2v21h23m4 0h10V12a16 16 0 0 0-16 16"/></svg>Справа</button></div>
   </div>
-  <p class="imNote">План зеркально меняется вместе с входом. Вместимость и габариты подтвердит проектировщик.</p>
+  <label class="imMeet"><input id="imTalk" type="checkbox">Нужен стол для чертежей</label>
+  <p class="imNote">Ширину проходов и габариты модуля уточнит проектировщик.</p>
   <a href="#order">Включить в задание <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3l14 14m-14 0h14V3"/></svg></a>
  </div>
 </section>
 
-<section class="follow ledger" id="detail"><div class="follow-head"><span>Доставка модуля</span><h2>Последний поворот</h2></div><div class="gate"><figure class="inset"><img loading="lazy" src="img/detail.webp" width="1888" height="1416" alt="Вход в модуль со стороны площадки"><figcaption>Визуализация</figcaption></figure><svg viewBox="0 0 280 60" fill="none" stroke="currentColor"><path d="M1 54V6H279V54H156M121 54H1M120 43L133 54L120 65M151 44L141 54L152 64"/><path stroke-dasharray="3 5" d="M141 58V26H22"/></svg></div><div class="follow-copy"><p id="variable-note">Покажите на схеме въезд, место разгрузки и ближайший к штабу проход. Так проектировщик сможет проверить расположение входа относительно площадки.</p><div class="wishes" data-label="Исходные данные" data-one="0"><h3>Что уже известно о площадке?</h3><button type="button" class="wish" aria-pressed="false">Есть план</button><button type="button" class="wish" aria-pressed="false">Есть фото</button><button type="button" class="wish" aria-pressed="false">Нужен осмотр</button></div></div></section><section id="order" class="result yard" data-name="ИнМодуль" data-city="Красное Поле" data-begin="Нужен проект штаба для стройплощадки." data-finish="Прошу проверить вместимость, доставку и условия установки."><div class="result-heading"><span>ИнМодуль · Красное Поле</span><h2>Задание на штаб</h2></div><div class="result-pic"><img class="picked" alt="Выбранный вариант" loading="lazy" src="img/hero.webp"><small>Визуализация</small></div><div class="selected-case"><h3>План размещения</h3><dl class="lineitems"></dl><a class="rethink" href="#studio">Изменить выбор ↑</a></div><div class="options"><label class="typed">Где находится объект?<input class="measure" data-key="Где находится объект" maxlength="80" placeholder="Город или район" autocomplete="off"></label><details class="upload" open><summary>Добавить фото или схему</summary><div class="attachments"><div class="attach" data-index="0"><label><span class="plus">+</span><span class="filelabel">Схема подъезда</span><input type="file" accept="image/*" aria-label="Схема подъезда"></label><img hidden alt="Ваше фото"><button type="button" hidden>Убрать</button></div><small>Фото останется на устройстве. В переписку его можно добавить вручную.</small></div></details><label class="typed post-note">Пожелания<textarea placeholder="Что ещё учесть?" rows="2" maxlength="350"></textarea></label></div><div class="act">
- <button type="button" class="download">Скачать план штаба<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2V16M5 9L12 16L19 9M3 16V21H21V16"/></svg></button><div class="outs"><button class="copy-request" type="button">Скопировать задание</button>
- <a href="https://t.me/InModul" target="_blank" rel="noopener noreferrer">Открыть Telegram ↗</a></div>
- <small class="send-tip">Сохраните JPG или скопируйте текст и добавьте в чат. Сообщение отправляете вы.</small>
- <span class="live" role="status"></span>
- <details class="check-text"><summary>Посмотреть текст</summary><textarea rows="7" readonly aria-label="Текст для мастера"></textarea></details></div></section><footer class="ending"><span>ИнМодуль · Красное Поле</span><a href="#top">Наверх ↑</a></footer>
+<section class="chapter ch4" id="detail"><div class="approach"><h2>Путь до <br>площадки</h2><p>Покажите проектировщику, с какой стороны заезжает машина. Он сверит въезд, место разгрузки и положение двери штаба.</p>
+  <div class="wishes gateways" data-label="Подъезд к площадке" data-one="1" role="group" aria-label="Подъезд к площадке"><button class="wish" type="button" aria-pressed="false">Слева</button><button class="wish" type="button" aria-pressed="false">Прямо</button><button class="wish" type="button" aria-pressed="false">Справа</button></div><details class="upload" ><summary>Приложить схему проезда</summary><div class="attachments"><div class="attach" data-index="0"><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg><span class="filelabel">Схема подъезда</span><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Схема подъезда"></label><img hidden alt="Ваше фото"><button type="button" hidden>Убрать</button></div><small>Снимок попадёт в ваш JPG. На сервер ничего не загружается.</small></div></details></div>
+  <figure class="traffic"><svg viewBox="0 0 620 450" role="img" aria-label="Схема подъезда к штабу"><defs><pattern id="hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(42)"><rect width="1" height="12" fill="currentColor" opacity=".35"/></pattern><pattern id="sq" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" stroke="currentColor" opacity=".23" fill="none"/></pattern></defs>
+  <rect width="620" height="450" fill="url(#sq)"/><path d="M24 24H114V182H24ZM506 24H596V182H506ZM24 362H215V426H24ZM405 362H596V426H405Z" stroke="currentColor" fill="url(#hatch)"/>
+  <rect x="163" y="38" width="294" height="108" fill="currentColor"/><text x="310" y="102" fill="#222523" font-size="31" text-anchor="middle" font-weight="680">ШТАБ</text>
+  <path id="truck-door" d="M195 144h46v25h-46z" fill="#ffb919"/>
+  <g fill="none"><path id="rig-line" d="M310 445V212" stroke="#ffbd22" stroke-width="5" stroke-dasharray="9 10"/><path d="M296 215l14-17 14 17" stroke="#ffbd22" stroke-width="5"/></g>
+  <g id="truck" transform="translate(310 358)" fill="#ffbd22" stroke="#242421" stroke-width="4"><rect x="-25" y="-62" width="50" height="35" rx="8"/><rect x="-26" y="-25" width="52" height="96"/><path d="M-17-48H17"/></g></svg><figcaption>Схема подъезда · возможность проезда нужно проверить</figcaption></figure></section>
+ <section id="order" class="folio fin4" data-name="ИнМодуль" data-city="Красное Поле" data-begin="Нужен проект штаба для стройплощадки." data-finish="Прошу проверить вместимость, доставку и условия установки."><div class="result-heading"><span>ИнМодуль · Красное Поле</span><h2>План штаба</h2></div><div class="photo-bundle"><div class="result-pic"><img class="picked" alt="Визуализация выбора" loading="lazy" src="img/hero.webp"><small>Визуализация</small></div><button type="button" class="download">Скачать план <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2V16M5 9L12 16L19 9M3 16V21H21V16"/></svg></button></div><div class="selected-case"><dl class="lineitems"></dl><a class="rethink" href="#studio">↑ К расстановке</a></div><div class="act"><details class="tailor"><summary>Уточнить место доставки</summary>
+  <div class="extras"><div class="measure-pair"><label class="typed">Где находится объект?<input class="measure" data-key="Где находится объект" data-unit="" maxlength="72" inputmode="text" placeholder="Город или район"></label></div><label class="typed post-note">Пожелания<textarea placeholder="О чём ещё спросить?" rows="2" maxlength="350"></textarea></label></div></details>
+  <div class="outs">
+  <a href="https://t.me/InModul" target="_blank" rel="noopener noreferrer">Проектировщику ↗</a></div>
+  <details class="check-text"><summary>Текст для Telegram</summary><textarea rows="7" readonly aria-label="Текст обращения"></textarea></details>
+  <div class="send-line"><button type="button" class="copy-request">Скопировать текст</button><small>Вставьте его в Telegram и отправьте сами.</small></div>
+  <span class="live" role="status"></span></div></section>
+ <footer class="ending"><span>ИнМодуль · Красное Поле</span><a href="#top">Наверх ↑</a></footer>
 </main>
-<script src="scene.js?v=1"></script><script src="edition.js?v=1"></script>
+<script src="scene.js?v=2"></script><script src="edition.js?v=2"></script>
 </body></html>

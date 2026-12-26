@@ -7,11 +7,15 @@
   $('#imFour').setAttribute('aria-hidden',n!==4)
   $('#imEight').setAttribute('aria-hidden',n!==8)
   $('.imSheet').classList.toggle('imRight',flip)
-  $('#imFact').textContent=n===4?'При четырёх местах остаётся больше свободной площади для работы с чертежами.':'Для восьми человек расстановка плотнее. Уточните, нужен ли отдельный стол для совещаний.'
+  const extra=$('#imTalk').checked
+  $('.imSheet').dataset.crew=n
+  $('#imFact').textContent=n===4?'Напротив входа остаётся место для отдельного стола. На плане он выделен жёлтым.':extra?'Восемь мест заняли обе стены. Для общего стола попросим проектировщика изменить планировку.':'Места в два ряда. На этой схеме отдельного стола для чертежей нет.'
   window.choice={'Объект':'Строительный штаб','Рабочих мест':String(n),'Вход':flip?'Справа':'Слева'}
+  if(extra)window.choice['Для работы с чертежами']='Предусмотреть отдельный стол'
   window.choiceImage='img/top'+n+'.webp'
   dispatchEvent(new Event('choice'))
  }
+ $('#imTalk').addEventListener('change',layout)
  all('[data-crew]').forEach(b=>b.onclick=()=>{n=+b.dataset.crew;layout()})
  all('[data-im]').forEach(b=>b.onclick=()=>{n=+b.dataset.im;layout()})
  all('[data-im-door]').forEach(b=>b.onclick=()=>{flip=!!(+b.dataset.imDoor);layout()})

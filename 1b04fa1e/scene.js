@@ -12,6 +12,51 @@
   compare()
  }))
  compare()
+ const site=document.querySelector('.ns-site')
+ const film=document.getElementById('install'),play=document.getElementById('watch')
+ const strip=document.querySelector('.ns-key'),back=document.querySelector('.ns-return')
+ const pair=document.querySelector('.ns-pair')
+ function present(scene){
+  if(scene!=='film')film.pause()
+  site.dataset.scene=scene
+  stage.hidden=strip.hidden=scene!=='compare'
+  back.hidden=scene==='story'
+  pair.setAttribute('aria-pressed',String(scene==='compare'))
+  if(scene!=='film')play.textContent='Смотреть сборку'
+ }
+ pair.addEventListener('click',()=>{
+  if(site.dataset.scene==='compare'){present('story');return}
+  if(film.ended){range.value='65';compare()}
+  present('compare')
+ })
+ back.addEventListener('click',()=>{present('story');play.focus({preventScroll:true})})
+ play.addEventListener('click',()=>{
+  if(site.dataset.scene!=='film'){
+   if(!film.ended&&film.currentTime>0)film.currentTime=0
+   present('film')
+  }
+ })
+ film.addEventListener('play',()=>{
+  present('film')
+  site.classList.add('ns-running')
+ })
+ film.addEventListener('pause',()=>{
+  site.classList.remove('ns-running')
+  if(site.dataset.scene!=='film')queueMicrotask(()=>play.textContent='Смотреть сборку')
+ })
+ film.addEventListener('ended',()=>{
+  if(site.dataset.scene!=='film')return
+  range.value='100'
+  compare()
+  present('compare')
+ })
+ film.addEventListener('timeupdate',()=>site.style.setProperty('--ns-watched',String(film.currentTime/film.duration||0)))
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&site.dataset.scene!=='story'){
+   present('story')
+   play.focus({preventScroll:true})
+  }
+ })
  const options=[...document.querySelectorAll('.ns-list button')]
  const view=document.querySelector('.ns-macro'),zoom=view.querySelector('button')
  const descr=document.querySelector('.ns-joint strong')

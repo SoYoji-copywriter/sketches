@@ -5,7 +5,7 @@ const $=(s,root=document)=>root.querySelector(s), all=(s,root=document)=>Array.f
 const main=$('#order'), mode=Number(document.body.dataset.edition)
 const info=main.dataset,pic=$('.picked',main),frame=pic.parentElement,items=$('.lineitems',main)
 const receipt=$('.check-text',main),raw=$('textarea',receipt),note=$('.post-note textarea',main)
-const wishes=$('.wishes'),uploads=all('.attach',main),fields=all('.measure',main),live=$('.live',main)
+const wishes=$('#detail .wishes'),uploads=all('.attach'),fields=all('.measure'),live=$('.live',main)
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const btn=$('.download',main),clipboard=$('.copy-request',main)
 const intro=info.begin.startsWith('Хочу')||info.begin.startsWith('Прошу')||info.begin.startsWith('Нужен')?'Здравствуйте! ':''
@@ -21,11 +21,11 @@ function forget(){
 }
 function visibleFiles(){return uploads.filter(x=>!x.hidden&&$('input',x).files?.length&&x.dataset.ready==='yes')}
 function values(){
- const fromScene={...window.choice}
+ const fromScene={...window.choice,...refinements}
  const opts=all('button[aria-pressed=true]',wishes).map(b=>b.textContent.trim())
  if(opts.length)fromScene[wishes.dataset.label]=opts.join(', ')
  for(const field of fields)if(field.value.trim()){
-  let unit=field.placeholder.endsWith('в см')&&/^\d+(?:[.,]\d+)?$/.test(field.value.trim())?' см':''
+  let unit=field.dataset.unit&&/^\d+(?:[.,]\d+)?$/.test(field.value.trim())?' '+field.dataset.unit:''
   fromScene[field.dataset.key]=field.value.trim()+unit
  }
  if(note.value.trim())fromScene['Пожелания']=note.value.trim()
@@ -52,7 +52,7 @@ function refresh(){
    const key=['Кухня','Санузел 1','Санузел 2'][i]
    row.hidden=!Object.keys(c).some(k=>k.startsWith(key))
   })
-  $('.upload',main).hidden=uploads.every(row=>row.hidden)
+  $('.upload').hidden=uploads.every(row=>row.hidden)
  }
  if(mode===3){
   const first=$('.filelabel',uploads[0])
@@ -77,7 +77,7 @@ function refresh(){
  if(mode===5)put($('.space-left'),c['Просвет между мебелью']||'')
  if(mode===2||mode===13){
   const strip=$('.room-strip')
-  const rooms=mode===13?window.gallery:['Кухня','Санузел 1','Санузел 2'].filter(name=>Object.keys(c).some(k=>k.startsWith(name))).map((name)=>[name,name==='Кухня'?'img/kitchen.webp':name==='Санузел 1'?'img/hero.webp':'img/open.webp'])
+  const rooms=mode===13?window.gallery:['Кухня','Санузел 1','Санузел 2'].filter(name=>Object.keys(c).some(k=>k.startsWith(name))).map((name)=>[name,name==='Кухня'?'img/story.webp':name==='Санузел 1'?'img/hero.webp':'img/open.webp'])
   const stamp=JSON.stringify(rooms)
   if(strip.dataset.stamp!==stamp){
    strip.dataset.stamp=stamp;strip.replaceChildren()
@@ -98,7 +98,7 @@ function refresh(){
    line.append(el)
   }
  }
- const preview=mode===14?'img/hero.webp':chosen
+ const preview=mode===14?'img/story.webp':chosen
  dual=''
  if(mode===9&&c['Сочетания']?.includes(' / '))dual=c['Освещение на эскизе']==='Вечер'?'img/othernight.webp':'img/other.webp'
  if(mode===13&&window.gallery?.length>1)dual=window.gallery[1][1]
@@ -109,8 +109,8 @@ function refresh(){
  const front=mode===9&&dual?(dual.includes('night')?'img/night.webp':'img/hero.webp'):preview
  const flip=!!window.choiceMirror||(mode===4&&c['Вход']==='Справа')||(mode===2&&$('#nvCurrent')?.textContent.endsWith('2')&&c['Санузел 2, шкаф над инсталляцией'])
  const anyBath=mode===2&&Object.keys(c).some(k=>k.startsWith('Санузел'))
- if(mode===2&&anyBath&&c['Кухня'])dual=front.includes('kitchen')?'img/open.webp':'img/kitchen.webp'
- const url=mode===2&&!anyBath?'img/kitchen.webp':mode===2&&!c['Кухня']&&front.includes('kitchen')?'img/open.webp':front
+ if(mode===2&&anyBath&&c['Кухня'])dual=(front.includes('kitchen')||front.includes('story'))?'img/open.webp':'img/story.webp'
+ const url=mode===2&&!anyBath?'img/story.webp':mode===2&&!c['Кухня']&&(front.includes('kitchen')||front.includes('story'))?'img/open.webp':front
  pic.classList.toggle('flip',!!flip)
  if(pic.getAttribute('src')!==url)pic.src=url
  pic.classList.toggle('dual',!!dual)
@@ -121,8 +121,9 @@ function refresh(){
  }
  if(!dual)second?.remove()
  else if(second.getAttribute('src')!==dual)second.src=dual
+ afterChoice(c,kitchen)
  const messageText=text()
- const stamp=[messageText,url,dual,flip,...(pin||[])].join('|')
+ const stamp=[messageText,url,dual,flip,...(pin||[]),...(mark||[])].join('|')
  if(stamp!==lastText){lastText=stamp;updatedRevision++;forget()}
  raw.value=messageText
  items.replaceChildren()
@@ -164,7 +165,7 @@ function drawExtra(c){
   const width=number(c['Между стенами']),gap=number(c['Просвет между мебелью']),bed=number(c['Кровать с обивкой'])
   const scale=1060/Math.max(1,width)
   const end=70+(40+bed)*scale,door=end+gap*scale
-  box(70,49,1060,295,'#dfcdb9');box(70+40*scale,57,bed*scale,282,'#a7644d')
+  box(70,49,1060,295,'#dfcdb9');box(70+40*scale,57,bed*scale,282,'#68724a')
   box(door,49,1130-door,295,'#875d43')
   ctx.beginPath();ctx.moveTo(door,79);ctx.arc(door,79,50*scale,Math.PI*.5,Math.PI);ctx.closePath()
   ctx.fillStyle=gap<50?'#bc33127c':'#f3eddeaa';ctx.fill()
@@ -233,6 +234,171 @@ clipboard.addEventListener('click',async()=>{
   message('Текст выделен. Скопируйте его и вставьте в переписку.')
  }
 })
+// The last step of each prototype feeds the same text and downloadable proof.
+const chapter=$('#detail')
+let refinements={},mark=null,detected='',photoKey='',drawing=0
+const plain=n=>Number(n.toFixed(1)).toLocaleString('ru-RU')
+const indexOfWish=()=>all('.wish',chapter).findIndex(b=>b.getAttribute('aria-pressed')==='true')
+function afterChoice(c,kitchen){
+ const idx=indexOfWish()
+ chapter.dataset.pick=idx
+ const add={}
+ if(mode===1){
+  const area=$('.yard-base')
+  area.style.fill=idx===2?'#92ac78':idx===1?'#cea87b':'url(#pathWood)'
+ }
+ if(mode===3)chapter.classList.toggle('renew',kitchen)
+ if(mode===4){
+  const side=idx===-1?1:idx
+  $('#rig-line').setAttribute('d',['M1 299H217Q310 299 310 224V212','M310 445V212','M618 299H403Q310 299 310 224V212'][side])
+  $('#truck').setAttribute('transform',['translate(108 299) rotate(90)','translate(310 358)','translate(515 299) rotate(-90)'][side])
+  $('#truck-door').setAttribute('transform',c['Вход']==='Справа'?'translate(187 0)':'translate(0 0)')
+ }
+ if(mode===5){
+  const n=+$('#protrusion').value,g=number(c['Просвет между мебелью']),rem=g-50-n
+  put($('#space-real'),rem<0?'−'+plain(-rem)+' см':plain(rem)+' см')
+  put($('#space-note'),rem<0?'Не хватит до полного открытия':rem===0?'Створка встанет вплотную':'Останется за открытой створкой')
+  put($('#protrusion-out'),n+' см')
+  $('.tape-track span').style.width=n*4+'%'
+  if(n>0){add['Выступ у кровати']=n+' см';add['После открывания с учётом выступа']=rem<0?'не хватает '+(-rem)+' см':rem+' см'}
+ }
+ if(mode===6){
+  const level=idx<0?0:idx
+  $('#basket').style.transform='translateY('+(-132*level)+'px)'
+ }
+ if(mode===7){
+  const back=+$('#pull').value
+  put($('#pull-out'),back+' см')
+  const box=$('#path-compare')
+  const depth=+(c['Кухня']||'410 × 380').match(/\d+/g)[1]
+  box.replaceChildren()
+  for(const [label,detail] of Object.entries(c)){
+   if(!/^Остров [12]$/.test(label))continue
+   const island=+(detail.match(/\d+/g)||[0,80])[1]
+   const aisle=(depth-60-island)/2
+   const gap=aisle-back
+   const line=document.createElement('div')
+   const text=gap>=0?plain(gap)+' см':'Не хватает '+plain(-gap)+' см'
+   line.innerHTML='<span>'+label+'</span><strong>'+text+'</strong><b><i></i></b>'
+   line.style.setProperty('--taken',Math.min(100,back/Math.max(1,aisle)*100)+'%')
+   if(gap<0)line.classList.add('clash')
+   box.append(line)
+   add[label+' · остаток за стулом при вылете '+back+' см']=text
+  }
+ }
+ if(mode===8){
+  for(const [j,l] of ['А','Б'].entries()){
+   const value=fields[j].value.trim()
+   put(j===0?$('#a-dim'):$('#b-dim'),value&&/^\d{1,4}([.,]\d)?$/.test(value)?value+' см':l)
+  }
+  $('.caliper svg').classList.toggle('wall-back',idx===0)
+ }
+ if(mode===10)put($('#steam-len'),c['Парная']||'')
+ if(mode===12){
+  const active=idx===-1?(c['Фасад']==='Гладкий'?0:1):idx
+  $('#flatpath').style.fill=active===1?'transparent':'url(#lines)'
+  $('#framepath').style.fill=active===0?'transparent':'url(#lines)'
+ }
+ if(mode===13){
+  const selected=(window.gallery||[]).map(r=>r[1])
+  for(const f of all('[data-room]',chapter))f.classList.toggle('distant',!!selected.length&&!selected.includes('img/'+f.dataset.room+'.webp'))
+ }
+ if(mode===14||mode===15){
+  const source=visibleFiles()[0]?.querySelector('img')?.src||''
+  if(photoKey!==(source||'story')){
+   photoKey=source||'story';mark=null;detected=''
+   if(mode===14)loadSample(source)
+   if(mode===15){
+    const row=$('.mark-upload');row.hidden=!source
+    if(source)$('img',row).src=source
+    else $('img',row).removeAttribute('src')
+    $('i',row).hidden=true;put($('output',row),'')
+   }
+  }
+  if(mode===14){
+   const chip=$('.swatch-stamp')
+   chip.hidden=!detected
+   if(detected){
+    add[source?'Оттенок с фото':'Оттенок с примера']=detected
+    chip.style.background=detected
+   }
+  }
+  if(mode===15){
+   if(source&&mark){
+    const side=mark[0]<.33?'слева':mark[0]>.66?'справа':'по центру'
+    const level=mark[1]<.33?'вверху':mark[1]>.66?'внизу':'посередине'
+    add['Метка на фото']=side+', '+level
+    put($('.mark-upload output'),'Точка для обсуждения '+add['Метка на фото'])
+   }
+  }
+ }
+ refinements=add
+}
+function loadSample(source){
+ const canvas=$('#sampleglass'),id=++drawing
+ const img=new Image()
+ put($('#sourcelabel'),source?'Ваш снимок':'Визуализация кухни')
+ put($('#colour-name'),'Выберите точку')
+ $('.colour-reading span').style.background='transparent'
+ $('.finder i').hidden=true
+ img.onload=()=>{
+  if(id!==drawing)return
+  const factor=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight))
+  canvas.width=Math.round(img.naturalWidth*factor)||1;canvas.height=Math.round(img.naturalHeight*factor)||1
+  canvas.getContext('2d',{willReadFrequently:true}).drawImage(img,0,0,canvas.width,canvas.height)
+  canvas.parentElement.style.aspectRatio=canvas.width+'/'+canvas.height
+  canvas.parentElement.style.width='min(100%,'+(canvas.width/canvas.height*70)+'vh)'
+  setPoint(source ? .5 : .18,.5,false)
+ }
+ img.onerror=()=>put($('#colour-name'),'Выберите другое фото')
+ img.src=source||'img/story.webp'
+}
+function setPoint(x,y,save=true){
+ const limit=f=>Math.max(0,Math.min(1,f))
+ mark=[limit(x),limit(y)]
+ const marker=$('.finder i',chapter)
+ marker.style.left=mark[0]*100+'%';marker.style.top=mark[1]*100+'%';marker.hidden=false
+ if(mode===14){
+  const c=$('#sampleglass')
+  try{
+   const px=c.getContext('2d').getImageData(Math.round((c.width-1)*mark[0]),Math.round((c.height-1)*mark[1]),1,1).data
+   const hex='#'+[px[0],px[1],px[2]].map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase()
+   detected=save?hex:''
+   put($('#colour-name'),save?hex:'Коснитесь нужного цвета')
+   $('.colour-reading span').style.background=hex
+  }catch{put($('#colour-name'),'Загрузите фото с устройства')}
+ }
+ if(save){updatedRevision++;forget();refresh()}
+}
+if(mode===14||mode===15){
+ const target=$('.finder',chapter)
+ target.onclick=e=>{
+  const r=target.getBoundingClientRect()
+  if(e.detail===0)setPoint(...(mark||[.5,.5]))
+  else setPoint((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)
+ }
+ target.onkeydown=e=>{
+  const dir={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key]
+  if(!dir)return
+  e.preventDefault();const step=e.shiftKey ? .1 : .02
+  setPoint((mark?.[0]??.5)+dir[0]*step,(mark?.[1]??.5)+dir[1]*step)
+ }
+}
+if(mode===11){
+ const dim=$('#dimmer')
+ const change=()=>$('.exposure').style.setProperty('--divide',dim.value+'%')
+ dim.addEventListener('input',change);change()
+}
+chapter.addEventListener('input',e=>{if(e.target.type!=='file'&&e.target.id!=='dimmer')refresh()})
+
+if(mode===1||mode===4){
+ if('IntersectionObserver' in window){
+  const entered=new IntersectionObserver(entries=>{
+   chapter.classList.toggle('seen',entries[0].isIntersecting)
+  },{threshold:.18})
+  entered.observe(chapter)
+ }else chapter.classList.add('seen')
+}
 window.addEventListener('choice',refresh)
 document.fonts.ready.then(refresh)
 refresh()
@@ -284,11 +450,12 @@ async function makeSheet(){
   ctx.drawImage(el,-a*factor/2,-d*factor/2,a*factor,d*factor);ctx.restore()
  }
  fill('#fbf9f4',0,0,W,canvas.height)
- fill(ink,0,0,W,12)
- label(info.name,left,103,67,874,660)
- label(info.city,left+918,102,36,394)
- label($('.result-heading h2').textContent.trim(),left,162,36,X,490)
+ fill(ink,0,0,W,205)
+ label(info.name,left,103,67,874,660,paper)
+ label(info.city,left+918,102,36,394,590,paper)
+ label($('.result-heading h2').textContent.trim(),left,162,36,X,490,paper)
  art.forEach((el,j)=>show(el,left+j*662,205,dual?650:X,ph,j===0&&el.classList.contains('flip')))
+ if(mode===14&&detected){fill('#fff',648,365,144,158);fill(detected,655,372,130,144)}
  if(pin){
   ctx.beginPath();ctx.arc(left+pin[0]*X,205+pin[1]*ph,22,0,Math.PI*2)
   ctx.fillStyle='#ed4f22';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=6;ctx.stroke()
@@ -307,11 +474,18 @@ async function makeSheet(){
    const x=left+cell*j
    label(key,x,y+44,27,cell-28)
    show(el,x,y+75,cell-22,394,false,true)
+   if(mode===15&&mark){
+    const scale=Math.min((cell-22)/el.naturalWidth,394/el.naturalHeight)
+    const mx=x+(cell-22)*.5+(mark[0]-.5)*scale*el.naturalWidth
+    const my=y+272+(mark[1]-.5)*scale*el.naturalHeight
+    ctx.beginPath();ctx.arc(mx,my,10,0,Math.PI*2);ctx.fillStyle='#be3f19';ctx.fill()
+    ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke()
+   }
   })
   y+=506
  }
  fill('#c9c4b8',left,y,X,2)
- label('Эскиз для обсуждения  /  3D-визуализация',left,y+61,28,X,500,'#615e51')
+ label('Эскиз для обсуждения  /  Визуализация',left,y+61,28,X,500,'#615e51')
  return new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.93))
 }
 btn.addEventListener('click',async()=>{

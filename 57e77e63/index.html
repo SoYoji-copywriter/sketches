@@ -8,33 +8,35 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Бани для души · План бани 2 × 6 м">
 <meta property="og:description" content="Передвиньте перегородку и выберите удобную сторону входа. Пример планировки для обсуждения.">
-<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/57e77e63/img/share.jpg">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/57e77e63/img/share.jpg?v=2">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Визуализация для Бани для души, Апшеронск">
 <link rel="icon" href="data:,">
 <link rel="preload" href="img/Onest.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="base.css?v=1"><link rel="stylesheet" href="scene.css?v=1"><link rel="stylesheet" href="edition.css?v=1">
+<link rel="stylesheet" href="base.css?v=2"><link rel="stylesheet" href="scene.css?v=2"><link rel="stylesheet" href="edition.css?v=2">
 </head><body class="edition e10" id="top" data-edition="10">
 <div class="making"><span>Прототип<em style="font-style:normal"> сайта</em> · Бани для души</span><a href="tel:+79048221677"><span>Максим</span>+7 904 822-16-77</a></div>
 <main>
 <div class="bn">
  <section class="bn-lead">
-  <img fetchpriority="high" src="img/hero.webp" alt="Деревянные полки и окно парной">
+  <img fetchpriority="high" src="img/story.webp" alt="Каркасная баня в лесу. Деревянные полки у окна парной">
   <header class="bn-top">
    <div class="bn-brand"><svg aria-hidden="true" width="47" viewBox="0 0 54 54"><path d="M4 48V25L27 6l23 19v23ZM12 48V28l15-12 15 12v20M20 48V32l7-6 7 6v16" fill="none" stroke="currentColor" stroke-width="2.8"/></svg>Бани для души</div>
    <span>Апшеронск<br>Краснодарский край</span>
    <a href="#order">Узнать стоимость <span>↗</span></a>
   </header>
   <div class="bn-story">
-   <p>Каркасные бани на заказ</p>
-   <h1>Шесть метров<br><em>под баню</em></h1>
-   <p>Подольше посидеть в парной или собраться за столом после? Распределите место, как вам удобно.</p>
-   <a href="#studio">Разделить пространство <span aria-hidden="true">↓</span></a>
+   <p>Каркасные бани на заказ &nbsp;·&nbsp; Апшеронск</p>
+   <h1>Где задержимся<br><em>подольше?</em></h1>
+   <div class="bn-prefer" role="group" aria-label="Что расширить на плане">
+    <a href="#studio" data-bn-start="180"><span>В парной</span><small>Парная 3 м</small></a>
+    <a href="#studio" data-bn-start="300"><span>За чаем</span><small>Предбанник 3 м</small></a>
+   </div>
   </div>
   <footer class="bn-bottom">
-   <span>Визуализация интерьера</span>
+   <span>Визуализация</span>
    <div class="bn-scale"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-   <span>Эскиз 2 × 6 м</span>
+   <a href="#studio">Свой план 2 × 6 м <span>↓</span></a>
   </footer>
  </section>
  <section class="bn-layout" id="studio">
@@ -45,6 +47,11 @@
    </div>
   </div>
   <div class="bn-board">
+   <div class="bn-bar" aria-hidden="true">
+    <span id="bnLouShort">Отдых</span>
+    <span>Вода</span>
+    <span id="bnSteShort">Пар</span>
+   </div>
    <div class="bn-plot">
     <svg id="bnMap" viewBox="0 0 600 200" role="img" aria-label="Эскиз бани сверху. Парная, моечная и предбанник."></svg>
     <div class="bn-track">
@@ -58,6 +65,11 @@
     <div><span>Парная</span><strong id="bnSteam">2,5 м</strong><small id="bnSteamArea">5 м²</small></div>
    </div>
   </div>
+  <div class="bn-move">
+   <button id="bnMin" type="button" aria-label="Увеличить парную на 10 сантиметров">+ 10 см в парной</button>
+   <span id="bnBalance" aria-live="polite"></span>
+   <button id="bnPlus" type="button" aria-label="Увеличить предбанник на 10 сантиметров">+ 10 см за столом</button>
+  </div>
   <p class="bn-note">Условный план. Площади даны по внешнему контуру без учёта толщины стен и перегородок. Печь, проходы и расположение дверей нужно согласовать с мастером.</p>
  </section>
  <section class="bn-side">
@@ -70,7 +82,7 @@
    </div>
   </div>
   <figure>
-   <img id="bnOut" loading="lazy" src="img/exterior.webp" alt="Эскиз фасада бани со входом слева">
+   <img id="bnOut" loading="lazy" src="img/outside-art.webp" alt="Эскиз фасада бани со входом слева">
    <figcaption>Визуализация · фасад условный</figcaption>
   </figure>
   <div class="bn-lower">
@@ -81,12 +93,22 @@
  </section>
 </div>
 
-<section class="follow window" id="detail"><div class="follow-head"><span>Внутри парной</span><h2>Сидя или лёжа?</h2></div><div class="close-study"><figure class="inset"><img loading="lazy" src="img/detail.webp" width="1888" height="1416" alt="Полок и деревянный ковш"><figcaption>Визуализация</figcaption></figure></div><div class="follow-copy"><p id="variable-note">Один и тот же метраж можно использовать по-разному. Длинный полок удобен, чтобы вытянуться. Для компании важнее, сколько человек смогут сидеть рядом.</p><div class="wishes" data-label="Полок" data-one="1"><h3>Как хотите пользоваться полком?</h3><button type="button" class="wish" aria-pressed="false">Сидеть рядом</button><button type="button" class="wish" aria-pressed="false">Лечь во весь рост</button><button type="button" class="wish" aria-pressed="false">Совместить оба варианта</button></div></div></section><section id="order" class="result heat" data-name="Бани для души" data-city="Апшеронск" data-begin="Павел, здравствуйте! Хочу обсудить каркасную баню." data-finish="Подскажите, что получится с учётом стен, печи и дверей."><div class="result-heading"><span>Бани для души · Апшеронск</span><h2>Баня на участке</h2></div><div class="result-pic"><img class="picked" alt="Выбранный вариант" loading="lazy" src="img/hero.webp"><small>Визуализация</small></div><div class="selected-case"><h3>Эскиз бани</h3><dl class="lineitems"></dl><a class="rethink" href="#studio">Изменить выбор ↑</a></div><div class="options"><label class="typed">Мои размеры<input class="measure" data-key="Мои размеры" maxlength="80" placeholder="Если отличаются от эскиза" autocomplete="off"></label><details class="upload" ><summary>Добавить фото или схему</summary><div class="attachments"><div class="attach" data-index="0"><label><span class="plus">+</span><span class="filelabel">Участок</span><input type="file" accept="image/*" aria-label="Участок"></label><img hidden alt="Ваше фото"><button type="button" hidden>Убрать</button></div><small>Фото останется на устройстве. В переписку его можно добавить вручную.</small></div></details><details class="comment-more"><summary>Добавить пожелания</summary><label class="typed post-note">Пожелания<textarea placeholder="Что ещё учесть?" rows="2" maxlength="350"></textarea></label></details></div><div class="act">
- <button type="button" class="download">Сохранить план бани<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2V16M5 9L12 16L19 9M3 16V21H21V16"/></svg></button><div class="outs"><button class="copy-request" type="button">Скопировать планировку</button>
- <a href="https://t.me/karachentsevpavel" target="_blank" rel="noopener noreferrer">Открыть Telegram ↗</a></div>
- <small class="send-tip">Сохраните JPG или скопируйте текст и добавьте в чат. Сообщение отправляете вы.</small>
- <span class="live" role="status"></span>
- <details class="check-text"><summary>Посмотреть текст</summary><textarea rows="7" readonly aria-label="Текст для мастера"></textarea></details></div></section><footer class="ending"><span>Бани для души · Апшеронск</span><a href="#top">Наверх ↑</a></footer>
+<section class="chapter ch10" id="detail"><div class="steam"><div><h2>На полке</h2><p>В парной хочется вытянуться в полный рост или сесть рядом? От этого зависит длина свободного полка.</p><div class="wishes bench-ask" data-label="На полке" data-one="1" role="group" aria-label="На полке"><button class="wish" type="button" aria-pressed="false">Лежать</button><button class="wish" type="button" aria-pressed="false">Сидеть рядом</button><button class="wish" type="button" aria-pressed="false">Оба варианта</button></div></div>
+  <figure class="bench"><div id="plank"><svg viewBox="0 0 640 210" role="img" aria-label="Полок и место для отдыха">
+   <defs><pattern id="slats" width="100" height="22" patternUnits="userSpaceOnUse"><rect width="100" height="20" rx="1" fill="#d39959"/></pattern></defs>
+   <rect x="4" y="12" width="632" height="178" rx="7" fill="url(#slats)"/>
+   <g class="towels" fill="#f3e7d4" stroke="#ad8c68"><g transform="rotate(-4,306,96)"><rect x="46" y="40" width="530" height="131" rx="7"/><path d="M75 41v130M83 41v130M535 41v130M543 41v130"/><rect x="79" y="50" width="74" height="110" rx="16" fill="#307063"/></g></g>
+   <g class="seat-pads" fill="#f3e7d4" stroke="#ad8c68"><rect x="85" y="32" width="189" height="145" rx="8"/><rect x="366" y="32" width="189" height="145" rx="8"/><path d="M104 32V177M114 32V177M523 32V177M533 32V177"/></g>
+  </svg></div>
+  <figcaption>Длина парной по схеме <strong id="steam-len"></strong></figcaption><small>Печь и перегородки займут часть места. Длину самого полка уточнит мастер.</small></figure></div></section>
+ <section id="order" class="folio fin10" data-name="Бани для души" data-city="Апшеронск" data-begin="Павел, здравствуйте! Хочу обсудить каркасную баню." data-finish="Подскажите, что получится с учётом стен, печи и дверей."><div class="result-heading"><span>Бани для души · Апшеронск</span><h2>Ваши шесть метров</h2></div><div class="photo-bundle"><div class="result-pic"><img class="picked" alt="Визуализация выбора" loading="lazy" src="img/hero.webp"><small>Визуализация</small></div><button type="button" class="download">Сохранить план <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2V16M5 9L12 16L19 9M3 16V21H21V16"/></svg></button></div><div class="selected-case"><dl class="lineitems"></dl><a class="rethink" href="#studio">↑ К плану</a></div><div class="act"><details class="tailor"><summary>Свои размеры и фото</summary>
+  <div class="extras"><div class="measure-pair"><label class="typed">Мои размеры<input class="measure" data-key="Мои размеры" data-unit="" maxlength="72" inputmode="text" placeholder="Если отличаются от эскиза"></label></div><details class="upload" ><summary>Фото участка</summary><div class="attachments"><div class="attach" data-index="0"><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg><span class="filelabel">Участок</span><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Участок"></label><img hidden alt="Ваше фото"><button type="button" hidden>Убрать</button></div><small>Снимок попадёт в ваш JPG. На сервер ничего не загружается.</small></div></details><label class="typed post-note">Пожелания<textarea placeholder="О чём ещё спросить?" rows="2" maxlength="350"></textarea></label></div></details>
+  <div class="outs">
+  <a href="https://t.me/karachentsevpavel" target="_blank" rel="noopener noreferrer">Обсудить с Павлом ↗</a></div>
+  <details class="check-text"><summary>Текст для Telegram</summary><textarea rows="7" readonly aria-label="Текст обращения"></textarea></details>
+  <div class="send-line"><button type="button" class="copy-request">Скопировать текст</button><small>Вставьте его в Telegram и отправьте сами.</small></div>
+  <span class="live" role="status"></span></div></section>
+ <footer class="ending"><span>Бани для души · Апшеронск</span><a href="#top">Наверх ↑</a></footer>
 </main>
-<script src="scene.js?v=1"></script><script src="edition.js?v=1"></script>
+<script src="scene.js?v=2"></script><script src="edition.js?v=2"></script>
 </body></html>
