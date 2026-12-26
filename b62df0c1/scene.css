@@ -86,3 +86,67 @@
  .mi-caption p{font-size:16px;max-width:31em;width:auto;margin-top:12px}
 }
 @media(max-width:355px){.mi .mi-pl{font-size:13px}}
+
+/* The plan and the photograph both use the same chair projection. */
+.mi-studio{background:#eee3d2}
+.mi-caption h2{font-size:clamp(38px,5.75vw,136px)}
+.mi-lab{grid-template-columns:58% 37%;gap:5%}
+.mi-draw{padding:1.55em 1.8em 1em;background:#faf4e9}
+.mi-show>strong{color:#17483d;white-space:nowrap;line-height:1.03}
+.mi-show.clash>strong,#miRoom[data-warning]{color:#a4331a}
+.mi-show b{font-size:.83em;font-weight:450}
+.mi-show span{max-width:11em}
+.mi #miMap{margin:.5em 0;max-height:min(47svh,32vw);font-variant-numeric:tabular-nums}
+.mi-test{display:flex;align-items:center;gap:1.6em;min-height:4.7em;margin:.4em 0 .72em}
+#miChair{flex:1}
+#miChair label{display:flex;justify-content:space-between;font-size:.92em;align-items:center;gap:8px}
+#miProjection{font-weight:680;white-space:nowrap}
+#miReach{margin:0;accent-color:#17483d}
+#miTry{padding:.87em 1em;background:#17483d;color:#fff9ed;font-size:.95em;font-weight:590;min-width:40%;line-height:1.18}
+#miTry:only-child,#miChair[hidden]+#miTry{flex:1}
+#miTry:hover{background:#0b362b}
+#miTry:focus-visible{outline-color:#17483d}
+.mi-do{justify-content:space-between}
+#miRoom{font-size:max(.88em,14px);margin-top:.75em}
+.mi-day button{gap:.22em;padding:.9em 1em}
+.mi-day button small{font-size:.85em;font-weight:520;font-variant-numeric:tabular-nums}
+.mi-day button .short{color:#a4331a}
+.mi-day button[aria-pressed=true] .short{color:#ffd39e}
+.mi-day button[aria-pressed=true]{background:#4b2519}
+.mi-day button span{line-height:1.25}
+@media(min-width:841px) and (max-width:1120px){
+ .mi-draw{padding:1.15em}
+ .mi-test{gap:.8em}.mi-day button{padding:.88em .65em}
+ #miTry{padding:.78em .8em;font-size:.89em}
+ #miChair label{font-size:.83em}
+}
+@media(max-width:840px){
+ .mi-caption h2{font-size:clamp(34px,9.7vw,68px)}
+ .mi-caption p{font-size:15px;line-height:1.45}
+ .mi-draw{padding:17px 14px 12px}
+ .mi-show{gap:10px}
+ .mi-show>strong{font-size:clamp(23px,6.6vw,36px)}
+ .mi-show span{font-size:13px}.mi-show b{font-size:11px;width:50px;text-align:right}
+ .mi #miMap{max-height:min(43svh,330px);margin:.42em 0}
+ .mi-do{gap:.6em}.mi-do button{font-size:clamp(12px,3.52vw,16px)}
+ .mi-test{gap:.8em;margin:.2em 0 .4em}
+ #miTry{padding:.9em;font-size:14px}
+ #miRoom{font-size:14px;min-height:2.9em}
+ #miChair label{font-size:14px}
+ .mi-day button{flex-direction:column;align-items:flex-start;padding:11px 12px;font-size:14px}
+ .mi-day span{font-size:23px}
+ .mi-day button small{font-size:13px}
+}
+@media(max-width:520px){
+ .mi-test{display:block;min-height:0}
+ #miTry{width:100%;margin-bottom:3px;min-height:46px}
+ .mi-draw{margin-inline:calc(-1 * var(--gutter));padding-inline:var(--gutter)}
+ .mi #miMap{width:calc(100% + 24px);margin-inline:-12px}
+ .mi .mi-do button{font-size:clamp(11.9px,3.5vw,16px)}
+}
+@media(max-width:354px){
+ .mi-day button{padding:9px}
+ .mi-day button small{font-size:12px}
+ .mi-show b{display:none}
+ .mi-do{gap:.3em}
+}

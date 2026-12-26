@@ -8,12 +8,12 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Фокси Мебель · Из кухни в прихожую">
 <meta property="og:description" content="Сравните две отделки шкафа с готовой кухней и сохраните пару для дизайнера.">
-<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/eea59ee5/img/share.jpg?v=2">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/eea59ee5/img/share.jpg?v=3">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Визуализация для Фокси Мебель, Чебоксары">
 <link rel="icon" href="data:,">
 <link rel="preload" href="img/Onest.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="base.css?v=2"><link rel="stylesheet" href="scene.css?v=2"><link rel="stylesheet" href="edition.css?v=2">
+<link rel="stylesheet" href="base.css?v=3"><link rel="stylesheet" href="scene.css?v=3"><link rel="stylesheet" href="edition.css?v=3">
 </head><body class="edition e14" id="top" data-edition="14">
 <div class="making"><span>Прототип<em style="font-style:normal"> сайта</em> · Фокси Мебель</span><a href="tel:+79048221677"><span>Максим</span>+7 904 822-16-77</a></div>
 <main>
@@ -39,8 +39,8 @@
   <div class="fx-message">
    <p>Кухни и шкафы на заказ<span> в Чебоксарах</span></p>
    <h1 id="fx-name">Из кухни <svg viewBox="0 0 124 55" stroke="currentColor" stroke-width="2.1" fill="none" aria-hidden="true"><path d="M2 28H122M96 2 122 28 96 53"/></svg><em>в прихожую</em></h1>
-   <p>Какой шкаф подойдёт к вашей кухне? Примерьте одну из её отделок в прихожей.</p>
-   <a class="fx-take" href="#studio">Примерить на шкаф
+   <p>Кухня уже готова? Посмотрите, как её цвет или фактура будут выглядеть на дверцах шкафа.</p>
+   <a class="fx-take" href="#studio">Сравнить фасады
    <svg viewBox="0 0 32 32" width="26" aria-hidden="true"><path d="M16 3v26m-9-9 9 9 9-9" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
   </div>
   <div class="fx-panel">
@@ -51,22 +51,36 @@
  </div>
  <div class="fx-room" id="studio">
   <div class="fx-lead">
-   <h2>Что возьмём<br>с кухни?</h2>
-   <p>Ориентируйтесь на кухню слева. Какой фасад шкафа лучше связывает две комнаты?</p>
+   <h2>Дерево <em>или олива?</em></h2>
+   <p>Проведите по шкафу, чтобы сравнить фасады. Ниже выберите отделку для эскиза.</p>
   </div>
   <div class="fx-diptych">
-   <figure><div><img loading="lazy" src="img/story.webp" width="1800" height="1200" alt="Исходная кухня с оливковыми и деревянными фасадами"></div><figcaption>Кухня</figcaption></figure>
-   <figure><div class="fx-change"><img loading="lazy" src="img/closet.webp" alt="Шкаф цвета светлого дерева в прихожей"></div><figcaption><span class="fx-choice" aria-live="polite">Прихожая</span></figcaption></figure>
-   <div class="fx-slot" aria-hidden="true"></div>
+   <figure class="fx-reference">
+    <div><img loading="lazy" src="img/story.webp" width="1536" height="1024" alt="Исходная кухня с оливковыми фасадами и деревянной отделкой"></div>
+    <figcaption>На кухне</figcaption>
+    <span class="fx-slot" aria-hidden="true"></span>
+   </figure>
+   <figure>
+    <div class="fx-change">
+     <img loading="lazy" src="img/olive.webp" alt="Шкаф с оливковыми дверцами в прихожей">
+     <img loading="lazy" src="img/closet.webp" alt="Тот же шкаф с дверцами под светлое дерево">
+     <div class="fx-ruler" aria-hidden="true"></div>
+     <svg class="fx-handle" aria-hidden="true" viewBox="0 0 44 44" width="44" height="44"><circle cx="22" cy="22" r="21" fill="var(--paper)"/><path d="m16 17-5 5 5 5m12-10 5 5-5 5" stroke="currentColor" fill="none" stroke-width="1.7"/></svg>
+     <input class="fx-slide" type="range" min="0" max="100" step="1" value="32" aria-label="Сравнить шкаф. Слева дерево, справа олива">
+    </div>
+    <figcaption><button class="fx-both" type="button">Сравнить оба</button><span class="fx-choice" aria-live="polite"></span></figcaption>
+   </figure>
   </div>
   <div class="fx-meter">
    <div class="fx-pick" role="group" aria-label="Что перенести на шкаф">
     <button type="button" aria-pressed="true"><i class="fx-grain" aria-hidden="true"></i>Светлое дерево</button>
     <button type="button" aria-pressed="false"><i class="fx-leaf" aria-hidden="true"></i>Оливковый фасад</button>
    </div>
-   <a href="#order">Оставить эту пару <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16 17 2M4 2h13v13" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
+   <div class="fx-next"><a href="#detail">Цвет с фото <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1v18m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
+    <a href="#order">К эскизу <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16 17 2M4 2h13v13" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
+   </div>
   </div>
-  <p class="fx-note">Визуализация сочетаний. Точный оттенок выберем по образцу вашей кухни.</p>
+  <p class="fx-note">Визуализации. Сверим оттенок с образцом вашей кухни на замере.</p>
  </div>
  <div class="fx-fan" aria-hidden="true">
   <i class="fx-leaf"></i>
@@ -75,19 +89,20 @@
 </section>
 
 <section class="chapter ch14" id="detail"><div class="match"><div class="match-copy"><h2>Цвет вашей<br><i>кухни</i></h2>
-  <p>Добавьте снимок и коснитесь фасада. Сохраним выбранный оттенок рядом со шкафом. Без снимка можно попробовать на примере.</p>
+  <p>Коснитесь фасада на снимке. Затем выберите «Деталь» и отметьте ручку или отделку. Можно начать с примера.</p>
   <details class="upload" open><summary>Взять цвет со снимка</summary><div class="attachments"><div class="attach" data-index="0"><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg><span class="filelabel">Фасад кухни</span><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Фасад кухни"></label><img hidden alt="Ваше фото"><button type="button" hidden>Убрать</button></div><small>Снимок попадёт в ваш JPG. На сервер ничего не загружается.</small></div></details>
+  <div class="fx-samples" role="group" aria-label="Какой оттенок взять с фото"><button type="button" aria-pressed="true"><i></i>Фасад</button><button type="button" aria-pressed="false"><i></i>Деталь</button><button type="button" id="fxRemove" hidden>Сбросить</button></div>
   <div class="colour-reading"><span></span><div><strong id="colour-name">Пример на экране</strong><small>Цвет на фото зависит от света. Сверьте его с образцом вживую.</small></div></div>
   <div class="wishes ticks" data-label="Повторить" data-one="0" role="group" aria-label="Повторить"><button class="wish" type="button" aria-pressed="false">Оттенок</button><button class="wish" type="button" aria-pressed="false">Рисунок дерева</button><button class="wish" type="button" aria-pressed="false">Фурнитуру</button></div></div>
-  <div class="eyedrop"><button type="button" class="finder" aria-label="Взять оттенок. Перемещайте точку стрелками"><canvas id="sampleglass" width="720" height="480" aria-hidden="true"></canvas><i></i></button><span id="sourcelabel">Визуализация кухни</span></div></div></section>
+  <div class="eyedrop"><button type="button" class="finder" aria-label="Взять оттенок. Перемещайте точку стрелками"><canvas id="sampleglass" width="720" height="480" aria-hidden="true"></canvas><i></i><i class="prior" hidden></i></button><span id="sourcelabel">Визуализация кухни</span></div></div></section>
  <section id="order" class="folio fin14" data-name="Фокси Мебель" data-city="Чебоксары" data-begin="Хочу подобрать шкаф к готовой кухне." data-finish="Какие образцы взять, чтобы сверить материалы на месте?"><div class="result-heading"><span>Фокси Мебель · Чебоксары</span><h2>Кухня и шкаф</h2></div><div class="result-pic"><img class="picked" alt="Визуализация выбора" loading="lazy" src="img/hero.webp"><span class="swatch-stamp" hidden></span><small>Визуализация</small></div><div class="selected-case"><dl class="lineitems"></dl><a class="rethink" href="#studio">↑ К шкафам</a></div><div class="act"><details class="tailor"><summary>Указать ширину стены</summary>
   <div class="extras"><div class="measure-pair"><label class="typed">Ширина стены в прихожей<input class="measure" data-key="Ширина стены в прихожей" data-unit="см" maxlength="72" inputmode="text" placeholder="Примерно, в см"></label></div><label class="typed post-note">Пожелания<textarea placeholder="О чём ещё спросить?" rows="2" maxlength="350"></textarea></label></div></details>
-  <div class="outs"><button type="button" class="download">Сохранить пару <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2V16M5 9L12 16L19 9M3 16V21H21V16"/></svg></button>
-  <a href="https://wa.me/79278528621" target="_blank" rel="noopener noreferrer">Сверить отделку ↗</a></div>
   <details class="check-text"><summary>Текст для WhatsApp</summary><textarea rows="7" readonly aria-label="Текст обращения"></textarea></details>
-  <div class="send-line"><button type="button" class="copy-request">Скопировать текст</button><small>Вставьте его в WhatsApp и отправьте сами.</small></div>
+  <div class="send-line"><button type="button" class="copy-request">Скопировать текст</button><small>Вставьте текст в WhatsApp. Эскиз можно приложить отдельно.</small></div>
+  <div class="outs"><button type="button" class="download">Сохранить пару <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2V16M5 9L12 16L19 9M3 16V21H21V16"/></svg></button>
+  <a href="https://wa.me/79278528621" target="_blank" rel="noopener noreferrer">Открыть WhatsApp ↗</a></div>
   <span class="live" role="status"></span></div></section>
  <footer class="ending"><span>Фокси Мебель · Чебоксары</span><a href="#top">Наверх ↑</a></footer>
 </main>
-<script src="scene.js?v=2"></script><script src="edition.js?v=2"></script>
+<script src="scene.js?v=3"></script><script src="edition.js?v=3"></script>
 </body></html>

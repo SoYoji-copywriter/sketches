@@ -4,35 +4,47 @@
  const fan=walk.querySelector('.fx-fan')
  const stage=walk.querySelector('.fx-change')
  const src=['img/closet.webp','img/olive.webp']
- const wood=['Светлое дерево','Оливковый в тон кухонным фасадам']
+ const wood=['Светлое дерево','Оливковый, подобрать к кухонным фасадам']
  const reduced=matchMedia('(prefers-reduced-motion:reduce)')
  const hook=walk.querySelector('.fx-hook')
  const slot=walk.querySelector('.fx-slot')
- let rev=0,painted=0
+ const slider=stage.querySelector('.fx-slide')
+ const both=walk.querySelector('.fx-both')
+ let position=32,frame=0
+ function reveal(value){
+  position=value
+  both.disabled=value===32
+  both.textContent=both.disabled?'Две отделки':'Сравнить оба'
+  stage.style.setProperty('--divide',value+'%')
+  slider.value=Math.round(value)
+  slider.setAttribute('aria-valuetext',value===0?'Только оливковый фасад':value===100?'Только светлое дерево':'Светлое дерево слева '+slider.value+'%, олива справа '+(100-slider.value)+'%')
+ }
+ function slideTo(value){
+  cancelAnimationFrame(frame)
+  if(reduced.matches||position===value){reveal(value);return}
+  const from=position,time=performance.now()
+  function tick(now){
+   const t=Math.min(1,Math.max(0,(now-time)/450))
+   reveal(t===1?value:from+(value-from)*(1-(1-t)**3))
+   if(t<1)frame=requestAnimationFrame(tick)
+  }
+  frame=requestAnimationFrame(tick)
+ }
  function choose(i){
   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
   fan.classList.toggle('fx-dark',i===1)
   walk.classList.toggle('fx-olive',i===1)
-  walk.querySelector('.fx-choice').textContent=i?'Шкаф в оливковом тоне':'Шкаф под дерево'
+  walk.querySelector('.fx-choice').textContent='В эскизе '+(i?'олива':'дерево')
   window.choice={'Кухня':'Светлое дерево и оливковые фасады','Шкаф в прихожей':wood[i]}
   window.choiceImage=src[i]
   dispatchEvent(new Event('choice'))
-  const n=++rev
-  if(i===painted)return
-  const next=new Image()
-  next.src=src[i]
-  next.alt=i?'Шкаф с зелёными фасадами':'Шкаф цвета светлого дерева'
-  next.decode().then(()=>{
-   if(n!==rev)return
-   const prev=stage.lastElementChild
-   stage.append(next)
-   painted=i
-   if(!next.animate||reduced.matches)prev.remove()
-   else next.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-in-out'}).finished.then(()=>prev.remove(),()=>prev.remove())
-  }).catch(()=>{if(n===rev){stage.replaceChildren(next);painted=i}})
  }
- buttons.forEach((b,i)=>b.addEventListener('click',()=>choose(i)))
+ buttons.forEach((b,i)=>b.addEventListener('click',()=>{choose(i);slideTo(i===0?100:0)}))
+ both.addEventListener('click',()=>slideTo(32))
+ slider.addEventListener('pointerdown',()=>cancelAnimationFrame(frame))
+ slider.addEventListener('input',()=>{cancelAnimationFrame(frame);reveal(slider.valueAsNumber)})
  choose(0)
+ reveal(32)
  // A cut piece of ash, drawn at the same scale on the moving swatch and the two selectors.
  let tex='<svg xmlns="http://www.w3.org/2000/svg" width="180" height="290" viewBox="0 0 180 290">'
  for(let i=0;i<122;i++){
@@ -61,7 +73,7 @@
   let y=y0+(y1-y0)*t
   let scale=1-.4*t
   if(!mobile){
-   const transit=smooth(clip((t-.35)/.6))
+   const transit=smooth(clip((t-.21)/.57))
    const gutter=innerWidth*.963
    x=x0+(gutter-x0)*smooth(clip(t/.31))+(x1-gutter)*transit
    y=y0+(y1-y0)*t

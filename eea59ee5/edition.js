@@ -23,7 +23,7 @@ function visibleFiles(){return uploads.filter(x=>!x.hidden&&$('input',x).files?.
 function values(){
  const fromScene={...window.choice,...refinements}
  const opts=all('button[aria-pressed=true]',wishes).map(b=>b.textContent.trim())
- if(opts.length)fromScene[wishes.dataset.label]=opts.join(', ')
+ if(mode!==2&&opts.length)fromScene[wishes.dataset.label]=opts.join(', ')
  for(const field of fields)if(field.value.trim()){
   let unit=field.dataset.unit&&/^\d+(?:[.,]\d+)?$/.test(field.value.trim())?' '+field.dataset.unit:''
   fromScene[field.dataset.key]=field.value.trim()+unit
@@ -77,14 +77,14 @@ function refresh(){
  if(mode===5)put($('.space-left'),c['Просвет между мебелью']||'')
  if(mode===2||mode===13){
   const strip=$('.room-strip')
-  const rooms=mode===13?window.gallery:['Кухня','Санузел 1','Санузел 2'].filter(name=>Object.keys(c).some(k=>k.startsWith(name))).map((name)=>[name,name==='Кухня'?'img/story.webp':name==='Санузел 1'?'img/hero.webp':'img/open.webp'])
+  const rooms=mode===13?window.gallery:window.nvSelection
   const stamp=JSON.stringify(rooms)
   if(strip.dataset.stamp!==stamp){
    strip.dataset.stamp=stamp;strip.replaceChildren()
    for(const [label,source] of rooms){
     const it=document.createElement('figure'),el=new Image(),txt=document.createElement('figcaption')
     el.alt='';el.loading='lazy';el.src=source;txt.textContent=label
-    if(label==='Санузел 2')el.style.transform='scaleX(-1)'
+    if(mode===2){el.alt=label;el.loading='eager'}
     it.append(el,txt);strip.append(it)
    }
   }
@@ -98,7 +98,8 @@ function refresh(){
    line.append(el)
   }
  }
- const preview=mode===14?'img/story.webp':chosen
+ const preview=mode===14?(visibleFiles()[0]?.querySelector('img')?.src||'img/story.webp'):chosen
+ if(mode===14){pic.classList.toggle('user-photo',preview.startsWith('blob:'));put($('small',frame),preview.startsWith('blob:')?'Ваше фото и визуализация':'Визуализация')}
  dual=''
  if(mode===9&&c['Сочетания']?.includes(' / '))dual=c['Освещение на эскизе']==='Вечер'?'img/othernight.webp':'img/other.webp'
  if(mode===13&&window.gallery?.length>1)dual=window.gallery[1][1]
@@ -107,10 +108,8 @@ function refresh(){
   frame.style.setProperty('--chip',chosen.includes('olive')?'#31493c':'#debd90')
  }
  const front=mode===9&&dual?(dual.includes('night')?'img/night.webp':'img/hero.webp'):preview
- const flip=!!window.choiceMirror||(mode===4&&c['Вход']==='Справа')||(mode===2&&$('#nvCurrent')?.textContent.endsWith('2')&&c['Санузел 2, шкаф над инсталляцией'])
- const anyBath=mode===2&&Object.keys(c).some(k=>k.startsWith('Санузел'))
- if(mode===2&&anyBath&&c['Кухня'])dual=(front.includes('kitchen')||front.includes('story'))?'img/open.webp':'img/story.webp'
- const url=mode===2&&!anyBath?'img/story.webp':mode===2&&!c['Кухня']&&(front.includes('kitchen')||front.includes('story'))?'img/open.webp':front
+ const flip=!!window.choiceMirror||(mode===4&&c['Вход']==='Справа')
+ const url=mode===2?(window.nvSelection?.[0]?.[1]||'img/story.webp'):front
  pic.classList.toggle('flip',!!flip)
  if(pic.getAttribute('src')!==url)pic.src=url
  pic.classList.toggle('dual',!!dual)
@@ -142,7 +141,7 @@ function refresh(){
 function number(v){return parseFloat(String(v).replace(',','.'))||0}
 const plan=document.createElement('canvas')
 plan.className='mini-map';plan.width=1200
-plan.height=mode===1?334:mode===7?377:mode===5?426:240
+plan.height=mode===1?334:mode===7?442:mode===5?426:240
 if([1,5,7,10].includes(mode)){plan.setAttribute('role','img');plan.setAttribute('aria-label','Эскиз по выбранным параметрам');frame.append(plan)}
 function drawExtra(c){
  if(!plan.isConnected)return
@@ -181,7 +180,15 @@ function drawExtra(c){
    box(mid-dims[0]*s/2,24,dims[0]*s,dims[1]*s,'#ead5b4')
    box(mid-dims[0]*s/2,24,dims[0]*s,60*s,ink)
    box(mid-a*s/2,24+(+dims[1]+60-d)*s/2,a*s,d*s,'#b0562d')
-   type(k+'  ·  '+a+' × '+d+' см',mid,342)
+   const sy=24+(+dims[1]+60+ +d)*s/2,sz=+$('#pull').value
+   const gap=(+dims[1]-60-d)/2-sz
+   for(const side of [-1,1]){
+    const x=mid+side*Math.min(35,a*.25)*s
+    box(x-1,sy,2,sz*s,ink)
+    ctx.beginPath();ctx.arc(x,sy+sz*s-Math.min(sz,19)*s,Math.min(sz,19)*s,0,Math.PI*2);ctx.fillStyle=gap<0?'#ab3020':ink;ctx.fill()
+   }
+   type(k+'  ·  '+a+' × '+d+' см',mid,362)
+   type(gap<0?'Не хватает '+plain(-gap)+' см':'За спинкой '+plain(gap)+' см',mid,408,ink,28)
   })
  }else{
   const labels=['Предбанник','Моечная','Парная']
@@ -195,7 +202,7 @@ function drawExtra(c){
   }
  }
 }
-all('.wish').forEach(b=>b.addEventListener('click',()=>{
+if(mode!==2)all('.wish').forEach(b=>b.addEventListener('click',()=>{
  const on=b.getAttribute('aria-pressed')!=='true'
  if(wishes.dataset.one==='1')all('button',wishes).forEach(o=>o.setAttribute('aria-pressed','false'))
  b.setAttribute('aria-pressed',String(on));refresh()
@@ -237,6 +244,7 @@ clipboard.addEventListener('click',async()=>{
 // The last step of each prototype feeds the same text and downloadable proof.
 const chapter=$('#detail')
 let refinements={},mark=null,detected='',photoKey='',drawing=0
+let swatches=[null,null],sampling=0
 const plain=n=>Number(n.toFixed(1)).toLocaleString('ru-RU')
 const indexOfWish=()=>all('.wish',chapter).findIndex(b=>b.getAttribute('aria-pressed')==='true')
 function afterChoice(c,kitchen){
@@ -267,7 +275,11 @@ function afterChoice(c,kitchen){
   $('#basket').style.transform='translateY('+(-132*level)+'px)'
  }
  if(mode===7){
-  const back=+$('#pull').value
+  const back=+$('#pull').value,goal=+$('#miTarget').value
+  put($('#miWant'),goal+' см')
+  add['Желаемый проход за спинкой']=goal+' см'
+  add['От столешницы до спинки']=back+' см'
+  const fits=[]
   put($('#pull-out'),back+' см')
   const box=$('#path-compare')
   const depth=+(c['Кухня']||'410 × 380').match(/\d+/g)[1]
@@ -279,12 +291,15 @@ function afterChoice(c,kitchen){
    const gap=aisle-back
    const line=document.createElement('div')
    const text=gap>=0?plain(gap)+' см':'Не хватает '+plain(-gap)+' см'
-   line.innerHTML='<span>'+label+'</span><strong>'+text+'</strong><b><i></i></b>'
+   if(gap>=goal)fits.push(label)
+   line.innerHTML='<span>'+label+'</span><strong>'+text+'</strong><b><i></i></b><small>'+(gap>=goal?'По вашему размеру':'До цели ещё '+plain(goal-gap)+' см')+'</small>'
    line.style.setProperty('--taken',Math.min(100,back/Math.max(1,aisle)*100)+'%')
    if(gap<0)line.classList.add('clash')
    box.append(line)
-   add[label+' · остаток за стулом при вылете '+back+' см']=text
+   add[label+' · за спинкой']=text
   }
+  const cap=depth-60-2*(back+goal)
+  put($('#miFit'),(fits.length===2?'Оба варианта подходят. ':fits.length?fits[0]+' подходит. ':'Места меньше, чем вы хотели. ')+(cap<60?'При заданном проходе даже для острова глубиной 60 см мало места.':'Если оставить остров по центру, его предельная глубина по этой схеме '+plain(cap)+' см.'))
  }
  if(mode===8){
   for(const [j,l] of ['А','Б'].entries()){
@@ -307,7 +322,7 @@ function afterChoice(c,kitchen){
   const source=visibleFiles()[0]?.querySelector('img')?.src||''
   if(photoKey!==(source||'story')){
    photoKey=source||'story';mark=null;detected=''
-   if(mode===14)loadSample(source)
+   if(mode===14){sampling=0;swatches=[null,null];loadSample(source);renderSwatches()}
    if(mode===15){
     const row=$('.mark-upload');row.hidden=!source
     if(source)$('img',row).src=source
@@ -316,12 +331,10 @@ function afterChoice(c,kitchen){
    }
   }
   if(mode===14){
-   const chip=$('.swatch-stamp')
-   chip.hidden=!detected
-   if(detected){
-    add[source?'Оттенок с фото':'Оттенок с примера']=detected
-    chip.style.background=detected
-   }
+   swatches.forEach((sw,j)=>{
+    if(sw)add[(source?'Оттенок с фото':'Оттенок с примера')+' · '+(j?'деталь':'фасад')]=sw.hex
+   })
+   if(source)add['Сравнить с кухней']='См. приложенный снимок'
   }
   if(mode===15){
    if(source&&mark){
@@ -336,6 +349,7 @@ function afterChoice(c,kitchen){
 }
 function loadSample(source){
  const canvas=$('#sampleglass'),id=++drawing
+ canvas.parentElement.disabled=true
  const img=new Image()
  put($('#sourcelabel'),source?'Ваш снимок':'Визуализация кухни')
  put($('#colour-name'),'Выберите точку')
@@ -348,7 +362,8 @@ function loadSample(source){
   canvas.getContext('2d',{willReadFrequently:true}).drawImage(img,0,0,canvas.width,canvas.height)
   canvas.parentElement.style.aspectRatio=canvas.width+'/'+canvas.height
   canvas.parentElement.style.width='min(100%,'+(canvas.width/canvas.height*70)+'vh)'
-  setPoint(source ? .5 : .18,.5,false)
+  canvas.parentElement.disabled=false
+  setPoint(source ? .5 : .18,.5,false);renderSwatches()
  }
  img.onerror=()=>put($('#colour-name'),'Выберите другое фото')
  img.src=source||'img/story.webp'
@@ -361,14 +376,52 @@ function setPoint(x,y,save=true){
  if(mode===14){
   const c=$('#sampleglass')
   try{
-   const px=c.getContext('2d').getImageData(Math.round((c.width-1)*mark[0]),Math.round((c.height-1)*mark[1]),1,1).data
+   const x=Math.round((c.width-1)*mark[0]),y=Math.round((c.height-1)*mark[1])
+   const px=c.getContext('2d').getImageData(x,y,1,1).data
    const hex='#'+[px[0],px[1],px[2]].map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase()
    detected=save?hex:''
+   if(save){swatches[sampling]={hex,point:mark.slice()};renderSwatches()}
    put($('#colour-name'),save?hex:'Коснитесь нужного цвета')
    $('.colour-reading span').style.background=hex
   }catch{put($('#colour-name'),'Загрузите фото с устройства')}
  }
  if(save){updatedRevision++;forget();refresh()}
+}
+function renderSwatches(){
+ const slots=all('.fx-samples button[aria-pressed]')
+ slots.forEach((btn,i)=>{
+  btn.setAttribute('aria-pressed',i===sampling)
+  $('i',btn).style.background=swatches[i]?.hex||''
+ })
+ $('#fxRemove').hidden=!swatches.some(Boolean)
+ const other=swatches[1-sampling],dot=$('.finder .prior')
+ dot.hidden=!other
+ if(other){dot.style.left=other.point[0]*100+'%';dot.style.top=other.point[1]*100+'%';dot.style.background=other.hex}
+ const stamp=$('.swatch-stamp')
+ stamp.hidden=!swatches.some(Boolean)
+ stamp.replaceChildren()
+ swatches.forEach((sw,j)=>{
+  if(!sw)return
+  const tile=document.createElement('span')
+  tile.style.backgroundColor=sw.hex
+  tile.setAttribute('aria-label',(j?'Деталь ':'Фасад ')+sw.hex)
+  stamp.append(tile)
+ })
+}
+if(mode===14){
+ all('.fx-samples button[aria-pressed]').forEach((btn,i)=>btn.onclick=()=>{
+  sampling=i;renderSwatches()
+  const sw=swatches[i]
+  mark=sw?.point||null
+  if(sw)setPoint(...mark,false)
+  else $('.finder i').hidden=true
+  put($('#colour-name'),sw?.hex||'Коснитесь нужного цвета')
+  $('.colour-reading span').style.background=sw?.hex||'transparent'
+ })
+ $('#fxRemove').onclick=()=>{
+  swatches=[null,null];mark=null;detected=''
+  $('.fx-samples button').click();refresh()
+ }
 }
 if(mode===14||mode===15){
  const target=$('.finder',chapter)
@@ -406,7 +459,9 @@ refresh()
 async function makeSheet(){
  const rev=updatedRevision
  const photos=visibleFiles().map(row=>[$('.filelabel',row).textContent,$('img',row)])
- const art=[pic,$('.second',frame)].filter(Boolean)
+ const art=mode===2?all('.room-strip img'):[pic,$('.second',frame)].filter(Boolean)
+ const custom=mode===14&&visibleFiles().length>0
+ if(custom){art[0]=$('img',visibleFiles()[0]);photos.length=0}
  await Promise.all([document.fonts.ready,...art.map(el=>{el.loading='eager';return el.decode()})])
  if(rev!==updatedRevision)return null
  const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d')
@@ -428,7 +483,7 @@ async function makeSheet(){
   }
   return stack
  }
- const left=64,W=1440,X=W-left*2,ph=dual?488:984
+ const left=64,W=1440,X=W-left*2,ph=mode===2?(art.length===0?0:art.length===3?450:art.length===2?504:682):dual?488:mode===7?674:984
  const mapH=plan.isConnected?Math.round(plan.height*X/plan.width):0
  const rows=values().map(([key,v])=>{
   font(29,540);const terms=lines(key,385)
@@ -454,8 +509,28 @@ async function makeSheet(){
  label(info.name,left,103,67,874,660,paper)
  label(info.city,left+918,102,36,394,590,paper)
  label($('.result-heading h2').textContent.trim(),left,162,36,X,490,paper)
- art.forEach((el,j)=>show(el,left+j*662,205,dual?650:X,ph,j===0&&el.classList.contains('flip')))
- if(mode===14&&detected){fill('#fff',648,365,144,158);fill(detected,655,372,130,144)}
+ if(mode===2){
+  const cell=(X+12)/Math.max(1,art.length)
+  art.forEach((el,j)=>{
+   const x=left+j*cell
+   show(el,x,205,cell-12,ph-72)
+   fill(ink,x,205+ph-72,cell-12,72)
+   label(window.nvSelection[j][0],x+20,205+ph-24,33,cell-62,560,paper)
+  })
+ }else art.forEach((el,j)=>show(el,left+j*662,205,dual?650:X,ph,j===0&&el.classList.contains('flip'),mode===14&&j===0))
+ if(mode===14)swatches.forEach((sw,j)=>{
+  if(!sw)return
+  const el=art[0],scale=Math.min(650/el.naturalWidth,ph/el.naturalHeight)
+  const px=left+325+(sw.point[0]-.5)*scale*el.naturalWidth,py=205+ph*.5+(sw.point[1]-.5)*scale*el.naturalHeight
+  if(px>=left&&px<=left+650&&py>=205&&py<=205+ph){
+   ctx.beginPath();if(j)ctx.rect(px-12,py-12,24,24);else ctx.arc(px,py,14,0,Math.PI*2)
+   ctx.strokeStyle='#24231e';ctx.lineWidth=7;ctx.stroke()
+   ctx.strokeStyle='#ffffff';ctx.lineWidth=4;ctx.stroke()
+  }
+  const y=243+j*197
+  fill('#fff',648,y,144,180);fill(sw.hex,655,y+7,130,124)
+  label(j?'Деталь':'Фасад',667,y+163,26,111)
+ })
  if(pin){
   ctx.beginPath();ctx.arc(left+pin[0]*X,205+pin[1]*ph,22,0,Math.PI*2)
   ctx.fillStyle='#ed4f22';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=6;ctx.stroke()
@@ -485,7 +560,7 @@ async function makeSheet(){
   y+=506
  }
  fill('#c9c4b8',left,y,X,2)
- label('Эскиз для обсуждения  /  Визуализация',left,y+61,28,X,500,'#615e51')
+ label(custom?'Ваш снимок и визуализация шкафа  /  Оттенки нужно сверить с образцами':'Эскиз для обсуждения  /  Визуализация',left,y+61,28,X,500,'#615e51')
  return new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.93))
 }
 btn.addEventListener('click',async()=>{
@@ -537,7 +612,7 @@ if(mode===2){
   if(reduce.matches||navigator.connection?.saveData)return
   const v=document.createElement('video');active=v
   v.muted=true;v.playsInline=true;v.poster=image.src;v.setAttribute('aria-hidden','true')
-  v.src=door.getAttribute('aria-pressed')==='true'?'img/close.mp4':'img/open.mp4'
+  v.src='img/'+($('#nvFloor').dataset.view==='2'?'guest-':'')+(door.getAttribute('aria-pressed')==='true'?'close.mp4':'open.mp4')
   v.style.transform=image.style.transform
   image.after(v)
   const done=()=>{if(active===v)stop()}

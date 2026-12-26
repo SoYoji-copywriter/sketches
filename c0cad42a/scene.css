@@ -48,7 +48,7 @@ body{font-family:Golos,Onest,sans-serif;color:var(--ink);background:var(--paper)
 .nvPiece{grid-column:1/-1;aspect-ratio:1.63;position:relative;overflow:hidden;border-radius:2px}
 .nvPiece img{width:100%;height:100%;object-fit:cover}
 .nvPiece span{position:absolute;font-size:.71em;color:white;background:#0e223982;padding:.32em .52em;bottom:.6em;left:.6em}
-.nvLine:nth-child(3) img{transform:scaleX(-1)}
+
 .nvInclude{font-size:1.55em;display:flex;align-items:center;gap:.45em;letter-spacing:-.045em;font-weight:540;min-height:44px;grid-column:1/-1;cursor:pointer}
 .nvInclude input{appearance:none;display:grid;place-items:center;cursor:pointer;margin:0;width:1em;height:1em;border:1px solid #18334c77;border-radius:.16em}
 .nvInclude input:checked{background:var(--ink)}
@@ -111,3 +111,55 @@ body{font-family:Golos,Onest,sans-serif;color:var(--ink);background:var(--paper)
 @media(max-width:860px){.nvBathView .nvIndex h1,.nvBathView .nvIndex>p{opacity:0}}
 @media(min-width:861px){.nvBathView .nvIndex h1,.nvBathView .nvIndex>p{opacity:0}.nvBathView .nvArt figure:after{background:linear-gradient(180deg,#061321a8,transparent 19%,transparent 55%,#05131ddb)}}
 @media(prefers-reduced-motion:reduce){.nvIndex h1,.nvIndex>p{transition:none}}
+
+/* Annotated furniture elevations */
+.nvPiece{aspect-ratio:1.28}
+.nvPiece>img{display:block}
+.nvPiece span{font-size:max(11px,.67em)}
+.nvDim{position:absolute;background:#fff;box-shadow:0 1px 5px #14263e8a;color:#fff;pointer-events:none}
+.nvDim:before,.nvDim:after{content:'';position:absolute;background:inherit}
+.nvDim b{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;line-height:1.1;letter-spacing:-.02em;background:#18344edc;padding:.4em .65em;font-size:max(12px,.78em);font-weight:500;box-shadow:0 1px 5px #0e22394a}
+.nvDim.has b{background:#ffefd4;color:#142d46;font-weight:650}
+.nvAxis0{top:39%;left:5%;right:5%;height:2px}
+.nvAxis0:before,.nvAxis0:after{width:2px;height:13px;top:-6px}
+.nvAxis0:after{right:0}
+.nvAxis1{top:2%;left:25%;width:2px;height:48%}
+.nvAxis1:before,.nvAxis1:after{height:2px;width:13px;left:-6px}
+.nvAxis1:after{bottom:0}
+.nvAxis1 b{transform:translate(-50%,-50%) rotate(-90deg)}
+.nvLine:nth-child(2) .nvAxis0{top:58%;left:30%;right:39%}
+.nvLine:nth-child(3) .nvAxis0{top:56%;left:42%;right:27%}
+.nvLine:nth-child(3) .nvAxis1{top:8%;height:41%;left:79%}
+.nvLine:has(:not(:checked)[type=checkbox]) .nvDim{display:none}
+.nvLine:focus-within .nvPiece{outline:2px solid #335677;outline-offset:3px}
+#nvHint{font-size:clamp(14px,1vw,22px);font-weight:440}
+.nvBathView .nvArt figure:after{background:linear-gradient(180deg,#071824bd,transparent 23%,transparent 55%,#05131ddb)}
+#nvFloor[data-view="2"] .nvArt img,#nvFloor[data-view="2"] .nvArt video{object-position:58% 34%}
+#nvFloor[data-view="1"] .nvArt img,#nvFloor[data-view="1"] .nvArt video{object-position:45% 21%}
+.nvFlat button{transition-property:color,background,box-shadow}
+.nvFlat button[aria-pressed=false]:hover{background:#2c5078;box-shadow:0 0 0 2px #fff}
+@media(min-width:861px){.nvBathView .nvFlat{width:min(24vw,41svh);min-width:276px}.nvFlat{transition:width .34s cubic-bezier(.2,.7,.25,1)}}
+@media(max-width:860px){
+ .nvTour{min-height:calc(100svh - 104px);max-width:100%}
+ .nvSlide{padding-bottom:1.45em}
+ .nvIndex h1{font-size:8vw}
+ .nvIndex p{margin-top:15vw}
+ #nvList{grid-template-columns:1fr;gap:2.4em}
+ .nvLine{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto;gap:.56em .85em;align-items:start}
+ .nvLine .nvPiece{grid-column:1/-1;grid-row:auto;height:auto;aspect-ratio:1.5}
+ .nvPiece img{object-position:50% 20%}
+ .nvInclude{grid-column:1/-1;grid-row:auto}
+ .nvLine:first-child .nvField,.nvLine output{grid-column:1/-1}
+ .nvLine output{margin-top:.45em}
+ .nvField input{margin-top:.4em}
+ .nvTable{padding-block:3.3em}
+ .nvTotal{margin-top:1.45em}
+}
+@media(max-width:480px){.nvIndex h1{font-size:8.45vw}.nvIndex p{margin-top:16vw}.nvSlide button{font-size:14px}.nvFlat{width:min(84vw,340px)}.nvArt figure{bottom:calc(min(84vw,340px) * .696 + 45px)}}
+
+.nvIndex h1{letter-spacing:-.05em;word-spacing:.018em}
+.nvIndex h1:after{font-weight:680}
+.nvTable .nvIntro h2{max-width:12ch;letter-spacing:-.055em}
+.nvTotal .nvCount{max-width:100%}
+@media(min-width:861px){.nvFlat button{font-size:clamp(13px,1vw,22px)}}
+@media(max-width:860px){.nvTable .nvIntro h2{max-width:100%}.nvFlat button{padding-inline:.64em}.nvArt img[src$="story.webp"]{object-position:8% center}}

@@ -8,12 +8,12 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="NVRSK Мебель · Кухня и шкафы для санузлов">
 <meta property="og:description" content="Отметьте три зоны квартиры и соберите задание на мебель с размерами и фотографиями.">
-<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/c0cad42a/img/share.jpg?v=2">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/c0cad42a/img/share.jpg?v=3">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Визуализация для NVRSK Мебель, Раевская и Новороссийск">
 <link rel="icon" href="data:,">
 <link rel="preload" href="img/Onest.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="base.css?v=2"><link rel="stylesheet" href="scene.css?v=2"><link rel="stylesheet" href="edition.css?v=2">
+<link rel="stylesheet" href="base.css?v=3"><link rel="stylesheet" href="scene.css?v=3"><link rel="stylesheet" href="edition.css?v=3">
 </head><body class="edition e2" id="top" data-edition="2">
 <div class="making"><span>Прототип<em style="font-style:normal"> сайта</em> · NVRSK Мебель</span><a href="tel:+79048221677"><span>Максим</span>+7 904 822-16-77</a></div>
 <main>
@@ -21,8 +21,8 @@
  <header><span class="nvBrand"><b>NVRSK</b>мебель</span><p>Раевская и Новороссийск</p><nav><a href="#studio">Замеры</a><a href="#order">Обсудить с Дмитрием</a></nav></header>
  <div class="nvTour">
   <div class="nvIndex">
-   <h1>Кухня и два <br>санузла</h1><p>Мебель для одной квартиры</p>
-   <div class="nvFlat">
+   <h1>Кухня и два <br>санузла</h1><p>Три изделия в одном проекте</p>
+   <div class="nvFlat" role="group" aria-label="Выберите комнату на плане">
     <svg viewBox="0 0 448 312" fill="none" stroke="currentColor" aria-hidden="true">
      <defs>
       <pattern id="nvTicks" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M0 0H13V13H0Z" opacity=".14" stroke-width=".6"/></pattern>
@@ -45,7 +45,7 @@
     </svg>
     <button data-zone="0">Кухня</button><button data-zone="1">Санузел 1</button><button data-zone="2">Санузел 2</button>
    </div>
-   <span>Выберите комнату на плане · Эскиз</span>
+   <span id="nvHint">Выберите санузел и откройте шкаф</span>
   </div>
   <div class="nvArt">
    <figure><img id="nvPic" fetchpriority="high" src="img/story.webp" alt="Кухня в квартире"><figcaption>Визуализация</figcaption></figure>
@@ -54,24 +54,25 @@
  </div>
 </section>
 <section id="studio" class="nvTable">
- <div class="nvIntro"><h2>Замеры по комнатам</h2><p>Отметьте нужные изделия. Впишите размеры в миллиметрах, остальные уточнит мастер.</p></div>
+ <div class="nvIntro"><h2>Размеры одной квартиры</h2><p>Укажите размеры в миллиметрах. Они появятся на эскизе. Если не знаете размер, оставьте поле пустым.</p></div>
  <div id="nvList"></div>
- <div class="nvTotal"><output id="nvCount"></output><a href="#order">Собрать один запрос <svg aria-hidden="true" width="23" height="20" viewBox="0 0 23 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5l9 9 10-9"/></svg></a></div>
+ <div class="nvTotal"><output id="nvCount"></output><a href="#detail">Проверить доступ к трубам <svg aria-hidden="true" width="23" height="20" viewBox="0 0 23 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5l9 9 10-9"/></svg></a></div>
 </section>
 
-<section class="chapter ch2" id="detail"><div class="inspection"><img class="" loading="lazy" decoding="async" src="img/open.webp" alt="Визуализация шкафа с открытыми створками"><a href="#nvBath">Показать открывание ↑</a></div>
-  <div class="utilities"><h2>Что спрятано<br> за фасадом</h2>
-  <p>Перед замером проверьте, до чего нужно дотянуться рукой. Отметьте всё, что должно оставаться в доступе.</p>
+<section class="chapter ch2" id="detail"><figure class="inspection"><img class="" loading="lazy" decoding="async" src="img/detail.webp" alt="Краны за дверцами шкафа"><figcaption>Визуализация</figcaption><a href="#nvBath">Показать шкаф ↑</a></figure>
+  <div class="utilities"><h2>За дверцами</h2>
+  <p class="nvGuide">Отметьте, к чему нужен доступ в каждом санузле.</p>
+  <div class="nvAccess" role="group" aria-label="Доступ в выбранном санузле"><button type="button" aria-pressed="true">Санузел 1</button><button type="button" aria-pressed="false">Санузел 2</button></div>
   <div class="wishes ticks" data-label="Доступ к коммуникациям" data-one="0" role="group" aria-label="Доступ к коммуникациям"><button class="wish" type="button" aria-pressed="false">Счётчики</button><button class="wish" type="button" aria-pressed="false">Краны</button><button class="wish" type="button" aria-pressed="false">Ревизионный люк</button></div>
-  <p class="helper">Приложите по снимку каждой ниши. В кадре должны быть видны трубы и обе боковые стены.</p><details class="upload" open><summary>Фото по комнатам</summary><div class="attachments"><div class="attach" data-index="0"><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg><span class="filelabel">Кухня</span><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Кухня"></label><img hidden alt="Ваше фото"><button type="button" hidden>Убрать</button></div><div class="attach" data-index="1"><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg><span class="filelabel">Санузел 1</span><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Санузел 1"></label><img hidden alt="Ваше фото"><button type="button" hidden>Убрать</button></div><div class="attach" data-index="2"><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg><span class="filelabel">Санузел 2</span><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Санузел 2"></label><img hidden alt="Ваше фото"><button type="button" hidden>Убрать</button></div><small>Снимок попадёт в ваш JPG. На сервер ничего не загружается.</small></div></details></div></section>
+  <p class="helper">На фото ниши захватите обе боковые стены. Добавьте по одному снимку на каждое изделие.</p><details class="upload" open><summary>Фото по комнатам</summary><div class="attachments"><div class="attach" data-index="0"><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg><span class="filelabel">Кухня</span><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Кухня"></label><img hidden alt="Ваше фото"><button type="button" hidden>Убрать</button></div><div class="attach" data-index="1"><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg><span class="filelabel">Санузел 1</span><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Санузел 1"></label><img hidden alt="Ваше фото"><button type="button" hidden>Убрать</button></div><div class="attach" data-index="2"><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg><span class="filelabel">Санузел 2</span><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Санузел 2"></label><img hidden alt="Ваше фото"><button type="button" hidden>Убрать</button></div><small>Снимок попадёт в ваш JPG. На сервер ничего не загружается.</small></div></details></div></section>
  <section id="order" class="folio fin2" data-name="NVRSK Мебель" data-city="Раевская и Новороссийск" data-begin="Дмитрий, здравствуйте! Прошу рассчитать мебель для квартиры." data-finish="Какие замеры нужно уточнить по каждому изделию?"><div class="result-heading"><span>NVRSK Мебель · Раевская и Новороссийск</span><h2>Вся квартира</h2></div><div class="result-pic"><img class="picked" alt="Визуализация выбора" loading="lazy" src="img/hero.webp"><small>Визуализация</small></div><div class="selected-case"><div class="room-strip"></div><dl class="lineitems"></dl><a class="rethink" href="#studio">↑ К помещениям</a></div><div class="act"><details class="tailor"><summary>Дополнить задание</summary>
   <div class="extras"><label class="typed post-note">Пожелания<textarea placeholder="О чём ещё спросить?" rows="2" maxlength="350"></textarea></label></div></details>
-  <div class="outs"><button type="button" class="download">Скачать подборку <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2V16M5 9L12 16L19 9M3 16V21H21V16"/></svg></button>
-  <a href="https://t.me/NVRSK_MEBEL" target="_blank" rel="noopener noreferrer">Задание Дмитрию ↗</a></div>
   <details class="check-text"><summary>Текст для Telegram</summary><textarea rows="7" readonly aria-label="Текст обращения"></textarea></details>
-  <div class="send-line"><button type="button" class="copy-request">Скопировать текст</button><small>Вставьте его в Telegram и отправьте сами.</small></div>
+  <div class="send-line"><button type="button" class="copy-request">Скопировать текст</button><small>Вставьте текст в Telegram. Эскиз можно приложить отдельно.</small></div>
+  <div class="outs"><button type="button" class="download">Скачать подборку <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2V16M5 9L12 16L19 9M3 16V21H21V16"/></svg></button>
+  <a href="https://t.me/NVRSK_MEBEL" target="_blank" rel="noopener noreferrer">Открыть Telegram ↗</a></div>
   <span class="live" role="status"></span></div></section>
  <footer class="ending"><span>NVRSK Мебель · Раевская и Новороссийск</span><a href="#top">Наверх ↑</a></footer>
 </main>
-<script src="scene.js?v=2"></script><script src="edition.js?v=2"></script>
+<script src="scene.js?v=3"></script><script src="edition.js?v=3"></script>
 </body></html>

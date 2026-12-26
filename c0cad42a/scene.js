@@ -2,33 +2,67 @@
  const $=q=>document.querySelector(q), zones=[...document.querySelectorAll('.nvFlat button')],list=$('#nvList')
  const fields=[['Длина стены'],['Ширина ниши','Высота ниши'],['Ширина ниши','Высота ниши']]
  const unpack=[false,false,false],open=$('#nvOpen'),pic=$('#nvPic')
- let zone=0
- list.innerHTML=fields.map((row,i)=>'<div class="nvLine"><div class="nvPiece"><img loading="lazy" alt="" src="img/'+['story','hero','open'][i]+'.webp"><span>Визуализация</span></div><label class="nvInclude"><input type="checkbox" checked>'+zones[i].textContent+'</label>'+row.map(f=>'<label class="nvField">'+f+', мм<input inputmode="numeric" maxlength="5" placeholder="мм" aria-label="'+zones[i].textContent+', '+f+', мм"></label>').join('')+'<output></output></div>').join('')
- const rows=[...list.children]
+ const images=['kitchen','hero','guest'],opened=['kitchen','open','access']
+ const opts=[...document.querySelectorAll('.utilities .wish')],tabs=[...document.querySelectorAll('.nvAccess button')]
+ const notes=[new Set(),new Set(),new Set()]
+ let zone=0,bath=1
+ list.innerHTML=fields.map((row,i)=>'<div class="nvLine"><div class="nvPiece"><img loading="lazy" alt="" src="img/'+images[i]+'.webp"><span>Визуализация</span>'+row.map((f,j)=>'<div aria-hidden="true" class="nvDim nvAxis'+j+'"><b>'+(j?'Высота':i?'Ширина':'Длина')+'</b></div>').join('')+'</div><label class="nvInclude"><input type="checkbox" checked>'+zones[i].textContent+'</label>'+row.map(f=>'<label class="nvField">'+f+', мм<input inputmode="numeric" maxlength="5" placeholder="мм" autocomplete="off" aria-label="'+zones[i].textContent+', '+f+', мм"></label>').join('')+'<output></output></div>').join('')
+ const rows=[...list.children], included=i=>rows[i].querySelector('input').checked
+ function syncAccess(){
+  const any=included(1)||included(2)
+  if(!included(bath))bath=included(1)?1:2
+  $('.ch2').classList.toggle('nvSolo',!any)
+  $('.utilities h2').textContent=any?'За дверцами':'Стена кухни'
+  $('.nvGuide').textContent=any?'Отметьте, к чему нужен доступ в каждом санузле. Переключайтесь между комнатами, чтобы сравнить примеры.':'Снимите стену целиком. Покажите, где расположены трубы, розетки и вентиляция.'
+  $('.nvAccess').hidden=!any
+  $('.utilities .wishes').hidden=!any
+  $('.inspection a').hidden=!any
+  const view='img/'+(any?(bath===1?'detail':'meters'):'kitchen')+'.webp'
+  if($('.inspection img').getAttribute('src')!==view)$('.inspection img').src=view
+  $('.utilities .helper').textContent=any?'На фото ниши захватите обе боковые стены. Добавьте по одному снимку на каждое изделие.':'Вся длина стены должна попасть в кадр.'
+  $('.ch2').hidden=!any&&!included(0)
+  $('.inspection img').alt=any?(bath===1?'Трубы с кранами за створками первого шкафа':'Счётчики во втором шкафу'):'Визуализация кухни'
+  $('.inspection figcaption').textContent=any?'Визуализация · '+(bath===1?'краны':'счётчики'):'Визуализация'
+  tabs.forEach((b,j)=>{b.setAttribute('aria-pressed',j+1===bath);b.disabled=!included(j+1)})
+  opts.forEach(b=>b.setAttribute('aria-pressed',notes[bath].has(b.textContent)))
+  $('.nvTotal a').firstChild.textContent=any?'Проверить доступ к трубам':included(0)?'Добавить фото кухни':'Обсудить с Дмитрием'
+  $('.nvTotal a').href=any||included(0)?'#detail':'#order'
+ }
  function report(){
   const data={}
+  let known=0,all=0
   rows.forEach((row,i)=>{
    const cb=row.querySelector('input'), inputs=[...row.querySelectorAll('input[inputmode]')],parts=[]
    let missing=0
    inputs.forEach((input,j)=>{
     input.disabled=!cb.checked
-    if(!cb.checked)return
     input.value=input.value.replace(/[^0-9]/g,'').slice(0,5)
     const n=Number(input.value)
-    if(!n)missing++
+    const bar=row.querySelector('.nvAxis'+j)
+    bar.querySelector('b').textContent=n?n+' мм':(i?j?'Высота':'Ширина':'Длина')
+    bar.classList.toggle('has',n>0)
+    if(!cb.checked)return
+    all++;if(!n)missing++;else known++
     parts.push(fields[i][j].toLowerCase()+' '+(n>0?n+' мм':'требует замера'))
    })
-   row.querySelector('output').textContent=!cb.checked?'Не включать':missing?'Уточним на замере':'Размеры указаны'
+   row.querySelector('output').textContent=!cb.checked?'Вне заказа':missing?(missing===inputs.length?'Уточнить на замере':'Уточнить '+(Number(inputs[0].value)?'высоту':'ширину')):'Размеры указаны'
+   if(missing===inputs.length&&missing>1)parts.splice(0,parts.length,'нужен замер ширины и высоты')
+   if(i&&notes[i].size)parts.push('оставить в доступе '+[...notes[i]].join(', ').toLowerCase())
    if(cb.checked)data[i===0?'Кухня':zones[i].textContent+', шкаф над инсталляцией']=parts.join(', ')
   })
   const num=Object.keys(data).length
-  $('#nvCount').textContent=['Состав пока не выбран','Одно изделие','Два изделия','Три изделия'][num]
+  $('#order').dataset.begin=num?'Дмитрий, здравствуйте! Прошу рассчитать мебель для квартиры.':'Дмитрий, здравствуйте! Хочу обсудить мебель для квартиры.'
+  $('#nvCount').textContent=['Состав пока не выбран','Одно изделие','Два изделия','Три изделия'][num]+(all?' · Замеры '+known+' из '+all:'')
+  $('.fin2 h2').textContent=['Вопрос мастеру','Одно изделие','Два изделия','Вся квартира'][num]
   window.choice=num?data:{'Состав':'Хочу обсудить с мастером'}
   window.choiceImage=pic.getAttribute('src')
+  window.nvSelection=zones.flatMap((b,i)=>included(i)?[[b.textContent,'img/'+(unpack[i]?opened:images)[i]+'.webp']]:[])
+  syncAccess()
   dispatchEvent(new Event('choice'))
  }
  function show(animate){
   $('#nvFloor').classList.toggle('nvBathView',!!zone)
+  $('#nvFloor').dataset.view=zone
   const paths=['M25 160H240V289H25Z','M242 24H425V158H242Z','M242 160H425V289H242Z']
   $('#nvActive').setAttribute('d',paths[zone])
   zones.forEach((el,i)=>el.setAttribute('aria-pressed',zone===i))
@@ -36,10 +70,9 @@
   open.textContent=unpack[zone]?'Закрыть шкаф':'Открыть шкаф'
   open.setAttribute('aria-pressed',unpack[zone])
   $('#nvCurrent').textContent=zones[zone].textContent
-  $('#nvName').textContent=zone?(unpack[zone]?'Доступ к коммуникациям':'Шкаф над инсталляцией'):'По длине вашей стены'
-  pic.style.transform=zone===2?'scaleX(-1)':'none'
-  $('.nvArt figcaption').textContent=zone===2?'Зеркальная визуализация':'Визуализация'
-  const src=zone?(unpack[zone]?'img/open.webp':'img/hero.webp'):'img/story.webp'
+  $('#nvName').textContent=zone?(unpack[zone]?(zone===1?'Доступ к кранам':'Доступ к счётчикам'):(zone===1?'Высокие створки':'С открытой полкой')):'По длине вашей стены'
+  $('#nvHint').textContent=zone?'Выберите другую комнату на плане':'Выберите санузел и откройте шкаф'
+  const src=zone?'img/'+(unpack[zone]?opened:images)[zone]+'.webp':'img/story.webp'
   pic.alt=$('#nvCurrent').textContent+'. '+$('#nvName').textContent
   if(pic.getAttribute('src')!==src){
    pic.src=src
@@ -48,10 +81,17 @@
   report()
  }
  zones.forEach((b,i)=>b.onclick=()=>{
-  zone=i;show(true)
-  if(matchMedia('(max-width:860px)').matches&&document.getElementById('nvFloor').getBoundingClientRect().top<-75)document.getElementById('nvFloor').scrollIntoView()
+  zone=i;if(i)bath=i;show(true)
+  if(matchMedia('(max-width:860px)').matches&&$('#nvFloor').getBoundingClientRect().top<-75)$('#nvFloor').scrollIntoView()
  })
- open.onclick=()=>{unpack[zone]=!unpack[zone];show(true)}
+ open.onclick=()=>{unpack[zone]=!unpack[zone];show(false)}
+ tabs.forEach((b,i)=>b.onclick=()=>{bath=i+1;syncAccess()})
+ opts.forEach(b=>b.onclick=()=>{
+  const val=b.textContent,s=notes[bath]
+  if(s.has(val))s.delete(val);else s.add(val)
+  report()
+ })
+ $('.inspection a').onclick=()=>zones[bath].click()
  list.addEventListener('input',report)
  show(false)
 })()
