@@ -623,3 +623,91 @@
  #nvBoard{width:min(100%,54svh)}
  .nvKnobs button:last-child{width:39px;height:39px;min-height:39px}
 }
+
+/* The footage ends exactly on the still, with a separate control area to protect the vertical crop. */
+#nvFloor{--filmX:var(--gutter);--filmY:calc(var(--headH) + 3.8vw);--filmW:58vw;--filmH:36.25vw}
+.nvFilmWindow{overflow:hidden;position:absolute;inset:0}
+#nvLanding,#nvFloor.inside .nvArt figure{position:absolute;inset:auto;left:var(--filmX);top:var(--filmY);width:var(--filmW);height:var(--filmH);margin:0;display:block;z-index:0}
+#nvFloor.inside .nvArt figure:after{content:none}
+#nvFloor.inside[data-view] .nvArt figure :is(img,video){object-position:50% 50%}
+#nvFloor.inside .nvTour{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;min-height:max(46vw,calc(100svh - var(--headH) - 34px));padding:3.8vw var(--gutter) 3vw calc(var(--filmX) + var(--filmW) + 3.9vw)}
+#nvFloor.inside .nvFlat{position:relative;display:flex;margin:0;padding:0;align-items:stretch;width:100%;border:0;border-bottom:1px solid var(--hair);gap:1em;border-radius:0;background:transparent;justify-content:space-between}
+#nvFloor.inside .nvFlat button{position:relative;display:flex;justify-content:center;align-items:center;font-size:clamp(13px,1.05vw,30px);letter-spacing:-.02em;color:#e4e6e5;background:none!important;min-height:44px;padding:.6em 0 .92em;text-align:center;border-radius:0}
+#nvFloor.inside .nvFlat button[aria-pressed=true]{color:#ffdaa4}
+#nvFloor.inside .nvFlat button[aria-pressed=true]:after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:2px;background:#ffdaa4}
+#nvFloor.inside .nvSlide{padding:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:1.55em;margin:3.1vw 0 0;width:100%;font-size:clamp(14px,1.1vw,27px)}
+#nvFloor.inside .nvSlide p{font-size:4.15vw;line-height:1.03;font-weight:510;margin:0 0 .25em}
+#nvFloor.inside .nvSlide strong{font-size:1.14em;line-height:1.32;color:#d4dde2}
+#nvFloor #nvReturn{position:absolute;z-index:2;left:calc(var(--filmX) + 1.1vw);top:calc(var(--filmY) + 1.1vw);background:#10283ada;line-height:1.1;min-height:43px;padding:.85em 1.2em;border-radius:3em;font-size:max(14px,.86em)}
+#nvFloor.inside .nvArt figcaption{color:white;background:#10283abe;right:.8em;bottom:.8em;padding:.35em .72em;border-radius:3em;font-size:max(12px,.68em)}
+#nvFloor.inside .nvSlide button{background:#ffdfab;color:#132739;display:inline-flex;align-items:center;justify-content:center;gap:.8em;padding:.98em 1.55em;min-height:48px}
+#nvFloor.inside .nvSlide button[aria-pressed=true]{background:#e2eee8}
+#nvFloor.inside .nvSlide #nvWant{background:none;color:#fff4db;text-decoration:underline;text-underline-offset:.32em;padding:.72em .3em}
+#nvFloor.inside .nvSlide #nvWant[aria-pressed=true]{color:#ffda99}
+#nvFloor.inside #nvHobTools{display:flex;align-items:center;flex-wrap:wrap;gap:.12em .85em}
+#nvFloor.inside .nvDirect{display:flex;align-items:start;gap:0 1.4em;flex-wrap:wrap;margin-top:.7em;padding-top:.8em;border-top:1px solid var(--hair);width:100%}
+#nvFloor.inside .nvDirect a{display:inline-flex;min-height:44px;align-items:center;padding:0;border:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:.33em;text-decoration-color:#ffffff73;font-size:.98em}
+#nvFloor.inside .nvDirect #nvOne{color:#ffdaaf}
+#nvFloor [aria-busy=true]{cursor:progress;opacity:.65}
+#nvFloor:not(.inside) .nvFlat button:focus-visible{outline-offset:7px}
+.nvDestinations{display:flex;justify-content:center;gap:2.6em;width:100%;margin-bottom:1.18em;border-bottom:1px solid #ffffff44}
+.nvDestinations button{padding:.18em 0 .65em;display:inline-flex;align-items:center;gap:.5em;position:relative;font-size:1.1em}
+.nvDestinations button[aria-pressed=true]{color:#ffda9d}
+.nvDestinations button[aria-pressed=true]:after{content:'';position:absolute;bottom:-1px;height:2px;background:currentColor;left:0;right:0}
+#nvChosen{grid-column:1/-1;color:#ffdcab}
+.nvSave{grid-template-columns:1fr}
+.nvMini canvas{max-width:31%}
+.nvChoose{display:flex;align-items:center;justify-content:space-between;margin:1.9em 0 .9em;font-size:max(15px,1.15vw);font-weight:550}
+.nvChoose button,.nvChoose a{display:inline-flex;align-items:center;justify-content:flex-start;min-height:44px;padding:0;border:0;color:inherit;background:none;text-decoration:underline;text-underline-offset:.3em}
+.nvChoose button:disabled{opacity:.55;text-decoration:none;cursor:default}
+.nvField input[aria-invalid=true]{box-shadow:0 0 0 2px #ad391f}
+.nvHelp{display:block;color:#264539;line-height:1.3;font-size:max(13px,.86em);font-weight:520;margin-top:.6em}
+.nvHelp:empty{display:none}
+.nvField input[aria-invalid=true]+.nvHelp{color:#9e331a}
+.nvLine.nvOmit .nvField{display:none}
+.nvLine.nvOmit{align-content:start}
+.nvLine.nvOmit .nvPiece{opacity:.64;filter:saturate(.6)}
+.nvLine.nvOmit output{cursor:pointer}
+.nvLine.nvOmit .nvDim{display:none}
+@media(min-width:861px) and (max-width:1150px){
+ #nvFloor{--filmW:53vw;--filmH:39vw}
+ #nvFloor.inside .nvSlide{margin-top:1.7em;gap:1.12em}
+}
+@media(max-width:860px){
+ #nvFloor{--filmX:0px;--filmY:calc(var(--headH) + 60px);--filmW:100%;--filmH:clamp(240px,min(99vw,49svh),590px)}
+ #nvFloor.inside .nvTour{min-height:0;padding:0 0 1.5em}
+ #nvFloor.inside .nvFlat{height:60px;padding:0 var(--gutter);gap:4vw}
+ #nvFloor.inside .nvFlat button{font-size:clamp(14px,3.8vw,22px);padding:.6em 0}
+ #nvFloor.inside .nvSlide{padding:1.38em var(--gutter) 0;margin:var(--filmH) 0 0;gap:1.1em;font-size:clamp(14px,3.68vw,21px)}
+ #nvFloor.inside .nvSlide p{font-size:clamp(30px,7vw,58px)}
+ #nvFloor.inside .nvSlide strong{font-size:1.04em}
+ #nvFloor #nvReturn{left:var(--gutter);top:calc(var(--filmY) + .75em);font-size:max(12px,.8em);padding:.7em 1.2em}
+ #nvFloor.inside .nvDirect{margin-top:0;padding-top:.15em;gap:0 1.25em}
+ #nvFloor.inside .nvSlide #nvHobTools{width:100%}
+ #nvFloor.inside .nvSlide #nvHobTools button{font-size:clamp(12.5px,3.44vw,18px);padding:1em;flex:0 0 auto}
+ #nvFloor.inside .nvSlide #nvHobTools #nvWant{padding-inline:.25em}
+ #nvList .nvLine.nvOmit{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #11283a35;margin:0;padding:1em 0;flex-wrap:wrap}
+ #nvList .nvLine.nvOmit .nvPiece{display:none}
+ #nvList .nvLine.nvOmit output{margin:0}
+ .nvChoose{margin:1em 0}
+ .nvDestinations{margin-bottom:.8em}
+}
+@media(min-width:600px) and (max-width:860px){#nvFloor{--filmH:65vw}}
+
+
+#nvFloor.inside .nvFlat button{inset:auto;transform:none}
+#nvFloor.inside .nvSlide :is(#nvKitchen,#nvOpen){margin-left:0}
+#nvFloor.inside .nvSlide #nvWant{background:none;box-shadow:none}
+#nvFloor.inside .nvSlide #nvWant[aria-pressed=true]{background:none;color:#ffd69a}
+#nvFloor.inside .nvSlide #nvKitchen{padding:0}
+#nvFloor.inside .nvSlide{justify-content:flex-start}
+#nvFloor .nvSlide #nvName{display:block;max-width:29ch;line-height:1.48}
+#nvFloor.inside .nvDirect #nvOne{order:0}
+#nvFloor.inside .nvDirect #nvKitchen{order:2}
+#nvFloor.inside .nvDirect #nvFitFromRoom{order:1}
+#nvFloor[data-view="0"].inside .nvSlide{display:flex;flex-direction:column;align-items:flex-start}
+@media(min-width:861px){
+ #nvFloor.inside .nvSlide{gap:1.3em}
+ #nvFloor.inside .nvSlide p{font-size:clamp(38px,4vw,85px)}
+ #nvFloor.inside .nvDirect{gap:.15em 1.36em;display:flex}
+}

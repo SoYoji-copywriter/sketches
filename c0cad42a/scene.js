@@ -1,4 +1,5 @@
 ;(()=>{
+ window.nvTour7=true
  const $=q=>document.querySelector(q), zones=[...document.querySelectorAll('.nvFlat button')],list=$('#nvList')
  const fields=[['Длина стены'],['Ширина ниши','Высота ниши'],['Ширина ниши','Высота ниши']]
  const unpack=[false,false,false],open=$('#nvOpen'),pic=$('#nvPic')
@@ -21,7 +22,7 @@
  },{threshold:.18}):null
  if(watch&&!motion.matches){result.classList.add('assembling');watch.observe(result)}
 
- list.innerHTML=fields.map((row,i)=>'<div class="nvLine"><div class="nvPiece"><img loading="lazy" alt="" src="img/'+images[i]+'.webp"><span>Визуализация</span>'+row.map((f,j)=>'<div aria-hidden="true" class="nvDim nvAxis'+j+'"><b>'+(j?'Высота':i?'Ширина':'Длина')+'</b></div>').join('')+'</div><label class="nvInclude"><input type="checkbox" checked>'+zones[i].textContent+'</label>'+row.map(f=>'<label class="nvField">'+f+', мм<input inputmode="numeric" maxlength="5" placeholder="мм" autocomplete="off" aria-label="'+zones[i].textContent+', '+f+', мм"></label>').join('')+'<output></output></div>').join('')
+ list.innerHTML=fields.map((row,i)=>'<div class="nvLine"><div class="nvPiece"><img loading="lazy" alt="" src="img/'+images[i]+'.webp"><span>Визуализация</span>'+row.map((f,j)=>'<div aria-hidden="true" class="nvDim nvAxis'+j+'"><b>'+(j?'Высота':i?'Ширина':'Длина')+'</b></div>').join('')+'</div><label class="nvInclude"><input type="checkbox" checked>'+zones[i].textContent+'</label>'+row.map(f=>'<label class="nvField">'+f+', мм<input inputmode="decimal" maxlength="14" placeholder="мм" autocomplete="off" aria-label="'+zones[i].textContent+', '+f+', мм"><small class="nvHelp" role="status"></small></label>').join('')+'<output></output></div>').join('')
  const rows=[...list.children], included=i=>rows[i].querySelector('input').checked
  function syncAccess(){
   const any=included(1)||included(2)
@@ -51,8 +52,7 @@
    let missing=0
    inputs.forEach((input,j)=>{
     input.disabled=!cb.checked
-    input.value=input.value.replace(/[^0-9]/g,'').slice(0,5)
-    const n=Number(input.value)
+    const n=validate(input)
     const bar=row.querySelector('.nvAxis'+j)
     bar.querySelector('b').textContent=n?n+' мм':(i?j?'Высота':'Ширина':'Длина')
     bar.classList.toggle('has',n>0)
@@ -60,7 +60,9 @@
     all++;if(!n)missing++;else known++
     parts.push(fields[i][j].toLowerCase()+' '+(n>0?n+' мм':'требует замера'))
    })
-   row.querySelector('output').textContent=!cb.checked?'Вне заказа':missing?(missing===inputs.length?'Уточнить на замере':'Уточнить '+(Number(inputs[0].value)?'высоту':'ширину')):'Размеры указаны'
+   row.classList.toggle('nvOmit',!cb.checked)
+   const status=row.querySelector('output')
+   status.textContent=!cb.checked?'Добавить +':missing?(missing===inputs.length?'Уточнить на замере':'Уточнить '+(toMM(inputs[0].value)?'высоту':'ширину')):'Размеры указаны'
    if(missing===inputs.length&&missing>1)parts.splice(0,parts.length,'нужен замер ширины и высоты')
    if(!i&&wantPull)parts.push('выдвижная секция для посуды')
    if(!i){
@@ -73,13 +75,14 @@
    }
    minis[i].classList.toggle('omitted',!cb.checked)
    partsBtns[i].setAttribute('aria-pressed',cb.checked)
-   const sizes=inputs.map(field=>Number(field.value)||'…')
+   const sizes=inputs.map(field=>toMM(field.value)||'…')
    partsBtns[i].querySelector('span').textContent=!cb.checked?'Добавить':missing===inputs.length?'На замере':sizes.join(' × ')+' мм'
    if(i&&notes[i].size)parts.push('оставить в доступе '+[...notes[i]].join(', ').toLowerCase())
    if(cb.checked)data[i===0?'Кухня':zones[i].textContent+', шкаф над инсталляцией']=parts.join(', ')
   })
   const num=Object.keys(data).length
-  if(syncFit())data['Примерка · санузел '+dest.value]=(material?'Деревянные дверцы до верха':'Зелёные фасады с полкой')+(localURL?', на моём фото':', на примере')
+  updateSlots(data)
+  $('#nvAll').disabled=num===3
   $('#order').dataset.begin=num?'Дмитрий, здравствуйте! Прошу рассчитать мебель для квартиры.':'Дмитрий, здравствуйте! Хочу обсудить мебель для квартиры.'
   $('#nvCount').textContent=['Состав пока не выбран','Одно изделие','Два изделия','Три изделия'][num]+(all?' · Замеры '+known+' из '+all:'')
   $('.fin2 h2').textContent=['Вопрос мастеру','Одно изделие','Два изделия','Вся квартира'][num]
@@ -93,7 +96,9 @@
   $('#nvFloor').classList.toggle('nvBathView',!!zone)
   $('#nvFloor').dataset.view=zone
   zones.forEach((el,i)=>el.setAttribute('aria-pressed',zone===i))
-  open.hidden=!zone;$('#nvKitchen').hidden=!!zone
+  open.hidden=!zone
+  $('#nvOne').textContent=zone?'Только этот шкаф':'Только кухню'
+  $('#nvFitFromRoom').hidden=!zone
   $('#nvHobTools').hidden=!!zone
   drawer.textContent=unpack[0]?'Задвинуть секцию':'Выдвинуть секцию'
   drawer.setAttribute('aria-pressed',unpack[0])
@@ -101,9 +106,9 @@
   open.textContent=unpack[zone]?'Закрыть шкаф':'Открыть шкаф'
   open.setAttribute('aria-pressed',unpack[zone])
   $('#nvCurrent').textContent=zones[zone].textContent
-  $('#nvName').textContent=zone?(unpack[zone]?(zone===1?'Доступ к кранам':'Доступ к счётчикам'):(zone===1?'Высокие створки':'С открытой полкой')):(unpack[0]?'Три полки за одним фасадом':'Посуда под варочной панелью')
+  $('#nvName').textContent=zone?(unpack[zone]?(zone===1?'Краны можно перекрыть, не разбирая полки.':'Показания счётчиков видно сразу, полотенца остаются на месте.'):(zone===1?'За высокими створками спрятаны краны и полка для хранения.':'Здесь полку оставили открытой. За дверцами находятся счётчики.')):(unpack[0]?'Три полки выезжают вместе. Видно даже посуду у задней стенки.':'Под варочной панелью прячется секция для посуды.')
 
-  const src=zone===0&&!unpack[0]?'img/hob.webp':'img/'+(unpack[zone]?opened:images)[zone]+'.webp'
+  const src='img/tour'+zone+'-'+Number(unpack[zone])+'.webp'
   pic.alt=$('#nvCurrent').textContent+'. '+$('#nvName').textContent
   if(pic.getAttribute('src')!==src){
    pic.src=src
@@ -145,54 +150,79 @@
   ;(beforeVisit?.offsetWidth?beforeVisit:zones[zone]).focus({preventScroll:true})
  }
  floor.addEventListener('keydown',e=>{if(e.key==='Escape'){if(busy){cancelMovie();return}if(!art.hidden)back.click();else endFlight()}})
- document.querySelectorAll('[data-visit]').forEach((el,i)=>el.onclick=()=>zones[i].click())
+ document.querySelectorAll('[data-visit]').forEach((el,i)=>el.onclick=()=>enter(false,i,el))
  const bridge=$('.nvBridge'),movie=$('#nvMovie'),dive=$('#nvDive'),skip=$('#nvSkip')
  let ticket=0,busy=false,pass='ready',drawerFilm=null,auto=false,unlock=0,flight=null
  function stopDrawer(){
   if(!drawerFilm)return
   drawerFilm.pause();drawerFilm.remove();drawerFilm=null
  }
+ // All entry points share a single camera and the same room identifier.
+ let entry=0,frameId=0,manual=false,loading=null
+ function stopClock(){
+  if(frameId)movie.cancelVideoFrameCallback?.(frameId)
+  frameId=0
+  if(flight)cancelAnimationFrame(flight)
+  flight=null
+ }
  function cancelMovie(){
   ticket++;busy=false
-  clearTimeout(unlock)
-  movie.pause()
-  if(flight){flight.cancel();flight=null}
-  bridge.hidden=true
+  clearTimeout(unlock);stopClock()
+  movie.pause();bridge.hidden=true
   dive.removeAttribute('aria-busy')
   floor.classList.remove('inflight')
+  if(loading)loading.removeAttribute('aria-busy')
+  loading=null
   for(const node of floor.querySelectorAll('.nvIndex,.nvModel,.nvCompass'))node.inert=false
  }
  function land(){
-  cancelMovie()
-  stopDrawer()
-  zone=0;unpack[0]=false
-  floor.classList.add('inside')
-  art.hidden=false
+  cancelMovie();stopDrawer()
+  zone=entry
+  if(zone)pickBath(zone)
+  floor.classList.add('inside');art.hidden=false
   show(false)
-  if(!auto)drawer.focus({preventScroll:true})
+  if(!auto)(zone?open:drawer).focus({preventScroll:true})
  }
- function scaleShot(){
-  const target=floor.getBoundingClientRect(),origin=$('#nvPlan').getBoundingClientRect()
-  const width=Math.max(target.width,target.height*1.6)
-  const dx=origin.left+origin.width*.5-target.left-target.width*.5
-  const dy=origin.top+origin.height*.5-target.top-target.height*.5
-  movie.style.width=width+'px'
-  movie.style.height=(width/1.6)+'px'
-  movie.style.left=((target.width-width)/2)+'px'
-  movie.style.top=((target.height-width/1.6)/2)+'px'
-  return 'translate3d('+dx+'px,'+dy+'px,0) scale('+(origin.width/width)+')'
+ function synchronize(){
+  stopClock()
+  const wrap=bridge.getBoundingClientRect(),origin=$('#nvPlan').getBoundingClientRect()
+  const box=$('#nvLanding').getBoundingClientRect(),end=Math.max(box.width,box.height*1.6)
+  const dx=origin.left+origin.width*.5-box.left-box.width*.5
+  const dy=origin.top+origin.height*.5-box.top-box.height*.5
+  const scale=origin.width/end
+  movie.style.width=end+'px'
+  movie.style.height=end/1.6+'px'
+  movie.style.left=(box.left+box.width/2-end/2-wrap.left)+'px'
+  movie.style.top=(box.top+box.height/2-end/3.2-wrap.top)+'px'
+  const deck=movie.parentElement
+  function pose(t){
+   const f=Math.min(1,Math.max(0,t/(movie.duration||2)))
+   const u=Math.min(1,f*1.04),v=1-u*u*(3-2*u)
+   movie.style.transform='translate3d('+dx*v+'px,'+dy*v+'px,0) scale('+(1+(scale-1)*v)+')'
+   const mask=Math.max(0,Math.min(1,(f-.35)/.55)),m=mask*mask*(3-2*mask)
+   deck.style.clipPath='inset('+[(box.top-wrap.top)*m,(wrap.right-box.right)*m,(wrap.bottom-box.bottom)*m,(box.left-wrap.left)*m].join('px ')+'px)'
+  }
+  pose(movie.currentTime)
+  const tick=(now,data)=>{
+   if(!busy)return
+   pose(data?.mediaTime??movie.currentTime)
+   if(movie.requestVideoFrameCallback)frameId=movie.requestVideoFrameCallback(tick)
+   else flight=requestAnimationFrame(tick)
+  }
+  tick()
  }
- async function enter(fromScroll){
+ async function enter(fromScroll,i=0,source=dive){
   endFlight()
-  if(busy){land();return}
-  beforeVisit=dive;auto=fromScroll;pass=fromScroll?'scroll':'blocked'
+  if(busy){if(entry===i){land();return}cancelMovie()}
+  beforeVisit=source;entry=i;auto=fromScroll;pass=fromScroll?'scroll':'blocked'
   if(!auto&&walk.getBoundingClientRect().top>=-32)walk.classList.remove('guided')
-  if(motion.matches||navigator.connection?.saveData){land();return}
+  if(!art.hidden||motion.matches||navigator.connection?.saveData||unpack[i]){land();return}
   const my=++ticket
-  busy=true
-  dive.setAttribute('aria-busy','true')
-  unlock=setTimeout(()=>{if(my===ticket)land()},4000)
-  if(!movie.getAttribute('src'))movie.src='img/enter.mp4'
+  busy=true;loading=source;loading.setAttribute('aria-busy','true')
+  const src=i?'img/visit'+i+'.mp4':'img/enter.mp4'
+  skip.textContent=i?'Сразу к шкафу ↗':'К кухне сразу ↗'
+  unlock=setTimeout(()=>{if(my===ticket)land()},3900)
+  if(movie.getAttribute('src')!==src)movie.src=src
   try{
    movie.currentTime=0
    await movie.play()
@@ -201,10 +231,9 @@
    bridge.hidden=false
    floor.classList.add('inflight')
    for(const node of floor.querySelectorAll('.nvIndex,.nvModel,.nvCompass'))node.inert=true
-   const source=scaleShot()
-   flight=movie.animate([{transform:source,offset:0},{transform:'none',offset:1}],{easing:'cubic-bezier(.42,0,.33,1)',duration:movie.duration*940,fill:'both'})
+   synchronize()
    if(!auto)skip.focus({preventScroll:true})
-   unlock=setTimeout(()=>{if(my===ticket)land()},6500)
+   unlock=setTimeout(()=>{if(my===ticket)land()},6700)
   }catch{if(my===ticket)land()}
  }
  skip.onclick=land
@@ -216,13 +245,15 @@
   if(wantPull)rows[0].querySelector('input').checked=true
   report()
  }
- drawer.onclick=async()=>{
+ async function demonstrate(){
+  const was=pic.currentSrc||pic.src
+  const interrupted=!!drawerFilm
   stopDrawer()
-  unpack[0]=!unpack[0]
-  const target=unpack[0]?'extend':'retract'
-  const was=pic.src
+  const chosen=zone
+  unpack[zone]=!unpack[zone]
+  const target='room'+zone+(unpack[zone]?'out':'in')
   show(false)
-  if(motion.matches||navigator.connection?.saveData)return
+  if(interrupted||motion.matches||navigator.connection?.saveData)return
   const v=document.createElement('video');drawerFilm=v
   v.muted=true;v.playsInline=true;v.poster=was;v.setAttribute('aria-hidden','true')
   v.src='img/'+target+'.mp4'
@@ -232,6 +263,9 @@
   v.onerror=stop
   try{await v.play()}catch{stop()}
  }
+ drawer.onclick=open.onclick=demonstrate
+
+
  function setupTrack(){
   if(busy)land()
   const playable=!motion.matches&&!navigator.connection?.saveData
@@ -281,44 +315,154 @@
  slider.oninput()
  const options=[...document.querySelectorAll('[data-compare]')]
  options.forEach((btn,i)=>btn.onclick=()=>{
-  options.forEach(b=>b.setAttribute('aria-pressed',b===btn))
-  shots[0].src='img/'+images[i+1]+'.webp'
-  shots[1].src='img/'+opened[i+1]+'.webp'
-  shots[0].alt=i?'Шкаф с открытой полкой':'Шкаф с высокими створками'
-  shots[1].alt=i?'Счётчики за короткими дверцами':'Краны за высокими дверцами'
-  slider.value=i?65:47;slider.oninput()
+  pickBath(i+1);report()
   if(innerWidth<=760&&pair.getBoundingClientRect().top<0)pair.scrollIntoView({block:'start'})
  })
  zones.forEach((b,i)=>b.onclick=()=>{
-  cancelMovie();stopDrawer();pass='blocked'
-  if(art.hidden)beforeVisit=document.activeElement
-  if(walk.getBoundingClientRect().top>=-32)walk.classList.remove('guided')
-  endFlight()
-  floor.classList.add('inside')
-  art.hidden=false
-  zone=i;if(i)bath=i;show(true)
   if(floor.getBoundingClientRect().top<-75)walk.scrollIntoView()
-  if(!b.matches(':focus'))back.focus({preventScroll:true})
+  enter(false,i,b)
  })
- open.onclick=()=>{unpack[zone]=!unpack[zone];show(false)}
- tabs.forEach((b,i)=>b.onclick=()=>{bath=i+1;syncAccess()})
+ tabs.forEach((b,i)=>b.onclick=()=>{pickBath(i+1);report()})
  opts.forEach(b=>b.onclick=()=>{
   const val=b.textContent,s=notes[bath]
   if(s.has(val))s.delete(val);else s.add(val)
   report()
  })
- $('.inspection a').onclick=()=>zones[bath].click()
+ $('.inspection a').onclick=()=>{zone=bath;unpack[zone]=true;enter(false,bath,zones[bath])}
  // Four pin registration. Unit-square homography is shared by the preview and JPG.
  const wall=$('#nvWall'),board=$('#nvBoard'),print=$('#nvPrint'),dest=$('#nvDest')
  const handles=Array.from(board.querySelectorAll('button')),keep=$('#nvKeep'),privacy=$('#nvPrivacy')
  const plates=Array.from(print.querySelectorAll('img'))
  const initial=()=>[[.4406,.06055],[.84375,.06055],[.84375,.57],[.4406,.57]]
- let corners=initial(),material=0,mode='on',drag=null,using=false,localURL='',seq=0,snapshot=0
+ let corners=initial(),material=1,mode='on',drag=null,using=false,localURL='',seq=0,snapshot=0
  const cover=document.createElement('a')
  cover.href='#nvFit';cover.className='nvMini';cover.hidden=true
  cover.innerHTML='<canvas aria-hidden="true"></canvas><span></span>'
  result.after(cover)
- const sheet=cover.querySelector('canvas')
+ // Each room owns its image, facade, registration points and export canvas.
+ const slots=[null,1,2].map(n=>n&&({
+  sheet:document.createElement('canvas'),corners:initial(),image:'',selected:false,plate:n===1?1:0,ratio:1
+ }))
+ let sheet=slots[1].sheet
+ const sampleNames=['Зелёные фасады с полкой','Деревянные дверцы до верха']
+ const by=el=>el.querySelector('input[type=checkbox]')
+ function activeSlot(){return slots[+dest.value]}
+ function stash(){
+  const item=slots[visibleSlot]
+  Object.assign(item,{corners:corners.map(p=>p.slice()),image:localURL,selected:using,plate:material,ratio:wall.style.aspectRatio?+wall.style.aspectRatio:1})
+ }
+ let visibleSlot=1
+ function pickBath(i){
+  if(!i)return
+  const destination=+i
+  if(visibleSlot!==destination){
+   stash();visibleSlot=destination;seq++;drag=null
+   const item=slots[destination]
+   sheet=item.sheet;localURL=item.image;material=item.plate
+   using=item.selected;corners=item.corners.map(p=>p.slice())
+   wall.src=localURL||'img/wall6.webp'
+   wall.alt=localURL?'Санузел '+i+' на вашем снимке':'Стена со счётчиками до установки шкафа'
+   wall.style.aspectRatio=String(item.ratio)
+   board.style.width=localURL?'min(100%,'+(item.ratio*64)+'svh)':''
+   $('#nvClear').hidden=!localURL
+   privacy.textContent=localURL?'Примерка на вашем снимке. Масштаб приблизительный. Фото остаётся на устройстве.':'Визуализация. Фото обрабатывается в этом окне, без загрузки на сервер.'
+   mode='on';showPlate()
+  }
+  dest.value=String(i)
+  bath=+i
+  document.querySelectorAll('[data-niche]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.niche===visibleSlot))
+  updateCompare(i)
+  syncFit()
+ }
+ function updateCompare(i){
+  const at=i-1
+  options.forEach((b,j)=>b.setAttribute('aria-pressed',at===j))
+  for(const [j,key] of [images[i],opened[i]].entries()){
+   const src='img/'+key+'.webp'
+   if(shots[j].getAttribute('src')!==src)shots[j].src=src
+  }
+  shots[0].alt=at?'Шкаф с открытой полкой':'Шкаф с высокими створками'
+  shots[1].alt=at?'Счётчики за короткими дверцами':'Краны за высокими дверцами'
+  slider.value=at?65:47;slider.oninput()
+ }
+ function updateSlots(data){
+  stash()
+  const photos=[]
+  for(const i of [1,2]){
+   const item=slots[i],has=!!(item.selected&&included(i))
+   const toggle=document.querySelector('[data-niche="'+i+'"]')
+   toggle.querySelector('span').textContent=has?'✓':item.image?'•':''
+   if(has){
+    const title='Санузел '+i+' · примерка'
+    data['Примерка · санузел '+i]=sampleNames[item.plate]+(item.image?', на моём фото':', на примере')
+    photos.push({sheet:item.sheet,title,zone:i})
+   }
+  }
+  const link=cover.querySelector('span')
+  cover.hidden=!photos.length
+  if(photos.length){
+   const old=cover.querySelectorAll('canvas')
+   for(const el of old)el.remove()
+   for(const p of photos){
+    p.sheet.setAttribute('aria-label',p.title)
+    cover.insertBefore(p.sheet,link)
+   }
+   link.textContent=photos.length===2?'Обе примерки · Изменить ↗':photos[0].title+' · Изменить ↗'
+   cover.onclick=()=>pickBath(photos[0].zone)
+  }
+  window.nvMockup=photos.length?{...photos[0],photos,revision:snapshot}:null
+  syncFit()
+ }
+ function syncFit(){
+  const kept=using&&included(visibleSlot)
+  keep.setAttribute('aria-pressed',kept)
+  keep.firstChild.textContent=kept?'Убрать из эскиза ':'Приложить к эскизу '
+  keep.querySelector('span').textContent=kept?'−':'＋'
+  $('#nvChosen').textContent=kept?'Санузел '+visibleSlot+' · в эскизе':using?'Санузел '+visibleSlot+' исключён из заказа':'Санузел '+visibleSlot
+  return kept
+ }
+ function addOrOnly(i,only){
+  if(only)for(const [j,r] of rows.entries())by(r).checked=i===j
+  else by(rows[i]).checked=true
+  if(i)pickBath(i)
+  if(i===0&&unpack[0])wantPull=true
+  report()
+ }
+ $('#nvOne').onclick=()=>addOrOnly(zone,true)
+ $('#nvKitchen').onclick=()=>addOrOnly(zone,false)
+ $('#nvFitFromRoom').onclick=()=>pickBath(zone)
+ $('#nvAll').onclick=()=>{rows.forEach(r=>by(r).checked=true);report()}
+ document.querySelectorAll('[data-niche]').forEach(b=>b.onclick=()=>{pickBath(+b.dataset.niche);report()})
+ // Reject malformed signs, units and decimals without silently dropping characters.
+ function toMM(raw){
+  const match=raw.trim().toLowerCase().replace(',','.').match(/^(\d{1,5}(?:\.\d{1,3})?)\s*(мм|см|м)?$/)
+  if(!match)return null
+  const unit=match[2]||'мм'
+  if(unit==='мм'&&match[1].includes('.'))return null
+  const value=Number(match[1])*({м:1000,см:10,мм:1}[unit])
+  const mm=Math.round(value)
+  return mm>=1&&mm<=99999&&Math.abs(mm-value)<1e-6?mm:null
+ }
+ function validate(field){
+  const input=field.value.trim(),mm=toMM(input)
+  const error=Boolean(input&&!mm&&!field.disabled)
+  field.setAttribute('aria-invalid',error)
+  const help=field.parentElement.querySelector('.nvHelp')
+  help.textContent=error?'Укажите целые мм, например 900':mm&&input!==String(mm)?'В расчёте '+mm+' мм':''
+  return mm
+ }
+ function setFocus(el){if(!el)return;el.focus({preventScroll:true});el.scrollIntoView({block:'center'})}
+ function anyErrors(){
+  const field=list.querySelector('input[aria-invalid="true"]:enabled')
+  if(field){setFocus(field);return true}
+  return false
+ }
+ for(const target of ['.copy-request','.download','.nvTotal a','.outs a']){
+  const b=document.querySelector(target)
+  if(b)b.addEventListener('click',e=>{if(anyErrors()){e.preventDefault();e.stopImmediatePropagation()}},true)
+ }
+
+
  function homography(){
   const [[a,b],[c,d],[e,f],[g,h]]=corners
   const dx=c-e,ex=g-e,dy=d-f,ey=h-f,px=a-c+e-g,py=b-d+f-h,det=dx*ey-ex*dy
@@ -367,16 +511,6 @@
   }
   ctx.putImageData(pixels,0,0);snapshot++
  }
- function syncFit(){
-  const zoneId=+dest.value,kept=using&&included(zoneId)
-  window.nvMockup=kept?{sheet,revision:snapshot,title:'Санузел '+zoneId+' · примерка '+(localURL?'на фото':'на модели')}:null
-  keep.setAttribute('aria-pressed',kept)
-  keep.firstChild.textContent=kept?'Убрать из эскиза ':'Приложить к эскизу '
-  keep.querySelector('span').textContent=kept?'−':'＋'
-  cover.hidden=!kept
-  if(kept)cover.querySelector('span').textContent=window.nvMockup.title+' · Изменить ↗'
-  return kept
- }
  function apply(){
   if(using){
    if(plates[material].naturalWidth)redrawSheet()
@@ -415,12 +549,13 @@
  document.querySelectorAll('#nvFit [data-finish]').forEach(b=>b.onclick=()=>{
   mode='on';material=+b.dataset.finish;showPlate();apply()
  })
- dest.onchange=()=>{if(using)rows[+dest.value].querySelector('input').checked=true;apply()}
+ dest.onchange=()=>{pickBath(+dest.value);report()}
  keep.onclick=async()=>{
   if(using&&included(+dest.value)){using=false;apply();return}
   try{
-   keep.disabled=true
+   keep.disabled=true;const wanted=visibleSlot,serial=seq
    await Promise.all([wall,plates[material]].map(el=>{el.loading='eager';return el.decode()}))
+   if(wanted!==visibleSlot||serial!==seq)return
    rows[+dest.value].querySelector('input').checked=true
    using=true;mode='on';showPlate();apply()
   }catch{using=false;report();privacy.textContent='Не удалось подготовить примерку. Попробуйте ещё раз.'}
@@ -467,8 +602,9 @@
  }
  wall.addEventListener('load',frame)
  new ResizeObserver(frame).observe(board)
- showPlate()
+ pickBath(1);showPlate()
 
+ rows.forEach(r=>r.querySelector('output').onclick=()=>{if(!by(r).checked)by(r).click()})
  list.addEventListener('input',report)
  show(false)
  zones.forEach(b=>b.setAttribute('aria-pressed','false'))

@@ -181,7 +181,7 @@
  const samples=[...detail.querySelectorAll('.fx-samples button[aria-pressed]')]
  const source=detail.querySelector('.eyedrop')
  detail.querySelector('h2').innerHTML='Возьмите цвет <i>с фото</i>'
- detail.querySelector('.match-copy>p').textContent='Коснитесь снимка, чтобы перекрасить шкаф. Для верхних дверец выберите «Верх» и укажите второй цвет.'
+ detail.querySelector('.match-copy>p').textContent='Выберите цвет на снимке или на полоске под ним. Нажмите «Верх», чтобы подобрать второй оттенок для антресоли.'
  detail.querySelector('.upload summary').textContent='Взять за основу свою кухню'
  detail.querySelector('.filelabel').textContent='Выбрать снимок кухни'
  order.querySelector('.result-heading h2').textContent='Ваша пара'
@@ -202,6 +202,9 @@
  ux.querySelector('input').setAttribute('aria-label','Выберите снимок кухни для примерки')
  samples[1].lastChild.textContent='Верх'
  source.setAttribute('aria-label','Образец для выбора цвета')
+ const palette=document.createElement('div')
+ palette.id='fxTones';palette.setAttribute('role','group');palette.setAttribute('aria-label','Оттенки с фотографии')
+ source.after(palette)
  const glass=document.getElementById('sampleglass')
  new MutationObserver(()=>{
   window.choice['Кухня']=ux.querySelector('.attach[data-ready]')?'Моя кухня на фото':'Светлое дерево и оливковые фасады'
@@ -363,7 +366,7 @@
  gotoLight.href='#fxLight';gotoLight.firstChild.nodeValue='Проверить при разном свете '
  const [day,night]=studio.querySelectorAll('canvas')
  const lighting=studio.querySelector('.fx-stage')
- const dim=studio.querySelector('input'),sun=studio.querySelector('#fxDay'),moon=studio.querySelector('#fxEvening')
+ const dim=studio.querySelector('#fxDim'),sun=studio.querySelector('#fxDay'),moon=studio.querySelector('#fxEvening')
  const pair=studio.querySelector('#fxPair'),macro=studio.querySelector('#fxMacro')
  const warmImages=[new Image(),new Image()]
  const layers=[day,night].map(el=>el.getContext('2d',{alpha:false,willReadFrequently:true}))
@@ -393,14 +396,66 @@
   macro.setAttribute('aria-pressed',String(value))
   macro.textContent=value?'Весь шкаф −':'Рассмотреть ручки ＋'
  }
+ const vs=studio.querySelector('#fxVs'),tools=studio.querySelector('#fxKeep')
+ const split=studio.querySelector('#fxSplit'),sheetA=studio.querySelector('#fxFrozen')
+ const intro=studio.querySelector('.fx-control p'),initial=intro.textContent
+ const textVariant=()=>[tones[0]||(base?'олива':'дерево'),tones[1]||'дерево',graphite?'графит':'латунь'].join(' / ')
+ let frozen=null
+ function divide(){
+  lighting.style.setProperty('--split',split.value+'%')
+  split.setAttribute('aria-valuetext','Вариант А слева '+split.value+'%, Б справа '+(100-split.value)+'%')
+ }
+ split.oninput=divide
+ function endCompare(revert){
+  const first=frozen
+  if(!first)return
+  frozen=null;revision++;sheetA.replaceChildren()
+  studio.classList.remove('split')
+  tools.hidden=split.hidden=true;vs.hidden=false
+  delete window.choice['Сравнить отделки']
+  intro.textContent=initial
+  if(revert){
+   graphite=first.graphite
+   choose(first.base);slideTo(base?0:100)
+   window.fxRestoreSamples(first.values)
+  }
+  printPair()
+ }
+ function snapshot(original){
+  const copy=document.createElement('canvas')
+  copy.width=original.width;copy.height=original.height
+  copy.getContext('2d',{alpha:false}).drawImage(original,0,0)
+  return copy
+ }
+ vs.onclick=()=>{
+  if(frozen||vs.disabled)return
+  const values=window.fxPaletteState()
+  frozen={base,graphite,values,day:snapshot(day),night:snapshot(night),description:textVariant()}
+  sheetA.append(frozen.day,frozen.night)
+  studio.classList.add('split')
+  tools.hidden=split.hidden=false;vs.hidden=true;split.value=46;divide()
+  intro.textContent='Слева ваш вариант А, справа Б. Двигайте разделитель или поменяйте оттенки у Б. Свет меняется сразу у обоих.'
+  revision++
+  if(tones[0]!==tones[1])window.fxRestoreSamples([values[1],values[0]])
+  else if(tones[0]){graphite=!graphite;update()}
+  else{choose(1-base);slideTo(base?0:100)}
+  printPair()
+  if(innerWidth<=850)lighting.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'})
+  split.focus({preventScroll:true})
+ }
+ tools.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{endCompare(!i);vs.focus({preventScroll:true})})
+ window.fxForgetImage=()=>endCompare(false)
  function printPair(){
-  window.fxCompare=printing?{day,night,revision}:null
-  if(printing)window.choice['Проверить цвет']='Хочу сравнить выкрасы днём и вечером, как на двух видах шкафа в эскизе.'
+  const both=!!frozen
+  window.fxCompare=printing?{day,night,revision,first:frozen}:null
+  if(both)window.choice['Сравнить отделки']='Фасад / верх / ручки. А · '+frozen.description+'. Б · '+textVariant()+'.'
+  if(printing)window.choice['Проверить цвет']=both?'Сравним оба варианта днём и вечером, как на четырёх видах в эскизе.':'Хочу сравнить выкрасы днём и вечером, как на двух видах шкафа в эскизе.'
   else delete window.choice['Проверить цвет']
   pair.setAttribute('aria-pressed',String(printing))
-  pair.textContent=printing?'Убрать два вида из эскиза −':'Добавить оба вида в эскиз ＋'
+  pair.textContent=both?(printing?'Убрать четыре вида из эскиза −':'Добавить четыре вида ＋'):(printing?'Убрать два вида из эскиза −':'Добавить оба вида в эскиз ＋')
   dispatchEvent(new Event('choice'))
  }
+
  pair.onclick=()=>{printing=!printing;printPair()}
  function relight(){
   if(!lightsOn)return
@@ -408,7 +463,7 @@
   const after=warmImages[alt]
   const key=JSON.stringify([base,tones,graphite])
   if(!after.src)after.src=src[alt].replace('.webp','6.webp')
-  pair.disabled=true
+  vs.disabled=pair.disabled=true
   nightWait=Promise.all([pending,wooden.decode(),after.decode()]).then(()=>{
    if(serial!==lightVersion)return
    if(relit!==key){
@@ -429,8 +484,8 @@
     }
     relit=key;revision++;lighting.classList.add('ready')
    }
-   pair.disabled=false
-   if(printing)printPair()
+   vs.disabled=pair.disabled=false
+   if(printing||frozen)printPair()
   }).catch(()=>{
    if(serial!==lightVersion)return
    if(printing){printing=false;printPair()}

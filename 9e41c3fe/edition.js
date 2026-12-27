@@ -122,7 +122,7 @@ function refresh(){
  else if(second.getAttribute('src')!==dual)second.src=dual
  afterChoice(c,kitchen)
  const messageText=text()
- const stamp=[messageText,url,dual,flip,window.nvMockup?.revision,window.fxCompare?.revision,...(pin||[]),...(mark||[])].join('|')
+ const stamp=[messageText,url,dual,flip,window.nvMockup?.revision,window.fxCompare?.revision,window.ivPhoto?.revision,...(pin||[]),...(mark||[])].join('|')
  if(stamp!==lastText){lastText=stamp;updatedRevision++;forget()}
  raw.value=messageText
  items.replaceChildren()
@@ -350,7 +350,43 @@ function afterChoice(c,kitchen){
  }
  refinements=add
 }
+// Pick actual pixels from clusters on a regular grid, retaining their position in the source.
+function readPalette(canvas){
+ const {width:w,height:h}=canvas,pixels=canvas.getContext('2d').getImageData(0,0,w,h).data
+ const bins=new Map(),bar=$('#fxTones')
+ const code=rgb=>'#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase()
+ for(let y=0;y<h;y+=Math.ceil(h/72))for(let x=0;x<w;x+=Math.ceil(w/96)){
+  const offset=(y*w+x)*4
+  if(pixels[offset+3]<220)continue
+  const rgb=Array.from(pixels.subarray(offset,offset+3))
+  const key=rgb.map(v=>v>>4).join('/')
+  const item=bins.get(key)||{count:0,rgb,center:Infinity}
+  const dist=Math.hypot(x/w-.5,y/h-.5)
+  if(dist<item.center)Object.assign(item,{rgb,center:dist,point:[x/Math.max(1,w-1),y/Math.max(1,h-1)]})
+  item.count++;bins.set(key,item)
+ }
+ const sorted=[...bins.values()].sort((a,b)=>b.count-a.count).slice(0,144),picks=[]
+ for(const limit of [73,46,24])for(const opt of sorted){
+  if(picks.length>=6)break
+  if(!picks.some(p=>Math.hypot(...p.rgb.map((v,i)=>v-opt.rgb[i]))<limit))picks.push(opt)
+ }
+ bar.replaceChildren()
+ for(const p of picks.sort((a,b)=>a.rgb[1]-b.rgb[1])){
+  const button=document.createElement('button'),value=code(p.rgb)
+  button.type='button';button.title=value;button.style.setProperty('--sw',value)
+  button.setAttribute('aria-label','Взять оттенок '+value)
+  button.setAttribute('aria-pressed','false')
+  button.onclick=()=>setPoint(...p.point)
+  bar.append(button)
+ }
+ bar.hidden=!picks.length
+}
+
+
 function loadSample(source){
+ window.fxForgetImage?.()
+ $('#fxTones').replaceChildren()
+
  const canvas=$('#sampleglass'),id=++drawing
  canvas.parentElement.disabled=true
  const img=new Image()
@@ -366,6 +402,7 @@ function loadSample(source){
   canvas.parentElement.style.aspectRatio=canvas.width+'/'+canvas.height
   canvas.parentElement.style.width='min(100%,'+(canvas.width/canvas.height*70)+'vh)'
   canvas.parentElement.disabled=false
+  readPalette(canvas)
   setPoint(source ? .5 : .18,.5,false);renderSwatches()
  }
  img.onerror=()=>put($('#colour-name'),'Выберите другое фото')
@@ -391,6 +428,7 @@ function setPoint(x,y,save=true){
  if(save){updatedRevision++;forget();refresh()}
 }
 function renderSwatches(){
+ for(const chip of all('#fxTones button'))chip.setAttribute('aria-pressed',String(swatches[sampling]?.hex===chip.title))
  const slots=all('.fx-samples button[aria-pressed]')
  slots.forEach((btn,i)=>{
   btn.setAttribute('aria-pressed',i===sampling)
@@ -413,6 +451,13 @@ function renderSwatches(){
  window.fxSwatches?.(swatches.map(s=>s?.hex||''),sampling)
 }
 if(mode===14){
+ const copyTones=arr=>arr.map(x=>x&&{hex:x.hex,point:x.point.slice()})
+ window.fxPaletteState=()=>copyTones(swatches)
+ window.fxRestoreSamples=values=>{
+  swatches=copyTones(values)
+  all('.fx-samples button[aria-pressed]')[sampling].click()
+  updatedRevision++;forget();refresh()
+ }
  all('.fx-samples button[aria-pressed]').forEach((btn,i)=>btn.onclick=()=>{
   sampling=i;renderSwatches()
   const sw=swatches[i]
@@ -429,6 +474,9 @@ if(mode===14){
 }
 if(mode===14||mode===15){
  const target=$('.finder',chapter)
+ if(mode===15)$('#ns-unmark')?.addEventListener('click',()=>{
+  mark=null;$('.finder i',chapter).hidden=true;put($('.mark-upload output'),'');refresh()
+ })
  target.onclick=e=>{
   const r=target.getBoundingClientRect()
   if(e.detail===0)setPoint(...(mark||[.5,.5]))
@@ -463,11 +511,17 @@ refresh()
 async function makeSheet(){
  const rev=updatedRevision
  const photos=visibleFiles().map(row=>[$('.filelabel',row).textContent,$('img',row)])
+ if(mode===1&&window.ivPhoto?.marked&&photos.length)photos[0][1]=window.ivPhoto.canvas
  const art=mode===2?all('.room-strip img'):[pic,$('.second',frame)].filter(Boolean)
- if(mode===2&&window.nvMockup)photos.push([window.nvMockup.title,window.nvMockup.sheet])
+ if(mode===2&&window.nvMockup){
+  for(const image of window.nvMockup.photos)photos.push([image.title,image.sheet])
+ }
  const custom=mode===14&&visibleFiles().length>0
  if(custom){art[0]=$('img',visibleFiles()[0]);photos.length=0}
- if(mode===14&&window.fxCompare)photos.push(['Дневной свет',window.fxCompare.day],['Вечерний свет',window.fxCompare.night])
+ if(mode===14&&window.fxCompare?.first){
+  const {first,day,night}=window.fxCompare
+  photos.push(['А · день',first.day],['Б · день',day],['А · вечер',first.night],['Б · вечер',night])
+ }else if(mode===14&&window.fxCompare)photos.push(['Дневной свет',window.fxCompare.day],['Вечерний свет',window.fxCompare.night])
  await Promise.all([document.fonts.ready,...art.map(el=>{el.loading='eager';return el.decode()})])
  if(rev!==updatedRevision)return null
  const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d')
@@ -497,7 +551,7 @@ async function makeSheet(){
   return [terms,parts,Math.max(terms.length,parts.length)*48+46]
  })
  const start=205+ph+mapH+42
- canvas.width=W;canvas.height=start+rows.reduce((s,r)=>s+r[2],0)+(photos.length?506:0)+103
+ canvas.width=W;canvas.height=start+rows.reduce((s,r)=>s+r[2],0)+Math.ceil(photos.length/3)*506+103
  const fill=(tone,x,y,w,h)=>{ctx.fillStyle=tone;ctx.fillRect(x,y,w,h)}
  const label=(s,x,y,sz,width,weight=590,tone='#24231e')=>{
   font(sz,weight);ctx.fillStyle=tone;ctx.fillText(s,x,y,width)
@@ -550,11 +604,13 @@ async function makeSheet(){
   y+=h
  }
  if(photos.length){
-  const cell=(X+22)/photos.length
+  const cols=mode===14&&photos.length===4?2:Math.min(3,photos.length)
+  const cell=(X+22)/cols
   photos.forEach(([key,el],j)=>{
-   const x=left+cell*j
-   label(key,x,y+44,27,cell-28)
-   show(el,x,y+75,cell-22,394,false,true)
+   const x=left+cell*(j%cols)
+   const top=y+506*Math.floor(j/cols)
+   label(key,x,top+44,27,cell-28)
+   show(el,x,top+75,cell-22,394,false,true)
    if(mode===15&&mark){
     const scale=Math.min((cell-22)/el.naturalWidth,394/el.naturalHeight)
     const mx=x+(cell-22)*.5+(mark[0]-.5)*scale*el.naturalWidth
@@ -563,7 +619,7 @@ async function makeSheet(){
     ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke()
    }
   })
-  y+=506
+  y+=Math.ceil(photos.length/3)*506
  }
  fill('#c9c4b8',left,y,X,2)
  label(custom?'Ваш снимок и визуализация шкафа  /  Оттенки нужно сверить с образцами':'Эскиз для обсуждения  /  Визуализация',left,y+61,28,X,500,'#615e51')
@@ -602,7 +658,7 @@ if(mode===15){
  film.onpause=()=>put(toggle,'Продолжить')
  film.onended=()=>put(toggle,'Повторить сборку')
 }
-if(mode===2){
+if(mode===2&&!window.nvTour7){
  const door=$('#nvOpen'),image=$('#nvPic')
  const shortcut=$('a[href="#nvBath"]',document.querySelector('#detail'))
  shortcut?.addEventListener('click',()=>{
@@ -631,4 +687,201 @@ if(mode===2){
  },true)
  reduce.addEventListener('change',stop)
 }
+})()
+
+/* A photograph stays in the existing local upload.  The marked copy goes to the JPG only. */
+;(()=>{
+ const $=q=>document.querySelector(q)
+ const row=$('.attach'), source=$('.attach img')
+ // Keep the text available before opening the conversation, including in the keyboard order.
+ const summary=document.createElement('div')
+ summary.className='ivSummary'
+ $('.result-heading').before(summary)
+ summary.append($('.result-heading'),$('.photo-bundle'))
+ $('.tailor').after($('.upload'))
+ $('.tailor>summary').textContent='Адрес доставки и пожелания'
+ $('.send-line').after($('.outs'))
+ $('.copy-request').textContent='Скопировать запрос'
+ $('.outs a').textContent='Перейти в WhatsApp ↗'
+ $('.download').firstChild.textContent='Сохранить эскиз JPG '
+ $('.check-text>summary').textContent='Проверить текст запроса'
+ const status=$('.live')
+ new MutationObserver(()=>{
+  const copied=status.textContent.startsWith('Текст скопирован')
+  $('.copy-request').textContent=copied?'Запрос скопирован ✓':'Скопировать запрос'
+  $('.send-line').classList.toggle('ivCopied',copied)
+ }).observe(status,{childList:true})
+
+ const panel=document.createElement('div')
+ panel.className='ivMarkUp'
+ panel.hidden=true
+ panel.innerHTML=`
+ <p id="ivMarkPrompt" aria-live="polite"></p>
+ <div class="ivMarkControls" role="group" aria-label="Какую точку поставить на участке">
+  <button type="button" data-spot="0">1. Вход</button>
+  <button type="button" data-spot="1">2. Направление</button>
+ </div>
+ <button type="button" class="ivPhotoBoard" aria-label="Разметить загруженный снимок" aria-describedby="ivMarkPrompt ivKeys">
+  <canvas aria-hidden="true"></canvas>
+  <span class="ivAim" aria-hidden="true"></span>
+ </button>
+ <div class="ivMarkEnd">
+  <small>Без масштаба</small><button type="button" id="ivForget">Убрать отметки</button>
+ </div>
+ <small id="ivKeys">Стрелки двигают точку. Enter фиксирует её.</small>`
+ row.after(panel)
+ const board=$('.ivPhotoBoard'),target=$('.ivAim'),canvas=$('.ivPhotoBoard canvas')
+ const actionBtns=Array.from(panel.querySelectorAll('[data-spot]'))
+ const ctx=canvas.getContext('2d')
+ const model=window.ivPhoto={marked:false,revision:0,canvas}
+ const prompt=$('#ivMarkPrompt'),clear=$('#ivForget')
+ let sourceUrl='',points=[],active=0,aim=[.32,.56]
+ const clamp=x=>Math.min(.997,Math.max(.003,x))
+ function draw(){
+  const w=canvas.width,h=canvas.height
+  const k=Math.min(w,h)
+  ctx.drawImage(source,0,0,w,h)
+  if(!points.length)return
+  const [x,y]=points[0].map((v,i)=>v*(i?h:w))
+  const R=.037*k
+  if(points[1]){
+   const [u,v]=points[1].map((n,i)=>n*(i?h:w))
+   const t=Math.atan2(v-y,u-x)
+   ctx.save()
+   ctx.lineCap='round';ctx.lineJoin='round'
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v)
+   for(const a of [-.54,.54]){
+    ctx.moveTo(u,v);ctx.lineTo(u-R*2.7*Math.cos(t+a),v-R*2.7*Math.sin(t+a))
+   }
+   ctx.lineWidth=R*.99;ctx.strokeStyle='#10231c';ctx.stroke()
+   ctx.lineWidth=R*.55;ctx.strokeStyle='#fff5de';ctx.stroke()
+   ctx.restore()
+  }
+  ctx.beginPath()
+  ctx.arc(x,y,R*1.12,0,Math.PI*2);ctx.fillStyle='#ffcb74';ctx.fill()
+  ctx.strokeStyle='#10291d';ctx.lineWidth=R*.37;ctx.stroke()
+  ctx.fillStyle='#10291d';ctx.beginPath();ctx.arc(x,y,R*.36,0,Math.PI*2);ctx.fill()
+  const top=(y>R*4.86&&(!points[1]||points[1][1]*h>y))||y>h-R*4.86
+  const cx=Math.max(R*3.48,Math.min(w-R*3.48,x))
+  const cy=y+(top?-1:1)*R*3.01
+  ctx.fillStyle='#0c271ef2';ctx.fillRect(cx-R*3.25,cy-R*1.16,R*6.5,R*2.32)
+  ctx.fillStyle='#fff4d8';ctx.textAlign='center';ctx.textBaseline='middle'
+  ctx.font='600 '+(R*1.53)+'px Onest, sans-serif';ctx.fillText('Вход',cx,cy,R*5.72)
+ }
+ function focusPoint(){
+  target.style.left=(100*aim[0])+'%'
+  target.style.top=(100*aim[1])+'%'
+  target.hidden=!!points[active]
+ }
+ function show(message){
+  prompt.textContent=message||(!points.length?'Отметьте на снимке место входа в баню.':points.length===1?'Теперь укажите, куда пойдёт длинная стена.':'Выберите точку и нажмите на фото, чтобы её переместить.')
+  clear.hidden=!points.length
+  actionBtns.forEach((b,i)=>{
+   b.disabled=i>points.length
+   b.setAttribute('aria-pressed',active===i)
+  })
+  board.setAttribute('aria-label',active?'Указать направление длинной стены':'Отметить место входа в баню')
+  focusPoint()
+ }
+ function publish(){
+  model.marked=!!points.length
+  model.revision++
+  model.annotate()
+  dispatchEvent(new Event('choice'))
+ }
+ function sync(){
+  const current=row.dataset.ready==='yes'&&source.complete&&source.naturalWidth?source.currentSrc||source.src:''
+  if(sourceUrl===current)return
+  sourceUrl=current
+  points=[];active=0;aim=[.32,.56]
+  panel.hidden=!current
+  if(current){
+   const ratio=Math.min(1,1820/Math.max(source.naturalWidth,source.naturalHeight))
+   canvas.width=Math.max(1,Math.round(source.naturalWidth*ratio))
+   canvas.height=Math.max(1,Math.round(source.naturalHeight*ratio))
+   draw()
+   show()
+  }else{
+   canvas.width=1
+   canvas.height=1
+  }
+  publish()
+ }
+ const observe=new MutationObserver(sync)
+ observe.observe(row,{attributes:true,attributeFilter:['data-ready']})
+ const sendNote=$('.send-line small')
+ const initialNote=sendNote.textContent
+ model.annotate=()=>{
+  if(!window.choice)return
+  if(points.length)window.choice['На снимке']=points.length===1?'Место входа в баню':'Вход и направление длинной стены, без масштаба'
+  else delete window.choice['На снимке']
+  sendNote.textContent=sourceUrl?'Вставьте текст в WhatsApp и приложите сохранённый JPG.':initialNote
+ }
+ function mark(x,y,advance=true){
+  if(panel.hidden||!sourceUrl)return
+  const point=[clamp(x),clamp(y)]
+  if(points[1-active]){
+   const other=points[1-active]
+   const dx=(point[0]-other[0])*canvas.width,dy=(point[1]-other[1])*canvas.height
+   if(Math.hypot(dx,dy)<Math.min(canvas.width,canvas.height)*.13){
+    show('Поставьте точки чуть дальше друг от друга.')
+    return
+   }
+  }
+  points[active]=point
+  aim=point
+  if(advance&&active===0&&!points[1]){
+   active=1
+   aim=[point[0]>.55?point[0]-.33:point[0]+.33,point[1]]
+  }
+  draw()
+  show()
+  publish()
+ }
+ board.addEventListener('click',e=>{
+  if(e.detail===0){mark(...aim);return}
+  const rect=canvas.getBoundingClientRect()
+  mark((e.clientX-rect.x)/rect.width,(e.clientY-rect.y)/rect.height)
+ })
+ board.addEventListener('keydown',e=>{
+  const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+  if(!delta)return
+  e.preventDefault()
+  const next=aim.map((v,i)=>clamp(v+delta[i]*(e.shiftKey ? .05 : .01)))
+  if(points[active])mark(...next,false)
+  else{aim=next;focusPoint()}
+ })
+ actionBtns.forEach((b,i)=>b.onclick=()=>{
+  active=i
+  aim=points[i]||(points[0]?[points[0][0]>.55?points[0][0]-.33:points[0][0]+.33,points[0][1]]:[.32,.56])
+  show(i?'Укажите направление длинной стены.':'Отметьте место входа.')
+  board.focus({preventScroll:true})
+ })
+ clear.onclick=()=>{
+  points=[];active=0;aim=[.32,.56]
+  draw();show();publish()
+  board.focus({preventScroll:true})
+ }
+ $('.upload>summary').textContent='Отметить вход на фото участка'
+ // Do not export the drawing until its two illustrations match the selected configuration.
+ const download=$('.download')
+ let busy=false
+ download.addEventListener('click',event=>{
+  const waiting=[$('#ivYard'),$('#ivInt')].filter(el=>!el.complete)
+  if(!waiting.length||busy)return
+  event.preventDefault()
+  event.stopImmediatePropagation()
+  busy=true
+  download.disabled=true
+  for(const image of waiting)image.loading='eager'
+  Promise.race([
+   Promise.allSettled(waiting.map(el=>el.decode())),
+   new Promise(resolve=>setTimeout(resolve,4200))
+  ]).then(()=>{
+   download.disabled=false
+   download.click()
+   busy=false
+  })
+ },true)
+ sync()
 })()

@@ -327,20 +327,9 @@
 
 .porch-photo{overflow:hidden}.porch-photo img{object-position:72% 79%;transform:scale(1.7);transform-origin:72% 79%}
 
-/* Final chapters use the light and materials of the opening scene. */
-.e1 .ch1{background:var(--ivpine);color:#fff7e2;--ct:var(--ivgold)}
-.e1 .porch-photo{isolation:isolate;overflow:hidden}
-.e1 .porch-photo span{background:#102418cb}
-.e1 .porch-photo img{object-position:68% 66%;transform-origin:65% 74%;transition:transform 2s cubic-bezier(.16,.66,.28,1)}
-.e1 .porch-photo.ivSide img{object-position:31% 73%;scale:-1 1;transform-origin:50% 71%}
-.e1 .ch1.seen .porch-photo img{transform:scale(1.11)}
-.e1 .threshold .yard-turn{stroke:var(--ivgold)}
-.e1 .threshold small{font-size:.77em;color:var(--ivgold)}
-.e1 .ivFloorNote{margin-top:.7em}
-.e1 .ivFloorNote:empty{display:none}
 .e1 .fin1 .result-pic{overflow:hidden;border:none;background:var(--ivpine)}
 .e1 .fin1 .result-pic>small{background:#102418cb}
-.e1 .fin1 .picked{object-position:60% 61%}
+.e1 .fin1 .picked{object-position:60% 61%;aspect-ratio:1.75}
 .e1 .fin1 .picked.flip{object-position:36% 62%}
 .e1 .fin1 .download{background:var(--ivpine);border-color:#fffae24a;color:#fff4db}
 .e1 .fin1 .download:hover{background:#24523c}
@@ -349,9 +338,111 @@
 .e1 #ivFree.warn{color:#883914}
 @media(min-width:941px){.e1 .fin1 .result-pic .picked{max-height:43vh}}
 @media(max-width:940px){
- .e1 .porch-photo img{object-position:63% 86%;aspect-ratio:1.75}
- .e1 .porch-photo.ivSide img{object-position:31% 88%}
- .e1 .porch-note h2{font-size:clamp(39px,11vw,74px)}
  .e1 .fin1 .result-heading h2{font-size:clamp(38px,10.5vw,76px)}
- .e1 .threshold{margin-top:1.5em}
 }
+
+/* One doorway in close-up. All renders share the same camera. */
+.e1 .ch1{
+ --ct:var(--ivgold);--on:var(--ivpine);
+ display:grid;grid-template-columns:37% 1fr;grid-template-areas:'hd clip' 'options clip';
+ gap:0 6vw;align-items:center;
+ background:var(--ivpine);color:#fff7e2;
+ padding:clamp(54px,6.6vw,152px) var(--gutter)
+}
+.e1 .ivThreshold{grid-area:hd;align-self:end}
+.e1 .ivChapterNo{color:var(--ivgold);font-size:clamp(14px,1.08vw,25px)}
+.e1 .ivThreshold h2{margin-top:.22em;letter-spacing:-.043em;font-size:clamp(50px,5.5vw,142px);line-height:.96;font-weight:400}
+.e1 .ivThreshold h2+p{margin:1em 0;max-width:29ch;font-size:1.04em}
+.e1 .ivPorch{grid-area:clip;align-self:center;justify-self:center;width:100%;max-width:110svh}
+.e1 .ivViewport{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:5/4;background:#192518;border-radius:.9vw}
+.e1 .ivViewport img{position:absolute;inset:0;width:100%;height:100%}
+.e1 #ivOpened{opacity:0;transition:opacity .32s}
+.e1 .ivViewport[data-phase=open] #ivOpened{opacity:1;transition:opacity .1s}
+.e1 #ivSwing{
+ position:absolute;display:block;left:17.5%;top:0;width:60%;height:75%;opacity:0;transition:opacity .2s;pointer-events:none;
+ mask-image:linear-gradient(to right,transparent,#000 7% 90%,transparent),linear-gradient(to bottom,#000 90%,transparent);
+ mask-composite:intersect
+}
+.e1 .ivViewport[data-phase=play] #ivSwing{opacity:1;transition:none}
+.e1 .ivViewport small{position:absolute;top:1.1em;left:1.1em;padding:.35em .6em;border-radius:.2em;color:white;background:#0b2117bb;font-size:max(12px,.78em)}
+.e1 #ivDoor{position:absolute;bottom:1.2em;left:1.1em;min-height:46px;display:inline-flex;align-items:center;gap:.7em;border-radius:4em;padding:.81em 1.28em;color:var(--ivpine);background:var(--paper);font-weight:550;font-size:max(14px,.9em);transition:background .22s}
+.e1 #ivDoor:before{content:'';display:inline-block;width:.78em;height:.78em;background:currentColor;clip-path:polygon(5% 0,100% 50%,5% 100%)}
+.e1 #ivDoor[aria-expanded=true]:before{clip-path:polygon(0 42%,100% 42%,100% 60%,0 60%)}
+.e1 #ivDoor:hover{background:var(--ivgold)}
+.e1 #ivDoor:focus-visible{outline-color:white}
+.e1 .ivGround{grid-area:options;align-self:start}
+.e1 .track-choice{margin-top:0}
+.e1 .track-choice button:hover{border-color:var(--ivgold)}
+.e1 .ivQuestion{margin:1.62em 0;border-block:1px solid #fff4c444;padding:1.1em 0}
+.e1 .ivQuestion span{font-size:.84em;color:var(--ivgold)}
+.e1 .ivQuestion p{margin-top:.36em;min-height:2.86em}
+.e1 .ivGo{display:flex;align-items:center;justify-content:space-between;font-size:1.12em;font-weight:520;line-height:1.25;text-decoration:none}
+.e1 .ivGo span{display:grid;place-items:center;background:var(--ivgold);color:var(--ivpine);width:2.68em;height:2.68em;border-radius:50%;transition:transform .35s}
+.e1 .ivGo:hover span{transform:translateY(.32em)}
+@media(max-width:940px){
+ .e1 .ch1{display:flex;align-items:stretch;gap:1.15em}
+ .e1 .ivThreshold,.e1 .ivGround,.e1 .ivPorch{align-self:stretch}
+ .e1 .ivThreshold h2{font-size:clamp(42px,10.8vw,72px);line-height:1;font-weight:430}
+ .e1 .ivThreshold h2 br{display:none}
+ .e1 .ivThreshold h2+p{margin:.8em 0 0;max-width:40ch}
+ .e1 .ivQuestion{margin:1em 0;padding:.85em 0}
+ .e1 .ivQuestion p{min-height:0}
+ .e1 .ivViewport{border-radius:10px}
+ .e1 .ivViewport small{font-size:12px}
+ .e1 .ivGround .track-choice{justify-content:space-between}
+ .e1 .ivGround .wish{justify-content:center;flex:1}
+}
+@media(max-width:430px){
+ .e1 .ivGround .wish{padding:.69em .41em;font-size:14px}
+ .e1 .ivThreshold h2{font-size:10vw}
+ .e1 #ivDoor{bottom:.8em;left:.8em;padding:.65em 1.04em}
+}
+
+
+.e1 .ivSwatch{display:inline-block;width:1em;height:1em;vertical-align:middle;margin-right:.32em}
+.e1 .ch1[data-pick="-1"] .ivSwatch{display:none}
+
+.e1 .ivMarkUp{display:grid;grid-template-columns:100%;margin-top:.7em}
+.e1 .ivMarkUp [hidden]{display:none}
+.e1 #ivMarkPrompt{min-height:2.9em;font-size:max(15px,.9em);max-width:38ch;text-wrap:pretty}
+.e1 .ivMarkControls,.e1 .ivMarkEnd{display:flex;align-items:center;gap:.45em}
+.e1 .ivMarkControls{margin:.65em 0;flex-wrap:wrap}
+.e1 .ivMarkEnd{justify-content:space-between;min-height:44px}
+.e1 .ivMarkControls button,.e1 .ivMarkEnd button{font-size:max(14px,.84em);font-weight:550;min-height:44px}
+.e1 .ivMarkControls button{padding:.49em .91em;border-radius:4em;border:1px solid var(--line)}
+.e1 .ivMarkControls button[aria-pressed=true]{color:var(--paper);background:var(--ivpine)}
+.e1 .ivMarkControls button:disabled{opacity:.54;cursor:default}
+.e1 .ivMarkEnd button{text-decoration:underline;text-underline-offset:.25em}
+.e1 .ivPhotoBoard{align-self:center;justify-self:center;max-width:100%;max-height:55svh;display:block;position:relative;cursor:crosshair;touch-action:pan-y}
+.e1 .ivPhotoBoard canvas{display:block;width:auto;height:auto;max-width:100%;max-height:55svh;margin:0 auto}
+.e1 .ivAim{display:none;pointer-events:none}
+.e1 .ivPhotoBoard:focus-visible .ivAim{display:block;position:absolute;width:18px;height:18px;border-radius:50%;border:2px solid #fff4d8;background:#d67532;box-shadow:0 0 0 2px var(--ivpine);transform:translate(-50%,-50%)}
+.e1 #ivKeys{display:none}
+.e1 .ivMarkUp:has(.ivPhotoBoard:focus-visible) #ivKeys{display:block}
+.e1 .ivMarkEnd small,.e1 #ivKeys{font-size:max(13px,.78em)}
+@media(max-width:390px){.e1 .ivMarkControls{font-size:15px}.e1 .ivMarkControls button{padding-inline:.67em}}
+
+
+.e1 .fin1 .act .send-line{display:grid;grid-template-columns:100%;gap:.66em}
+.e1 .fin1 .act .copy-request{display:flex;align-items:center;justify-content:center;min-height:53px;padding:1em 1.14em;border:1px solid var(--ivpine);border-radius:3em;background:var(--ivpine);color:var(--paper);font-size:max(16px,1.14em);line-height:1.28;text-decoration:none}
+.e1 .fin1 .act .copy-request:focus-visible{outline-color:var(--ivpine)}
+.e1 .fin1 .act .copy-request:hover{background:#2b5741}
+.e1 .fin1 .act .ivCopied .copy-request{background:#e5e8d9;color:var(--ivpine)}
+.e1 .fin1 .act .ivCopied+.outs a{background:var(--ivpine);color:var(--paper)}
+.e1 .fin1 .act .send-line small{font-size:max(14px,1em);text-wrap:pretty;line-height:1.44}
+.e1 .fin1 .act .outs{margin-top:.64em}
+.e1 .fin1 .act .outs a{min-height:53px}
+.e1 .fin1 .download:disabled{opacity:.76;cursor:progress}
+
+
+.e1 .fin1 .act>.upload{border-top:none;margin-top:0}
+.e1 .ivSummary{display:contents}
+@media(min-width:911px){
+ .e1 .fin1{grid-template-areas:'print info' 'print act';grid-template-rows:min-content 1fr;row-gap:1.04em;padding-block:clamp(54px,6svh,115px)}
+ .e1 .ivSummary{display:block;grid-area:print;align-self:start;position:sticky;top:3svh}
+ .e1 .ivSummary .photo-bundle{position:static;margin-top:1.22em}
+ .e1 .ivSummary .result-heading span{margin-bottom:.79em}
+ .e1 .fin1 .result-pic .picked{max-height:36svh;aspect-ratio:1.87}
+ .e1 .fin1 .result-heading h2{font-size:clamp(41px,4.73vw,120px);letter-spacing:-.046em}
+}
+@media(min-width:911px) and (min-aspect-ratio:19/10){.e1 .ivSummary{position:static}}

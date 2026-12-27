@@ -14,39 +14,13 @@ body{font-family:Onest,sans-serif;background:var(--paper);color:var(--ink)}
 #grove header nav a:last-child{padding:0 1.3em;border:1px solid;border-radius:4em}
 .ivName{padding:7svh 0 8svh;margin:auto 0}
 .ivName p,.ivStart p{font-size:clamp(16px,1.3vw,34px);letter-spacing:-.02em;line-height:1.3}
-.ivName h1,.ivDock p,.ivStart h2{font-family:var(--title);line-height:.96;font-weight:400;letter-spacing:-.054em}
+.ivName h1,.ivStart h2{font-family:var(--title);line-height:.96;font-weight:400;letter-spacing:-.038em}
 .ivName h1{font-size:clamp(92px,12vw,325px);margin:.04em 0 .28em -.04em;display:flex;align-items:flex-start;gap:.12em}
-.ivName h1 span{display:inline-block;font:450 .19em/1.1 Onest,sans-serif;letter-spacing:-.03em;padding-bottom:.3em;border-bottom:1px solid;margin-top:.58em}
+.ivName h1 span{display:inline-block;white-space:nowrap;font:450 .19em/1.1 Onest,sans-serif;letter-spacing:-.03em;padding-bottom:.3em;border-bottom:1px solid;margin-top:.58em}
 .ivName p:last-child{font-size:clamp(19px,1.72vw,42px);font-weight:420}
-.ivStudio{display:grid;grid-template-columns:1.32fr 1fr;grid-template-rows:auto 1fr;gap:2vw 6vw;padding:clamp(64px,7vw,185px) var(--gutter);align-items:start}
-.ivMap{grid-column:1;grid-row:1/3;position:sticky;top:3svh;max-width:95svh;align-self:start;overflow:hidden}
-.ivMap>svg{display:block;width:100%;height:auto}
-.ivMap small{display:block;position:absolute;top:6%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#dce1cb;padding:.27em .56em;border-radius:4em;color:#253722;font-size:clamp(12px,1.1vw,22px)}
-.ivWays{display:flex;position:absolute;bottom:7%;inset-inline:6%;justify-content:space-between}
-.ivStudio button{border:0;background:#faf7ec;font-size:clamp(14px,1.34vw,30px);padding:.73em 1.2em;line-height:1.1;border-radius:4em;min-height:44px}
-.ivWays button{box-shadow:0 2px 6px #29482b26}
-.ivWays [aria-pressed=true]{background:var(--accent);color:white}
-.ivStart p{margin-bottom:1.05em;color:var(--accent)}
-.ivStart h2{font-size:clamp(54px,6.2vw,178px)}
-.ivPick{font-size:clamp(17px,1.5vw,35px)}
-.ivDoors{display:flex;gap:.45em}
-.ivDoors button{background:transparent;border:1px solid var(--ink)}
-.ivDoors [aria-pressed=true],.ivLinks a:first-child{color:var(--paper);background:var(--ink)}
-.ivNote{font-size:.78em;color:#526357;margin-top:.7em;line-height:1.45}
-.ivPick a{margin-top:1.2em}
-@media(min-width:861px){.ivStart,.ivPick{grid-column:2}}
-@media(max-width:860px){.ivStudio{display:flex;flex-direction:column;gap:25px}.ivStart h2 br{display:none}.ivMap{position:relative;top:0;width:100%;margin:auto}.ivPick{width:100%}}
-
-.ivMap{box-shadow:0 1.28em 3.2em #31412219;border-radius:1.2%}
-.ivStart h2{line-height:.98}
-.ivStart p{font-size:clamp(14px,1.07vw,29px)}
-.ivPick p#ivHint{min-height:3em;line-height:1.34}
-@media(max-width:860px){.ivMap small{font-size:11.5px}.ivPick p#ivHint{min-height:0}}
-@media(max-width:660px){.ivWays button{padding:.68em .9em}.ivWays{inset-inline:4%;bottom:4%}.ivStart h2{font-size:12vw}.ivPick{font-size:17px}.ivStart p{margin-bottom:.76em}.ivStudio{padding-block:3.1em}}
-
 :root{--ivgold:#ffcd83;--ivpine:#173b30}
 .ivName h1{font-size:clamp(91px,11vw,325px)}
-.ivName h1 span{color:var(--ivgold)}
+.ivName h1 span{color:var(--ivgold);border-right:1px solid;border-left:1px solid;border-bottom:0;padding:0 .45em;margin-left:.23em;letter-spacing:0}
 #grove>img{transition:opacity .8s,transform 1.3s cubic-bezier(.15,.55,.3,1)}
 #grove.ivSide>img:first-child,#grove:not(.ivSide) .ivOther{opacity:0;transform:scale(1.05)}
 #grove>img.ivOther{object-position:32% center;scale:-1 1}
@@ -101,18 +75,6 @@ body{font-family:Onest,sans-serif;background:var(--paper);color:var(--ink)}
 .ivSwap span{margin-right:auto;opacity:.8}
 .ivSwap [aria-pressed=true]{color:var(--ivgold);text-decoration:underline;text-underline-offset:.33em}
 .ivExplore a{display:flex;justify-content:space-between;text-decoration:none}
-.ivInfo{display:flex;align-items:center;gap:.6em;font-size:.76em;color:#435343;margin-bottom:1em}
-.ivInfo svg{width:22px}
-.ivDoors{margin-bottom:1em}
-.ivCheck{display:flex;justify-content:space-between;align-items:center;gap:.8em;margin:1em 0 .62em;padding:1.02em 0;border-top:1px solid #1d372942;border-bottom:1px solid #1d372942}
-.ivCheck label{font-weight:520;letter-spacing:-.035em}
-.ivCheck>div{background:white;border:1px solid #1d372942;display:flex;gap:.34em;align-items:center;padding:0 .73em;border-radius:.32em}
-.ivCheck input{border:none;width:3.6em;text-align:right;font-size:max(1em,16px);height:2.4em;background:none}
-.ivCheck input[aria-invalid=true]{color:#a03911}
-#ivFree{font-size:.88em;line-height:1.4}
-.ivLinks{display:flex;gap:1.26em;font-size:.94em;flex-wrap:wrap}
-.ivLinks a:first-child{padding:.74em 1.2em;border-radius:2em}
-.ivLinks a:last-child{text-decoration:underline;text-underline-offset:.24em}
 @media(max-width:860px){
  #grove header nav a:not(:last-child){display:none}
  #grove:before{background:linear-gradient(180deg,#091a10d1 0%,#101d1391 28%,transparent 52%,#0414057a 71%,#041405fc 100%)}
@@ -151,4 +113,111 @@ body{font-family:Onest,sans-serif;background:var(--paper);color:var(--ink)}
  .ivHead p{font-size:clamp(12px,3.5vw,16px)}
  .ivRooms{font-size:16px}
  .ivPick p#ivHint{min-height:4em}
+}
+
+/* Site study, in metres. The projected body is 5 / 10.2 of the available frame. */
+.ivRooms{gap:1em}
+.ivRooms button{display:inline-flex;align-items:center;gap:.44em}
+.ivRooms button span{font-size:.77em;font-weight:580;display:grid;place-items:center;width:1.55em;aspect-ratio:1;border:1px solid;border-radius:50%}
+.ivRooms button[aria-pressed=true] span{background:var(--ivgold);color:var(--ink);border-color:var(--ivgold)}
+.ivStudio{display:grid;grid-template-columns:1.42fr 1fr;grid-template-rows:auto 1fr;gap:clamp(20px,2.1vw,56px) 5vw;align-items:start;padding:clamp(56px,6.6vw,180px) var(--gutter);letter-spacing:-.017em}
+.ivStart,.ivPick{grid-column:2}
+.ivStart p{font-size:clamp(14px,1.08vw,25px);color:var(--accent)}
+.ivStart h2{margin-top:.22em;font-size:clamp(45px,5.6vw,145px);letter-spacing:-.052em;line-height:.98}
+.ivMap{grid-column:1;grid-row:1/3;position:sticky;top:3svh;width:100%;max-width:108svh;align-self:start;margin-inline:auto}
+.ivSurvey{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1000/850;background:#2c432f;border-radius:.85vw;box-shadow:0 14px 36px #653c141c}
+.ivSurvey>img,.ivSurvey>svg,.ivSurvey:after{display:block;width:100%;height:100%;position:absolute;inset:0}
+.ivSurvey>img{object-fit:cover}
+.ivSurvey:after{content:'';background:linear-gradient(to bottom,#07160ed9 0%,#07160e93 12%,transparent 23% 68%,#07160ebb 99%);pointer-events:none}
+.ivSurvey>svg{z-index:1;pointer-events:none}
+.ivSurvey>svg path{stroke:#fff8e4;fill:none;stroke-width:3}
+.ivSurvey #ivRoute{stroke:var(--ivgold);stroke-width:12;stroke-linecap:round;opacity:0}
+.ivSurvey #ivRulers{stroke:var(--ivgold);stroke-dasharray:12 8}
+.ivSurvey.ivSmall #ivRulers{stroke:#ff8964}
+.ivSurvey.ivWide #ivRulers{display:none}
+#ivGuide{position:absolute;z-index:2;left:50%;transform:translateX(-50%);top:12%;width:var(--ivWidth,49.02%);height:1px;border-bottom:1px solid var(--ivgold);display:flex;justify-content:center;align-items:center;pointer-events:none}
+#ivGuide:before,#ivGuide:after{position:absolute;content:'';height:1.05em;width:2px;background:var(--ivgold)}
+#ivGuide:before{left:0}
+#ivGuide:after{right:0}
+.ivSmall #ivGuide{border-color:#ff8964}
+.ivSmall #ivGuide:after,.ivSmall #ivGuide:before{background:#ff8964}
+#ivGuide span,#ivFixed{position:absolute;font-size:clamp(13px,1.22vw,29px);line-height:1.22;font-weight:540;white-space:nowrap;letter-spacing:.01em;text-shadow:0 1px 5px #000b}
+#ivGuide span{color:#fff4d9;bottom:.6em}
+.ivSmall #ivGuide span{color:#ffb098}
+#ivFixed{z-index:2;left:50%;top:46%;transform:translate(-50%,-50%);padding:.12em .5em;background:#173b30;color:var(--paper)}
+.ivSurvey .ivWays{position:absolute;inset:auto 4.5% 6%;z-index:3;display:flex;justify-content:space-between;align-items:center}
+.ivStudio button{background:transparent;border:0;min-height:44px}
+.ivWays button,.ivDoors button{padding:.75em 1.15em;border-radius:3em;font-size:clamp(14px,1.24vw,33px);font-weight:530;transition:background .22s,color .22s}
+.ivWays button{background:#faf5e5f5;color:var(--ink);box-shadow:0 2px 6px #1427184a}
+.ivWays [aria-pressed=true]{background:var(--ivgold)}
+.ivWays button:hover{outline:2px solid #fff4d7;outline-offset:3px}
+.ivWays button:focus-visible{outline-color:white}
+.ivPick{font-size:clamp(16px,1.34vw,34px)}
+.ivDoors{display:flex;gap:.52em;margin-bottom:.84em}
+.ivDoors button{border:1px solid var(--ink)}
+.ivDoors [aria-pressed=true]{background:var(--ivpine);color:#fff7e2}
+#ivHint{line-height:1.42;min-height:3em}
+.ivSize{margin:1em 0;padding:1.08em 0;border-block:1px solid #162c2040}
+.ivCheck{display:flex;align-items:center;justify-content:space-between;gap:.6em}
+.ivCheck label{font-weight:560}
+.ivCheck>div{background:white;border:1px solid #1d372942;display:flex;gap:.34em;align-items:center;padding:0 .73em;border-radius:.32em}
+.ivCheck input{border:none;width:3.6em;text-align:right;font-size:max(1em,16px);height:2.44em;background:none}
+.ivCheck input[aria-invalid=true],#ivFree.warn{color:#912d13}
+.ivGauge{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font-size:.81em}
+.ivGauge span:last-child{text-align:right;grid-column:3}
+#ivRange{display:block;grid-column:1/-1;width:100%;margin:.5em 0 -.36em;height:44px;appearance:none;background:linear-gradient(90deg,var(--accent) var(--ivFill),#1d372944 var(--ivFill)) center/100% 4px no-repeat;cursor:pointer;touch-action:pan-y}
+#ivRange::-webkit-slider-thumb{appearance:none;display:block;width:24px;height:24px;border:3px solid var(--paper);border-radius:50%;background:var(--accent);box-shadow:0 1px 6px #291b1544}
+#ivRange::-moz-range-thumb{width:20px;height:20px;border:3px solid var(--paper);border-radius:50%;background:var(--accent)}
+#ivClear{text-decoration:underline;text-underline-offset:.18em;color:var(--accent);font-size:inherit}
+.ivGauge span{min-height:44px;display:grid;align-items:center}
+#ivFree{font-size:.929em;line-height:1.42;min-height:2.8em}
+.ivNote{font-size:.83em;color:#526357;line-height:1.4}
+.ivLinks{display:flex;gap:1.3em;flex-wrap:wrap;font-size:.95em;margin-top:1.12em}
+.ivLinks a:first-child{padding:.74em 1.2em;border-radius:2em;background:var(--ivpine);color:var(--paper)}
+.ivLinks a:last-child{text-decoration:underline;text-underline-offset:.24em}
+@media(max-width:860px){
+ .ivStudio{display:flex;flex-direction:column;gap:1.38em}
+ .ivStart,.ivMap,.ivPick{width:100%}
+ .ivStart h2 br{display:none}
+ .ivStart h2{font-size:clamp(42px,10.8vw,72px);line-height:1.02}
+ .ivMap{position:static}
+ .ivSurvey{border-radius:10px}
+ #ivGuide span{bottom:.38em}
+ #ivHint{min-height:0}
+ .ivWays button,.ivDoors button{font-size:15px}
+ .ivPick{font-size:17px}
+}
+@media(max-width:440px){
+ .ivSurvey .ivWays{inset-inline:3%;bottom:4.7%}
+ .ivWays button{padding:.69em .9em;font-size:14px}
+ .ivRooms{gap:.7em}
+ .ivRooms button{font-size:15px}
+ .ivStart p{font-size:13px}
+}
+
+.ivSurvey #ivYard{transition:opacity .28s}
+.ivSurvey.ivLoading #ivYard{opacity:.68}
+.ivSurvey .ivMissingYard{display:none}
+.ivSurvey.ivMissing .ivMissingYard{display:block}
+.ivSurvey.ivMissing #ivYard{visibility:hidden}
+.ivSurvey.ivMissing #ivRoute{opacity:.95;stroke-width:8;stroke-dasharray:12 15}
+.ivSurvey.ivOtherDoor .ivMissingPorch{transform:translate(412px,450px) rotate(90deg) translate(-212.5px,-321.5px)}
+@media(max-width:420px){
+ .ivName p:last-child{font-size:clamp(15px,4.2vw,17px)}
+ #grove header nav a:last-child{padding-inline:.84em;font-size:13px}
+}
+@media(max-width:350px){
+ #grove .ivMark{font-size:18px}
+ #grove header nav a:last-child{font-size:12px}
+ .ivRooms button{font-size:14px}
+ .ivRooms button span{font-size:.84em}
+ .ivDoors button,.ivWays button{font-size:14px}
+}
+
+.ivCheck>div:focus-within{outline:2px solid #a34a24;outline-offset:3px}
+.ivCheck input:focus-visible{outline:none}
+@media(max-width:440px){
+ .ivStudio{padding-block:36px 50px;gap:1em}
+ .ivSize{margin-block:.78em;padding-block:.86em}
+ #ivFree{font-size:.91em}
 }

@@ -8,12 +8,12 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="NVRSK Мебель · Кухня и шкафы для санузлов">
 <meta property="og:description" content="Отметьте три зоны квартиры и соберите задание на мебель с размерами и фотографиями.">
-<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/c0cad42a/img/share.jpg?v=6">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/c0cad42a/img/share.jpg?v=7">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Визуализация для NVRSK Мебель, Раевская и Новороссийск">
 <link rel="icon" href="data:,">
 <link rel="preload" href="img/Onest.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="base.css?v=6"><link rel="stylesheet" href="scene.css?v=6"><link rel="stylesheet" href="edition.css?v=6">
+<link rel="stylesheet" href="base.css?v=7"><link rel="stylesheet" href="scene.css?v=7"><link rel="stylesheet" href="edition.css?v=7">
 </head><body class="edition e2" id="top" data-edition="2">
 <div class="making"><span>Прототип<em style="font-style:normal"> сайта</em> · NVRSK Мебель</span><a href="tel:+79048221677"><span>Максим</span>+7 904 822-16-77</a></div>
 <main>
@@ -23,7 +23,7 @@
   <div class="nvIndex">
    <p class="nvCity">Раевская и Новороссийск</p>
    <h1>Мебель <br>для всей <br>квартиры</h1>
-   <p id="nvHint">Кухня и два шкафа для санузлов. Загляните внутрь и соберите свой заказ.</p>
+   <p id="nvHint">Загляните в кухню и два санузла. Можно заказать одно изделие или все три.</p>
    <div class="nvLaunch"><button id="nvDive">Войти на кухню <span>↗</span></button>
    <button id="nvPlay"><svg viewBox="0 0 26 26" width="24" height="24" fill="none" aria-hidden="true"><path d="M10 8l8 5-8 5Z" fill="currentColor"/><circle cx="13" cy="13" r="11.5" stroke="currentColor" stroke-width="1.5"/></svg><span>Облёт</span></button></div>
   </div>
@@ -39,10 +39,12 @@
    <button id="nvReturn">← К квартире</button>
    <div class="nvSlide"><div aria-live="polite"><p id="nvCurrent">Кухня</p><strong id="nvName">По длине вашей стены</strong></div><div id="nvHobTools">
      <button id="nvDrawer" aria-pressed="false">Выдвинуть секцию</button>
-     <button id="nvWant" aria-pressed="false">Включить в расчёт</button></div><button id="nvOpen" aria-pressed="false">Открыть шкаф</button><a id="nvKitchen" href="#studio" hidden>К замерам ↓</a></div>
+     <button id="nvWant" aria-pressed="false">Включить в расчёт</button></div><button id="nvOpen" aria-pressed="false">Открыть шкаф</button><div class="nvDirect"><a id="nvKitchen" href="#studio">К замерам ↓</a>
+      <a id="nvOne" href="#studio">Только для кухни</a><a href="#nvFit" id="nvFitFromRoom" hidden>На своё фото ↗</a></div></div>
   </div>
   <div class="nvBridge" hidden>
-   <video playsinline muted id="nvMovie" preload="none" aria-hidden="true"></video>
+   <i id="nvLanding"></i>
+   <div class="nvFilmWindow"><video playsinline muted id="nvMovie" preload="none" aria-hidden="true"></video></div>
    <button id="nvSkip">К кухне сразу ↗</button>
   </div>
   <div class="nvCompass"><span>Комнаты <small>3D-визуализация</small></span><button data-visit="0"><img alt="" src="img/dining.webp">Кухня <i>↗</i></button><button data-visit="1"><img alt="" src="img/hero.webp">Санузел 1 <i>↗</i></button><button data-visit="2"><img alt="" src="img/guest.webp">Санузел 2 <i>↗</i></button></div>
@@ -57,19 +59,23 @@
   <input type="range" min="0" max="100" value="47" aria-label="Сравнить закрытый и открытый шкаф">
  </div>
  <div class="nvCompareText">
-  <h2>Что оставить <br>на виду?</h2>
-  <p>Проведите по шкафу, чтобы заглянуть за фасад.</p>
-  <button data-compare="1" aria-pressed="true"><b>Высокие створки</b><span>Полотенца и краны скрыты за одной парой дверей.</span></button>
-  <button data-compare="2" aria-pressed="false"><b>Открытая полка</b><span>Полотенца под рукой. За короткими дверцами только счётчики и трубы.</span></button>
+  <h2>Что спрятать <br>за дверцами?</h2>
+  <p>Проведите по фото и сравните два решения для ванной.</p>
+  <button data-compare="1" aria-pressed="true"><b>Высокие створки</b><span>Санузел 1. Полотенца и краны за одной парой дверей.</span></button>
+  <button data-compare="2" aria-pressed="false"><b>Открытая полка</b><span>Санузел 2. Полотенца под рукой, счётчики скрыты.</span></button>
   <a href="#nvFit">Примерить на стене ↓</a>
  </div>
 </section>
 <section class="nvTry" id="nvFit">
  <div class="nvTryTitle">
   <h2>Примерка <br>на стене</h2>
-  <p>Потяните за углы шкафа и совместите их с краями ниши. За середину можно передвинуть весь шкаф.</p>
+  <p>Потяните за углы шкафа и совместите их с краями ниши. У каждого санузла своя фотография и свой фасад.</p>
  </div>
  <div class="nvLab">
+  <div class="nvDestinations" role="group" aria-label="Комната для примерки">
+   <button data-niche="1" aria-pressed="true">Санузел 1 <span></span></button>
+   <button data-niche="2" aria-pressed="false">Санузел 2 <span></span></button>
+  </div>
   <div class="nvPhotoStage">
    <div id="nvBoard">
     <img id="nvWall" src="img/wall6.webp" alt="Стена со счётчиками до установки шкафа" width="1968" height="1968" loading="lazy">
@@ -100,8 +106,8 @@
   </div>
   <small id="nvPrivacy" role="status">Визуализация. Фото обрабатывается в этом окне, без загрузки на сервер.</small>
   <div class="nvSave">
-   <label for="nvDest">Для какой комнаты?</label>
-   <select id="nvDest"><option value="1">Санузел 1</option><option value="2" selected>Санузел 2</option></select>
+   <output id="nvChosen" aria-live="polite"></output>
+   <select id="nvDest" hidden aria-label="Санузел"><option value="1" selected>Санузел 1</option><option value="2">Санузел 2</option></select>
    <button id="nvKeep" aria-pressed="false">Приложить к эскизу <span>＋</span></button>
   </div>
   <a href="#studio">К размерам ↓</a>
@@ -109,8 +115,8 @@
 </section>
 
 <section id="studio" class="nvTable">
- <div class="nvIntro"><h2>Ваши размеры</h2><p>Оставьте галочки у нужных комнат. Впишите известные размеры в миллиметрах, остальные уточнит мастер.</p></div>
- <div id="nvList"></div>
+ <div class="nvIntro"><h2>Что посчитать?</h2><p>Выберите комнаты. Введите размеры в миллиметрах или укажите единицу, например 90 см. Пустые поля оставьте для замера.</p></div>
+ <div class="nvChoose"><button id="nvAll">Выбрать все три</button><a href="#order">К эскизу ↓</a></div><div id="nvList"></div>
  <div class="nvTotal"><output id="nvCount"></output><a href="#detail">Проверить доступ к трубам <svg aria-hidden="true" width="23" height="20" viewBox="0 0 23 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5l9 9 10-9"/></svg></a></div>
 </section>
 
@@ -129,5 +135,5 @@
   <span class="live" role="status"></span></div></section>
  <footer class="ending"><span>NVRSK Мебель · Раевская и Новороссийск</span><a href="#top">Наверх ↑</a></footer>
 </main>
-<script src="scene.js?v=6"></script><script src="edition.js?v=6"></script>
+<script src="scene.js?v=7"></script><script src="edition.js?v=7"></script>
 </body></html>

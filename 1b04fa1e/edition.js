@@ -122,7 +122,7 @@ function refresh(){
  else if(second.getAttribute('src')!==dual)second.src=dual
  afterChoice(c,kitchen)
  const messageText=text()
- const stamp=[messageText,url,dual,flip,window.nvMockup?.revision,window.fxCompare?.revision,...(pin||[]),...(mark||[])].join('|')
+ const stamp=[messageText,url,dual,flip,window.nvMockup?.revision,window.fxCompare?.revision,window.ivPhoto?.revision,...(pin||[]),...(mark||[])].join('|')
  if(stamp!==lastText){lastText=stamp;updatedRevision++;forget()}
  raw.value=messageText
  items.replaceChildren()
@@ -350,7 +350,43 @@ function afterChoice(c,kitchen){
  }
  refinements=add
 }
+// Pick actual pixels from clusters on a regular grid, retaining their position in the source.
+function readPalette(canvas){
+ const {width:w,height:h}=canvas,pixels=canvas.getContext('2d').getImageData(0,0,w,h).data
+ const bins=new Map(),bar=$('#fxTones')
+ const code=rgb=>'#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase()
+ for(let y=0;y<h;y+=Math.ceil(h/72))for(let x=0;x<w;x+=Math.ceil(w/96)){
+  const offset=(y*w+x)*4
+  if(pixels[offset+3]<220)continue
+  const rgb=Array.from(pixels.subarray(offset,offset+3))
+  const key=rgb.map(v=>v>>4).join('/')
+  const item=bins.get(key)||{count:0,rgb,center:Infinity}
+  const dist=Math.hypot(x/w-.5,y/h-.5)
+  if(dist<item.center)Object.assign(item,{rgb,center:dist,point:[x/Math.max(1,w-1),y/Math.max(1,h-1)]})
+  item.count++;bins.set(key,item)
+ }
+ const sorted=[...bins.values()].sort((a,b)=>b.count-a.count).slice(0,144),picks=[]
+ for(const limit of [73,46,24])for(const opt of sorted){
+  if(picks.length>=6)break
+  if(!picks.some(p=>Math.hypot(...p.rgb.map((v,i)=>v-opt.rgb[i]))<limit))picks.push(opt)
+ }
+ bar.replaceChildren()
+ for(const p of picks.sort((a,b)=>a.rgb[1]-b.rgb[1])){
+  const button=document.createElement('button'),value=code(p.rgb)
+  button.type='button';button.title=value;button.style.setProperty('--sw',value)
+  button.setAttribute('aria-label','Взять оттенок '+value)
+  button.setAttribute('aria-pressed','false')
+  button.onclick=()=>setPoint(...p.point)
+  bar.append(button)
+ }
+ bar.hidden=!picks.length
+}
+
+
 function loadSample(source){
+ window.fxForgetImage?.()
+ $('#fxTones').replaceChildren()
+
  const canvas=$('#sampleglass'),id=++drawing
  canvas.parentElement.disabled=true
  const img=new Image()
@@ -366,6 +402,7 @@ function loadSample(source){
   canvas.parentElement.style.aspectRatio=canvas.width+'/'+canvas.height
   canvas.parentElement.style.width='min(100%,'+(canvas.width/canvas.height*70)+'vh)'
   canvas.parentElement.disabled=false
+  readPalette(canvas)
   setPoint(source ? .5 : .18,.5,false);renderSwatches()
  }
  img.onerror=()=>put($('#colour-name'),'Выберите другое фото')
@@ -391,6 +428,7 @@ function setPoint(x,y,save=true){
  if(save){updatedRevision++;forget();refresh()}
 }
 function renderSwatches(){
+ for(const chip of all('#fxTones button'))chip.setAttribute('aria-pressed',String(swatches[sampling]?.hex===chip.title))
  const slots=all('.fx-samples button[aria-pressed]')
  slots.forEach((btn,i)=>{
   btn.setAttribute('aria-pressed',i===sampling)
@@ -413,6 +451,13 @@ function renderSwatches(){
  window.fxSwatches?.(swatches.map(s=>s?.hex||''),sampling)
 }
 if(mode===14){
+ const copyTones=arr=>arr.map(x=>x&&{hex:x.hex,point:x.point.slice()})
+ window.fxPaletteState=()=>copyTones(swatches)
+ window.fxRestoreSamples=values=>{
+  swatches=copyTones(values)
+  all('.fx-samples button[aria-pressed]')[sampling].click()
+  updatedRevision++;forget();refresh()
+ }
  all('.fx-samples button[aria-pressed]').forEach((btn,i)=>btn.onclick=()=>{
   sampling=i;renderSwatches()
   const sw=swatches[i]
@@ -429,6 +474,9 @@ if(mode===14){
 }
 if(mode===14||mode===15){
  const target=$('.finder',chapter)
+ if(mode===15)$('#ns-unmark')?.addEventListener('click',()=>{
+  mark=null;$('.finder i',chapter).hidden=true;put($('.mark-upload output'),'');refresh()
+ })
  target.onclick=e=>{
   const r=target.getBoundingClientRect()
   if(e.detail===0)setPoint(...(mark||[.5,.5]))
@@ -463,11 +511,17 @@ refresh()
 async function makeSheet(){
  const rev=updatedRevision
  const photos=visibleFiles().map(row=>[$('.filelabel',row).textContent,$('img',row)])
+ if(mode===1&&window.ivPhoto?.marked&&photos.length)photos[0][1]=window.ivPhoto.canvas
  const art=mode===2?all('.room-strip img'):[pic,$('.second',frame)].filter(Boolean)
- if(mode===2&&window.nvMockup)photos.push([window.nvMockup.title,window.nvMockup.sheet])
+ if(mode===2&&window.nvMockup){
+  for(const image of window.nvMockup.photos)photos.push([image.title,image.sheet])
+ }
  const custom=mode===14&&visibleFiles().length>0
  if(custom){art[0]=$('img',visibleFiles()[0]);photos.length=0}
- if(mode===14&&window.fxCompare)photos.push(['Дневной свет',window.fxCompare.day],['Вечерний свет',window.fxCompare.night])
+ if(mode===14&&window.fxCompare?.first){
+  const {first,day,night}=window.fxCompare
+  photos.push(['А · день',first.day],['Б · день',day],['А · вечер',first.night],['Б · вечер',night])
+ }else if(mode===14&&window.fxCompare)photos.push(['Дневной свет',window.fxCompare.day],['Вечерний свет',window.fxCompare.night])
  await Promise.all([document.fonts.ready,...art.map(el=>{el.loading='eager';return el.decode()})])
  if(rev!==updatedRevision)return null
  const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d')
@@ -497,7 +551,7 @@ async function makeSheet(){
   return [terms,parts,Math.max(terms.length,parts.length)*48+46]
  })
  const start=205+ph+mapH+42
- canvas.width=W;canvas.height=start+rows.reduce((s,r)=>s+r[2],0)+(photos.length?506:0)+103
+ canvas.width=W;canvas.height=start+rows.reduce((s,r)=>s+r[2],0)+Math.ceil(photos.length/3)*506+103
  const fill=(tone,x,y,w,h)=>{ctx.fillStyle=tone;ctx.fillRect(x,y,w,h)}
  const label=(s,x,y,sz,width,weight=590,tone='#24231e')=>{
   font(sz,weight);ctx.fillStyle=tone;ctx.fillText(s,x,y,width)
@@ -550,11 +604,13 @@ async function makeSheet(){
   y+=h
  }
  if(photos.length){
-  const cell=(X+22)/photos.length
+  const cols=mode===14&&photos.length===4?2:Math.min(3,photos.length)
+  const cell=(X+22)/cols
   photos.forEach(([key,el],j)=>{
-   const x=left+cell*j
-   label(key,x,y+44,27,cell-28)
-   show(el,x,y+75,cell-22,394,false,true)
+   const x=left+cell*(j%cols)
+   const top=y+506*Math.floor(j/cols)
+   label(key,x,top+44,27,cell-28)
+   show(el,x,top+75,cell-22,394,false,true)
    if(mode===15&&mark){
     const scale=Math.min((cell-22)/el.naturalWidth,394/el.naturalHeight)
     const mx=x+(cell-22)*.5+(mark[0]-.5)*scale*el.naturalWidth
@@ -563,7 +619,7 @@ async function makeSheet(){
     ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke()
    }
   })
-  y+=506
+  y+=Math.ceil(photos.length/3)*506
  }
  fill('#c9c4b8',left,y,X,2)
  label(custom?'Ваш снимок и визуализация шкафа  /  Оттенки нужно сверить с образцами':'Эскиз для обсуждения  /  Визуализация',left,y+61,28,X,500,'#615e51')
@@ -602,7 +658,7 @@ if(mode===15){
  film.onpause=()=>put(toggle,'Продолжить')
  film.onended=()=>put(toggle,'Повторить сборку')
 }
-if(mode===2){
+if(mode===2&&!window.nvTour7){
  const door=$('#nvOpen'),image=$('#nvPic')
  const shortcut=$('a[href="#nvBath"]',document.querySelector('#detail'))
  shortcut?.addEventListener('click',()=>{

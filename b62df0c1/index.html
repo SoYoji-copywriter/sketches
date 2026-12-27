@@ -8,12 +8,12 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Мия мебель · Поместится ли кухонный остров">
 <meta property="og:description" content="Сравните два размера острова, узнайте ширину проходов и соберите вопросы для Ильи.">
-<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/b62df0c1/img/share.jpg?v=6">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/b62df0c1/img/share.jpg?v=7">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Визуализация для Мия мебель, Кострома">
 <link rel="icon" href="data:,">
 <link rel="preload" href="img/Manrope.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="base.css?v=6"><link rel="stylesheet" href="scene.css?v=6"><link rel="stylesheet" href="edition.css?v=6">
+<link rel="stylesheet" href="base.css?v=7"><link rel="stylesheet" href="scene.css?v=7"><link rel="stylesheet" href="edition.css?v=7">
 </head><body class="edition e7" id="top" data-edition="7">
 <div class="making"><span>Прототип<em style="font-style:normal"> сайта</em> · Мия мебель</span><a href="tel:+79048221677"><span>Максим</span>+7 904 822-16-77</a></div>
 <main>
@@ -66,7 +66,7 @@
    </div>
    <a class="mi-plan-link" href="#studio">
     <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M2 28V4H30V28H23M2 11H30M2 28H13M9 17H23V23H9Z"/><circle cx="13" cy="26.5" r="1.75"/><circle cx="19" cy="26.5" r="1.75"/></svg>
-    Примерить остров на плане
+    Примерить остров в 3D
    </a>
   </div>
  </section>
@@ -78,11 +78,11 @@
   </figure>
   <div class="mi-morning">
    <div class="mi-hour"><svg aria-hidden="true" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/><path d="M20 20v13M20 20l-9 3"/></svg>08:30</div>
-   <h2>Завтрак<br><span>на двоих</span></h2>
-   <p>Сколько места достанется каждому? Подберите длину для двух приборов.</p>
+   <h2>Завтрак<br><span id="miPeople">на двоих</span></h2>
+   <p id="miSeatsNote"></p><div class="miGuests" role="group" aria-label="Сколько мест за островом"><button type="button" data-guests="2" aria-pressed="true">Двое</button><button type="button" data-guests="3" aria-pressed="false">Трое</button></div>
    <div class="mi-linen">
     <div class="mi-place">
-     <svg id="miPlaceSvg" viewBox="0 0 220 50" role="img" aria-label="Вид сверху на два места для завтрака">
+     <svg id="miPlaceSvg" viewBox="0 0 220 50" role="img" aria-label="Места за завтраком, вид сверху">
       <defs>
        <linearGradient id="miMarble"><stop stop-color="#dfc6a9"/><stop offset=".5" stop-color="#f2dec8"/><stop offset="1" stop-color="#dbc0a3"/></linearGradient>
        <radialGradient id="miPlate"><stop stop-color="#f2e8de"/><stop offset=".66" stop-color="#f3e8d8"/><stop offset=".77" stop-color="#dfceb6"/><stop offset=".84" stop-color="#f9f4e3"/><stop offset=".94" stop-color="#fffdf7"/><stop offset="1" stop-color="#b09276"/></radialGradient>
@@ -95,15 +95,15 @@
        </g>
       </defs>
       <rect id="miTop" rx="8" x="30" y="1" width="160" height="48" fill="url(#miMarble)"/>
-      <path d="M110 1v48" stroke="#804f36" stroke-dasharray="1.7 2" stroke-width=".55"/>
-      <use href="#miSet" id="miLeft" x="70" y="29"/><use href="#miSet" id="miRight" x="150" y="29"/>
+      <path id="miSplit" d="M110 1v48" stroke="#804f36" stroke-dasharray="1.7 2" stroke-width=".55"/>
+      <use href="#miSet" id="miLeft" x="70" y="29"/><use href="#miSet" id="miThird" visibility="hidden" y="29"/><use href="#miSet" id="miRight" x="150" y="29"/>
      </svg>
     </div>
     <output id="miPerson" for="miLength">По 80 см</output>
    </div>
    <label class="mi-select" for="miLength">Длина острова <output id="miLengthVal" for="miLength">160 см</output></label>
-   <input type="range" id="miLength" min="100" max="220" step="5" value="160" aria-label="Длина острова для завтрака вдвоём">
-   <a href="#studio" class="mi-more" data-mi-go="sit">Проверить место за стульями</a>
+   <input type="range" id="miLength" min="100" max="220" step="5" value="160" aria-label="Длина острова для завтрака">
+   <button type="button" id="miSeatApply" hidden>Удлинить остров</button><a href="#studio" class="mi-more" data-mi-go="sit">Рассмотреть свой остров в 3D</a>
   </div>
  </section>
  <section class="mi-pasta" id="miCook">
@@ -148,7 +148,15 @@
      <span id="miResult">за стульями</span>
      <b id="miCase">Первый эскиз</b>
     </div>
-    <svg id="miMap" role="img" aria-label="Эскиз кухни сверху с размерами проходов" viewBox="0 0 640 500"></svg>
+    <div class="miShapeSelect">
+     <div role="group" aria-label="Ракурс эскиза"><button id="miPerspective" aria-pressed="true">3D</button><button id="miFloorPlan" aria-pressed="false">План сверху</button></div>
+     <div class="miGuests" role="group" aria-label="Сколько мест за островом"><button type="button" data-guests="2" aria-pressed="true">Двое</button><button type="button" data-guests="3" aria-pressed="false">Трое</button></div>
+    </div>
+    <div id="miModelBox">
+     <canvas id="miVolume" width="1360" height="832" role="img"></canvas>
+     <label class="mi-turner" for="miAngle">Повернуть <input id="miAngle" type="range" min="-61" max="61" step="1" value="-32"></label>
+    </div>
+    <svg id="miMap" hidden role="img" aria-label="Эскиз кухни сверху с размерами проходов" viewBox="0 0 640 500"></svg>
     <div class="mi-test">
      <div id="miChair">
       <label for="miReach">До спинки стула <output for="miReach" id="miProjection">45 см</output></label>
@@ -164,7 +172,7 @@
     <p id="miRoom" aria-live="polite"></p>
    </div>
    <div class="mi-edit">
-    <div class="mi-day" role="group" aria-label="Редактируемый эскиз">
+    <div id="miSeatHint" role="status"></div><div class="mi-day" role="group" aria-label="Редактируемый эскиз">
      <button type="button" aria-pressed="true" data-mi-sk="0">Эскиз 1 <span id="miSize0"></span><small></small></button>
      <button type="button" aria-pressed="false" data-mi-sk="1">Эскиз 2 <span id="miSize1"></span><small></small></button>
     </div>
@@ -182,7 +190,7 @@
     </div>
    </div>
   </div>
-  <p class="mi-small">Условный план в сантиметрах. Остров по центру свободного места, глубина кухонного ряда 60 см, ход ящика 45 см. Положение дверей, размеры мебели и техники нужно уточнить с дизайнером.</p>
+  <p class="mi-small">Условный план в сантиметрах. Условные места шириной 46 см с приборами. Остров по центру свободного места, глубина кухонного ряда 60 см, ход ящика 45 см. Положение дверей, размеры мебели и техники нужно уточнить с дизайнером.</p>
  </section>
 </div>
 
@@ -193,8 +201,8 @@
    <div class="miStage">
     <div id="miTable" role="img">
      <i class="miRun"></i><i class="miTray"></i>
-     <i class="miStool lo"></i><i class="miStool hi"></i>
-     <i class="miBar"></i><i class="miService lo"></i><i class="miService hi"></i>
+     <i class="miStool mid"></i><i class="miStool lo"></i><i class="miStool hi"></i>
+     <i class="miBar"></i><i class="miService mid"></i><i class="miService lo"></i><i class="miService hi"></i>
      <i class="miRule north"><b></b></i><i class="miRule south"><b></b></i>
     </div>
    </div>
@@ -225,5 +233,5 @@
   <span class="live" role="status"></span></div></section>
  <footer class="ending"><span>Мия мебель · Кострома</span><a href="#top">Наверх ↑</a></footer>
 </main>
-<script src="scene.js?v=6"></script><script src="edition.js?v=6"></script>
+<script src="scene.js?v=7"></script><script src="edition.js?v=7"></script>
 </body></html>
