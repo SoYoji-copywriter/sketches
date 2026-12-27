@@ -8,12 +8,12 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Мия мебель · Поместится ли кухонный остров">
 <meta property="og:description" content="Сравните два размера острова, узнайте ширину проходов и соберите вопросы для Ильи.">
-<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/b62df0c1/img/share.jpg?v=5">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/b62df0c1/img/share.jpg?v=6">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Визуализация для Мия мебель, Кострома">
 <link rel="icon" href="data:,">
 <link rel="preload" href="img/Manrope.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="base.css?v=5"><link rel="stylesheet" href="scene.css?v=5"><link rel="stylesheet" href="edition.css?v=5">
+<link rel="stylesheet" href="base.css?v=6"><link rel="stylesheet" href="scene.css?v=6"><link rel="stylesheet" href="edition.css?v=6">
 </head><body class="edition e7" id="top" data-edition="7">
 <div class="making"><span>Прототип<em style="font-style:normal"> сайта</em> · Мия мебель</span><a href="tel:+79048221677"><span>Максим</span>+7 904 822-16-77</a></div>
 <main>
@@ -186,6 +186,29 @@
  </section>
 </div>
 
+<template id="miBothScene">
+ <div class="miLab">
+  <div class="miStudy">
+   <div class="miKeel"><span id="miLens"></span><button id="miPicture">Вид сбоку ↗</button></div>
+   <div class="miStage">
+    <div id="miTable" role="img">
+     <i class="miRun"></i><i class="miTray"></i>
+     <i class="miStool lo"></i><i class="miStool hi"></i>
+     <i class="miBar"></i><i class="miService lo"></i><i class="miService hi"></i>
+     <i class="miRule north"><b></b></i><i class="miRule south"><b></b></i>
+    </div>
+   </div>
+   <div class="miMeasures"><span>У ящика <b id="miAhead"></b></span><span>За стульями <b id="miAft"></b></span></div>
+   <div class="miActions"><button id="miDual" aria-pressed="true">Закрыть ящик</button><button id="miShift">Отодвинуть стулья</button></div>
+  </div>
+ </div>
+ <div class="miCalc">
+  <p id="miSolveHint" aria-live="polite"></p>
+  <button id="miSolve"></button>
+  <a id="miSolved" href="#order" hidden>Открыть обновлённый план ↓</a>
+ </div>
+</template>
+
 <section class="chapter ch7" id="detail"><div class="tabletop"><img class="" loading="lazy" decoding="async" src="img/chair-art.webp" alt="Стул за островом, иллюстрация посадки"><div><h2>Пройти<br>за спиной</h2><p>Какой проход вы хотите оставить за стулом?</p></div></div>
   <div class="breakfast"><div><label for="miTarget">Хочу оставить для прохода</label><strong id="miWant">70 см</strong><input id="miTarget" type="range" min="30" max="120" step="5" value="70"><label for="pull">От столешницы до спинки</label><strong id="pull-out">45 см</strong>
   <input id="pull" type="range" min="20" max="95" step="5" value="45">
@@ -202,5 +225,5 @@
   <span class="live" role="status"></span></div></section>
  <footer class="ending"><span>Мия мебель · Кострома</span><a href="#top">Наверх ↑</a></footer>
 </main>
-<script src="scene.js?v=5"></script><script src="edition.js?v=5"></script>
+<script src="scene.js?v=6"></script><script src="edition.js?v=6"></script>
 </body></html>

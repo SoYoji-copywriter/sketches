@@ -122,7 +122,7 @@ function refresh(){
  else if(second.getAttribute('src')!==dual)second.src=dual
  afterChoice(c,kitchen)
  const messageText=text()
- const stamp=[messageText,url,dual,flip,...(pin||[]),...(mark||[])].join('|')
+ const stamp=[messageText,url,dual,flip,window.nvMockup?.revision,window.fxCompare?.revision,...(pin||[]),...(mark||[])].join('|')
  if(stamp!==lastText){lastText=stamp;updatedRevision++;forget()}
  raw.value=messageText
  items.replaceChildren()
@@ -142,9 +142,11 @@ function number(v){return parseFloat(String(v).replace(',','.'))||0}
 const plan=document.createElement('canvas')
 plan.className='mini-map';plan.width=1200
 plan.height=mode===1?334:mode===7?442:mode===5?426:240
-if([1,5,7,10].includes(mode)){plan.setAttribute('role','img');plan.setAttribute('aria-label','Эскиз по выбранным параметрам');frame.append(plan)}
+if([1,5,6,7,10].includes(mode)){plan.setAttribute('role','img');plan.setAttribute('aria-label','Эскиз по выбранным параметрам');frame.append(plan)}
 function drawExtra(c){
  if(!plan.isConnected)return
+ if(mode===1&&typeof window.ivSheet==='function'){window.ivSheet(plan);return}
+ if(mode===6&&window.svoiSheet){window.svoiSheet(plan);return}
  if(mode===7&&typeof window.miyaSheet==='function'){window.miyaSheet(plan);return}
  const ctx=plan.getContext('2d')
  const h=plan.height
@@ -462,8 +464,10 @@ async function makeSheet(){
  const rev=updatedRevision
  const photos=visibleFiles().map(row=>[$('.filelabel',row).textContent,$('img',row)])
  const art=mode===2?all('.room-strip img'):[pic,$('.second',frame)].filter(Boolean)
+ if(mode===2&&window.nvMockup)photos.push([window.nvMockup.title,window.nvMockup.sheet])
  const custom=mode===14&&visibleFiles().length>0
  if(custom){art[0]=$('img',visibleFiles()[0]);photos.length=0}
+ if(mode===14&&window.fxCompare)photos.push(['Дневной свет',window.fxCompare.day],['Вечерний свет',window.fxCompare.night])
  await Promise.all([document.fonts.ready,...art.map(el=>{el.loading='eager';return el.decode()})])
  if(rev!==updatedRevision)return null
  const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d')
@@ -499,7 +503,7 @@ async function makeSheet(){
   font(sz,weight);ctx.fillStyle=tone;ctx.fillText(s,x,y,width)
  }
  const show=(el,x,y,w,h,mirror=false,fit=false)=>{
-  const a=el.naturalWidth,d=el.naturalHeight
+  const a=el.naturalWidth||el.width,d=el.naturalHeight||el.height
   const factor=fit?Math.min(w/a,h/d):Math.max(w/a,h/d)
   ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip()
   ctx.translate(x+w/2,y+h/2)

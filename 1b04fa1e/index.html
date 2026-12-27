@@ -8,85 +8,107 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Деревянные лестницы · От ступеней до перил">
 <meta property="og:description" content="Рассмотрите монтаж ограждения, примерьте два тона дерева у пола и подготовьте фото проёма.">
-<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/1b04fa1e/img/share.jpg?v=2">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/1b04fa1e/img/share.jpg?v=6">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Визуализация для Деревянные лестницы, Новочеркасск">
 <link rel="icon" href="data:,">
 <link rel="preload" href="img/Manrope.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="base.css?v=2"><link rel="stylesheet" href="scene.css?v=2"><link rel="stylesheet" href="edition.css?v=2">
+<link rel="stylesheet" href="base.css?v=6"><link rel="stylesheet" href="scene.css?v=6"><link rel="stylesheet" href="edition.css?v=6">
 </head><body class="edition e15" id="top" data-edition="15">
 <div class="making"><span>Прототип<em style="font-style:normal"> сайта</em> · Деревянные лестницы</span><a href="tel:+79048221677"><span>Максим</span>+7 904 822-16-77</a></div>
 <main>
-<section class="ns-house" aria-labelledby="ns-title">
+<section class="ns-house" aria-labelledby="ns-title" id="ns-house">
+ <div class="ns-glow" aria-hidden="true">
+  <img src="img/story.webp" width="1536" height="1024" alt="">
+  <img src="img/twilight.webp" width="1536" height="1024" alt="" fetchpriority="high">
+ </div>
  <header class="ns-brand">
-  <div>
-   <svg viewBox="0 0 68 51" width="68" height="51" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="miter" aria-hidden="true"><path d="M1 48h16V34h16V20h16V6h17M4 35 40 4m-9 44 34-29"/></svg>
-   Деревянные<br>лестницы
-  </div>
+  <a class="ns-name" href="#top">
+   <svg viewBox="0 0 56 48" width="56" height="48" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M1 43h14V31h13V19h13V7h14M1 31h5V19h13V7h13m-7 36h12V31h12V19h6"/></svg>
+   <span>Деревянные<br>лестницы</span>
+  </a>
   <span>Новочеркасск</span>
-  <a href="#studio">Отделка</a>
-  <a href="#order">Запросить замер</a>
+  <nav><a href="#build">Монтаж</a><a href="#studio">Оттенки</a><a href="#order">Запросить замер <span>↗</span></a></nav>
  </header>
- <figure class="ns-site" data-scene="story">
-  <div class="ns-rail">
-   <div class="ns-story">
-    <img alt="Дубовая лестница с чёрными стойками и деревянным поручнем" src="img/story.webp" width="1536" height="1024" fetchpriority="high">
-    <div class="ns-top">
-     <p>Лестницы на заказ в Новочеркасске</p>
-     <h1 id="ns-title">Ступень<br><span>за ступенью</span></h1>
-    </div>
+ <div class="ns-main">
+  <div class="ns-top">
+   <p>Лестницы на заказ <span>в Новочеркасске</span></p>
+   <h1 id="ns-title">Ступень<br><em>за ступенью</em></h1>
+   <a href="#build" class="ns-action" id="ns-start"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><circle cx="13" cy="13" r="11.5" stroke="currentColor" stroke-width="1.25"/><path d="M10 8v10l8-5z" fill="currentColor"/></svg>Как собирают перила</a>
+  </div>
+  <div class="ns-clock">
+   <div role="group" aria-label="Освещение лестницы">
+    <button type="button" aria-pressed="false" data-light="day"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 0v4m0 16v4m12-12h-4M4 12H0M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></svg>День</button>
+    <button type="button" aria-pressed="true" data-light="night"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/></svg>Вечер</button>
    </div>
-   <div class="ns-film">
-    <video id="install" poster="img/frame.webp" playsinline muted preload="none" src="img/install.mp4" aria-label="Сборка ограждения на примере прямого пролёта"></video>
-   </div>
+   <button id="ns-ask" type="button" aria-pressed="false"><i aria-hidden="true">+</i><span>Спросить о подсветке</span></button>
+  </div>
+ </div>
+ <div class="ns-note"><span>Визуализация</span><a href="#studio">Сравнить дерево с полом ↓</a></div>
+</section>
+<section class="ns-site" id="build" data-scene="film" aria-labelledby="ns-process">
+ <div class="ns-rail">
+  <video id="install" poster="img/frame.webp" playsinline muted preload="none" src="img/install.mp4" aria-label="Установка ограждения на прямом пролёте"></video>
   <div class="ns-stage" hidden>
    <img src="img/frame.webp" alt="Деревянная лестница до установки ограждения" width="2160" height="1620" loading="lazy">
    <img class="ns-done" src="img/hero.webp" alt="Та же лестница с тёмными перилами" width="2160" height="1620" loading="lazy">
-   <div class="ns-blade" aria-hidden="true">
-    <i><svg viewBox="0 0 48 32" width="48" height="32"><path d="M16 8 8 16l8 8m16-16 8 8-8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></i>
-   </div>
-   <input type="range" min="0" max="100" step="1" value="65" aria-label="Сравнить пролёт до и после установки перил" aria-valuetext="65% с перилами">
+   <div class="ns-blade" aria-hidden="true"><i>↔</i></div>
+   <input type="range" min="0" max="100" step="1" value="60" aria-label="Сравнить пролёт до и после установки перил">
   </div>
-   <span class="ns-legend">Визуализация</span>
-   <div class="ns-tip">
-    <strong>Монтаж ограждения</strong>
-    <p>Потяните разделитель, чтобы сравнить один пролёт с перилами и без.</p>
-   </div>
-   <div class="ns-key" hidden>
-   <button type="button" aria-pressed="false" data-ns="100">С перилами</button>
-   <p>Двигайте границу на изображении</p>
-   <button type="button" aria-pressed="false" data-ns="0">Без перил</button>
-   </div>
-   <div class="ns-progress" aria-hidden="true"></div>
+  <span class="ns-tag">Визуализация</span>
+  <span class="ns-film-label" aria-live="polite">До монтажа</span>
+  <div class="ns-progress" aria-hidden="true"><i></i></div>
+ </div>
+ <div class="ns-copy">
+  <h2 id="ns-process">Линия <br>поручня</h2>
+  <p>Сначала на ступенях появляются тёмные стойки. Сверху ложится поручень в цвет дерева. Сдвиньте линию после сборки и сравните два вида пролёта.</p>
+  <div class="ns-movie-tools">
+   <button type="button" id="watch" aria-controls="install">Смотреть сборку</button>
+   <button type="button" class="ns-pair" aria-pressed="false">До и после ↔</button>
   </div>
-  <figcaption class="ns-strip">
-   <button id="watch" type="button" aria-controls="install">Смотреть сборку</button>
-   <button class="ns-pair" type="button" aria-pressed="false">До и после</button>
-   <a href="#studio">Подобрать оттенок <svg width="26" viewBox="0 0 30 30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 2v25M5 17l10 10 10-10"/></svg></a>
-   <button class="ns-return" type="button" hidden>К интерьеру</button>
-  </figcaption>
- </figure>
+  <div class="ns-key" hidden>
+   <button type="button" aria-pressed="false" data-ns="0">До</button>
+   <p>Тяните линию на кадре</p>
+   <button type="button" aria-pressed="false" data-ns="100">После</button>
+  </div>
+  <button type="button" class="ns-handle" aria-pressed="false">
+   <img width="1888" height="1416" src="img/detail.webp" alt="Деревянный поручень на чёрных стойках" loading="lazy">
+   <span>Обсудить такой поручень</span><b aria-hidden="true">+</b>
+  </button>
+ </div>
 </section>
 <section class="ns-finish" aria-labelledby="ns-step" id="studio">
- <div class="ns-copy">
-  <h2 id="ns-step">Первая ступень</h2>
-  <p>Как ступень будет смотреться рядом с полом? Смените оттенок и приблизьте стык.</p>
+ <div class="ns-heading">
+  <h2 id="ns-step">В тон полу<br><em>или темнее?</em></h2>
+  <p>Снимите пол у лестницы при дневном свете. Поставьте фото рядом со ступенью и сравните два оттенка дерева.</p>
+ </div>
+ <figure class="ns-joint">
+  <div class="ns-macro">
+   <img width="1888" height="1416" src="img/oak.webp" alt="Ступень в оттенке светлого дуба рядом с полом" loading="lazy">
+   <img width="1888" height="1416" src="img/nut.webp" alt="Ступень в оттенке тёмного ореха рядом с полом" loading="lazy">
+   <button type="button" aria-pressed="false" aria-label="Увеличить фрагмент" title="Увеличить фрагмент"><svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="13" cy="13" r="8.5"/><path d="m19 19 8 8M9 13h8"/><path class="ns-plus" d="M13 9v8"/></svg></button>
+   <span class="ns-tag">Визуализация</span>
+  </div>
+  <div class="ns-floor"><canvas id="ns-strip" width="1360" height="300" aria-label="Фрагмент покрытия рядом с оттенком ступеней"></canvas><span class="ns-tag">Пример пола</span></div>
+  <figcaption><span>Оттенок ступеней</span><strong aria-live="polite">Светлый дуб</strong></figcaption>
+ </figure>
+ <div class="ns-board">
   <div class="ns-list" role="group" aria-label="Оттенок ступеней">
    <button type="button" aria-pressed="true"><i></i>Светлый дуб</button>
    <button type="button" aria-pressed="false"><i></i>Тёмный орех</button>
   </div>
- </div>
- <figure class="ns-joint">
-  <div class="ns-macro">
-   <img width="2160" height="1620" src="img/oak.webp" alt="Ступень в оттенке светлого дуба рядом с полом" loading="lazy">
-   <img width="2160" height="1620" src="img/nut.webp" alt="Ступень в оттенке тёмного ореха рядом с полом" loading="lazy">
-   <button type="button" aria-pressed="false" aria-label="Увеличить фрагмент" title="Увеличить фрагмент"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="13" cy="13" r="8.5"/><path d="m19 19 8 8M9 13h8"/><path class="ns-plus" d="M13 9v8"/></svg></button>
+  <div class="ns-upload">
+   <label><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg><span>Примерить к своему полу</span><input id="ns-file" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Добавить фото пола"></label>
+   <div class="ns-trim" hidden>
+    <div><img alt="Ваш пол"><i></i></div>
+    <label for="ns-position">Какую часть снимка оставить?</label><input id="ns-position" type="range" min="0" max="100" value="50">
+    <button type="button" id="ns-reset">Убрать снимок</button>
+   </div>
+   <small id="ns-status" role="status">Фото остаётся в браузере. В эскиз попадёт только выбранный фрагмент.</small>
   </div>
-  <figcaption><span>Визуализация оттенка</span><strong aria-live="polite">Светлый дуб</strong></figcaption>
- </figure>
- <div class="ns-next">
-  <p>По экрану можно выбрать направление. Точное совпадение проверяйте по образцу рядом с вашим полом.</p>
-  <a href="#order">Подготовиться к замеру <svg viewBox="0 0 30 30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 15h24m-9-9 9 9-9 9"/></svg></a>
+  <p>Точный оттенок лучше сверить в доме по образцу. Возьмём для сравнения оба?</p>
+  <button type="button" id="ns-both" aria-pressed="false"><i aria-hidden="true">+</i><span>Попросить оба образца</span></button>
+  <a href="#detail" class="ns-action">Подготовиться к замеру <span>↓</span></a>
  </div>
 </section>
 
@@ -103,5 +125,5 @@
   <span class="live" role="status"></span></div></section>
  <footer class="ending"><span>Деревянные лестницы · Новочеркасск</span><a href="#top">Наверх ↑</a></footer>
 </main>
-<script src="scene.js?v=2"></script><script src="edition.js?v=2"></script>
+<script src="scene.js?v=6"></script><script src="edition.js?v=6"></script>
 </body></html>

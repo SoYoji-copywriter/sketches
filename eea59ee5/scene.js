@@ -294,6 +294,7 @@
   if(old.startsWith('blob:'))URL.revokeObjectURL(old)
  }
  function update(){
+  queueMicrotask(relight)
   const rev=++request
   const any=tones.some(Boolean)
   const custom=any||graphite
@@ -355,7 +356,96 @@
   update()
  }
  window.fxBase=update
- window.fxPrepareSheet=()=>pending
+ // Relight the current design against the same geometry rendered under warm lamps.
+ const studio=document.getElementById('fxLight')
+ order.before(studio)
+ const gotoLight=detail.querySelector('.fx-paint-note a')
+ gotoLight.href='#fxLight';gotoLight.firstChild.nodeValue='Проверить при разном свете '
+ const [day,night]=studio.querySelectorAll('canvas')
+ const lighting=studio.querySelector('.fx-stage')
+ const dim=studio.querySelector('input'),sun=studio.querySelector('#fxDay'),moon=studio.querySelector('#fxEvening')
+ const pair=studio.querySelector('#fxPair'),macro=studio.querySelector('#fxMacro')
+ const warmImages=[new Image(),new Image()]
+ const layers=[day,night].map(el=>el.getContext('2d',{alpha:false,willReadFrequently:true}))
+ let lightsOn=false,relit='',nightWait=Promise.resolve(),fade=0,printing=false,lightVersion=0,revision=0
+ function mix(value){
+  lighting.style.setProperty('--dusk',value/100)
+  dim.value=Math.round(value)
+  dim.setAttribute('aria-valuetext',value===0?'День':value===100?'Вечер':'Вечерний свет '+Math.round(value)+'%')
+  sun.setAttribute('aria-pressed',String(value===0))
+  moon.setAttribute('aria-pressed',String(value===100))
+ }
+ function shift(target){
+  cancelAnimationFrame(fade)
+  const from=+dim.value,start=performance.now()
+  if(reduced.matches){mix(target);return}
+  function step(now){
+   const t=Math.max(0,Math.min(1,(now-start)/1050))
+   mix(from+(target-from)*t*t*(3-2*t))
+   if(t<1)fade=requestAnimationFrame(step)
+  }
+  fade=requestAnimationFrame(step)
+ }
+ sun.onclick=()=>shift(0);moon.onclick=()=>shift(100)
+ dim.oninput=()=>{cancelAnimationFrame(fade);mix(+dim.value)}
+ macro.onclick=()=>{
+  const value=lighting.classList.toggle('closer')
+  macro.setAttribute('aria-pressed',String(value))
+  macro.textContent=value?'Весь шкаф −':'Рассмотреть ручки ＋'
+ }
+ function printPair(){
+  window.fxCompare=printing?{day,night,revision}:null
+  if(printing)window.choice['Проверить цвет']='Хочу сравнить выкрасы днём и вечером, как на двух видах шкафа в эскизе.'
+  else delete window.choice['Проверить цвет']
+  pair.setAttribute('aria-pressed',String(printing))
+  pair.textContent=printing?'Убрать два вида из эскиза −':'Добавить оба вида в эскиз ＋'
+  dispatchEvent(new Event('choice'))
+ }
+ pair.onclick=()=>{printing=!printing;printPair()}
+ function relight(){
+  if(!lightsOn)return
+  const serial=++lightVersion,alt=base,wooden=alt?greenImage:woodImage
+  const after=warmImages[alt]
+  const key=JSON.stringify([base,tones,graphite])
+  if(!after.src)after.src=src[alt].replace('.webp','6.webp')
+  pair.disabled=true
+  nightWait=Promise.all([pending,wooden.decode(),after.decode()]).then(()=>{
+   if(serial!==lightVersion)return
+   if(relit!==key){
+    const W=day.width,H=day.height
+    const [a,b]=layers
+    a.drawImage(wooden,0,0,W,H)
+    b.drawImage(after,0,0,W,H)
+    if(!canvas.hidden){
+     const x=rect.w,y=rect.h
+     const ref=a.getImageData(0,0,x,y).data
+     a.drawImage(canvas,0,0,W,H)
+     const color=a.getImageData(0,0,x,y).data,lit=b.getImageData(0,0,x,y),map=lit.data
+     for(let j=0;j<color.length;j+=4){
+      if(color[j]===ref[j]&&color[j+1]===ref[j+1]&&color[j+2]===ref[j+2])continue
+      for(let k=j;k<j+3;k++)map[k]=Math.max(0,(color[k]+10)*Math.min(1.43,(map[k]+10)/(ref[k]+10))-10)
+     }
+     b.putImageData(lit,0,0)
+    }
+    relit=key;revision++;lighting.classList.add('ready')
+   }
+   pair.disabled=false
+   if(printing)printPair()
+  }).catch(()=>{
+   if(serial!==lightVersion)return
+   if(printing){printing=false;printPair()}
+   pair.textContent='Не удалось загрузить вечерний вид'
+   moon.disabled=dim.disabled=true
+  })
+ }
+ new IntersectionObserver(([entry],observer)=>{
+  if(entry.isIntersecting){
+   lightsOn=true;relight();observer.disconnect()
+  }
+ },{rootMargin:'840px 0px'}).observe(studio)
+ window.fxPrepareSheet=()=>Promise.all([pending,nightWait])
+
+
  handles.forEach((btn,i)=>btn.onclick=()=>{graphite=!!i;update()})
  zoom.onclick=()=>{
   const closer=!active(zoom)

@@ -326,3 +326,32 @@
 }
 
 .porch-photo{overflow:hidden}.porch-photo img{object-position:72% 79%;transform:scale(1.7);transform-origin:72% 79%}
+
+/* Final chapters use the light and materials of the opening scene. */
+.e1 .ch1{background:var(--ivpine);color:#fff7e2;--ct:var(--ivgold)}
+.e1 .porch-photo{isolation:isolate;overflow:hidden}
+.e1 .porch-photo span{background:#102418cb}
+.e1 .porch-photo img{object-position:68% 66%;transform-origin:65% 74%;transition:transform 2s cubic-bezier(.16,.66,.28,1)}
+.e1 .porch-photo.ivSide img{object-position:31% 73%;scale:-1 1;transform-origin:50% 71%}
+.e1 .ch1.seen .porch-photo img{transform:scale(1.11)}
+.e1 .threshold .yard-turn{stroke:var(--ivgold)}
+.e1 .threshold small{font-size:.77em;color:var(--ivgold)}
+.e1 .ivFloorNote{margin-top:.7em}
+.e1 .ivFloorNote:empty{display:none}
+.e1 .fin1 .result-pic{overflow:hidden;border:none;background:var(--ivpine)}
+.e1 .fin1 .result-pic>small{background:#102418cb}
+.e1 .fin1 .picked{object-position:60% 61%}
+.e1 .fin1 .picked.flip{object-position:36% 62%}
+.e1 .fin1 .download{background:var(--ivpine);border-color:#fffae24a;color:#fff4db}
+.e1 .fin1 .download:hover{background:#24523c}
+.e1 .fin1 .result-heading h2{line-height:.98}
+.e1 .fin1 .lineitems>div:first-child{color:var(--ivpine)}
+.e1 #ivFree.warn{color:#883914}
+@media(min-width:941px){.e1 .fin1 .result-pic .picked{max-height:43vh}}
+@media(max-width:940px){
+ .e1 .porch-photo img{object-position:63% 86%;aspect-ratio:1.75}
+ .e1 .porch-photo.ivSide img{object-position:31% 88%}
+ .e1 .porch-note h2{font-size:clamp(39px,11vw,74px)}
+ .e1 .fin1 .result-heading h2{font-size:clamp(38px,10.5vw,76px)}
+ .e1 .threshold{margin-top:1.5em}
+}

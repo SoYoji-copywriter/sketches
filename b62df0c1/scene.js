@@ -216,6 +216,78 @@
   presets[curr].d=+q('Counter').value
   chooseMoment('cook')
  })
+ // Overhead study. All distances refer to the same centred island as the two plans.
+ const study=q('BothScene').content
+ const left=document.querySelector('.ch7 .tabletop')
+ const lab=study.querySelector('.miLab'),calc=study.querySelector('.miCalc')
+ left.replaceWith(lab)
+ lab.append(left)
+ left.querySelector('div').remove()
+ document.querySelector('.breakfast > div').before(Object.assign(document.createElement('h2'),{textContent:'Вдвоём на кухне'}))
+ document.querySelector('.breakfast > div p').textContent='Если один достаёт тарелки, а второй сидит за островом, сколько места останется с обеих сторон?'
+ document.querySelector('.breakfast > div:last-child').before(calc)
+ const table=q('Table'),goal=q('Target')
+ let testing=true,applied=false,limit=0
+ function checks(){
+  const {w,d}=presets[curr],W=+q('RoomW').value,H=+q('RoomD').value,space=gap()
+  const back=+pull.value,front=testing?45:0,ix=(W-w)/2,iy=60+space
+  const p=+goal.value,clear=space-back,aisle=space-front
+  const demand=Math.max(45,back)
+  limit=Math.min(110,Math.floor((H-60-2*(p+demand))/5)*5)
+  const saved=applied&&q('Both').checked&&presets[1].d===limit&&presets[0].w===presets[1].w
+  if(!saved)applied=false
+  const msg=limit<60?'Даже для острова глубиной 60 см понадобится кухня глубиной '+(120+2*(p+demand))+' см. Не хватает '+(120+2*(p+demand)-H)+' см.':saved?'Во втором эскизе остров '+presets[1].w+' × '+presets[1].d+' см. Оба прохода при открытом ящике не меньше '+p+' см.':'Для проходов от '+p+' см с обеих сторон при открытом ящике подойдёт остров глубиной до '+limit+' см'+(limit===110?' в этом редакторе.':'.')
+  q('SolveHint').textContent=msg
+  q('Solve').hidden=saved||limit<60
+  q('Solve').textContent='Заменить эскиз 2 на '+presets[0].w+' × '+limit+' см'
+  q('Solved').hidden=!saved
+  q('Lens').textContent='Остров '+(curr+1)+' · '+w+' × '+d+' см'
+  q('Aft').textContent=span(clear);q('Ahead').textContent=span(aisle)
+  q('Shift').textContent=back>=65?'Придвинуть стулья':'Отодвинуть стулья'
+  q('Dual').textContent=testing?'Закрыть ящик':'Открыть ящик'
+  q('Dual').setAttribute('aria-pressed',String(testing))
+  table.style.width=Math.min(100,W/H*91)+'%';table.style.aspectRatio=W+'/'+H
+  table.setAttribute('aria-label','Вид сверху. '+q('Lens').textContent+'. У ящика '+span(aisle)+', за стульями '+span(clear))
+  const place=(name,x,y,width,height)=>{
+   const el=table.querySelector('.mi'+name)
+   el.style.cssText='left:'+x/W*100+'%;top:'+y/H*100+'%;width:'+width/W*100+'%;height:'+height/H*100+'%'
+   return el
+  }
+  place('Run',0,0,W,60)
+  place('Bar',ix,iy,w,d)
+  const tray=place('Tray',W/2-38,iy-45,76,45)
+  tray.style.transform='translateY('+((45-Math.min(space,front))/45*100)+'%)'
+  for(const [side,x] of [['lo',W/2-w/4],['hi',W/2+w/4]]){
+   const seat=place('Stool.'+side,x-21,iy+d-42,42,42)
+   seat.style.transform='translateY('+Math.min(space,back)/42*100+'%)'
+   place('Service.'+side,x-23,iy+d-50,46,46)
+  }
+  for(const [name,y,n] of [['north',60,aisle],['south',H-Math.max(0,clear),clear]]){
+   const el=place('Rule.'+name,W/2,y,0,Math.max(0,n))
+   el.classList.toggle('tight',n<p)
+   el.firstChild.textContent=num(n)+' см'
+   el.firstChild.hidden=n/H<.115
+  }
+  if(saved)window.choice['Остров 2 · одновременно']='До ящика '+span((H-60-limit)/2-45)+', за стульями '+span((H-60-limit)/2-back)
+ }
+ q('Solve').onclick=()=>{
+  if(limit<60)return
+  presets[1].w=presets[0].w;presets[1].d=limit
+  cancelAnimationFrame(motion);q('Both').checked=true;curr=1
+  applied=testing=true;chooseMoment('sit')
+ }
+ q('Dual').onclick=()=>{testing=!testing;checks()}
+ q('Shift').onclick=()=>{if(modeNow()!=='sit')chooseMoment('sit');animateChair()}
+ q('Picture').onclick=()=>{
+  const side=lab.classList.toggle('miSide')
+  q('Picture').textContent=side?'Вернуть план ↙':'Вид сбоку ↗'
+ }
+ for(const el of [goal,pull])el.addEventListener('input',()=>{
+  if(applied)paint()
+  else checks()
+ })
+
+
  function paint(){
   const v=presets[curr],theme=timeThemes[v.mode]
   updateStory(v)
@@ -232,6 +304,7 @@
   window.choice={'Кухня':q('RoomW').value+' × '+q('RoomD').value+' см'}
   presets.forEach((s,j)=>{if(both||curr===j)window.choice['Остров '+(j+1)]=s.w+' × '+s.d+' см, '+timeThemes[s.mode][0].toLowerCase()+', до кухни '+num((+q('RoomD').value-60-s.d)*.5)+' см, по бокам по '+num((+q('RoomW').value-s.w)*.5)+' см'+(s.mode==='storage'&&drawer?', с открытым ящиком '+span((+q('RoomD').value-60-s.d)*.5-45):'')})
   if(v.mode==='storage')window.choice['Ящик со стороны кухни']=drawer?'Выдвинут на 45 см':'Закрыт'
+  checks()
   window.choiceImage='img/'+theme[1]+'.webp';window.dispatchEvent(new Event('choice'))
   preview()
  }
@@ -415,6 +488,7 @@
    const space=(H-60-d)/2,right=(W-w)/2,depth=space-claim()
    const inset=claim(),reach=Math.min(space,inset)
    const seat=mode==='sit',cook=mode==='cook',store=mode==='storage'&&drawer
+   const paired=seat&&i===1&&!!window.choice['Остров 2 · одновременно']
    const outcome=seat?'За стульями':store?'До ящика':'До кухни'
    const short=depth<0,kind=short?red:jade
    const gapText=short?'Не хватает '+num(-depth)+' см':outcome+' '+num(depth)+' см'
@@ -445,7 +519,9 @@
    box(W-54,5,4,22,'#745643')
    if(b>a)box(ix,a,w,b-a,'#25766965')
    if(short)box(ix,seat?H-10:60,w,10,red)
-   if(store){
+   if(store||paired){
+    const reach=paired?45:Math.min(space,inset)
+    if(paired)box(ix,60,w,space-45,'#25766965')
     box(C-39,iy-reach,78,reach,'#714422')
     if(reach>6)box(C-36,iy-reach+3,72,reach-6,'#d69451')
     for(const x of [C-17,C+17]){circle(x,iy-reach+22,15,cream);circle(x,iy-reach+22,11,'#ebdcc9')}
@@ -470,7 +546,7 @@
    ctx.lineWidth=2;ctx.strokeStyle='#6c4a34';ctx.strokeRect(0,0,W,H)
    ctx.restore()
    write(gapText,c,469,kind,37,'Manrope','660')
-   write('По бокам по '+num(right)+' см',c,516,dark,31,'Manrope','510')
+   write(paired?'До ящика '+num(space-45)+' см':'По бокам по '+num(right)+' см',c,516,dark,31,'Manrope','510')
   })
   ctx.restore()
   plan.setAttribute('aria-label',label.join('. '))

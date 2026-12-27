@@ -79,6 +79,7 @@
    if(cb.checked)data[i===0?'Кухня':zones[i].textContent+', шкаф над инсталляцией']=parts.join(', ')
   })
   const num=Object.keys(data).length
+  if(syncFit())data['Примерка · санузел '+dest.value]=(material?'Деревянные дверцы до верха':'Зелёные фасады с полкой')+(localURL?', на моём фото':', на примере')
   $('#order').dataset.begin=num?'Дмитрий, здравствуйте! Прошу рассчитать мебель для квартиры.':'Дмитрий, здравствуйте! Хочу обсудить мебель для квартиры.'
   $('#nvCount').textContent=['Состав пока не выбран','Одно изделие','Два изделия','Три изделия'][num]+(all?' · Замеры '+known+' из '+all:'')
   $('.fin2 h2').textContent=['Вопрос мастеру','Одно изделие','Два изделия','Вся квартира'][num]
@@ -307,6 +308,167 @@
   report()
  })
  $('.inspection a').onclick=()=>zones[bath].click()
+ // Four pin registration. Unit-square homography is shared by the preview and JPG.
+ const wall=$('#nvWall'),board=$('#nvBoard'),print=$('#nvPrint'),dest=$('#nvDest')
+ const handles=Array.from(board.querySelectorAll('button')),keep=$('#nvKeep'),privacy=$('#nvPrivacy')
+ const plates=Array.from(print.querySelectorAll('img'))
+ const initial=()=>[[.4406,.06055],[.84375,.06055],[.84375,.57],[.4406,.57]]
+ let corners=initial(),material=0,mode='on',drag=null,using=false,localURL='',seq=0,snapshot=0
+ const cover=document.createElement('a')
+ cover.href='#nvFit';cover.className='nvMini';cover.hidden=true
+ cover.innerHTML='<canvas aria-hidden="true"></canvas><span></span>'
+ result.after(cover)
+ const sheet=cover.querySelector('canvas')
+ function homography(){
+  const [[a,b],[c,d],[e,f],[g,h]]=corners
+  const dx=c-e,ex=g-e,dy=d-f,ey=h-f,px=a-c+e-g,py=b-d+f-h,det=dx*ey-ex*dy
+  const G=(px*ey-ex*py)/det,H=(dx*py-px*dy)/det
+  return [c-a+G*c,g-a+H*g,a,d-b+G*d,h-b+H*h,b,G,H]
+ }
+ function frame(){
+  const w=board.clientWidth,h=board.clientHeight
+  if(!w||!h)return
+  const [a,b,c,d,e,f,g,hg]=homography()
+  print.style.transform='matrix3d('+[a,d*h/w,0,g/w,b*w/h,e,0,hg/h,0,0,1,0,c*w,f*h,0,1].join(',')+')'
+  handles.forEach((b,i)=>{
+   const p=i===4?corners.reduce((acc,p)=>[acc[0]+p[0]/4,acc[1]+p[1]/4],[0,0]):corners[i]
+   b.style.left=p[0]*100+'%';b.style.top=p[1]*100+'%'
+  })
+ }
+ function showPlate(){
+  board.classList.toggle('noPiece',mode==='off')
+  plates.forEach((p,i)=>p.classList.toggle('shown',i===(mode==='inside'?2:material)))
+  handles.forEach(el=>el.disabled=mode==='off')
+  document.querySelectorAll('[data-face]').forEach(b=>b.setAttribute('aria-pressed',mode===b.dataset.face))
+  document.querySelectorAll('#nvFit [data-finish]').forEach(b=>b.setAttribute('aria-pressed',material===+b.dataset.finish))
+  frame()
+ }
+ function redrawSheet(){
+  if(!using||!wall.naturalWidth||!plates[material].naturalWidth)return
+  const s=Math.min(1,1480/Math.max(wall.naturalWidth,wall.naturalHeight))
+  const W=sheet.width=Math.max(1,Math.round(wall.naturalWidth*s)),H=sheet.height=Math.max(1,Math.round(wall.naturalHeight*s))
+  const ctx=sheet.getContext('2d',{willReadFrequently:true})
+  ctx.drawImage(wall,0,0,W,H)
+  const map=document.createElement('canvas'),sw=map.width=plates[material].naturalWidth,sh=map.height=plates[material].naturalHeight
+  const brush=map.getContext('2d');brush.drawImage(plates[material],0,0)
+  const src=brush.getImageData(0,0,sw,sh).data,pixels=ctx.getImageData(0,0,W,H),out=pixels.data
+  const [a,b,c,d,e,f,g,h]=homography()
+  const X=corners.map(v=>v[0]*W),Y=corners.map(v=>v[1]*H)
+  for(let j=Math.floor(Math.min(...Y));j<Math.ceil(Math.max(...Y));j++){
+   const y=(j+.5)/H,A=d-y*g,B=e-y*h
+   for(let i=Math.floor(Math.min(...X));i<Math.ceil(Math.max(...X));i++){
+    const x=(i+.5)/W,C=a-x*g,D=b-x*h,k=C*B-D*A
+    const u=((x-c)*B-(y-f)*D)/k,v=((y-f)*C-(x-c)*A)/k
+    if(u>=0&&u<1&&v>=0&&v<1){
+     const idx=(Math.floor(v*sh)*sw+Math.floor(u*sw))*4,pos=(j*W+i)*4
+     out[pos]=src[idx];out[pos+1]=src[idx+1];out[pos+2]=src[idx+2];out[pos+3]=255
+    }
+   }
+  }
+  ctx.putImageData(pixels,0,0);snapshot++
+ }
+ function syncFit(){
+  const zoneId=+dest.value,kept=using&&included(zoneId)
+  window.nvMockup=kept?{sheet,revision:snapshot,title:'Санузел '+zoneId+' · примерка '+(localURL?'на фото':'на модели')}:null
+  keep.setAttribute('aria-pressed',kept)
+  keep.firstChild.textContent=kept?'Убрать из эскиза ':'Приложить к эскизу '
+  keep.querySelector('span').textContent=kept?'−':'＋'
+  cover.hidden=!kept
+  if(kept)cover.querySelector('span').textContent=window.nvMockup.title+' · Изменить ↗'
+  return kept
+ }
+ function apply(){
+  if(using){
+   if(plates[material].naturalWidth)redrawSheet()
+   else plates[material].decode().then(()=>{if(using){redrawSheet();report()}}).catch(()=>{using=false;report()})
+  }
+  report()
+ }
+ function adjust(index,dx,dy,from){
+  const next=from.map(([x,y],j)=>index===4||index===j?[x+dx,y+dy]:[x,y])
+  if(!next.every(([x,y])=>x>.022&&x<.978&&y>.022&&y<.978))return
+  const valid=next.every(([x,y],j)=>{
+   const [u,v]=next[(j+1)%4],[l,r]=next[(j+2)%4]
+   return (u-x)*(r-v)-(v-y)*(l-u)>.015&&Math.hypot(u-x,v-y)>.128
+  })
+  if(!valid)return
+  corners=next;frame()
+ }
+ handles.forEach((button,j)=>{
+  button.onpointerdown=e=>{
+   if(drag||e.button!==0)return
+   button.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,from:corners}
+  }
+  button.onpointermove=e=>{
+   if(drag?.id!==e.pointerId)return
+   adjust(j,(e.clientX-drag.x)/board.clientWidth,(e.clientY-drag.y)/board.clientHeight,drag.from)
+  }
+  button.onlostpointercapture=e=>{if(drag?.id===e.pointerId){drag=null;apply()}}
+  button.onkeydown=e=>{
+   const vector={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+   if(!vector)return
+   e.preventDefault();const step=e.shiftKey ? .025 : .005
+   adjust(j,vector[0]*step,vector[1]*step,corners);apply()
+  }
+ })
+ document.querySelectorAll('[data-face]').forEach(b=>b.onclick=()=>{mode=b.dataset.face;showPlate()})
+ document.querySelectorAll('#nvFit [data-finish]').forEach(b=>b.onclick=()=>{
+  mode='on';material=+b.dataset.finish;showPlate();apply()
+ })
+ dest.onchange=()=>{if(using)rows[+dest.value].querySelector('input').checked=true;apply()}
+ keep.onclick=async()=>{
+  if(using&&included(+dest.value)){using=false;apply();return}
+  try{
+   keep.disabled=true
+   await Promise.all([wall,plates[material]].map(el=>{el.loading='eager';return el.decode()}))
+   rows[+dest.value].querySelector('input').checked=true
+   using=true;mode='on';showPlate();apply()
+  }catch{using=false;report();privacy.textContent='Не удалось подготовить примерку. Попробуйте ещё раз.'}
+  finally{keep.disabled=false}
+ }
+ $('#nvReset').onclick=()=>{
+  const ratio=localURL?+wall.style.aspectRatio:1
+  const dx=Math.min(.325,.22/ratio),dy=dx*ratio*1.304/1.032
+  corners=localURL?[[.5-dx,.46-dy],[.5+dx,.46-dy],[.5+dx,.46+dy],[.5-dx,.46+dy]]:initial()
+  mode='on';showPlate();apply()
+ }
+ function clearWall(){
+  seq++;using=false;$('#nvLocal').value=''
+  if(localURL)URL.revokeObjectURL(localURL)
+  localURL='';wall.src='img/wall6.webp';wall.style.aspectRatio='1'
+  wall.alt='Стена со счётчиками до установки шкафа';board.style.width=''
+  sheet.width=sheet.height=1;$('#nvClear').hidden=true
+  privacy.textContent='Визуализация. Фото обрабатывается в этом окне, без загрузки на сервер.'
+  $('#nvReset').click()
+ }
+ $('#nvClear').onclick=clearWall
+ $('#nvLocal').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return
+  e.target.value=''
+  if(!/^image\/(jpeg|webp|png)$/.test(file.type)||file.size>26*1024*1024){privacy.textContent='Выберите JPG, PNG или WebP до 26 МБ.';return}
+  const link=URL.createObjectURL(file),preview=new Image(),id=++seq
+  try{
+   preview.src=link
+   await preview.decode()
+   if(seq!==id){URL.revokeObjectURL(link);return}
+   const ratio=preview.naturalWidth/preview.naturalHeight
+   if(ratio>2.65||ratio<.37){
+    URL.revokeObjectURL(link)
+    privacy.textContent='Для примерки выберите обычный снимок стены без панорамы.'
+    return
+   }
+   if(localURL)URL.revokeObjectURL(localURL)
+   localURL=link;using=false;wall.src=link;wall.alt='Ваша стена'
+   wall.style.aspectRatio=String(ratio);board.style.width='min(100%,'+(ratio*64)+'svh)'
+   $('#nvClear').hidden=false
+   privacy.textContent='Примерка на вашем фото. Оценка пропорций условная. Снимок остаётся на устройстве.'
+   $('#nvReset').click()
+  }catch{URL.revokeObjectURL(link);if(seq===id)privacy.textContent='Не удалось прочитать файл. Выберите другой снимок.'}
+ }
+ wall.addEventListener('load',frame)
+ new ResizeObserver(frame).observe(board)
+ showPlate()
+
  list.addEventListener('input',report)
  show(false)
  zones.forEach(b=>b.setAttribute('aria-pressed','false'))

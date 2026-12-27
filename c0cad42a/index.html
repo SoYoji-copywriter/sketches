@@ -8,17 +8,17 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="NVRSK Мебель · Кухня и шкафы для санузлов">
 <meta property="og:description" content="Отметьте три зоны квартиры и соберите задание на мебель с размерами и фотографиями.">
-<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/c0cad42a/img/share.jpg?v=5">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/c0cad42a/img/share.jpg?v=6">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Визуализация для NVRSK Мебель, Раевская и Новороссийск">
 <link rel="icon" href="data:,">
 <link rel="preload" href="img/Onest.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="base.css?v=5"><link rel="stylesheet" href="scene.css?v=5"><link rel="stylesheet" href="edition.css?v=5">
+<link rel="stylesheet" href="base.css?v=6"><link rel="stylesheet" href="scene.css?v=6"><link rel="stylesheet" href="edition.css?v=6">
 </head><body class="edition e2" id="top" data-edition="2">
 <div class="making"><span>Прототип<em style="font-style:normal"> сайта</em> · NVRSK Мебель</span><a href="tel:+79048221677"><span>Максим</span>+7 904 822-16-77</a></div>
 <main>
 <div id="nvWalk"><div id="nvBath"></div><section id="nvFloor">
- <header><span class="nvBrand"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 32V10L21 2l18 8v22l-5 2-13-6V14L8 8m31 2-18 8M3 32l12 6V21L3 15m12 23 11-5"/></svg><b>NVRSK</b>мебель</span><p>Раевская и Новороссийск</p><nav><a href="#cabinet">За фасадом</a><a href="#studio">Собрать проект <span>↘</span></a></nav></header>
+ <header><span class="nvBrand"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 32V10L21 2l18 8v22l-5 2-13-6V14L8 8m31 2-18 8M3 32l12 6V21L3 15m12 23 11-5"/></svg><b>NVRSK</b>мебель</span><p>Раевская и Новороссийск</p><nav><a href="#nvFit">Примерить по фото</a><a href="#studio">Собрать проект <span>↘</span></a></nav></header>
  <div class="nvTour">
   <div class="nvIndex">
    <p class="nvCity">Раевская и Новороссийск</p>
@@ -61,9 +61,53 @@
   <p>Проведите по шкафу, чтобы заглянуть за фасад.</p>
   <button data-compare="1" aria-pressed="true"><b>Высокие створки</b><span>Полотенца и краны скрыты за одной парой дверей.</span></button>
   <button data-compare="2" aria-pressed="false"><b>Открытая полка</b><span>Полотенца под рукой. За короткими дверцами только счётчики и трубы.</span></button>
-  <a href="#studio">Выбрать комнаты ↓</a>
+  <a href="#nvFit">Примерить на стене ↓</a>
  </div>
 </section>
+<section class="nvTry" id="nvFit">
+ <div class="nvTryTitle">
+  <h2>Примерка <br>на стене</h2>
+  <p>Потяните за углы шкафа и совместите их с краями ниши. За середину можно передвинуть весь шкаф.</p>
+ </div>
+ <div class="nvLab">
+  <div class="nvPhotoStage">
+   <div id="nvBoard">
+    <img id="nvWall" src="img/wall6.webp" alt="Стена со счётчиками до установки шкафа" width="1968" height="1968" loading="lazy">
+    <div id="nvPrint">
+     <img src="img/sage6.webp" alt="Шкаф с открытой полкой" loading="lazy">
+     <img src="img/oak6.webp" alt="Пара высоких деревянных дверец" loading="lazy">
+     <img src="img/service6.webp" alt="Дверцы сняты для сравнения" loading="lazy">
+    </div>
+    <div class="nvKnobs" role="group" aria-label="Подгонка по фото. Перемещайте маркеры стрелками">
+     <button aria-label="Верхний левый угол"></button><button aria-label="Верхний правый угол"></button>
+     <button aria-label="Нижний правый угол"></button><button aria-label="Нижний левый угол"></button>
+     <button aria-label="Передвинуть весь шкаф">✥</button>
+    </div>
+   </div>
+   <div class="nvViewSwitch" role="group" aria-label="Вид в нише">
+    <button data-face="off">Без шкафа</button><button data-face="on" aria-pressed="true">С фасадом</button><button data-face="inside">Внутри</button>
+   </div>
+  </div>
+ </div>
+ <div class="nvSample">
+  <div class="nvKeys" role="group" aria-label="Тип фасада">
+   <button data-finish="0" aria-pressed="true"><img src="img/sage6.webp" loading="lazy" alt="">С полкой</button>
+   <button data-finish="1" aria-pressed="false"><img src="img/oak6.webp" loading="lazy" alt="">До верха</button>
+  </div>
+  <div class="nvFileLine">
+   <label>Выбрать своё фото <span>↗</span><input id="nvLocal" type="file" accept="image/jpeg,image/png,image/webp"></label>
+   <button id="nvReset">Сбросить углы</button><button id="nvClear" hidden>Удалить фото</button>
+  </div>
+  <small id="nvPrivacy" role="status">Визуализация. Фото обрабатывается в этом окне, без загрузки на сервер.</small>
+  <div class="nvSave">
+   <label for="nvDest">Для какой комнаты?</label>
+   <select id="nvDest"><option value="1">Санузел 1</option><option value="2" selected>Санузел 2</option></select>
+   <button id="nvKeep" aria-pressed="false">Приложить к эскизу <span>＋</span></button>
+  </div>
+  <a href="#studio">К размерам ↓</a>
+ </div>
+</section>
+
 <section id="studio" class="nvTable">
  <div class="nvIntro"><h2>Ваши размеры</h2><p>Оставьте галочки у нужных комнат. Впишите известные размеры в миллиметрах, остальные уточнит мастер.</p></div>
  <div id="nvList"></div>
@@ -85,5 +129,5 @@
   <span class="live" role="status"></span></div></section>
  <footer class="ending"><span>NVRSK Мебель · Раевская и Новороссийск</span><a href="#top">Наверх ↑</a></footer>
 </main>
-<script src="scene.js?v=5"></script><script src="edition.js?v=5"></script>
+<script src="scene.js?v=6"></script><script src="edition.js?v=6"></script>
 </body></html>

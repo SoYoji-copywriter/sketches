@@ -1,3 +1,4 @@
+@font-face{font-family:Brygada;src:url('img/Brygada.ttf') format('truetype');font-style:normal;font-weight:400 700;font-display:swap}
 @font-face{font-family:Manrope;src:url('img/Manrope.ttf') format('truetype');font-style:normal;font-weight:400 700;font-display:swap}
 :root{--siteface:Manrope}
 *,:before,:after{box-sizing:border-box}

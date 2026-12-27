@@ -555,3 +555,71 @@
 #nvFloor .nvBridge[hidden]{display:none}
 #nvFloor.inflight .nvTour>.nvModel:before{display:none}
 @media(min-width:861px){.nvIndex #nvHint{max-width:21em}}
+
+/* Fitting the real facade to the four corners in a customer photo. */
+.nvTry{background:#10283a;color:#fff4de;padding:5.7vw var(--gutter);display:grid;grid-template-columns:37% 56%;grid-template-rows:auto 1fr;gap:2em 7%;font:450 clamp(16px,1.22vw,28px)/1.44 Onest,sans-serif}
+.nvTryTitle h2{font:500 clamp(54px,5.55vw,132px)/.99 Manrope,sans-serif;letter-spacing:-.05em}
+.nvTryTitle p{margin-top:1.55em;max-width:31ch;text-wrap:pretty;color:#e3e7e5}
+.nvLab{grid-column:2;grid-row:1/3;min-width:0;align-self:center;display:grid;place-items:center}
+.nvPhotoStage{width:100%;display:flex;align-items:center;flex-direction:column;justify-content:center}
+#nvBoard{width:min(100%,72svh);position:relative;isolation:isolate}
+#nvWall{width:100%;height:auto;display:block;user-select:none;pointer-events:none}
+#nvPrint{position:absolute;inset:0;box-shadow:-.015em 1.08em 1.45em #2f1e1675,1.3em 1.2em 1.8em #291d1170;transform-origin:0 0;pointer-events:none;transition:opacity .25s}
+#nvPrint img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .24s}
+#nvPrint .shown{opacity:1}
+.nvKnobs{position:absolute;inset:0;pointer-events:none}
+.nvTry button,.nvFileLine label{cursor:pointer;color:inherit;font:inherit;min-height:44px;background:transparent;border:0;padding:0}
+.nvKnobs button{width:45px;height:45px;position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);pointer-events:all;color:#10283a;touch-action:none;cursor:grab;user-select:none;outline-offset:0;border-radius:50%}
+.nvKnobs button:before{content:'';width:15px;height:15px;box-shadow:0 2px 6px #0005,0 0 0 6px #fff3;background:#fff2cf;border-radius:50%;border:2px solid #10283a}
+.nvKnobs button:last-child{font-size:23px;background:#10283ac4;color:white;border:1px solid #fff9}
+.nvKnobs button:last-child:before{display:none}
+.nvKnobs button:focus-visible{outline:2px solid #fff;box-shadow:0 0 0 4px #10283a}
+.nvKnobs button:active{cursor:grabbing}
+.noPiece .nvKnobs,.noPiece #nvPrint{opacity:0;visibility:hidden}
+.nvViewSwitch{display:flex;justify-content:space-between;font-size:max(14px,.93em);align-items:center;gap:.22em;padding:.35em;border-radius:4em;background:#1f3a4d;margin-top:1.2em}
+.nvViewSwitch button{padding:.62em 1.25em;border-radius:3em}
+.nvViewSwitch button[aria-pressed=true]{color:#10283a;background:#ffe8bd}
+.nvKeys{display:grid;grid-template-columns:1fr 1fr;gap:1.14em}
+.nvKeys button{display:flex;gap:.74em;align-items:center;padding-bottom:.8em;border-bottom:1px solid #d5dadb40;font-size:1.07em}
+.nvKeys img{width:3.58em;aspect-ratio:1.15;object-fit:cover}
+.nvKeys [aria-pressed=true]{border-bottom-color:#ffd292;color:#ffdea8}
+.nvKeys [aria-pressed=true]:after{content:'✓';margin-left:auto}
+.nvSample{min-width:0}
+.nvFileLine{display:flex;align-items:center;gap:.25em 1.24em;flex-wrap:wrap;margin:1.18em 0 .45em}
+.nvFileLine label,.nvFileLine button,.nvSample>a{display:inline-flex;position:relative;align-items:center;gap:.62em;font-size:.94em;text-decoration:underline;text-underline-offset:.36em}
+.nvFileLine input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.nvFileLine label:focus-within{outline:2px solid;outline-offset:3px}
+#nvPrivacy{display:block;color:#cad3d9;font-size:max(13px,.81em);max-width:44ch}
+.nvSave{margin:1.3em 0 .82em;display:grid;grid-template-columns:1fr auto;gap:.79em;align-items:center}
+.nvSave select{padding:.65em .77em;background:#10283a;border:1px solid #d4dfed70;border-radius:.28em;color:white;min-height:44px}
+.nvSave button{grid-column:1/-1;background:#ffe1b3;color:#10283a;display:flex;justify-content:space-between;align-items:center;border-radius:3em;font-weight:600;padding:.82em 1.3em}
+.nvSave button span{font-size:1.25em}
+.nvSave button[aria-pressed=true]{background:#e2e8e5}
+.nvSample>a{color:inherit;min-height:44px}
+.fin2 .nvMini{display:flex;align-items:center;gap:1.14em;color:inherit;font-size:.89em;text-underline-offset:.35em;text-decoration-thickness:1px}
+.nvMini canvas{max-height:175px;width:auto;max-width:52%;object-fit:contain}
+@media(min-width:1040px){
+ .fin2:has(.nvMini:not([hidden])) .nvMini{grid-column:2;grid-row:3}
+ .fin2:has(.nvMini:not([hidden])) .act{grid-row:4}
+ .fin2:has(.nvMini:not([hidden])) .nvRebuild{grid-row:2/5}
+ .fin2:has(.nvMini:not([hidden])) .rethink{grid-row:5}
+}
+@media(max-width:980px){
+ .nvTry{grid-template-columns:1fr 1.12fr;gap:2em 4%}
+ .nvKeys button{font-size:.92em;gap:.4em}
+ .nvKeys img{width:2.55em}
+ .nvViewSwitch button{font-size:14px;padding:.54em .84em}
+ .nvMini{margin:1em 0}
+}
+@media(max-width:760px){
+ .nvTry{grid-template-columns:1fr;gap:1.44em;padding-block:3.26em}
+ .nvLab{grid-column:1;grid-row:auto}
+ .nvTryTitle h2{font-size:clamp(38px,9vw,67px)}
+ .nvTryTitle h2 br{display:none}
+ .nvTryTitle h2 br:after{content:' '}
+ .nvTryTitle p{margin-top:1em;max-width:34ch}
+ .nvViewSwitch{font-size:clamp(12px,3.8vw,16px);width:100%;margin-top:.8em}
+ .nvViewSwitch button{font-size:inherit;flex:1;padding:.42em .17em}
+ #nvBoard{width:min(100%,54svh)}
+ .nvKnobs button:last-child{width:39px;height:39px;min-height:39px}
+}

@@ -8,63 +8,76 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="SVOI · Постирочная за фасадами">
 <meta property="og:description" content="Машины в колонну или рядом. Сравните, сколько места останется для белья и гладильной доски.">
-<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/c6eda7ed/img/share.jpg?v=2">
+<meta property="og:image" content="https://soyoji-copywriter.github.io/sketches/c6eda7ed/img/share.jpg?v=6">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Визуализация для SVOI, Нальчик">
 <link rel="icon" href="data:,">
 <link rel="preload" href="img/Onest.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="base.css?v=2"><link rel="stylesheet" href="scene.css?v=2"><link rel="stylesheet" href="edition.css?v=2">
+<link rel="stylesheet" href="base.css?v=6"><link rel="stylesheet" href="scene.css?v=6"><link rel="stylesheet" href="edition.css?v=6">
 </head><body class="edition e6" id="top" data-edition="6">
 <div class="making"><span>Прототип<em style="font-style:normal"> сайта</em> · SVOI</span><a href="tel:+79048221677"><span>Максим</span>+7 904 822-16-77</a></div>
 <main>
 <div class="sv">
+ <header class="sv-nav">
+  <span class="sv-brand"><svg aria-hidden="true" viewBox="0 0 42 42" width="42" height="42" fill="none" stroke="currentColor" stroke-width="2.7"><circle cx="21" cy="21" r="19"/><path d="M21 2v38M15 5v32M27 5v32M9 7v28M33 7v28"/></svg>SVOI</span>
+  <span>Мебель на заказ в Нальчике</span>
+  <a href="#order">Запросить расчёт <span>↗</span></a>
+ </header>
  <section class="sv-show">
-  <header class="sv-nav">
-   <span class="sv-brand"><svg aria-hidden="true" viewBox="0 0 46 36" width="46"><g fill="none" stroke="currentColor" stroke-width="3"><circle cx="18" cy="18" r="15"/><circle cx="28" cy="18" r="15"/></g></svg>SVOI</span>
-   <a href="#order">Запросить расчёт ↗</a>
-  </header>
   <div class="sv-copy">
-   <span>Мебель на заказ &nbsp; / &nbsp; Нальчик</span>
-   <h1>Постирочная<br><em>за дверями</em></h1>
-   <p>Стиральная машина, сушилка, полки для белья. Достаточно закрыть створки, чтобы всё это исчезло из виду.</p>
+   <h1>Постирочная<br><em>в шкафу</em></h1>
+   <p>За складными дверцами прячутся две машины, бельё и даже гладильная доска.</p>
    <a class="sv-start" href="#studio">Примерить к своей нише <span>↓</span></a>
   </div>
   <figure id="svFront" class="sv-frame">
-   <img fetchpriority="high" src="img/story.webp" alt="Внутреннее устройство постирочной за мебельными фасадами">
-   <div class="sv-joinery" aria-hidden="true"><div class="sv-sides"><span></span><span></span></div><div class="sv-panels"><i></i><i></i></div></div>
-   <button id="svSee" type="button" aria-pressed="false"><svg aria-hidden="true" width="20" viewBox="0 0 24 24"><path d="M12 2H3v20h18V2zM12 2v20M8.5 10v4m7-4v4" stroke="currentColor" fill="none" stroke-width="1.5"/></svg><span>Закрыть створки</span></button>
-   <figcaption>Визуализация</figcaption>
+   <div class="sv-screen">
+    <img id="svPoster" width="2080" height="1664" fetchpriority="high" src="img/closed.webp" alt="Рифлёные зелёные дверцы шкафа с парой латунных ручек">
+    <video id="svCinema" playsinline muted preload="none" aria-hidden="true"></video>
+   </div>
+   <button id="svSee" type="button" aria-pressed="false">
+    <span><svg aria-hidden="true" width="25" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 4h26v22H2zM15 4v22M9 12v6M21 12v6"/></svg><b>Открыть шкаф</b></span>
+   </button>
+   <figcaption>3D-визуализация</figcaption>
   </figure>
  </section>
  <section class="sv-room" id="studio">
-  <div class="sv-intro"><h2>Сколько места<br><em>для белья?</em></h2><p>Если машины рядом, над ними поместятся полки на уровне глаз. Если одна над другой, сбоку останется место для высокого шкафа.</p></div>
-  <div class="sv-grid">
-   <figure class="sv-view">
-    <img id="svPhoto" loading="lazy" src="img/stack.webp" alt="Вариант с машинами в колонну">
-    <img id="svOther" loading="lazy" src="img/row.webp" alt="Вариант с машинами рядом" aria-hidden="true">
-    <figcaption>Визуализация компоновки</figcaption>
-   </figure>
-   <div class="sv-config">
+  <div class="sv-visual">
+   <div class="sv-switch">
+    <h2>Как поставить<br>машины?</h2>
     <div class="sv-mode" role="group" aria-label="Расположение техники">
-     <button type="button" data-sv="stack" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 32 32" width="27"><path d="M9 2h14v28H9zM9 16h14" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="9" r="4" fill="currentColor"/><circle cx="16" cy="23" r="4" fill="currentColor"/></svg>В колонну</button>
-     <button type="button" data-sv="row" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 32 32" width="27"><path d="M2 9h28v14H2zM16 9v14" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="16" r="4" fill="currentColor"/><circle cx="23" cy="16" r="4" fill="currentColor"/></svg>Рядом</button>
+     <button type="button" data-sv="stack" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 32 32" width="30"><path d="M9 2h14v28H9zM9 16h14" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="9" r="4" fill="currentColor"/><circle cx="16" cy="23" r="4" fill="currentColor"/></svg>В колонну</button>
+     <button type="button" data-sv="row" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 32 32" width="30"><path d="M2 9h28v14H2zM16 9v14" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="16" r="4" fill="currentColor"/><circle cx="23" cy="16" r="4" fill="currentColor"/></svg>Рядом</button>
     </div>
+    <p id="svNote" aria-live="polite"></p>
+    <a class="sv-arrow" href="#svSize">Посмотреть размеры <span>↓</span></a>
+   </div>
+   <figure class="sv-view">
+    <img width="1696" height="1570" id="svPhoto" loading="lazy" src="img/portraitStack.webp" alt="Вариант с машинами в колонну">
+    <img width="1696" height="1570" id="svOther" loading="lazy" src="img/portraitRow.webp" alt="Вариант с машинами рядом" aria-hidden="true">
+    <figcaption>Пример компоновки</figcaption>
+   </figure>
+  </div>
+  <div class="sv-grid" id="svSize">
+   <div class="sv-config">
+    <h2>А у вас<br>сколько места?</h2>
     <div class="sv-measure">
      <label for="svSpan">Ширина ниши <output id="svCm" for="svSpan">180 см</output></label>
      <input type="range" id="svSpan" min="135" max="270" step="1" value="180">
+     <label for="svUnit">На одну машину с зазорами <output id="svU" for="svUnit">65 см</output></label>
+     <input type="range" id="svUnit" min="60" max="75" step="1" value="65">
     </div>
-    <div class="sv-sketch">
-     <svg id="svPlan" viewBox="0 0 320 144" role="img" aria-label="Схема размещения техники и хранения, вид спереди"></svg>
-     <div><small>На хранение сбоку</small><output id="svRest"></output><p id="svNote"></p></div>
+    <div class="sv-picks" role="group" aria-label="Что предусмотреть">
+     <label><input type="checkbox" checked value="Отсек для доски">Отсек для доски</label>
+     <label><input type="checkbox" value="Выдвижная полка">Выдвижная полка</label>
     </div>
-    <div class="sv-difference"><span>Если поставить <b id="svAlt"></b></span><output id="svDelta"></output></div>
-    <div class="sv-picks"  role="group" aria-label="Что предусмотреть">
-     <label><input type="checkbox" checked value="Корзины">Корзины</label>
-     <label><input type="checkbox" value="Доска для глажки">Доска для глажки</label>
-     <label><input type="checkbox" checked value="Выдвижная полка">Выдвижная полка</label>
-    </div>
-    <p class="sv-caveat">Эскиз для обсуждения. На каждую машину заложено 65 см по ширине. Реальные размеры, зазоры и петли проверит мастер.</p>
-    <a class="sv-main" href="#order">Сохранить компоновку <span>↓</span></a>
+    <p class="sv-caveat">На эскизе для корзины заложено 30 см, для доски 19 см. Размеры корпуса и зазоры нужно сверить с мастером и инструкциями к технике.</p>
+   </div>
+   <div class="sv-sketch">
+    <canvas id="svPlan" width="1200" height="715" role="img" aria-label="План размещения техники и хранения, вид спереди"></canvas>
+    <div class="sv-keep"><span id="svSide">Под хранение сбоку</span><output id="svRest"></output></div>
+    <p id="svWarn"></p>
+    <button class="sv-difference" id="svFlip" type="button"><span>Поставить <b id="svAlt"></b> ↔</span><span id="svDelta"></span></button>
+    <a class="sv-start" href="#detail">Выбрать высоту корзины <span>↓</span></a>
    </div>
   </div>
  </section>
@@ -84,5 +97,5 @@
   <span class="live" role="status"></span></div></section>
  <footer class="ending"><span>SVOI · Нальчик</span><a href="#top">Наверх ↑</a></footer>
 </main>
-<script src="scene.js?v=2"></script><script src="edition.js?v=2"></script>
+<script src="scene.js?v=6"></script><script src="edition.js?v=6"></script>
 </body></html>

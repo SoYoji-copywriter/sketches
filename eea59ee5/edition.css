@@ -600,3 +600,33 @@
  .fx-fan a{grid-column:span 3}
  .fin14 .act{margin-top:1em}
 }
+
+#fxLight{display:grid;grid-template-columns:58fr 42fr;align-items:center;color:#fff4e5;background:#211e1a;letter-spacing:-.025em;font:480 clamp(16px,1.3vw,32px)/1.44 Onest,sans-serif}
+.fx-stage{position:relative;overflow:hidden;isolation:isolate;align-self:stretch;min-height:44vw}
+.fx-stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:44% 50%;transform-origin:34% 64%;will-change:transform}
+.fx-stage.closer canvas{transform:scale(2.44)}
+.fx-stage canvas+canvas{opacity:var(--dusk,0)}
+#fxLight button{background:none;color:inherit;border:0;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0;cursor:pointer;letter-spacing:inherit;text-align:left}
+#fxLight :is(button,input,a):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#fxLight #fxMacro{position:absolute;left:5%;bottom:6%;color:#fff7eb;background:#241408cc;border-radius:4em;padding:.6em 1.3em;font-size:max(14px,.84em)}
+.fx-control{padding:5.7vw 5vw}
+.fx-control h2{color:inherit;font:500 clamp(38px,5.3vw,142px)/1 Onest,sans-serif;letter-spacing:-.07em;margin:0 0 .45em}
+.fx-control p{max-width:31ch;margin:0}
+.fx-control small{display:block;color:#cebcaa;margin-top:1.75em;font-size:max(13px,.76em);max-width:39ch}
+.fx-control>a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-underline-offset:.25em;margin-top:.32em;font-size:max(15px,.85em)}
+.fx-spectrum{display:grid;grid-template-columns:1fr 1fr;gap:.45em;margin:2.5em 0 1.55em}
+.fx-spectrum svg{width:1.6em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+#fxLight .fx-spectrum button{gap:.65em;font-weight:570;justify-self:start}
+#fxLight .fx-spectrum button+button{justify-self:end}
+#fxLight .fx-spectrum button[aria-pressed=true]{color:#ffb574}
+#fxDim{grid-column:1/-1;width:100%;appearance:none;display:block;height:40px;margin:0;cursor:ew-resize;background:linear-gradient(90deg,#d9e8f4,#db924d) center/100% 7px no-repeat}
+#fxDim::-webkit-slider-thumb{appearance:none;box-shadow:0 0 0 5px #221f19,0 0 0 6px #fff3da;border-radius:50%;width:18px;height:18px;background:#fff2d6}
+#fxDim::-moz-range-thumb{background:#fff2d6;border-radius:50%}
+#fxLight #fxPair{padding:1em 1.15em;background:#ffc393;color:#261c18;line-height:1.24;font-weight:550;width:100%}
+#fxLight #fxPair[aria-pressed=true]{box-shadow:inset 0 0 0 1px #ffc393;background:transparent;color:#ffc393}
+@media(max-width:850px){#fxLight{grid-template-columns:100%}.fx-stage{aspect-ratio:4/3;width:100%}.fx-control{padding:2em var(--gutter)}.fx-control h2{font-size:clamp(43px,10vw,76px)}.fx-control p{max-width:39ch}.fx-spectrum{margin:1em 0 .85em}.fx-control small{margin-top:1.1em}}
+@media(prefers-reduced-motion:no-preference){.fx-stage canvas{transition:transform 1.16s cubic-bezier(.27,.63,.1,1)}}
+
+
+.fx-stage{background:#453934 url(img/closet.webp) 44% center /cover no-repeat}
+.fx-stage canvas{visibility:hidden}.fx-stage.ready canvas{visibility:visible}
